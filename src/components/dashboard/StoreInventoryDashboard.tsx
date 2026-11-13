@@ -37,16 +37,42 @@ import {
   XCircle,
   HelpCircle,
   Loader2,
+  ShoppingBag,
+  PenLine,
 } from 'lucide-react';
+import { SabanaLogo } from '../SabanaLogo';
+import headlampImg from '../../assets/images/headlamp_outdoor_1794581515693.jpg';
+import trekkingPoleImg from '../../assets/images/trekking_pole_1794581515836.jpg';
+import kacamataImg from '../../assets/images/kacamata_gunung_1794581517411.jpg';
+import nestingImg from '../../assets/images/nesting_cookset_1794581516879.jpg';
+import jaketImg from '../../assets/images/jaket_gunung_1794581517853.jpg';
+import matrasImg from '../../assets/images/matras_camping_1794582035946.jpg';
 import { FilterPanel } from './FilterPanel';
 import { InventoryGrid } from './InventoryGrid';
 import { DetailDrawer } from './DetailDrawer';
 import { AddItemModal } from './AddItemModal';
+import { CustomerCatalogModal } from '../catalog/CustomerCatalogModal';
+import { OrderManagementModule } from './OrderManagementModule';
+import { ReturnConditionModal } from './ReturnConditionModal';
+import { MobileAppView } from '../mobile/MobileAppView';
+import {
+  type DetailedStockItem,
+  type OrderRecord,
+  type OrderStatus,
+  type OrderItem,
+  type ReturnConditionBreakdown,
+  createWalkInDirectOrder,
+  transitionEquipmentCondition,
+  executeOrderTransition,
+  adjustTotalStockAsset,
+  toOutdoorEquipmentList,
+  computeDailyRecap,
+  computeInventoryOverview,
+} from '../../utils/systemDiagramLogic';
 import {
   type OutdoorEquipment,
   type InventoryFilterState,
   filterEquipmentList,
-  transitionStockCondition,
 } from '../../utils/inventoryLogic';
 import {
   calculateRentalDays,
@@ -59,140 +85,10 @@ import { formatRupiah } from '../../utils/rentalAuth';
 
 interface StoreInventoryDashboardProps {
   onSwitchToLogin?: () => void;
+  currentUser?: { email: string; name: string; role: string } | null;
+  onLogin?: (user: { email: string; name: string; role: string }) => void;
+  onLogout?: () => void;
 }
-
-// 6 Realistic Outdoor Equipment Products with High-Quality Studio Photography
-const INITIAL_EQUIPMENT: OutdoorEquipment[] = [
-  {
-    id: 'eq-1',
-    name: 'Tenda Borneo 4 Person',
-    category: 'Tenda Domes',
-    brand: 'Consina',
-    rentalPricePerDay: 45000,
-    totalStock: 10,
-    stockReady: 8,
-    stockInUse: 1,
-    stockDirty: 1,
-    stockDamaged: 0,
-    badge: 'Populer',
-    imageUrl: '/assets/products/tenda_catalog.jpg',
-    rating: 4.8,
-    totalRentedCount: 340,
-    specifications: {
-      capacity: '4 Orang',
-      weight: '3.4 kg',
-      material: '190T Polyester PU 3000mm',
-      waterproof: '3000 mm Flysheet',
-    },
-    description: 'Tenda dome ekspedisi dengan double layer dan vestibule luas untuk menyimpan ransel atau memasak saat hujan badai.',
-  },
-  {
-    id: 'eq-2',
-    name: 'Carrier Deuter Aircontact 60+10L',
-    category: 'Carrier & Tas',
-    brand: 'Deuter',
-    rentalPricePerDay: 50000,
-    totalStock: 8,
-    stockReady: 4,
-    stockInUse: 2,
-    stockDirty: 1,
-    stockDamaged: 1,
-    badge: 'Diskon',
-    imageUrl: '/assets/products/carrier_catalog.jpg',
-    rating: 4.9,
-    totalRentedCount: 420,
-    specifications: {
-      capacity: '60 + 10 Liter',
-      weight: '2.1 kg',
-      material: 'High-Tenacity Polytex 600D',
-    },
-    description: 'Ransel carrier ergonomis dengan sistem sirkulasi udara Aircontact untuk kenyamanan punggung saat mendaki jalur terjal.',
-  },
-  {
-    id: 'eq-3',
-    name: 'Kompor Ultralight Windproof',
-    category: 'Alat Masak & Kompor',
-    brand: 'Naturehike',
-    rentalPricePerDay: 15000,
-    totalStock: 15,
-    stockReady: 12,
-    stockInUse: 2,
-    stockDirty: 1,
-    stockDamaged: 0,
-    badge: 'Populer',
-    imageUrl: '/assets/products/kompor_catalog.jpg',
-    rating: 4.7,
-    totalRentedCount: 280,
-    specifications: {
-      weight: '280 gram',
-      material: 'Stainless Steel & Copper Alloy',
-    },
-    description: 'Kompor gas mini lipat dengan windshield lotus tahan terpaan angin gunung. Efisien dan hemat bahan bakar tabung kaleng.',
-  },
-  {
-    id: 'eq-4',
-    name: 'Sleeping Bag Dacron Polar Bulu',
-    category: 'Sleeping Bag & Matras',
-    brand: 'Eiger',
-    rentalPricePerDay: 20000,
-    totalStock: 20,
-    stockReady: 15,
-    stockInUse: 3,
-    stockDirty: 2,
-    stockDamaged: 0,
-    badge: 'Ready',
-    imageUrl: '/assets/products/sleeping_bag_catalog.jpg',
-    rating: 4.8,
-    totalRentedCount: 510,
-    specifications: {
-      weight: '950 gram',
-      material: 'Outer Ripstop, Inner Polar Fleece',
-    },
-    description: 'Kantong tidur hangat dengan lapisan polar fleece halus yang menjaga suhu tubuh tetap nyaman pada suhu 5-15 derajat Celcius.',
-  },
-  {
-    id: 'eq-5',
-    name: 'Matras Camping Alumunium Foil & Foam',
-    category: 'Sleeping Bag & Matras',
-    brand: 'Naturehike',
-    rentalPricePerDay: 10000,
-    totalStock: 25,
-    stockReady: 18,
-    stockInUse: 5,
-    stockDirty: 2,
-    stockDamaged: 0,
-    badge: 'Ready',
-    imageUrl: '/assets/products/sleeping_bag_catalog.jpg',
-    rating: 4.6,
-    totalRentedCount: 390,
-    specifications: {
-      weight: '350 gram',
-      material: 'IXPE Foam + Thermal Reflector Foil',
-    },
-    description: 'Matras gulung isolasi termal anti dingin tanah gunung. Ringan, tahan air, dan mudah dikaitkan di bagian bawah carrier.',
-  },
-  {
-    id: 'eq-6',
-    name: 'Lampu Tenda Camping Retro LED',
-    category: 'Penerangan / Lighting',
-    brand: 'Naturehike',
-    rentalPricePerDay: 18000,
-    totalStock: 12,
-    stockReady: 9,
-    stockInUse: 2,
-    stockDirty: 1,
-    stockDamaged: 0,
-    badge: 'Favorit',
-    imageUrl: '/assets/products/kompor_catalog.jpg',
-    rating: 4.8,
-    totalRentedCount: 230,
-    specifications: {
-      weight: '260 gram',
-      material: 'ABS Plastic & Iron Cage',
-    },
-    description: 'Lentera gantung retro vintage dengan baterai rechargeable Type-C, pencahayaan warm white 360 derajat yang estetik.',
-  },
-];
 
 // Sample predefined WhatsApp chats for instant testing
 const SAMPLE_CHATS = [
@@ -224,11 +120,424 @@ Sewa 1 Tenda Dome + 2 Sleeping Bag dacron untuk 2 hari. Jaminan SIM A.`,
   },
 ];
 
+// Initial Detailed Stocks — Single Source of Truth (Page 3 & 5: Ready + Prepared + InUse + Dirty + Washing + Damaged + Repairing = Total)
+const INITIAL_DETAILED_STOCKS: DetailedStockItem[] = [
+  {
+    id: 'eq-1',
+    name: 'Tenda Borneo 4 Person',
+    category: 'Tenda Domes',
+    brand: 'Consina',
+    rentalPricePerDay: 45000,
+    totalStock: 10,
+    stockReady: 7,
+    stockPrepared: 1,
+    stockInUse: 1,
+    stockDirty: 1,
+    stockWashing: 0,
+    stockDamaged: 0,
+    stockRepairing: 0,
+    stockDiscarded: 0,
+    variants: ['Hijau Forest - 4P', 'Oranye Ekspedisi - 4P'],
+    badge: 'Populer',
+    rating: 4.8,
+    totalRentedCount: 340,
+    specifications: {
+      capacity: '4 Orang',
+      weight: '3.4 kg',
+      material: '190T Polyester PU 3000mm',
+      waterproof: '3000 mm Flysheet',
+    },
+    description: 'Tenda dome ekspedisi dengan double layer dan vestibule luas untuk menyimpan ransel atau memasak saat hujan badai.',
+    imageUrl: '/assets/products/tenda_catalog.jpg',
+  },
+  {
+    id: 'eq-2',
+    name: 'Carrier Deuter Aircontact 60+10L',
+    category: 'Carrier & Tas',
+    brand: 'Deuter',
+    rentalPricePerDay: 50000,
+    totalStock: 8,
+    stockReady: 4,
+    stockPrepared: 0,
+    stockInUse: 2,
+    stockDirty: 1,
+    stockWashing: 0,
+    stockDamaged: 1,
+    stockRepairing: 0,
+    stockDiscarded: 0,
+    variants: ['60+10L - Navy', '60+10L - Hitam'],
+    badge: 'Diskon',
+    rating: 4.9,
+    totalRentedCount: 420,
+    specifications: {
+      capacity: '60 + 10 Liter',
+      weight: '2.1 kg',
+      material: 'High-Tenacity Polytex 600D',
+    },
+    description: 'Ransel carrier ergonomis dengan sistem sirkulasi udara Aircontact untuk kenyamanan punggung saat mendaki jalur terjal.',
+    imageUrl: '/assets/products/carrier_catalog.jpg',
+  },
+  {
+    id: 'eq-3',
+    name: 'Kompor Ultralight Windproof',
+    category: 'Alat Masak & Kompor',
+    brand: 'Naturehike',
+    rentalPricePerDay: 15000,
+    totalStock: 15,
+    stockReady: 11,
+    stockPrepared: 1,
+    stockInUse: 2,
+    stockDirty: 1,
+    stockWashing: 0,
+    stockDamaged: 0,
+    stockRepairing: 0,
+    stockDiscarded: 0,
+    badge: 'Populer',
+    rating: 4.7,
+    totalRentedCount: 280,
+    specifications: {
+      weight: '280 gram',
+      material: 'Stainless Steel & Copper Alloy',
+    },
+    description: 'Kompor gas mini lipat dengan windshield lotus tahan terpaan angin gunung. Efisien dan hemat bahan bakar tabung kaleng.',
+    imageUrl: '/assets/products/kompor_catalog.jpg',
+  },
+  {
+    id: 'eq-4',
+    name: 'Sleeping Bag Dacron Polar Bulu',
+    category: 'Sleeping Bag & Matras',
+    brand: 'Eiger',
+    rentalPricePerDay: 20000,
+    totalStock: 20,
+    stockReady: 14,
+    stockPrepared: 1,
+    stockInUse: 3,
+    stockDirty: 1,
+    stockWashing: 1,
+    stockDamaged: 0,
+    stockRepairing: 0,
+    stockDiscarded: 0,
+    variants: ['Size M - Hijau', 'Size L - Abu-abu'],
+    badge: 'Ready',
+    rating: 4.8,
+    totalRentedCount: 510,
+    specifications: {
+      weight: '950 gram',
+      material: 'Outer Ripstop, Inner Polar Fleece',
+    },
+    description: 'Kantong tidur hangat dengan lapisan polar fleece halus yang menjaga suhu tubuh tetap nyaman pada suhu 5-15 derajat Celcius.',
+    imageUrl: '/assets/products/sleeping_bag_catalog.jpg',
+  },
+  {
+    id: 'eq-5',
+    name: 'Matras Camping Alumunium Foil & Foam',
+    category: 'Sleeping Bag & Matras',
+    brand: 'Naturehike',
+    rentalPricePerDay: 10000,
+    totalStock: 25,
+    stockReady: 18,
+    stockPrepared: 0,
+    stockInUse: 5,
+    stockDirty: 2,
+    stockWashing: 0,
+    stockDamaged: 0,
+    stockRepairing: 0,
+    stockDiscarded: 0,
+    variants: ['180x60cm', '200x100cm'],
+    badge: 'Ready',
+    rating: 4.6,
+    totalRentedCount: 390,
+    specifications: {
+      weight: '350 gram',
+      material: 'IXPE Foam + Thermal Reflector Foil',
+    },
+    description: 'Matras gulung isolasi termal anti dingin tanah gunung. Ringan, tahan air, dan mudah dikaitkan di bagian bawah carrier.',
+    imageUrl: matrasImg,
+  },
+  {
+    id: 'eq-6',
+    name: 'Lampu Tenda Camping Retro LED',
+    category: 'Penerangan / Lighting',
+    brand: 'Naturehike',
+    rentalPricePerDay: 18000,
+    totalStock: 12,
+    stockReady: 9,
+    stockPrepared: 0,
+    stockInUse: 2,
+    stockDirty: 1,
+    stockWashing: 0,
+    stockDamaged: 0,
+    stockRepairing: 0,
+    stockDiscarded: 0,
+    variants: ['Olive Green', 'Warm Bronze'],
+    badge: 'Favorit',
+    rating: 4.8,
+    totalRentedCount: 230,
+    specifications: {
+      weight: '260 gram',
+      material: 'ABS Plastic & Iron Cage',
+    },
+    description: 'Lentera gantung retro vintage dengan baterai rechargeable Type-C, pencahayaan warm white 360 derajat yang estetik.',
+    imageUrl: '/assets/products/lampu.jpg',
+  },
+  {
+    id: 'eq-7',
+    name: 'Headlamp LED Waterproof 400 Lumens',
+    category: 'Penerangan / Lighting',
+    brand: 'Naturehike',
+    rentalPricePerDay: 15000,
+    totalStock: 16,
+    stockReady: 13,
+    stockPrepared: 1,
+    stockInUse: 2,
+    stockDirty: 0,
+    stockWashing: 0,
+    stockDamaged: 0,
+    stockRepairing: 0,
+    stockDiscarded: 0,
+    variants: ['Hitam - 400 Lumens', 'Olive - 400 Lumens'],
+    badge: 'Populer',
+    rating: 4.9,
+    totalRentedCount: 315,
+    specifications: {
+      weight: '75 gram',
+      material: 'ABS Polycarbonate IPX6 + Elastic Strap',
+    },
+    description: 'Senter kepala tahan air IPX6 dengan 4 mode cahaya (High, Medium, Strobe, Red Light) dan baterai rechargeable Type-C.',
+    imageUrl: headlampImg,
+  },
+  {
+    id: 'eq-8',
+    name: 'Trekking Pole Carbon Ultralight (Sepasang)',
+    category: 'Aksesoris Pendakian',
+    brand: 'Eiger',
+    rentalPricePerDay: 20000,
+    totalStock: 14,
+    stockReady: 11,
+    stockPrepared: 0,
+    stockInUse: 2,
+    stockDirty: 1,
+    stockWashing: 0,
+    stockDamaged: 0,
+    stockRepairing: 0,
+    stockDiscarded: 0,
+    variants: ['110-135cm - Hitam', '110-135cm - Olive'],
+    badge: 'Favorit',
+    rating: 4.8,
+    totalRentedCount: 270,
+    specifications: {
+      weight: '420 gram / pasang',
+      material: 'Carbon Alloy 7075 + Cork EVA Grip',
+    },
+    description: 'Sepasang tongkat gunung lipat teleskopik quick-lock yang meringankan beban lutut saat jalur tanjakan dan turunan curam.',
+    imageUrl: trekkingPoleImg,
+  },
+  {
+    id: 'eq-9',
+    name: 'Kacamata Gunung UV400 Polarized',
+    category: 'Aksesoris Pendakian',
+    brand: 'Consina',
+    rentalPricePerDay: 12000,
+    totalStock: 12,
+    stockReady: 10,
+    stockPrepared: 0,
+    stockInUse: 1,
+    stockDirty: 1,
+    stockWashing: 0,
+    stockDamaged: 0,
+    stockRepairing: 0,
+    stockDiscarded: 0,
+    variants: ['Matte Olive - Smoke', 'Matte Black - Amber'],
+    badge: 'Ready',
+    rating: 4.7,
+    totalRentedCount: 165,
+    specifications: {
+      weight: '38 gram',
+      material: 'TR90 Frame + Polarized UV400 Side Shield',
+    },
+    description: 'Kacamata summit dengan pelindung angin samping yang melindungi mata dari silau matahari puncak, debu vulkanik, dan angin kencang.',
+    imageUrl: kacamataImg,
+  },
+  {
+    id: 'eq-10',
+    name: 'Nesting Cooking Set Aluminum 3-in-1',
+    category: 'Alat Masak & Kompor',
+    brand: 'Consina',
+    rentalPricePerDay: 20000,
+    totalStock: 14,
+    stockReady: 10,
+    stockPrepared: 1,
+    stockInUse: 2,
+    stockDirty: 1,
+    stockWashing: 0,
+    stockDamaged: 0,
+    stockRepairing: 0,
+    stockDiscarded: 0,
+    variants: ['Set 2-3 Orang', 'Set 4-5 Orang'],
+    badge: 'Populer',
+    rating: 4.8,
+    totalRentedCount: 345,
+    specifications: {
+      capacity: '2 - 4 Orang',
+      weight: '620 gram',
+      material: 'Hard-Anodized Aluminum Alloy',
+    },
+    description: 'Set alat masak nesting ringkas berisi panci utama, wajan penggorengan, dan tutup anti lengket dengan gagang lipat tahan panas.',
+    imageUrl: nestingImg,
+  },
+  {
+    id: 'eq-11',
+    name: 'Jaket Gunung Waterproof Shell 3L',
+    category: 'Aksesoris Pendakian',
+    brand: 'Arei',
+    rentalPricePerDay: 35000,
+    totalStock: 10,
+    stockReady: 7,
+    stockPrepared: 0,
+    stockInUse: 2,
+    stockDirty: 0,
+    stockWashing: 1,
+    stockDamaged: 0,
+    stockRepairing: 0,
+    stockDiscarded: 0,
+    variants: ['Size M - Olive', 'Size L - Olive', 'Size XL - Olive'],
+    badge: 'Ready',
+    rating: 4.9,
+    totalRentedCount: 195,
+    specifications: {
+      weight: '520 gram',
+      material: '3-Layer Taslan Ripstop Seam-Sealed',
+      waterproof: '10000 mm',
+    },
+    description: 'Jaket outdoor windproof dan waterproof dengan jahitan full seam-seal untuk menghadapi hujan deras dan angin dingin di ketinggian.',
+    imageUrl: jaketImg,
+  },
+];
+
+// Initial Orders representing all 3 sources (Katalog, WhatsApp AI, Walk-in) per Diagram Page 3 & 4
+const INITIAL_ORDERS: OrderRecord[] = [
+  {
+    id: 'ord-101',
+    receiptCode: 'SB-RES-2045',
+    customerName: 'Anisa Larasati',
+    customerPhone: '0813-9988-7711',
+    customerOrigin: 'Sleman, DIY',
+    pickupDate: '2026-11-15',
+    returnDate: '2026-11-17',
+    guaranteeType: 'KTP',
+    items: [
+      { id: 'i-1', equipmentId: 'eq-1', name: 'Tenda Borneo 4 Person', qty: 1, pricePerDay: 45000 },
+      { id: 'i-2', equipmentId: 'eq-3', name: 'Kompor Ultralight Windproof', qty: 1, pricePerDay: 15000 },
+    ],
+    status: 'Diajukan',
+    source: 'katalog',
+    totalAmount: 120000,
+    paymentRecorded: false,
+    notes: 'Pengajuan via katalog pelanggan online. Menunggu review pegawai.',
+    createdAt: '2026-11-12T08:30:00Z',
+  },
+  {
+    id: 'ord-102',
+    receiptCode: 'SB-RES-2041',
+    customerName: 'Fajar Pratama',
+    customerPhone: '0812-9876-5432',
+    customerOrigin: 'Kota Yogyakarta',
+    pickupDate: '2026-11-12',
+    returnDate: '2026-11-14',
+    guaranteeType: 'KTP',
+    items: [
+      { id: 'i-3', equipmentId: 'eq-1', name: 'Tenda Borneo 4 Person', qty: 1, pricePerDay: 45000 },
+      { id: 'i-4', equipmentId: 'eq-2', name: 'Carrier Deuter Aircontact 60+10L', qty: 2, pricePerDay: 50000 },
+    ],
+    status: 'Booking',
+    source: 'whatsapp-ai',
+    totalAmount: 290000,
+    paymentRecorded: false,
+    notes: 'Hasil konfirmasi draf ekstraksi chat WhatsApp. Ambil siang ini.',
+    createdAt: '2026-11-12T09:15:00Z',
+  },
+  {
+    id: 'ord-103',
+    receiptCode: 'SB-RES-2038',
+    customerName: 'Rangga Prawira',
+    customerPhone: '0812-4455-6677',
+    customerOrigin: 'Bantul',
+    pickupDate: '2026-11-12',
+    returnDate: '2026-11-14',
+    guaranteeType: 'SIM',
+    items: [
+      { id: 'i-5', equipmentId: 'eq-4', name: 'Sleeping Bag Dacron Polar Bulu', qty: 1, pricePerDay: 20000 },
+      { id: 'i-6', equipmentId: 'eq-3', name: 'Kompor Ultralight Windproof', qty: 1, pricePerDay: 15000 },
+    ],
+    status: 'Disiapkan',
+    source: 'whatsapp-ai',
+    totalAmount: 70000,
+    paymentRecorded: false,
+    notes: 'Barang sudah disisihkan di keranjang packing gudang.',
+    createdAt: '2026-11-11T14:20:00Z',
+  },
+  {
+    id: 'ord-104',
+    receiptCode: 'SB-WKN-8012',
+    customerName: 'Dimas Setiawan (Walk-in)',
+    customerPhone: '0857-1234-5678',
+    customerOrigin: 'Mlati, Sleman',
+    pickupDate: '2026-11-12',
+    returnDate: '2026-11-14',
+    guaranteeType: 'KTP',
+    items: [
+      { id: 'i-7', equipmentId: 'eq-2', name: 'Carrier Deuter Aircontact 60+10L', qty: 1, pricePerDay: 50000 },
+      { id: 'i-8', equipmentId: 'eq-4', name: 'Sleeping Bag Dacron Polar Bulu', qty: 2, pricePerDay: 20000 },
+    ],
+    status: 'Diambil',
+    source: 'walk-in',
+    totalAmount: 180000,
+    paymentRecorded: true,
+    notes: 'Pelanggan walk-in datang langsung ke kasir toko. KTP asli ditahan.',
+    createdAt: '2026-11-12T10:00:00Z',
+  },
+  {
+    id: 'ord-105',
+    receiptCode: 'SB-RES-2029',
+    customerName: 'Bagus Mahardika',
+    customerPhone: '0819-2233-8899',
+    customerOrigin: 'Kulon Progo',
+    pickupDate: '2026-11-09',
+    returnDate: '2026-11-11',
+    guaranteeType: 'KTP',
+    items: [
+      { id: 'i-9', equipmentId: 'eq-1', name: 'Tenda Borneo 4 Person', qty: 1, pricePerDay: 45000 },
+    ],
+    status: 'Dikembalikan',
+    source: 'katalog',
+    totalAmount: 90000,
+    paymentRecorded: true,
+    notes: 'Pengembalian selesai. Flysheet kotor perlu dicuci.',
+    returnConditions: [
+      { equipmentId: 'eq-1', name: 'Tenda Borneo 4 Person', totalQty: 1, goodQty: 0, dirtyQty: 1, damagedQty: 0 },
+    ],
+    createdAt: '2026-11-09T08:00:00Z',
+  },
+];
+
 export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = ({
   onSwitchToLogin,
+  currentUser,
+  onLogin,
+  onLogout,
 }) => {
-  // Navigation Modules: 'inventory' (Store Inventory 3-Column - Default!), 'module-a' (AI WA), 'module-b' (Rekap Harian), 'module-c' (Overview & DS)
-  const [activeModule, setActiveModule] = useState<'inventory' | 'module-a' | 'module-b' | 'module-c'>('inventory');
+  // Navigation Modules: 'orders' (Manajemen Pesanan Diagram Page 3 & 4), 'module-a' (Ekstraksi Chat WA & Walk-in), 'inventory', 'module-b', 'module-c'
+  const [activeModule, setActiveModule] = useState<'orders' | 'inventory' | 'module-a' | 'module-b' | 'module-c'>('orders');
+
+  // Customer Catalog Portal Modal State (Diagram Page 1 & 2)
+  const [isCustomerCatalogOpen, setIsCustomerCatalogOpen] = useState(false);
+
+  // Mobile Return Inspection Modal State
+  const [mobileInspectingOrder, setMobileInspectingOrder] = useState<OrderRecord | null>(null);
+
+  // System Diagram Core States (Shared across orders, stock, recap, and overview)
+  const [allOrders, setAllOrders] = useState<OrderRecord[]>(INITIAL_ORDERS);
+  const [detailedStocks, setDetailedStocks] = useState<DetailedStockItem[]>(INITIAL_DETAILED_STOCKS);
 
   // Global Toast Feedback State (Fitur 8: Berhasil, Gagal/Error Kuota AI, Loading)
   const [toast, setToast] = useState<{
@@ -244,10 +553,17 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   };
 
   // =========================================================================
-  // STATE: MANAJEMEN STOK ALAT & INVENTORY TOKO (STORE INVENTORY 3-KOLOM)
+  // STATE: MANAJEMEN STOK ALAT & INVENTORY TOKO (SINGLE SOURCE OF TRUTH)
   // =========================================================================
-  const [equipmentList, setEquipmentList] = useState<OutdoorEquipment[]>(INITIAL_EQUIPMENT);
-  const [selectedEquipment, setSelectedEquipment] = useState<OutdoorEquipment | null>(INITIAL_EQUIPMENT[0]);
+  const equipmentList = useMemo(
+    () => toOutdoorEquipmentList(detailedStocks),
+    [detailedStocks]
+  );
+  const [selectedEquipmentId, setSelectedEquipmentId] = useState<string>(INITIAL_DETAILED_STOCKS[0].id);
+  const selectedEquipment = useMemo(
+    () => equipmentList.find((e) => e.id === selectedEquipmentId) || equipmentList[0] || null,
+    [equipmentList, selectedEquipmentId]
+  );
   const [selectedInventoryDate, setSelectedInventoryDate] = useState('10 Juli 2026');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [inventoryFilters, setInventoryFilters] = useState<InventoryFilterState>({
@@ -275,44 +591,136 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     showToast('success', 'Filter inventaris berhasil direset.');
   };
 
-  const handleUpdateCondition = (
-    action: 'markDirtyToWash' | 'markDamagedToRepair' | 'markCleanToReady'
+  type UnifiedConditionAction =
+    | 'markDirtyToWash'
+    | 'markDamagedToRepair'
+    | 'markCleanToReady'
+    | 'kotorToCuci'
+    | 'cuciToReady'
+    | 'rusakToPerbaiki'
+    | 'perbaikiToReady'
+    | 'afkirKotor'
+    | 'afkirRusak';
+
+  const applyUnifiedConditionUpdate = (
+    targetId: string,
+    action: UnifiedConditionAction
   ) => {
+    const current = detailedStocks.find((s) => s.id === targetId);
+    if (!current) return;
+
+    let updated: DetailedStockItem = { ...current };
+    if (action === 'markDirtyToWash') {
+      if (updated.stockReady > 0) {
+        updated.stockReady -= 1;
+        updated.stockDirty += 1;
+      } else {
+        showToast('error', `Stok Ready ${updated.name} kosong.`);
+        return;
+      }
+    } else if (action === 'markDamagedToRepair') {
+      if (updated.stockReady > 0) {
+        updated.stockReady -= 1;
+        updated.stockDamaged += 1;
+      } else if (updated.stockDirty > 0) {
+        updated.stockDirty -= 1;
+        updated.stockDamaged += 1;
+      } else {
+        showToast('error', `Tidak ada unit Ready/Kotor pada ${updated.name}.`);
+        return;
+      }
+    } else if (action === 'markCleanToReady') {
+      if (updated.stockWashing > 0) {
+        updated = transitionEquipmentCondition(updated, 'cuciToReady');
+      } else if (updated.stockRepairing > 0) {
+        updated = transitionEquipmentCondition(updated, 'perbaikiToReady');
+      } else if (updated.stockDirty > 0) {
+        updated.stockDirty -= 1;
+        updated.stockReady += 1;
+      } else if (updated.stockDamaged > 0) {
+        updated.stockDamaged -= 1;
+        updated.stockReady += 1;
+      } else {
+        showToast('error', `Tidak ada unit perawatan pada ${updated.name}.`);
+        return;
+      }
+    } else {
+      updated = transitionEquipmentCondition(updated, action);
+    }
+
+    setDetailedStocks((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+    showToast('success', `Status kondisi ${updated.name} diperbarui & tersinkron ke seluruh modul.`);
+  };
+
+  const handleUpdateCondition = (action: UnifiedConditionAction) => {
     if (!selectedEquipment) return;
-    const updated = transitionStockCondition(selectedEquipment, action);
-    setSelectedEquipment(updated);
-    setEquipmentList((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
-    showToast('success', `Status kondisi ${updated.name} diperbarui.`);
+    applyUnifiedConditionUpdate(selectedEquipment.id, action);
+  };
+
+  const handleAdjustTotalAsset = (targetId: string, delta: number) => {
+    const target = detailedStocks.find((s) => s.id === targetId);
+    if (!target) return;
+    const res = adjustTotalStockAsset(target, delta);
+    if (!res.success) {
+      showToast('error', res.error || 'Gagal memperbarui total aset.');
+      return;
+    }
+    setDetailedStocks((prev) => prev.map((s) => (s.id === targetId ? res.item : s)));
+    showToast(
+      'success',
+      `Total aset ${res.item.name} diperbarui menjadi ${res.item.totalStock} unit.`
+    );
   };
 
   const handleSaveInventoryChanges = () => {
-    showToast('success', 'Perubahan stok berhasil disimpan ke database toko Sabana!');
+    showToast('success', 'Perubahan stok tersinkronisasi di seluruh modul Sabana!');
   };
 
-  const handleAddNewItem = (newItem: OutdoorEquipment) => {
-    setEquipmentList((prev) => [newItem, ...prev]);
-    setSelectedEquipment(newItem);
-    showToast('success', `Item "${newItem.name}" berhasil didaftarkan ke inventaris.`);
+  const handleAddNewItem = (newItem: DetailedStockItem) => {
+    setDetailedStocks((prev) => [newItem, ...prev]);
+    setSelectedEquipmentId(newItem.id);
+    setSelectedStockItemId(newItem.id);
+    showToast('success', `Item "${newItem.name}" didaftarkan ke master stok, Katalog, & Walk-in.`);
   };
 
   // =========================================================================
   // STATE: MODUL A (Ekstraksi Chat WA AI & Pesanan Walk-in)
   // =========================================================================
+  // Tab Switcher state as requested: 'ai-extract' (Default) vs 'manual-walkin'
+  const [activeTab, setActiveTab] = useState<'ai-extract' | 'manual-walkin'>('ai-extract');
+  const [hasAiExtracted, setHasAiExtracted] = useState(false);
   const [rawChatInput, setRawChatInput] = useState(SAMPLE_CHATS[0].text);
+  const [originalAiChatText, setOriginalAiChatText] = useState<string>(SAMPLE_CHATS[0].text);
   const [isAiProcessing, setIsAiProcessing] = useState(false);
   const [isManualAddOpen, setIsManualAddOpen] = useState(false);
+  const [manualSelectedVariants, setManualSelectedVariants] = useState<Record<string, string>>({});
 
+  // Pre-filled AI Draft state
   const [bookingDraft, setBookingDraft] = useState<BookingDraft>(() =>
     parseWhatsAppChatAI(SAMPLE_CHATS[0].text)
   );
 
+  // Blank Form state for Walk-in manual input
+  const [manualDraft, setManualDraft] = useState<BookingDraft>({
+    customerName: '',
+    customerPhone: '',
+    pickupDate: '2026-11-12',
+    returnDate: '2026-11-14',
+    guaranteeType: 'KTP',
+    items: [],
+    notes: '',
+  });
+
+  // Current active draft based on activeTab
+  const currentDraft = activeTab === 'ai-extract' ? bookingDraft : manualDraft;
+
   const rentalDays = useMemo(() => {
-    return calculateRentalDays(bookingDraft.pickupDate, bookingDraft.returnDate);
-  }, [bookingDraft.pickupDate, bookingDraft.returnDate]);
+    return calculateRentalDays(currentDraft.pickupDate, currentDraft.returnDate);
+  }, [currentDraft.pickupDate, currentDraft.returnDate]);
 
   const costs = useMemo(() => {
-    return calculateRentalCosts(bookingDraft.items, rentalDays);
-  }, [bookingDraft.items, rentalDays]);
+    return calculateRentalCosts(currentDraft.items, rentalDays);
+  }, [currentDraft.items, rentalDays]);
 
   const handleRunAiExtract = () => {
     if (!rawChatInput.trim()) {
@@ -321,323 +729,385 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     }
 
     setIsAiProcessing(true);
-    showToast('loading', 'AI Gemini sedang menganalisis entitas pesan WhatsApp...');
+    showToast('loading', 'AI sedang menganalisis entitas pesan WhatsApp...');
 
     setTimeout(() => {
       setIsAiProcessing(false);
       const parsed = parseWhatsAppChatAI(rawChatInput);
-      setBookingDraft(parsed);
-      showToast('success', 'Ekstraksi Chat WA berhasil! Draf pesanan siap dikonfirmasi.');
-    }, 900);
+      // Sync live stock availability into parsed draft
+      const syncedItems = parsed.items.map((it) => {
+        const realStock = detailedStocks.find((s) => s.id === it.equipmentId);
+        return realStock
+          ? {
+              ...it,
+              name: realStock.name,
+              pricePerDay: realStock.rentalPricePerDay,
+              availableStock: realStock.stockReady,
+            }
+          : it;
+      });
+      setBookingDraft({ ...parsed, items: syncedItems });
+      setOriginalAiChatText(rawChatInput);
+      setHasAiExtracted(true);
+      showToast('success', 'Ekstraksi Chat WA berhasil! Periksa & koreksi draf sebelum disimpan.');
+    }, 550);
   };
 
   const handleUpdateItemQty = (id: string, delta: number) => {
-    setBookingDraft((prev) => ({
+    const updateFn = (prev: BookingDraft) => ({
       ...prev,
-      items: prev.items
-        .map((it) => {
-          if (it.id === id) {
-            const newQty = Math.max(1, it.qty + delta);
-            return { ...it, qty: newQty };
-          }
-          return it;
-        }),
-    }));
+      items: prev.items.map((it) => {
+        if (it.id === id) {
+          const newQty = Math.max(1, it.qty + delta);
+          return { ...it, qty: newQty };
+        }
+        return it;
+      }),
+    });
+
+    if (activeTab === 'ai-extract') {
+      setBookingDraft(updateFn);
+    } else {
+      setManualDraft(updateFn);
+    }
   };
 
   const handleRemoveItem = (id: string) => {
-    setBookingDraft((prev) => ({
+    const removeFn = (prev: BookingDraft) => ({
       ...prev,
       items: prev.items.filter((it) => it.id !== id),
-    }));
+    });
+
+    if (activeTab === 'ai-extract') {
+      setBookingDraft(removeFn);
+    } else {
+      setManualDraft(removeFn);
+    }
     showToast('success', 'Item berhasil dihapus dari draf.');
   };
 
-  const handleAddManualItem = (name: string, price: number) => {
+  const handleAddManualItem = (stockItem: DetailedStockItem, variant?: string) => {
+    if (stockItem.stockReady <= 0) {
+      showToast('error', `Stok Ready ${stockItem.name} sedang kosong.`);
+      return;
+    }
+
     const newItem: RentItem = {
-      id: `man-${Date.now()}`,
-      name,
+      id: `man-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
+      equipmentId: stockItem.id,
+      variant,
+      name: stockItem.name,
       qty: 1,
-      pricePerDay: price,
-      availableStock: 10,
+      pricePerDay: stockItem.rentalPricePerDay,
+      availableStock: stockItem.stockReady,
     };
-    setBookingDraft((prev) => ({
-      ...prev,
-      items: [...prev.items, newItem],
-    }));
+
+    if (activeTab === 'ai-extract') {
+      setBookingDraft((prev) => ({
+        ...prev,
+        items: [...prev.items, newItem],
+      }));
+    } else {
+      setManualDraft((prev) => ({
+        ...prev,
+        items: [...prev.items, newItem],
+      }));
+    }
     setIsManualAddOpen(false);
-    showToast('success', `Item "${name}" berhasil ditambahkan ke draf walk-in.`);
+    showToast('success', `Item "${stockItem.name}${variant ? ` (${variant})` : ''}" ditambahkan ke draf.`);
+  };
+
+  const resolveEquipmentId = (it: RentItem): string => {
+    if (it.equipmentId && detailedStocks.some((s) => s.id === it.equipmentId)) {
+      return it.equipmentId;
+    }
+    const matched = detailedStocks.find((s) =>
+      s.name.toLowerCase().includes(it.name.toLowerCase().split(' ')[0])
+    );
+    return matched ? matched.id : detailedStocks[0]?.id || 'eq-1';
   };
 
   const handleSaveDraftBooking = () => {
-    showToast('success', `Draf booking #${Math.floor(1000 + Math.random() * 9000)} atas nama ${bookingDraft.customerName} disimpan.`);
+    if (currentDraft.items.length === 0) {
+      showToast('error', 'Pilih minimal 1 item alat rental terlebih dahulu.');
+      return;
+    }
+
+    const name = currentDraft.customerName.trim() || (activeTab === 'manual-walkin' ? 'Pelanggan Walk-in' : 'Pelanggan WA');
+    const orderItems: OrderItem[] = currentDraft.items.map((it) => ({
+      id: `oi-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      equipmentId: resolveEquipmentId(it),
+      name: it.name,
+      variant: it.variant,
+      qty: it.qty,
+      pricePerDay: it.pricePerDay,
+    }));
+
+    const receiptCode = `SB-RES-${Math.floor(1000 + Math.random() * 9000)}`;
+    const savedOrder: OrderRecord = {
+      id: `ord-${Date.now()}`,
+      receiptCode,
+      customerName: name,
+      customerPhone: currentDraft.customerPhone.trim() || '0812-9876-5432',
+      pickupDate: currentDraft.pickupDate,
+      returnDate: currentDraft.returnDate,
+      guaranteeType: currentDraft.guaranteeType,
+      items: orderItems,
+      status: 'Booking',
+      source: activeTab === 'ai-extract' ? 'whatsapp-ai' : 'walk-in',
+      totalAmount: costs.total,
+      paymentRecorded: false,
+      originalAiDraftText: activeTab === 'ai-extract' ? originalAiChatText : undefined,
+      notes: currentDraft.notes || 'Draf tersimpan dari input kasir/AI.',
+      createdAt: new Date().toISOString(),
+    };
+
+    setAllOrders((prev) => [savedOrder, ...prev]);
+    showToast(
+      'success',
+      `Pesanan #${receiptCode} atas nama ${name} disimpan sebagai 'Booking' (Stok aman).`
+    );
   };
 
   const handleConfirmDirect = () => {
-    showToast('success', `⚡ Booking Direct terkonfirmasi! Status stok dialihkan ke 'Diambil' (Walk-in).`);
+    if (activeTab === 'manual-walkin' && !manualDraft.customerName.trim()) {
+      showToast('error', 'Masukkan nama pelanggan walk-in terlebih dahulu.');
+      return;
+    }
+    if (currentDraft.items.length === 0) {
+      showToast('error', 'Pilih minimal 1 item alat rental.');
+      return;
+    }
+
+    const orderItems: OrderItem[] = currentDraft.items.map((it) => ({
+      id: `oi-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      equipmentId: resolveEquipmentId(it),
+      name: it.name,
+      variant: it.variant,
+      qty: it.qty,
+      pricePerDay: it.pricePerDay,
+    }));
+
+    const result = createWalkInDirectOrder(
+      {
+        customerName: currentDraft.customerName.trim() || 'Pelanggan Walk-in',
+        customerPhone: currentDraft.customerPhone.trim() || '0812-9876-5432',
+        pickupDate: currentDraft.pickupDate,
+        returnDate: currentDraft.returnDate,
+        guaranteeType: currentDraft.guaranteeType,
+        items: orderItems,
+        totalAmount: costs.total,
+        notes: currentDraft.notes || 'Transaksi walk-in langsung di kasir toko.',
+      },
+      detailedStocks
+    );
+
+    if (!result.success || !result.order) {
+      showToast('error', result.error || 'Gagal memproses Walk-in langsung.');
+      return;
+    }
+
+    setAllOrders((prev) => [result.order!, ...prev]);
+    setDetailedStocks(result.stockItems);
+
+    showToast(
+      'success',
+      `Transaksi Walk-in berhasil. Resi #${result.order.receiptCode} berstatus 'Diambil' (Stok Ready ➔ Diambil).`
+    );
   };
 
   // =========================================================================
-  // STATE: MODUL B (Rekap Harian Operasional Toko - Fitur 5)
+  // STATE: MODUL B (Rekap Harian Operasional Toko - Dinamis dari Orders & Stok)
   // =========================================================================
-  const [selectedRecapDate, setSelectedRecapDate] = useState('2026-11-10');
+  const [selectedRecapDate, setSelectedRecapDate] = useState('2026-11-12');
   const [recapTab, setRecapTab] = useState<'disiapkan' | 'ambil' | 'kembali' | 'terlambat'>('disiapkan');
 
-  const [recapOrders, setRecapOrders] = useState([
-    {
-      id: 'SB-8021',
-      customerName: 'Rangga Prawira',
-      phone: '0812-4455-6677',
-      category: 'disiapkan',
-      scheduledTime: '13:00 WIB',
-      items: [
-        { name: 'Tenda Borneo 4P', qty: 1, readyInWarehouse: true },
-        { name: 'Carrier Deuter 60L', qty: 2, readyInWarehouse: true },
-        { name: 'Matras Foil', qty: 2, readyInWarehouse: true },
-      ],
-      total: 310000,
-      guarantee: 'KTP Asli',
-      note: 'Siap di rak packing A2',
-    },
-    {
-      id: 'SB-8022',
-      customerName: 'Anisa Larasati',
-      phone: '0813-9988-7711',
-      category: 'disiapkan',
-      scheduledTime: '15:30 WIB',
-      items: [
-        { name: 'Kompor Ultralight', qty: 1, readyInWarehouse: true },
-        { name: 'Nesting DS-308', qty: 1, readyInWarehouse: true },
-        { name: 'Lampu Tenda LED', qty: 2, readyInWarehouse: false },
-      ],
-      total: 145000,
-      guarantee: 'SIM A',
-      note: 'Lampu sedang di-charge baterai',
-    },
-    {
-      id: 'SB-8018',
-      customerName: 'Bagus Pratama',
-      phone: '0857-3322-1100',
-      category: 'ambil',
-      scheduledTime: '10:00 WIB (Hari ini)',
-      items: [
-        { name: 'Tenda Arpenaz 4.2', qty: 1, readyInWarehouse: true },
-        { name: 'Sleeping Bag Polar', qty: 4, readyInWarehouse: true },
-      ],
-      total: 420000,
-      guarantee: 'KTP Asli (Ditahan Kasir)',
-      note: 'Pelanggan konfirmasi menuju toko',
-    },
-    {
-      id: 'SB-8015',
-      customerName: 'Reza Mahardika',
-      phone: '0819-2233-8899',
-      category: 'kembali',
-      scheduledTime: '17:00 WIB (Hari ini)',
-      items: [
-        { name: 'Tenda Dome 4P', qty: 1, readyInWarehouse: true },
-        { name: 'Kompor Windproof', qty: 1, readyInWarehouse: true },
-      ],
-      total: 210000,
-      guarantee: 'KTP Asli',
-      note: 'Periksa kebersihan flysheet dan kelengkapan pasak',
-    },
-    {
-      id: 'SB-8009',
-      customerName: 'Yoga Syahputra',
-      phone: '0812-7788-9900',
-      category: 'terlambat',
-      scheduledTime: 'Kemarin 18:00 WIB (-18 Jam)',
-      items: [
-        { name: 'Carrier Eiger 65L', qty: 1, readyInWarehouse: false },
-        { name: 'Tenda Great Outdoor 4P', qty: 1, readyInWarehouse: false },
-      ],
-      total: 390000,
-      guarantee: 'KTP & SIM',
-      note: 'Sudah di-WA reminder denda keterlambatan Rp 25.000/hari',
-    },
-  ]);
+  const dailyRecap = useMemo(
+    () => computeDailyRecap(allOrders, detailedStocks, selectedRecapDate),
+    [allOrders, detailedStocks, selectedRecapDate]
+  );
 
-  const filteredRecapList = useMemo(() => {
-    return recapOrders.filter((ord) => ord.category === recapTab);
-  }, [recapOrders, recapTab]);
+  const filteredRecapList = dailyRecap[recapTab];
 
   // =========================================================================
-  // STATE: MODUL C (Overview Stok & Business Insight DS - Fitur 7 & 12)
+  // STATE: MODUL C (Overview Stok & Business Insight - Dinamis dari detailedStocks)
   // =========================================================================
-  const [stockMaster, setStockMaster] = useState([
-    {
-      id: 'st-1',
-      name: 'Tenda Borneo 4 Person',
-      category: 'Tenda Domes',
-      brand: 'Consina',
-      totalAset: 10,
-      ready: 7,
-      kotor: 1,
-      dicuci: 1,
-      rusak: 1,
-      diperbaiki: 0,
-      diambil: 0,
-      price: 45000,
-      utilizationRate: '82%',
-    },
-    {
-      id: 'st-2',
-      name: 'Carrier Deuter Aircontact 60L',
-      category: 'Carrier & Tas',
-      brand: 'Deuter',
-      totalAset: 8,
-      ready: 4,
-      kotor: 1,
-      dicuci: 1,
-      rusak: 0,
-      diperbaiki: 1,
-      diambil: 1,
-      price: 50000,
-      utilizationRate: '88%',
-    },
-    {
-      id: 'st-3',
-      name: 'Kompor Ultralight Windproof',
-      category: 'Alat Masak',
-      brand: 'Naturehike',
-      totalAset: 15,
-      ready: 11,
-      kotor: 2,
-      dicuci: 1,
-      rusak: 1,
-      diperbaiki: 0,
-      diambil: 0,
-      price: 15000,
-      utilizationRate: '75%',
-    },
-    {
-      id: 'st-4',
-      name: 'Sleeping Bag Dacron Polar',
-      category: 'Sleeping Bag',
-      brand: 'Eiger',
-      totalAset: 20,
-      ready: 14,
-      kotor: 3,
-      dicuci: 2,
-      rusak: 1,
-      diperbaiki: 0,
-      diambil: 0,
-      price: 20000,
-      utilizationRate: '91%',
-    },
-  ]);
+  const [selectedStockItemId, setSelectedStockItemId] = useState<string>(INITIAL_DETAILED_STOCKS[0].id);
 
-  const [selectedStockItem, setSelectedStockItem] = useState(stockMaster[0]);
+  const selectedStockItem = useMemo(
+    () => detailedStocks.find((s) => s.id === selectedStockItemId) || detailedStocks[0],
+    [detailedStocks, selectedStockItemId]
+  );
 
-  // Alur kondisi stok sesuai diagram sistem:
-  // Kotor -> Cuci -> Dicuci -> Selesai -> Ready
-  // Rusak -> Perbaiki -> Diperbaiki -> Selesai -> Ready
+  const overview = useMemo(
+    () => computeInventoryOverview(detailedStocks, allOrders),
+    [detailedStocks, allOrders]
+  );
+
+  // Alur kondisi stok sesuai diagram sistem (langsung mengubah detailedStocks):
   const handleStockFlowTransition = (
-    action: 'kotorToCuci' | 'cuciToReady' | 'rusakToPerbaiki' | 'perbaikiToReady'
+    action: 'kotorToCuci' | 'cuciToReady' | 'rusakToPerbaiki' | 'perbaikiToReady' | 'afkirKotor' | 'afkirRusak'
   ) => {
-    const updated = { ...selectedStockItem };
+    if (!selectedStockItem) return;
+    applyUnifiedConditionUpdate(selectedStockItem.id, action);
+  };
 
-    if (action === 'kotorToCuci') {
-      if (updated.kotor > 0) {
-        updated.kotor -= 1;
-        updated.dicuci += 1;
-        showToast('success', `1 unit ${updated.name}: Status berubah Kotor ➔ Dicuci`);
-      } else {
-        showToast('error', 'Tidak ada unit dengan status Kotor.');
-      }
-    } else if (action === 'cuciToReady') {
-      if (updated.dicuci > 0) {
-        updated.dicuci -= 1;
-        updated.ready += 1;
-        showToast('success', `1 unit ${updated.name}: Selesai Dicuci ➔ Ready Siap Sewa!`);
-      } else {
-        showToast('error', 'Tidak ada unit yang sedang Dicuci.');
-      }
-    } else if (action === 'rusakToPerbaiki') {
-      if (updated.rusak > 0) {
-        updated.rusak -= 1;
-        updated.diperbaiki += 1;
-        showToast('success', `1 unit ${updated.name}: Status berubah Rusak ➔ Diperbaiki`);
-      } else {
-        showToast('error', 'Tidak ada unit dengan status Rusak.');
-      }
-    } else if (action === 'perbaikiToReady') {
-      if (updated.diperbaiki > 0) {
-        updated.diperbaiki -= 1;
-        updated.ready += 1;
-        showToast('success', `1 unit ${updated.name}: Servis Selesai ➔ Ready Siap Sewa!`);
-      } else {
-        showToast('error', 'Tidak ada unit yang sedang Diperbaiki.');
-      }
+  // Mobile handlers sharing exact business logic from systemDiagramLogic
+  const handleMobileUpdateOrderStatus = (orderId: string, targetStatus: OrderStatus) => {
+    const order = allOrders.find((o) => o.id === orderId);
+    if (!order) return;
+
+    if (targetStatus === 'Dikembalikan') {
+      setMobileInspectingOrder(order);
+      return;
     }
 
-    setSelectedStockItem(updated);
-    setStockMaster((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+    const result = executeOrderTransition(order, targetStatus, detailedStocks);
+    if (!result.success) {
+      showToast('error', result.error || 'Gagal mengubah status pesanan.');
+      return;
+    }
+
+    setAllOrders((prev) => prev.map((o) => (o.id === result.order.id ? result.order : o)));
+    setDetailedStocks(result.stockItems);
+    showToast('success', `Status pesanan ${order.receiptCode} diperbarui menjadi ${targetStatus}.`);
+  };
+
+  const handleMobileConfirmReturnBreakdown = (
+    orderId: string,
+    breakdown: ReturnConditionBreakdown[]
+  ) => {
+    const targetOrder = allOrders.find((o) => o.id === orderId);
+    if (!targetOrder) return;
+
+    const result = executeOrderTransition(
+      targetOrder,
+      'Dikembalikan',
+      detailedStocks,
+      breakdown
+    );
+
+    if (!result.success) {
+      showToast('error', result.error || 'Gagal memproses pengembalian barang.');
+      return;
+    }
+
+    setAllOrders((prev) => prev.map((o) => (o.id === result.order.id ? result.order : o)));
+    setDetailedStocks(result.stockItems);
+    showToast('success', `Pengembalian ${targetOrder.receiptCode} selesai! Stok diperbarui.`);
+  };
+
+  const handleMobileUpdateCondition = (
+    item: OutdoorEquipment,
+    action: UnifiedConditionAction
+  ) => {
+    applyUnifiedConditionUpdate(item.id, action);
   };
 
   return (
-    <div className="h-screen w-full bg-slate-100 flex flex-col overflow-hidden antialiased text-slate-800 font-sans selection:bg-emerald-100 selection:text-emerald-950">
+    <>
+      {/* ===================================================================== */}
+      {/* MOBILE RESPONSIVE VIEW (< md): Bottom Navigation App Layout           */}
+      {/* ===================================================================== */}
+      <div className="md:hidden min-h-screen w-full bg-[#f8fafc]">
+        <MobileAppView
+          orders={allOrders}
+          equipmentList={equipmentList}
+          detailedStocks={detailedStocks}
+          onUpdateOrderStatus={handleMobileUpdateOrderStatus}
+          onOpenReturnModal={(ord) => setMobileInspectingOrder(ord)}
+          onOpenCustomerCatalog={() => setIsCustomerCatalogOpen(true)}
+          onOpenAddModal={() => setIsAddModalOpen(true)}
+          onUpdateCondition={handleMobileUpdateCondition}
+          onCreateOrderFromAI={(newOrder) => {
+            setAllOrders((prev) => [newOrder, ...prev]);
+            showToast('success', `Draf AI ${newOrder.receiptCode} berhasil disimpan ke antrean Booking.`);
+          }}
+          onSwitchToLogin={onSwitchToLogin}
+          currentUser={currentUser}
+          onLogin={onLogin}
+          onLogout={onLogout}
+        />
+      </div>
+
+      {/* ===================================================================== */}
+      {/* DESKTOP VIEW (>= md): 3-Column Store Inventory Dashboard              */}
+      {/* ===================================================================== */}
+      <div className="hidden md:flex h-screen w-full bg-[#f8fafc] flex-col overflow-hidden antialiased text-[#27272a] selection:bg-[#e9f2ed] selection:text-[#185c47]">
       
       {/* ===================================================================== */}
-      {/* 1. HEADER ATAS (Design System Sabana Theme)                          */}
+      {/* 1. HEADER ATAS (Design System Sabana Minimalist)                      */}
       {/* ===================================================================== */}
-      <header className="h-14 bg-white border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between z-30 shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-800 to-emerald-950 text-white flex items-center justify-center font-black shadow-xs">
-            <Tent className="w-4 h-4 text-emerald-300" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-extrabold text-slate-900 tracking-tight">
-                Sabana Adventure
-              </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
-                Admin Panel 3-Column
-              </span>
-            </div>
-            <p className="text-[10px] text-slate-400">Sistem Manajemen Rental Alat Outdoor & Camping</p>
+      <header className="h-[64px] bg-white border-b border-[#e9ebed] px-5 flex items-center justify-between z-30 shrink-0">
+        <div className="flex items-center gap-4">
+          <SabanaLogo
+            showSubtitle={false}
+            title={
+              <>
+                Sabana <span className="text-[#185c47]">Adventure</span>
+              </>
+            }
+          />
+          <div className="hidden lg:flex items-center gap-2 pl-4 border-l border-[#e9ebed] text-[12px] text-[#8a9099]">
+            <span className="uppercase tracking-[1.5px] text-[10px] font-semibold text-[#a0a5ac]">Workspace</span>
+            <span>/</span>
+            <span className="font-semibold text-[#27272a]">
+              {activeModule === 'orders'
+                ? 'Manajemen Pesanan'
+                : activeModule === 'inventory'
+                ? 'Inventaris & Stok'
+                : activeModule === 'module-a'
+                ? 'Ekstraksi Chat AI & Walk-in'
+                : activeModule === 'module-b'
+                ? 'Rekap Harian Toko'
+                : 'Overview & Insight Stok'}
+            </span>
           </div>
         </div>
 
         {/* Global Toast Notification Container */}
         {toast && (
-          <div className="animate-in fade-in slide-in-from-top-2 duration-200 flex items-center gap-2 px-3.5 py-1.5 rounded-xl shadow-md text-xs font-semibold border">
-            {toast.type === 'loading' && (
-              <div className="flex items-center gap-2 bg-slate-900 text-white border-slate-800">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
-                <span>{toast.message}</span>
-              </div>
-            )}
-            {toast.type === 'success' && (
-              <div className="flex items-center gap-2 bg-emerald-900 text-white border-emerald-700">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>{toast.message}</span>
-              </div>
-            )}
-            {toast.type === 'error' && (
-              <div className="flex items-center gap-2 bg-rose-900 text-white border-rose-700">
-                <XCircle className="w-3.5 h-3.5 text-rose-300" />
-                <span>{toast.message}</span>
-              </div>
-            )}
+          <div
+            role="status"
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-[8px] border text-[12px] font-semibold ${
+              toast.type === 'loading'
+                ? 'bg-[#27272a] text-white border-[#27272a]'
+                : toast.type === 'success'
+                ? 'bg-[#e9f2ed] text-[#185c47] border-[#cde0d6]'
+                : 'bg-[#fdf2f2] text-[#b44646] border-[#f2cfcf]'
+            }`}
+          >
+            {toast.type === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />}
+            {toast.type === 'success' && <CheckCircle2 className="w-3.5 h-3.5 text-[#185c47]" />}
+            {toast.type === 'error' && <XCircle className="w-3.5 h-3.5 text-[#b44646]" />}
+            <span>{toast.message}</span>
           </div>
         )}
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          {/* Button Buka Katalog Pelanggan & Cek Resi */}
+          <button
+            onClick={() => setIsCustomerCatalogOpen(true)}
+            className="px-3.5 py-2 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <ShoppingBag className="w-3.5 h-3.5 text-white" />
+            <span className="hidden sm:inline">Katalog Pelanggan & Cek Resi</span>
+            <span className="sm:hidden">Katalog</span>
+          </button>
+
           {onSwitchToLogin && (
             <button
               onClick={onSwitchToLogin}
-              className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition-colors"
+              className="px-3 py-2 rounded-[7px] bg-white border border-[#e9ebed] hover:bg-[#f8fafc] text-[12px] font-semibold text-[#525866] flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <LogIn className="w-3.5 h-3.5 text-emerald-700" />
+              <LogIn className="w-3.5 h-3.5 text-[#185c47]" />
               <span>Login Screen</span>
             </button>
           )}
 
-          <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-slate-200">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-semibold text-slate-700">Gudang Sabana: Siap Operasional</span>
+          <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-[#e9ebed]">
+            <span className="w-2 h-2 rounded-full bg-[#3d8967]" />
+            <span className="text-[12px] font-semibold text-[#525866]">Gudang Siap Operasional</span>
           </div>
         </div>
       </header>
@@ -648,28 +1118,51 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       <div className="flex-1 flex overflow-hidden">
         
         {/* A. SIDEBAR NAVIGASI KIRI */}
-        <aside className="w-16 bg-white border-r border-slate-200/80 flex flex-col items-center justify-between py-4 z-20 shrink-0">
+        <aside className="w-16 bg-white border-r border-[#e9ebed] flex flex-col items-center justify-between py-4 z-20 shrink-0">
           <div className="flex flex-col items-center gap-4">
             {/* Menu Navigasi Modul */}
-            <nav className="flex flex-col items-center gap-2">
-              {/* MODUL INVENTORY: Manajemen Stok Alat (Store Inventory 3-Kolom - Default!) */}
+            <nav className="flex flex-col items-center gap-2" aria-label="Navigasi Modul Admin">
+              {/* MODUL ORDERS: Manajemen Pesanan & Status */}
+              <button
+                onClick={() => {
+                  setActiveModule('orders');
+                  showToast('success', 'Beralih ke Manajemen Pesanan & Status Transaksi.');
+                }}
+                aria-label="Manajemen Pesanan & Status Transaksi"
+                title="Manajemen Pesanan & Status Transaksi"
+                className={`relative w-10 h-10 rounded-[8px] flex items-center justify-center transition-colors group cursor-pointer ${
+                  activeModule === 'orders'
+                    ? 'bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] font-semibold'
+                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc]'
+                }`}
+              >
+                <Package className={`w-[18px] h-[18px] ${activeModule === 'orders' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
+                {allOrders.filter((o) => o.status === 'Diajukan').length > 0 && (
+                  <span className="absolute -top-1 -right-1 px-1.5 py-0.5 text-[9px] font-bold bg-[#b48a38] text-white rounded-full tabular-nums leading-none">
+                    {allOrders.filter((o) => o.status === 'Diajukan').length}
+                  </span>
+                )}
+                <span className="absolute left-14 px-2.5 py-1 bg-[#27272a] text-white text-[11px] font-medium rounded-[7px] whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                  Manajemen Pesanan
+                </span>
+              </button>
+
+              {/* MODUL INVENTORY: Manajemen Stok Alat */}
               <button
                 onClick={() => {
                   setActiveModule('inventory');
                   showToast('success', 'Beralih ke Manajemen Stok Alat & Inventory Toko.');
                 }}
+                aria-label="Manajemen Stok Alat & Inventory Toko"
                 title="Manajemen Stok Alat & Inventory Toko"
-                className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all group ${
+                className={`relative w-10 h-10 rounded-[8px] flex items-center justify-center transition-colors group cursor-pointer ${
                   activeModule === 'inventory'
-                    ? 'bg-emerald-50 text-emerald-800 shadow-2xs font-bold'
-                    : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+                    ? 'bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] font-semibold'
+                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc]'
                 }`}
               >
-                {activeModule === 'inventory' && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-emerald-700 rounded-r-md" />
-                )}
-                <Layers className={`w-5 h-5 ${activeModule === 'inventory' ? 'text-emerald-700 stroke-[2.3]' : ''}`} />
-                <span className="absolute left-14 px-2.5 py-1 bg-slate-900 text-white text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-md">
+                <Layers className={`w-[18px] h-[18px] ${activeModule === 'inventory' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
+                <span className="absolute left-14 px-2.5 py-1 bg-[#27272a] text-white text-[11px] font-medium rounded-[7px] whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                   Manajemen Stok Alat
                 </span>
               </button>
@@ -680,21 +1173,16 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   setActiveModule('module-a');
                   showToast('success', 'Beralih ke Modul Ekstraksi Chat WA AI & Walk-in.');
                 }}
-                title="Modul A: Ekstraksi Chat WA AI & Walk-in"
-                className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all group ${
+                aria-label="Ekstraksi Chat WA AI & Walk-in"
+                title="Ekstraksi Chat WA AI & Walk-in"
+                className={`relative w-10 h-10 rounded-[8px] flex items-center justify-center transition-colors group cursor-pointer ${
                   activeModule === 'module-a'
-                    ? 'bg-emerald-50 text-emerald-800 shadow-2xs font-bold'
-                    : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+                    ? 'bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] font-semibold'
+                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc]'
                 }`}
               >
-                {activeModule === 'module-a' && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-emerald-700 rounded-r-md" />
-                )}
-                <Bot className={`w-5 h-5 ${activeModule === 'module-a' ? 'text-emerald-700 stroke-[2.3]' : ''}`} />
-                <span className="absolute -top-1 -right-1 px-1 py-0.2 text-[8px] font-extrabold bg-emerald-600 text-white rounded-full">
-                  AI
-                </span>
-                <span className="absolute left-14 px-2.5 py-1 bg-slate-900 text-white text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-md">
+                <Bot className={`w-[18px] h-[18px] ${activeModule === 'module-a' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
+                <span className="absolute left-14 px-2.5 py-1 bg-[#27272a] text-white text-[11px] font-medium rounded-[7px] whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                   Ekstraksi Chat WA AI
                 </span>
               </button>
@@ -705,18 +1193,16 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   setActiveModule('module-b');
                   showToast('success', 'Beralih ke Modul Rekap Harian Operasional Toko.');
                 }}
-                title="Modul B: Rekap Harian Operasional Toko (Fitur 5)"
-                className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all group ${
+                aria-label="Rekap Harian Operasional Toko"
+                title="Rekap Harian Operasional Toko"
+                className={`relative w-10 h-10 rounded-[8px] flex items-center justify-center transition-colors group cursor-pointer ${
                   activeModule === 'module-b'
-                    ? 'bg-emerald-50 text-emerald-800 shadow-2xs font-bold'
-                    : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+                    ? 'bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] font-semibold'
+                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc]'
                 }`}
               >
-                {activeModule === 'module-b' && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-emerald-700 rounded-r-md" />
-                )}
-                <Calendar className={`w-5 h-5 ${activeModule === 'module-b' ? 'text-emerald-700 stroke-[2.3]' : ''}`} />
-                <span className="absolute left-14 px-2.5 py-1 bg-slate-900 text-white text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-md">
+                <Calendar className={`w-[18px] h-[18px] ${activeModule === 'module-b' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
+                <span className="absolute left-14 px-2.5 py-1 bg-[#27272a] text-white text-[11px] font-medium rounded-[7px] whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                   Rekap Harian Toko
                 </span>
               </button>
@@ -725,21 +1211,19 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               <button
                 onClick={() => {
                   setActiveModule('module-c');
-                  showToast('success', 'Beralih ke Modul Overview Stok & Business Insight DS.');
+                  showToast('success', 'Beralih ke Modul Overview Stok & Business Insight.');
                 }}
-                title="Modul C: Overview Stok & Business Insight DS (Fitur 7 & 12)"
-                className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-all group ${
+                aria-label="Overview Stok & Business Insight"
+                title="Overview Stok & Business Insight"
+                className={`relative w-10 h-10 rounded-[8px] flex items-center justify-center transition-colors group cursor-pointer ${
                   activeModule === 'module-c'
-                    ? 'bg-emerald-50 text-emerald-800 shadow-2xs font-bold'
-                    : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+                    ? 'bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] font-semibold'
+                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc]'
                 }`}
               >
-                {activeModule === 'module-c' && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-emerald-700 rounded-r-md" />
-                )}
-                <BarChart3 className={`w-5 h-5 ${activeModule === 'module-c' ? 'text-emerald-700 stroke-[2.3]' : ''}`} />
-                <span className="absolute left-14 px-2.5 py-1 bg-slate-900 text-white text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-md">
-                  Overview & Insight DS
+                <BarChart3 className={`w-[18px] h-[18px] ${activeModule === 'module-c' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
+                <span className="absolute left-14 px-2.5 py-1 bg-[#27272a] text-white text-[11px] font-medium rounded-[7px] whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                  Overview & Insight Stok
                 </span>
               </button>
             </nav>
@@ -748,15 +1232,16 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           <div className="flex flex-col items-center gap-2">
             <button
               onClick={() => showToast('success', 'Hotline Support Sabana: +62 812-3456-7890')}
+              aria-label="Bantuan Operasional"
               title="Bantuan Operasional"
-              className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors"
+              className="w-9 h-9 rounded-[8px] text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc] flex items-center justify-center transition-colors cursor-pointer"
             >
               <Headphones className="w-4 h-4" />
             </button>
-            <div className="pt-2 border-t border-slate-200 flex flex-col items-center">
+            <div className="pt-2 border-t border-[#e9ebed] flex flex-col items-center">
               <div
                 title="Admin Toko"
-                className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-400"
+                className="w-8 h-8 rounded-full bg-[#e9f2ed] text-[#185c47] font-bold text-[11px] flex items-center justify-center border border-[#cde0d6]"
               >
                 SA
               </div>
@@ -768,12 +1253,28 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         <main className="flex-1 p-3 sm:p-4 overflow-hidden flex flex-col lg:flex-row gap-4">
           
           {/* =================================================================== */}
+          {/* CASE: MANAJEMEN PESANAN & STATUS (DIAGRAM SISTEM PAGE 3 & 4)        */}
+          {/* =================================================================== */}
+          {activeModule === 'orders' && (
+            <OrderManagementModule
+              orders={allOrders}
+              stockItems={detailedStocks}
+              onUpdateOrders={setAllOrders}
+              onUpdateStocks={setDetailedStocks}
+              onShowToast={showToast}
+              onSwitchToModuleA={() => setActiveModule('module-a')}
+              onOpenCustomerCatalog={() => setIsCustomerCatalogOpen(true)}
+            />
+          )}
+
+          {/* =================================================================== */}
           {/* CASE 0: MANAJEMEN STOK ALAT & INVENTORY TOKO (STORE INVENTORY 3-KOLOM) */}
           {/* =================================================================== */}
           {activeModule === 'inventory' && (
             <>
               {/* Kolom 1 (Kiri): Filter Peralatan & Stok */}
               <FilterPanel
+                items={equipmentList}
                 filters={inventoryFilters}
                 onUpdateFilters={setInventoryFilters}
                 onResetFilters={handleResetFilters}
@@ -782,18 +1283,21 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               {/* Kolom 2 (Tengah): Catalog / Inventory Grid (2-Kolom Cards) */}
               <InventoryGrid
                 items={filteredEquipment}
+                allItems={equipmentList}
                 selectedItem={selectedEquipment}
-                onSelectItem={setSelectedEquipment}
+                onSelectItem={(item) => setSelectedEquipmentId(item.id)}
                 filters={inventoryFilters}
                 onUpdateFilters={setInventoryFilters}
                 onOpenAddModal={() => setIsAddModalOpen(true)}
                 onQuickAction={(action, item) => {
+                  setSelectedEquipmentId(item.id);
                   if (action === 'maintenance') {
-                    handleUpdateCondition('markDirtyToWash');
+                    applyUnifiedConditionUpdate(item.id, 'markDirtyToWash');
                   } else {
                     showToast('success', `Aksi cepat "${action}" untuk ${item.name}`);
                   }
                 }}
+                onSyncNotify={() => showToast('success', 'Data stok tersinkronisasi di seluruh modul.')}
                 selectedDate={selectedInventoryDate}
                 onDateChange={setSelectedInventoryDate}
               />
@@ -802,6 +1306,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               <DetailDrawer
                 item={selectedEquipment}
                 onUpdateCondition={handleUpdateCondition}
+                onAdjustTotalAsset={(delta) => {
+                  if (selectedEquipment) handleAdjustTotalAsset(selectedEquipment.id, delta);
+                }}
                 onSaveChanges={handleSaveInventoryChanges}
               />
             </>
@@ -812,312 +1319,640 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           {/* =================================================================== */}
           {activeModule === 'module-a' && (
             <>
-              {/* Kolom Tengah (Form Input & AI Perantara - Sub-fitur 3.3 & 4.2) */}
-              <section className="flex-1 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs overflow-y-auto flex flex-col justify-between">
+              {/* Kolom Tengah (Form Input & AI Perantara) */}
+              <section className="flex-1 bg-white rounded-[11px] border border-[#e9ebed] p-5 overflow-y-auto flex flex-col justify-between">
                 <div className="space-y-4">
                   
                   {/* Top Bar Modul A */}
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-[#e9ebed]">
                     <div>
-                      <div className="flex items-center gap-2">
-                        <h1 className="text-lg font-extrabold text-slate-900 tracking-tight">
-                          Ekstraksi Chat WhatsApp AI & Walk-in
-                        </h1>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                          Sub-fitur 3.3 & 4.2
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-500">
-                        Tempel pesan WhatsApp pelanggan untuk otomatis membuat draf booking terverifikasi.
+                      <h1 className="text-[20px] font-bold text-[#27272a] tracking-[-0.5px]">
+                        Ekstraksi Chat WhatsApp AI & Walk-in
+                      </h1>
+                      <p className="text-[12px] text-[#8a9099] mt-0.5">
+                        Pilih metode pemrosesan pesanan: otomatis dari chat WhatsApp pelanggan atau input langsung kasir walk-in.
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
-                      {SAMPLE_CHATS.map((sc, i) => (
-                        <button
-                          key={i}
-                          onClick={() => {
-                            setRawChatInput(sc.text);
-                            showToast('success', `Contoh percakapan "${sc.label}" dimuat.`);
-                          }}
-                          className="px-2 py-1 text-[11px] rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors"
+                    {activeTab === 'ai-extract' && (
+                      <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                        {SAMPLE_CHATS.map((sc, i) => (
+                          <button
+                            key={i}
+                            onClick={() => {
+                              setRawChatInput(sc.text);
+                              showToast('success', `Contoh percakapan "${sc.label}" dimuat.`);
+                            }}
+                            className="px-2.5 py-1 text-[11px] rounded-[7px] bg-[#f8fafc] border border-[#e9ebed] hover:bg-[#e9f2ed] hover:text-[#185c47] hover:border-[#cde0d6] text-[#525866] font-medium transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            {sc.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 2-TAB SWITCHER MODERN (Tab 1: AI Chat vs Tab 2: Manual Walk-in) */}
+                  <div role="tablist" className="inline-flex p-1 rounded-[8px] bg-[#f8fafc] border border-[#e9ebed] gap-1">
+                    <button
+                      role="tab"
+                      aria-selected={activeTab === 'ai-extract'}
+                      onClick={() => setActiveTab('ai-extract')}
+                      className={`px-3.5 py-2 text-[12px] font-semibold rounded-[7px] flex items-center gap-2 transition-colors cursor-pointer ${
+                        activeTab === 'ai-extract'
+                          ? 'bg-white text-[#185c47] border border-[#e9ebed] shadow-[0_1px_4px_#0000000b]'
+                          : 'text-[#8a9099] hover:text-[#27272a]'
+                      }`}
+                    >
+                      <Bot className="w-3.5 h-3.5" />
+                      <span>Ekstraksi Chat AI</span>
+                      {hasAiExtracted && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#3d8967]" />
+                      )}
+                    </button>
+
+                    <button
+                      role="tab"
+                      aria-selected={activeTab === 'manual-walkin'}
+                      onClick={() => setActiveTab('manual-walkin')}
+                      className={`px-3.5 py-2 text-[12px] font-semibold rounded-[7px] flex items-center gap-2 transition-colors cursor-pointer ${
+                        activeTab === 'manual-walkin'
+                          ? 'bg-white text-[#185c47] border border-[#e9ebed] shadow-[0_1px_4px_#0000000b]'
+                          : 'text-[#8a9099] hover:text-[#27272a]'
+                      }`}
+                    >
+                      <PenLine className="w-3.5 h-3.5" />
+                      <span>Input Manual (Walk-in)</span>
+                      {manualDraft.items.length > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-[#e9f2ed] text-[#185c47] text-[10px] font-semibold tabular-nums">
+                          {manualDraft.items.length} item
+                        </span>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* ========================================================= */}
+                  {/* TAB 1: EKSTRAKSI CHAT AI                                  */}
+                  {/* ========================================================= */}
+                  {activeTab === 'ai-extract' && (
+                    <div className="space-y-4">
+                      {/* Textarea Percakapan WA Pelanggan */}
+                      <div className="space-y-2">
+                        <label
+                          htmlFor="wa-chat-input"
+                          className="text-[12px] font-semibold text-[#27272a] flex items-center justify-between"
                         >
-                          {sc.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Textarea Percakapan WA Pelanggan */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-800 flex items-center justify-between">
-                      <span>Percakapan WhatsApp dari Pelanggan:</span>
-                      <span className="text-[10px] text-slate-400 font-normal">Mendukung format chat bebas</span>
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={rawChatInput}
-                      onChange={(e) => setRawChatInput(e.target.value)}
-                      placeholder="Tempel pesan WA di sini..."
-                      className="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-slate-800 leading-relaxed font-mono bg-slate-50/50"
-                    />
-                    <div className="flex justify-end">
-                      <button
-                        onClick={handleRunAiExtract}
-                        disabled={isAiProcessing}
-                        className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-xs cursor-pointer disabled:opacity-50"
-                      >
-                        {isAiProcessing ? (
-                          <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            <span>Mengekstrak dengan AI...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Sparkles className="w-3.5 h-3.5" />
-                            <span>🤖 Ekstrak Chat dengan AI</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Form Draf Hasil Ekstraksi AI (Sub-fitur 4.2) */}
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                      <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <FileText className="w-3.5 h-3.5 text-emerald-700" />
-                        Form Draf Hasil Ekstraksi AI (Sub-fitur 4.2)
-                      </span>
-                      <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
-                        Tervalidasi Sistem
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Nama Pelanggan</label>
-                        <input
-                          type="text"
-                          value={bookingDraft.customerName}
-                          onChange={(e) =>
-                            setBookingDraft({ ...bookingDraft, customerName: e.target.value })
-                          }
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white focus:ring-1 focus:ring-emerald-600 text-xs"
+                          <span className="flex items-center gap-1.5">
+                            <Bot className="w-3.5 h-3.5 text-[#185c47]" />
+                            <span>Tempel Percakapan WhatsApp Pelanggan</span>
+                          </span>
+                          <span className="text-[11px] text-[#8a9099] font-normal">
+                            Format chat santai & teks bebas didukung
+                          </span>
+                        </label>
+                        <textarea
+                          id="wa-chat-input"
+                          rows={5}
+                          value={rawChatInput}
+                          onChange={(e) => setRawChatInput(e.target.value)}
+                          placeholder="Tempel pesan WhatsApp dari pelanggan di sini (misal: 'Halo kak, mau sewa 1 tenda dome 4p dan 2 carrier atas nama Budi tgl 15-18 Nov...')"
+                          className="w-full text-[13px] p-3.5 rounded-[8px] border border-[#e9ebed] focus:outline-none focus:border-[#185c47] text-[#27272a] leading-[1.5] bg-[#f8fafc]"
                         />
+                        <div className="flex justify-end">
+                          <button
+                            onClick={handleRunAiExtract}
+                            disabled={isAiProcessing}
+                            className="px-4 py-2.5 bg-[#185c47] hover:bg-[#134938] text-white rounded-[7px] text-[12px] font-semibold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            {isAiProcessing ? (
+                              <>
+                                <Loader2 className="w-4 h-4 animate-spin text-white" />
+                                <span>Sedang Mengekstrak Pesan dengan AI...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Sparkles className="w-4 h-4 text-white" />
+                                <span>Ekstrak Chat dengan AI</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
 
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Nomor WhatsApp</label>
-                        <input
-                          type="text"
-                          value={bookingDraft.customerPhone}
-                          onChange={(e) =>
-                            setBookingDraft({ ...bookingDraft, customerPhone: e.target.value })
-                          }
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white focus:ring-1 focus:ring-emerald-600 text-xs font-mono"
-                        />
-                      </div>
+                      {/* TAMPILKAN SETELAH TOMBOL DIEKSTRAK (hasAiExtracted === true) */}
+                      {hasAiExtracted ? (
+                        <div className="space-y-4 pt-1">
+                          {/* Form Draf Hasil Ekstraksi AI (Pre-filled) */}
+                          <div className="p-4 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] space-y-3">
+                            <div className="flex items-center justify-between border-b border-[#e9ebed] pb-2">
+                              <span className="text-[13px] font-semibold text-[#27272a] flex items-center gap-1.5">
+                                <FileText className="w-3.5 h-3.5 text-[#185c47]" />
+                                <span>Draf Hasil Ekstraksi</span>
+                              </span>
+                              <span className="text-[10px] font-semibold text-[#185c47] bg-[#e9f2ed] px-2 py-0.5 rounded-[7px] border border-[#cde0d6]">
+                                Terisi Otomatis
+                              </span>
+                            </div>
 
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Tanggal Ambil</label>
-                        <input
-                          type="date"
-                          value={bookingDraft.pickupDate}
-                          onChange={(e) =>
-                            setBookingDraft({ ...bookingDraft, pickupDate: e.target.value })
-                          }
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white focus:ring-1 focus:ring-emerald-600 text-xs"
-                        />
-                      </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[12px]">
+                              <div>
+                                <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                                  Nama Pelanggan
+                                </label>
+                                <input
+                                  type="text"
+                                  value={bookingDraft.customerName}
+                                  onChange={(e) =>
+                                    setBookingDraft({ ...bookingDraft, customerName: e.target.value })
+                                  }
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] font-medium text-[#27272a]"
+                                />
+                              </div>
 
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Tanggal Kembali</label>
-                        <input
-                          type="date"
-                          value={bookingDraft.returnDate}
-                          onChange={(e) =>
-                            setBookingDraft({ ...bookingDraft, returnDate: e.target.value })
-                          }
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white focus:ring-1 focus:ring-emerald-600 text-xs"
-                        />
-                      </div>
-                    </div>
+                              <div>
+                                <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                                  Nomor WhatsApp
+                                </label>
+                                <input
+                                  type="text"
+                                  value={bookingDraft.customerPhone}
+                                  onChange={(e) =>
+                                    setBookingDraft({ ...bookingDraft, customerPhone: e.target.value })
+                                  }
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums"
+                                />
+                              </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Jenis Jaminan Identitas</label>
-                        <select
-                          value={bookingDraft.guaranteeType}
-                          onChange={(e) =>
-                            setBookingDraft({
-                              ...bookingDraft,
-                              guaranteeType: e.target.value as any,
-                            })
-                          }
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white focus:ring-1 focus:ring-emerald-600 text-xs"
-                        >
-                          <option value="KTP">KTP Asli (Wajib)</option>
-                          <option value="SIM">SIM A/C Asli</option>
-                          <option value="Kartu Mahasiswa">Kartu Mahasiswa (KTM)</option>
-                          <option value="Paspor">Paspor WNA/Wisatawan</option>
-                        </select>
-                      </div>
+                              <div>
+                                <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                                  Tanggal Ambil
+                                </label>
+                                <input
+                                  type="date"
+                                  value={bookingDraft.pickupDate}
+                                  onChange={(e) =>
+                                    setBookingDraft({ ...bookingDraft, pickupDate: e.target.value })
+                                  }
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums"
+                                />
+                              </div>
 
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Catatan Tambahan Petugas</label>
-                        <input
-                          type="text"
-                          value={bookingDraft.notes || ''}
-                          onChange={(e) =>
-                            setBookingDraft({ ...bookingDraft, notes: e.target.value })
-                          }
-                          placeholder="Contoh: Pasak cadangan + gas canister tambahan"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white focus:ring-1 focus:ring-emerald-600 text-xs"
-                        />
-                      </div>
-                    </div>
-                  </div>
+                              <div>
+                                <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                                  Tanggal Kembali
+                                </label>
+                                <input
+                                  type="date"
+                                  value={bookingDraft.returnDate}
+                                  onChange={(e) =>
+                                    setBookingDraft({ ...bookingDraft, returnDate: e.target.value })
+                                  }
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums"
+                                />
+                              </div>
+                            </div>
 
-                  {/* Tabel Item Disewa */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800">
-                        Item Rental Terdeteksi ({bookingDraft.items.length} Barang):
-                      </span>
-                      <button
-                        onClick={() => setIsManualAddOpen(true)}
-                        className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline flex items-center gap-1 cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>+ Tambah Barang Walk-in Manual</span>
-                      </button>
-                    </div>
-
-                    <div className="border border-slate-200 rounded-xl overflow-hidden">
-                      <table className="w-full text-left text-xs border-collapse">
-                        <thead>
-                          <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px]">
-                            <th className="py-2 px-3">Nama Alat</th>
-                            <th className="py-2 px-3">Tarif / Hari</th>
-                            <th className="py-2 px-3 text-center">Jumlah</th>
-                            <th className="py-2 px-3 text-right">Subtotal</th>
-                            <th className="py-2 px-3 text-center">Aksi</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {bookingDraft.items.map((it) => (
-                            <tr key={it.id} className="hover:bg-slate-50/60">
-                              <td className="py-2.5 px-3">
-                                <div className="font-semibold text-slate-800">{it.name}</div>
-                                {it.warning && (
-                                  <div className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.2 rounded">
-                                    {it.warning}
-                                  </div>
-                                )}
-                              </td>
-                              <td className="py-2.5 px-3 text-slate-600 font-mono">
-                                {formatRupiah(it.pricePerDay)}
-                              </td>
-                              <td className="py-2.5 px-3 text-center">
-                                <div className="inline-flex items-center gap-1.5 border border-slate-200 rounded-lg p-0.5 bg-white">
-                                  <button
-                                    onClick={() => handleUpdateItemQty(it.id, -1)}
-                                    className="w-5 h-5 rounded hover:bg-slate-100 flex items-center justify-center font-bold text-slate-600"
-                                  >
-                                    -
-                                  </button>
-                                  <span className="w-6 text-center font-bold text-slate-800">{it.qty}</span>
-                                  <button
-                                    onClick={() => handleUpdateItemQty(it.id, 1)}
-                                    className="w-5 h-5 rounded hover:bg-slate-100 flex items-center justify-center font-bold text-slate-600"
-                                  >
-                                    +
-                                  </button>
-                                </div>
-                              </td>
-                              <td className="py-2.5 px-3 text-right font-bold text-slate-900 font-mono">
-                                {formatRupiah(it.qty * it.pricePerDay * rentalDays)}
-                              </td>
-                              <td className="py-2.5 px-3 text-center">
-                                <button
-                                  onClick={() => handleRemoveItem(it.id)}
-                                  className="p-1 rounded text-slate-400 hover:text-rose-600 transition-colors"
-                                  title="Hapus Item"
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                              <div>
+                                <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                                  Jenis Jaminan Identitas
+                                </label>
+                                <select
+                                  value={bookingDraft.guaranteeType}
+                                  onChange={(e) =>
+                                    setBookingDraft({
+                                      ...bookingDraft,
+                                      guaranteeType: e.target.value as any,
+                                    })
+                                  }
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a]"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                                  <option value="KTP">KTP Asli (Wajib Ditahan)</option>
+                                  <option value="SIM">SIM A/C Asli</option>
+                                  <option value="Kartu Mahasiswa">Kartu Mahasiswa (KTM)</option>
+                                  <option value="Paspor">Paspor WNA/Wisatawan</option>
+                                </select>
+                              </div>
+
+                              <div>
+                                <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                                  Catatan Tambahan Pelanggan
+                                </label>
+                                <input
+                                  type="text"
+                                  value={bookingDraft.notes || ''}
+                                  onChange={(e) =>
+                                    setBookingDraft({ ...bookingDraft, notes: e.target.value })
+                                  }
+                                  placeholder="Contoh: Pasak cadangan + gas canister tambahan"
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a]"
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Tabel Item Rental Terdeteksi */}
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[12px] font-semibold text-[#27272a]">
+                                Item Rental Terdeteksi ({bookingDraft.items.length} Barang)
+                              </span>
+                              <button
+                                onClick={() => setIsManualAddOpen(true)}
+                                className="text-[12px] font-semibold text-[#185c47] hover:underline flex items-center gap-1 cursor-pointer"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                                <span>Tambah Barang Manual</span>
+                              </button>
+                            </div>
+
+                            <div className="border border-[#e9ebed] rounded-[11px] overflow-hidden">
+                              <table className="w-full text-left text-[12px] border-collapse">
+                                <thead>
+                                  <tr className="bg-[#f8fafc] border-b border-[#e9ebed] text-[#8a9099] font-semibold uppercase text-[10px] tracking-[1.2px]">
+                                    <th className="py-2.5 px-3">Nama Alat</th>
+                                    <th className="py-2.5 px-3">Tarif / Hari</th>
+                                    <th className="py-2.5 px-3 text-center">Jumlah</th>
+                                    <th className="py-2.5 px-3 text-right">Subtotal</th>
+                                    <th className="py-2.5 px-3 text-center">Aksi</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-[#e9ebed]">
+                                  {bookingDraft.items.map((it) => (
+                                    <tr key={it.id} className="hover:bg-[#f8fafc]">
+                                      <td className="py-2.5 px-3">
+                                        <div className="font-semibold text-[#27272a]">
+                                          {it.name}
+                                          {it.variant && (
+                                            <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#e9f2ed] text-[#185c47]">
+                                              {it.variant}
+                                            </span>
+                                          )}
+                                        </div>
+                                        {it.warning && (
+                                          <div className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-[#b48a38] bg-[#faf6eb] border border-[#eadcb7] px-1.5 py-0.5 rounded-[7px]">
+                                            {it.warning}
+                                          </div>
+                                        )}
+                                      </td>
+                                      <td className="py-2.5 px-3 text-[#525866] tabular-nums">
+                                        {formatRupiah(it.pricePerDay)}
+                                      </td>
+                                      <td className="py-2.5 px-3 text-center">
+                                        <div className="inline-flex items-center gap-1.5 border border-[#e9ebed] rounded-[7px] p-0.5 bg-white">
+                                          <button
+                                            onClick={() => handleUpdateItemQty(it.id, -1)}
+                                            aria-label={`Kurangi jumlah ${it.name}`}
+                                            className="w-5 h-5 rounded hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
+                                          >
+                                            -
+                                          </button>
+                                          <span className="w-6 text-center font-bold text-[#27272a] tabular-nums">
+                                            {it.qty}
+                                          </span>
+                                          <button
+                                            onClick={() => handleUpdateItemQty(it.id, 1)}
+                                            aria-label={`Tambah jumlah ${it.name}`}
+                                            className="w-5 h-5 rounded hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
+                                          >
+                                            +
+                                          </button>
+                                        </div>
+                                      </td>
+                                      <td className="py-2.5 px-3 text-right font-semibold text-[#27272a] tabular-nums">
+                                        {formatRupiah(it.qty * it.pricePerDay * rentalDays)}
+                                      </td>
+                                      <td className="py-2.5 px-3 text-center">
+                                        <button
+                                          onClick={() => handleRemoveItem(it.id)}
+                                          aria-label={`Hapus ${it.name}`}
+                                          className="p-1 rounded text-[#8a9099] hover:text-[#b44646] transition-colors cursor-pointer"
+                                          title="Hapus Item"
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        /* Placeholder panduan sebelum tombol ekstrak ditekan */
+                        <div className="p-6 rounded-[11px] border border-dashed border-[#e9ebed] bg-[#f8fafc] text-center space-y-2">
+                          <div className="w-9 h-9 rounded-[8px] bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] flex items-center justify-center mx-auto">
+                            <Bot className="w-4 h-4" />
+                          </div>
+                          <div className="text-[13px] font-semibold text-[#27272a]">
+                            Siap Mengekstrak Percakapan WhatsApp
+                          </div>
+                          <p className="text-[12px] text-[#8a9099] max-w-md mx-auto">
+                            Klik tombol <strong>"Ekstrak Chat dengan AI"</strong> di atas untuk mengidentifikasi nama pemesan, kontak, tanggal rental, serta peralatan outdoor yang diminta.
+                          </p>
+                        </div>
+                      )}
                     </div>
-                  </div>
+                  )}
+
+                  {/* ========================================================= */}
+                  {/* TAB 2: INPUT MANUAL (WALK-IN) - BLANK FORM                */}
+                  {/* ========================================================= */}
+                  {activeTab === 'manual-walkin' && (
+                    <div className="space-y-4">
+                      {/* Banner Instruksi Cepat Walk-in */}
+                      <div className="p-3 bg-[#f8fafc] rounded-[11px] border border-[#e9ebed] flex items-center justify-between text-[12px] text-[#525866]">
+                        <div className="flex items-center gap-2">
+                          <PenLine className="w-4 h-4 text-[#185c47] shrink-0" />
+                          <span className="font-medium">
+                            Form Kasir Walk-in: Ketik langsung data pelanggan yang datang ke toko tanpa perantara chat.
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-[7px] bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] shrink-0">
+                          Blank Form
+                        </span>
+                      </div>
+
+                      {/* Form Blank Pesanan Walk-in */}
+                      <div className="p-4 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] space-y-3">
+                        <div className="flex items-center justify-between border-b border-[#e9ebed] pb-2">
+                          <span className="text-[13px] font-semibold text-[#27272a] flex items-center gap-1.5">
+                            <User className="w-3.5 h-3.5 text-[#185c47]" />
+                            <span>Data Pelanggan Walk-in</span>
+                          </span>
+                          <span className="text-[11px] text-[#8a9099]">
+                            Wajib isi nama & nomor kontak
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[12px]">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                              Nama Pelanggan <span className="text-[#b44646]">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              value={manualDraft.customerName}
+                              onChange={(e) =>
+                                setManualDraft({ ...manualDraft, customerName: e.target.value })
+                              }
+                              placeholder="Ketik nama lengkap..."
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] font-medium text-[#27272a] placeholder-[#a0a5ac]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                              Nomor WhatsApp / HP <span className="text-[#b44646]">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              value={manualDraft.customerPhone}
+                              onChange={(e) =>
+                                setManualDraft({ ...manualDraft, customerPhone: e.target.value })
+                              }
+                              placeholder="0812-xxxx-xxxx"
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums placeholder-[#a0a5ac]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                              Tanggal Ambil (Hari ini)
+                            </label>
+                            <input
+                              type="date"
+                              value={manualDraft.pickupDate}
+                              onChange={(e) =>
+                                setManualDraft({ ...manualDraft, pickupDate: e.target.value })
+                              }
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                              Tanggal Kembali
+                            </label>
+                            <input
+                              type="date"
+                              value={manualDraft.returnDate}
+                              onChange={(e) =>
+                                setManualDraft({ ...manualDraft, returnDate: e.target.value })
+                              }
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                              Jaminan Fisik Ditahan
+                            </label>
+                            <select
+                              value={manualDraft.guaranteeType}
+                              onChange={(e) =>
+                                setManualDraft({
+                                  ...manualDraft,
+                                  guaranteeType: e.target.value as any,
+                                })
+                              }
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a]"
+                            >
+                              <option value="KTP">KTP Asli (Sangat Disarankan)</option>
+                              <option value="SIM">SIM A / C Asli</option>
+                              <option value="Kartu Mahasiswa">Kartu Tanda Mahasiswa (KTM)</option>
+                              <option value="Paspor">Paspor Asli</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                              Catatan Kasir / Gudang
+                            </label>
+                            <input
+                              type="text"
+                              value={manualDraft.notes || ''}
+                              onChange={(e) =>
+                                setManualDraft({ ...manualDraft, notes: e.target.value })
+                              }
+                              placeholder="Kondisi alat saat diserahkan, perlengkapan tambahan, dll."
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] placeholder-[#a0a5ac]"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Tabel Item Rental Walk-in */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[12px] font-semibold text-[#27272a]">
+                            Daftar Peralatan Sewa ({manualDraft.items.length} Barang)
+                          </span>
+                          <button
+                            onClick={() => setIsManualAddOpen(true)}
+                            className="px-3 py-1.5 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-[12px] flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>+ Tambah Barang Manual</span>
+                          </button>
+                        </div>
+
+                        {manualDraft.items.length === 0 ? (
+                          <div className="p-8 rounded-[11px] border border-dashed border-[#e9ebed] bg-[#f8fafc] text-center space-y-2">
+                            <div className="w-9 h-9 rounded-full bg-white border border-[#e9ebed] text-[#8a9099] flex items-center justify-center mx-auto">
+                              <Package className="w-4 h-4" />
+                            </div>
+                            <div className="text-[13px] font-semibold text-[#27272a]">
+                              Belum ada item rental dipilih
+                            </div>
+                            <p className="text-[12px] text-[#8a9099]">
+                              Klik tombol <strong>"+ Tambah Barang Manual"</strong> di atas untuk memilih tenda, carrier, atau alat masak dari inventaris toko.
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="border border-[#e9ebed] rounded-[11px] overflow-hidden">
+                            <table className="w-full text-left text-[12px] border-collapse">
+                              <thead>
+                                <tr className="bg-[#f8fafc] border-b border-[#e9ebed] text-[#8a9099] font-semibold uppercase text-[10px] tracking-[1.2px]">
+                                  <th className="py-2.5 px-3">Nama Alat</th>
+                                  <th className="py-2.5 px-3">Tarif / Hari</th>
+                                  <th className="py-2.5 px-3 text-center">Jumlah</th>
+                                  <th className="py-2.5 px-3 text-right">Subtotal</th>
+                                  <th className="py-2.5 px-3 text-center">Aksi</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-[#e9ebed]">
+                                {manualDraft.items.map((it) => (
+                                  <tr key={it.id} className="hover:bg-[#f8fafc]">
+                                    <td className="py-2.5 px-3">
+                                      <div className="font-semibold text-[#27272a]">
+                                        {it.name}
+                                        {it.variant && (
+                                          <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#e9f2ed] text-[#185c47]">
+                                            {it.variant}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </td>
+                                    <td className="py-2.5 px-3 text-[#525866] tabular-nums">
+                                      {formatRupiah(it.pricePerDay)}
+                                    </td>
+                                    <td className="py-2.5 px-3 text-center">
+                                      <div className="inline-flex items-center gap-1.5 border border-[#e9ebed] rounded-[7px] p-0.5 bg-white">
+                                        <button
+                                          onClick={() => handleUpdateItemQty(it.id, -1)}
+                                          aria-label={`Kurangi jumlah ${it.name}`}
+                                          className="w-5 h-5 rounded hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
+                                        >
+                                          -
+                                        </button>
+                                        <span className="w-6 text-center font-bold text-[#27272a] tabular-nums">
+                                          {it.qty}
+                                        </span>
+                                        <button
+                                          onClick={() => handleUpdateItemQty(it.id, 1)}
+                                          aria-label={`Tambah jumlah ${it.name}`}
+                                          className="w-5 h-5 rounded hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
+                                        >
+                                          +
+                                        </button>
+                                      </div>
+                                    </td>
+                                    <td className="py-2.5 px-3 text-right font-semibold text-[#27272a] tabular-nums">
+                                      {formatRupiah(it.qty * it.pricePerDay * rentalDays)}
+                                    </td>
+                                    <td className="py-2.5 px-3 text-center">
+                                      <button
+                                        onClick={() => handleRemoveItem(it.id)}
+                                        aria-label={`Hapus ${it.name}`}
+                                        className="p-1 rounded text-[#8a9099] hover:text-[#b44646] transition-colors cursor-pointer"
+                                        title="Hapus Item"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
-                  <span>Ekstraksi AI didukung oleh model analitik teks Sabana Adventure</span>
-                  <span>Kode Verifikasi Resi Otomatis</span>
+                <div className="pt-3 border-t border-[#e9ebed] text-[11px] text-[#8a9099] flex items-center justify-between">
+                  <span>Modul Input Terintegrasi Sabana Adventure</span>
+                  <span>Otomatis Sinkron ke Ringkasan Biaya</span>
                 </div>
               </section>
 
-              {/* Kolom Kanan (Ringkasan Draf & Kalkulasi Otomatis - Sub-fitur 13.2) */}
-              <aside className="w-full lg:w-80 xl:w-96 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between overflow-y-auto">
+              {/* Kolom Kanan (Ringkasan Draf & Kalkulasi Otomatis) */}
+              <aside className="w-full lg:w-80 xl:w-96 bg-white rounded-[11px] border border-[#e9ebed] p-5 flex flex-col justify-between overflow-y-auto">
                 <div className="space-y-4">
-                  <div className="pb-2 border-b border-slate-100">
-                    <h2 className="text-sm font-bold text-slate-900">
+                  <div className="pb-2 border-b border-[#e9ebed]">
+                    <h2 className="text-[14px] font-semibold text-[#27272a]">
                       Ringkasan Biaya & Konfirmasi
                     </h2>
-                    <p className="text-[11px] text-slate-500">Sub-fitur 13.2: Formula kalkulasi hari kalender sewa</p>
+                    <p className="text-[11px] text-[#8a9099]">Kalkulasi otomatis berdasarkan hari kalender sewa</p>
                   </div>
 
                   {/* Customer Preview Card */}
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+                  <div className="p-3.5 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] space-y-2 text-[12px]">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-900">{bookingDraft.customerName}</span>
-                      <span className="text-[10px] text-slate-500 font-mono">{bookingDraft.customerPhone}</span>
+                      <span className="font-semibold text-[#27272a]">
+                        {currentDraft.customerName.trim() || (activeTab === 'manual-walkin' ? 'Pelanggan Walk-in (Belum Diisi)' : 'Menunggu Ekstraksi Chat')}
+                      </span>
+                      <span className="text-[11px] text-[#8a9099] tabular-nums">
+                        {currentDraft.customerPhone || '-'}
+                      </span>
                     </div>
-                    <div className="flex justify-between text-slate-600 text-[11px]">
+                    <div className="flex justify-between text-[#525866] text-[11px]">
                       <span>Durasi Sewa:</span>
-                      <span className="font-bold text-emerald-800">{rentalDays} Hari Kalender</span>
+                      <span className="font-semibold text-[#185c47] tabular-nums">{rentalDays} Hari Kalender</span>
                     </div>
-                    <div className="flex justify-between text-slate-600 text-[11px]">
+                    <div className="flex justify-between text-[#525866] text-[11px]">
                       <span>Jaminan:</span>
-                      <span className="font-semibold text-slate-800">{bookingDraft.guaranteeType} (Wajib)</span>
+                      <span className="font-semibold text-[#27272a]">{currentDraft.guaranteeType} (Wajib)</span>
                     </div>
                   </div>
 
                   {/* Kalkulasi Rincian Biaya */}
-                  <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-2.5 text-xs">
-                    <div className="flex justify-between text-slate-700">
+                  <div className="p-4 rounded-[11px] bg-[#e9f2ed] border border-[#cde0d6] space-y-2.5 text-[12px]">
+                    <div className="flex justify-between text-[#525866]">
                       <span>Subtotal Sewa ({rentalDays} Hari):</span>
-                      <span className="font-mono font-semibold">{formatRupiah(costs.subtotal)}</span>
+                      <span className="font-semibold text-[#27272a] tabular-nums">{formatRupiah(costs.subtotal)}</span>
                     </div>
 
                     {costs.discount > 0 && (
-                      <div className="flex justify-between text-emerald-700">
+                      <div className="flex justify-between text-[#185c47]">
                         <span>Diskon Trip Panjang (&ge; 3 Hari):</span>
-                        <span className="font-mono font-semibold">-{formatRupiah(costs.discount)}</span>
+                        <span className="font-semibold tabular-nums">-{formatRupiah(costs.discount)}</span>
                       </div>
                     )}
 
-                    <div className="flex justify-between text-slate-500 text-[11px]">
+                    <div className="flex justify-between text-[#525866] text-[11px]">
                       <span>Biaya Deposit Kebersihan:</span>
-                      <span className="font-mono">Rp 0 (Bebas Biaya)</span>
+                      <span className="tabular-nums">Rp 0 (Bebas Biaya)</span>
                     </div>
 
-                    <div className="pt-2 border-t border-emerald-200 flex justify-between items-center text-sm">
-                      <span className="font-extrabold text-slate-900">Total Biaya Sewa:</span>
-                      <span className="font-black text-emerald-900 font-mono text-base">
+                    <div className="pt-2 border-t border-[#cde0d6] flex justify-between items-center">
+                      <span className="text-[13px] font-bold text-[#27272a]">Total Biaya Sewa:</span>
+                      <span className="font-bold text-[#185c47] text-[16px] tabular-nums">
                         {formatRupiah(costs.total)}
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-3 bg-amber-50 rounded-xl border border-amber-200/70 text-amber-900 text-[11px] leading-tight space-y-1">
-                    <div className="font-bold flex items-center gap-1">
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-700" />
+                  {/* Peringatan Aturan Stok Sabana */}
+                  <div className="p-3 bg-[#faf6eb] rounded-[11px] border border-[#eadcb7] text-[#b48a38] text-[11px] leading-[1.5] space-y-1">
+                    <div className="font-semibold flex items-center gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 text-[#b48a38] shrink-0" />
                       <span>Aturan Stok Sabana Adventure:</span>
                     </div>
                     <p>
@@ -1127,21 +1962,21 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 </div>
 
                 {/* Tombol Aksi Utama */}
-                <div className="pt-4 border-t border-slate-100 space-y-2">
+                <div className="pt-4 border-t border-[#e9ebed] space-y-2">
                   <button
                     onClick={handleConfirmDirect}
-                    className="w-full py-3 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-[12px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
-                    <Zap className="w-4 h-4 text-emerald-300" />
-                    <span>⚡ Konfirmasi Booking Direct (Walk-in)</span>
+                    <Zap className="w-4 h-4 text-white" />
+                    <span>Konfirmasi Booking Direct (Walk-in)</span>
                   </button>
 
                   <button
                     onClick={handleSaveDraftBooking}
-                    className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-[7px] bg-white hover:bg-[#f8fafc] text-[#27272a] border border-[#e9ebed] font-semibold text-[12px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <span>Simpan Draf Booking</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#8a9099]" />
                   </button>
                 </div>
               </aside>
@@ -1149,44 +1984,40 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           )}
 
           {/* =================================================================== */}
-          {/* CASE 2: MODUL B (REKAP HARIAN OPERASIONAL TOKO - FITUR 5)            */}
+          {/* CASE 2: MODUL B (REKAP HARIAN OPERASIONAL TOKO - DINAMIS)           */}
           {/* =================================================================== */}
           {activeModule === 'module-b' && (
             <>
               {/* Kolom Tengah (Tabel Jadwal Operasional & Filter Tab) */}
-              <section className="flex-1 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs overflow-y-auto flex flex-col justify-between">
+              <section className="flex-1 bg-white rounded-[11px] border border-[#e9ebed] p-5 overflow-y-auto flex flex-col justify-between">
                 <div className="space-y-4">
                   {/* Header Modul B */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#e9ebed]">
                     <div>
-                      <div className="flex items-center gap-2">
-                        <h1 className="text-lg font-extrabold text-slate-900 tracking-tight">
-                          Rekap Harian Operasional Toko
-                        </h1>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
-                          Fitur 5 Sabana
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-500">
-                        Daftar jadwal penyiapan barang, serah terima alat, dan monitoring unit terlambat.
+                      <h1 className="text-[20px] font-bold text-[#27272a] tracking-[-0.5px]">
+                        Rekap Harian Operasional Toko
+                      </h1>
+                      <p className="text-[12px] text-[#8a9099]">
+                        Dihitung otomatis dari pesanan &amp; kondisi stok gudang per tanggal terpilih.
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 shadow-2xs">
-                        <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white text-[12px] font-semibold text-[#27272a]">
+                        <Calendar className="w-3.5 h-3.5 text-[#8a9099]" />
                         <input
                           type="date"
+                          aria-label="Tanggal Rekap Harian"
                           value={selectedRecapDate}
                           onChange={(e) => setSelectedRecapDate(e.target.value)}
-                          className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
+                          className="bg-transparent text-[12px] font-semibold text-[#27272a] focus:outline-none cursor-pointer tabular-nums"
                         />
                       </div>
 
                       <button
                         onClick={() => window.print()}
                         title="Cetak Jadwal Operasional"
-                        className="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
+                        className="px-3 py-1.5 rounded-[7px] border border-[#e9ebed] bg-white text-[#525866] hover:bg-[#f8fafc] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Printer className="w-3.5 h-3.5" />
                         <span>Cetak</span>
@@ -1195,161 +2026,211 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
 
                   {/* Tab Kategori: Perlu Disiapkan, Pengambilan, Pengembalian, Terlambat */}
-                  <div className="flex border-b border-slate-200 gap-2 overflow-x-auto text-xs">
+                  <div role="tablist" className="inline-flex p-1 rounded-[8px] bg-[#f8fafc] border border-[#e9ebed] gap-1 overflow-x-auto text-[12px]">
                     <button
+                      role="tab"
+                      aria-selected={recapTab === 'disiapkan'}
                       onClick={() => setRecapTab('disiapkan')}
-                      className={`pb-2.5 px-3 font-bold border-b-2 transition-all flex items-center gap-1.5 ${
+                      className={`px-3 py-1.5 rounded-[7px] font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         recapTab === 'disiapkan'
-                          ? 'border-emerald-700 text-emerald-900'
-                          : 'border-transparent text-slate-500 hover:text-slate-800'
+                          ? 'bg-white text-[#185c47] border border-[#e9ebed] shadow-[0_1px_4px_#0000000b]'
+                          : 'text-[#8a9099] hover:text-[#27272a]'
                       }`}
                     >
-                      <Package className="w-3.5 h-3.5 text-emerald-700" />
-                      <span>📦 Barang Perlu Disiapkan (2)</span>
+                      <Package className="w-3.5 h-3.5" />
+                      <span>Perlu Disiapkan ({dailyRecap.disiapkan.length})</span>
                     </button>
 
                     <button
+                      role="tab"
+                      aria-selected={recapTab === 'ambil'}
                       onClick={() => setRecapTab('ambil')}
-                      className={`pb-2.5 px-3 font-bold border-b-2 transition-all flex items-center gap-1.5 ${
+                      className={`px-3 py-1.5 rounded-[7px] font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         recapTab === 'ambil'
-                          ? 'border-emerald-700 text-emerald-900'
-                          : 'border-transparent text-slate-500 hover:text-slate-800'
+                          ? 'bg-white text-[#185c47] border border-[#e9ebed] shadow-[0_1px_4px_#0000000b]'
+                          : 'text-[#8a9099] hover:text-[#27272a]'
                       }`}
                     >
-                      <User className="w-3.5 h-3.5 text-blue-700" />
-                      <span>🤝 Jadwal Pengambilan Hari Ini (1)</span>
+                      <User className="w-3.5 h-3.5" />
+                      <span>Jadwal Ambil ({dailyRecap.ambil.length})</span>
                     </button>
 
                     <button
+                      role="tab"
+                      aria-selected={recapTab === 'kembali'}
                       onClick={() => setRecapTab('kembali')}
-                      className={`pb-2.5 px-3 font-bold border-b-2 transition-all flex items-center gap-1.5 ${
+                      className={`px-3 py-1.5 rounded-[7px] font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         recapTab === 'kembali'
-                          ? 'border-emerald-700 text-emerald-900'
-                          : 'border-transparent text-slate-500 hover:text-slate-800'
+                          ? 'bg-white text-[#185c47] border border-[#e9ebed] shadow-[0_1px_4px_#0000000b]'
+                          : 'text-[#8a9099] hover:text-[#27272a]'
                       }`}
                     >
-                      <RotateCw className="w-3.5 h-3.5 text-purple-700" />
-                      <span>🔄 Jadwal Pengembalian Hari Ini (1)</span>
+                      <RotateCw className="w-3.5 h-3.5" />
+                      <span>Jadwal Kembali ({dailyRecap.kembali.length})</span>
                     </button>
 
                     <button
+                      role="tab"
+                      aria-selected={recapTab === 'terlambat'}
                       onClick={() => setRecapTab('terlambat')}
-                      className={`pb-2.5 px-3 font-bold border-b-2 transition-all flex items-center gap-1.5 ${
+                      className={`px-3 py-1.5 rounded-[7px] font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         recapTab === 'terlambat'
-                          ? 'border-rose-600 text-rose-800'
-                          : 'border-transparent text-slate-500 hover:text-slate-800'
+                          ? 'bg-white text-[#b44646] border border-[#f2cfcf] shadow-[0_1px_4px_#0000000b]'
+                          : 'text-[#8a9099] hover:text-[#b44646]'
                       }`}
                     >
-                      <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
-                      <span>⚠️ Terlambat (1)</span>
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                      <span>Terlambat ({dailyRecap.terlambat.length})</span>
                     </button>
                   </div>
 
-                  {/* List Pesanan Sesuai Tab Terpilih */}
+                  {/* List Pesanan Sesuai Tab Terpilih (Live dari allOrders) */}
                   <div className="space-y-3">
-                    {filteredRecapList.map((ord) => (
-                      <div
-                        key={ord.id}
-                        className="p-4 rounded-xl border border-slate-200/90 bg-slate-50/50 hover:bg-slate-50 transition-colors space-y-3"
-                      >
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-emerald-800 text-xs">
-                              {ord.id}
-                            </span>
-                            <span className="font-bold text-slate-900 text-sm">
-                              {ord.customerName}
-                            </span>
-                            <span className="text-[11px] text-slate-400 font-mono">
-                              ({ord.phone})
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
-                              ⏰ {ord.scheduledTime}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Items Checklist for Warehouse staff */}
-                        <div className="p-3 bg-white rounded-lg border border-slate-100 text-xs space-y-1.5">
-                          <div className="text-[10px] uppercase font-bold text-slate-400">
-                            Peralatan yang Harus Dicek Pegawai Gudang:
-                          </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {ord.items.map((item, idx) => (
-                              <label
-                                key={idx}
-                                className="flex items-center gap-2 text-slate-700 cursor-pointer"
-                              >
-                                <input
-                                  type="checkbox"
-                                  defaultChecked={item.readyInWarehouse}
-                                  className="w-3.5 h-3.5 rounded text-emerald-700 accent-emerald-700 cursor-pointer"
-                                />
-                                <span className="font-medium">
-                                  {item.qty}x {item.name}
-                                </span>
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between text-xs pt-1">
-                          <div className="text-slate-500 text-[11px]">
-                            Jaminan: <strong className="text-slate-800">{ord.guarantee}</strong> &bull; {ord.note}
-                          </div>
-                          <div className="font-bold text-slate-900 font-mono">
-                            {formatRupiah(ord.total)}
-                          </div>
-                        </div>
+                    {filteredRecapList.length === 0 ? (
+                      <div className="p-8 text-center rounded-[11px] border border-dashed border-[#e9ebed] bg-[#f8fafc] text-xs text-[#8a9099]">
+                        Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
                       </div>
-                    ))}
+                    ) : (
+                      filteredRecapList.map((ord) => (
+                        <div
+                          key={ord.id}
+                          className="p-4 rounded-[11px] border border-[#e9ebed] bg-[#f8fafc] hover:bg-white transition-colors space-y-3"
+                        >
+                          <div className="flex items-center justify-between flex-wrap gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono font-semibold text-[#185c47] text-[12px] tabular-nums">
+                                {ord.receiptCode}
+                              </span>
+                              <span className="font-semibold text-[#27272a] text-[14px]">
+                                {ord.customerName}
+                              </span>
+                              <span className="text-[11px] text-[#8a9099] tabular-nums">
+                                ({ord.customerPhone})
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <span className="text-[11px] font-semibold text-[#185c47] bg-[#e9f2ed] px-2.5 py-0.5 rounded-[6px] border border-[#cde0d6]">
+                                {ord.status}
+                              </span>
+                              <span className="text-[11px] font-semibold text-[#525866] bg-white px-2.5 py-0.5 rounded-[6px] border border-[#e9ebed] tabular-nums">
+                                {ord.pickupDate} &ndash; {ord.returnDate}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Items Checklist for Warehouse staff */}
+                          <div className="p-3 bg-white rounded-[8px] border border-[#e9ebed] text-[12px] space-y-1.5">
+                            <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#8a9099]">
+                              Peralatan yang Harus Dicek Pegawai Gudang:
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              {ord.items.map((item) => {
+                                const liveStock = detailedStocks.find((s) => s.id === item.equipmentId);
+                                const readyNow = liveStock ? liveStock.stockReady : 0;
+                                return (
+                                  <div
+                                    key={item.id}
+                                    className="flex items-center justify-between gap-2 text-[#525866] bg-[#f8fafc] px-2.5 py-1.5 rounded-[6px] border border-[#e9ebed]"
+                                  >
+                                    <span className="font-medium text-[#27272a]">
+                                      {item.qty}x {item.name}{item.variant ? ` (${item.variant})` : ''}
+                                    </span>
+                                    <span className="text-[10px] font-semibold text-[#185c47] tabular-nums">
+                                      Ready: {readyNow}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between text-[12px] pt-1">
+                            <div className="text-[#8a9099] text-[11px]">
+                              Jaminan: <strong className="text-[#27272a]">{ord.guaranteeType}</strong>
+                              {ord.notes ? ` • ${ord.notes}` : ''}
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="font-bold text-[#27272a] tabular-nums">
+                                {formatRupiah(ord.totalAmount)}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setActiveModule('orders')}
+                                className="text-[11px] font-semibold text-[#185c47] hover:underline cursor-pointer"
+                              >
+                                Kelola di Pesanan &rarr;
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
-                  <span>Data sinkron otomatis dengan status pesanan di database toko</span>
-                  <span>Petugas shift: Budi Santoso</span>
+                <div className="pt-3 border-t border-[#e9ebed] text-[11px] text-[#8a9099] flex items-center justify-between">
+                  <span>Rekap dihitung otomatis dari Manajemen Pesanan &amp; Stok Gudang</span>
+                  <span>Petugas shift: {currentUser?.name || 'Budi Santoso'}</span>
                 </div>
               </section>
 
-              {/* Kolom Kanan (Metrik Ringkasan Harian - Fitur 5) */}
-              <aside className="w-full lg:w-80 xl:w-96 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between overflow-y-auto">
+              {/* Kolom Kanan (Metrik Ringkasan Harian Live) */}
+              <aside className="w-full lg:w-80 xl:w-96 bg-white rounded-[11px] border border-[#e9ebed] p-5 flex flex-col justify-between overflow-y-auto">
                 <div className="space-y-4">
-                  <div className="pb-2 border-b border-slate-100">
-                    <h2 className="text-sm font-bold text-slate-900">
+                  <div className="pb-2 border-b border-[#e9ebed]">
+                    <h2 className="text-[14px] font-semibold text-[#27272a]">
                       Metrik Ringkasan Harian
                     </h2>
-                    <p className="text-[11px] text-slate-500">Statistik operasional toko hari ini</p>
+                    <p className="text-[11px] text-[#8a9099]">Statistik operasional real-time</p>
                   </div>
 
-                  {/* 3 Kartu Statistik Ringkasan */}
+                  {/* 3 Kartu Statistik Ringkasan Live */}
                   <div className="space-y-3">
-                    <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
-                      <div className="text-[11px] font-semibold text-blue-800">Total Pesanan Disiapkan</div>
-                      <div className="text-2xl font-black text-blue-950 mt-1">12 <span className="text-xs font-normal">Pesanan</span></div>
-                      <div className="text-[10px] text-blue-700 mt-0.5">4 kloter pengambilan siang ini</div>
+                    <div className="p-3.5 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed]">
+                      <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#8a9099]">
+                        Pesanan Perlu Disiapkan / Ambil
+                      </div>
+                      <div className="text-[24px] font-bold text-[#27272a] mt-1 tabular-nums">
+                        {dailyRecap.totalPreparedOrders}{' '}
+                        <span className="text-[12px] font-normal text-[#8a9099]">Pesanan</span>
+                      </div>
+                      <div className="text-[11px] text-[#525866] mt-0.5 tabular-nums">
+                        {dailyRecap.ambil.length} jadwal ambil &bull; {dailyRecap.terlambat.length} terlambat
+                      </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                      <div className="text-[11px] font-semibold text-emerald-800">Total Unit di Luar (Diambil)</div>
-                      <div className="text-2xl font-black text-emerald-950 mt-1">38 <span className="text-xs font-normal">Unit Alat</span></div>
-                      <div className="text-[10px] text-emerald-700 mt-0.5">Tersebar di 9 rombongan pendakian</div>
+                    <div className="p-3.5 rounded-[11px] bg-[#e9f2ed] border border-[#cde0d6]">
+                      <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#185c47]">
+                        Total Unit di Luar (Diambil)
+                      </div>
+                      <div className="text-[24px] font-bold text-[#185c47] mt-1 tabular-nums">
+                        {dailyRecap.totalUnitsOut}{' '}
+                        <span className="text-[12px] font-normal text-[#3d8967]">Unit Alat</span>
+                      </div>
+                      <div className="text-[11px] text-[#185c47] mt-0.5 tabular-nums">
+                        {dailyRecap.kembali.length} transaksi aktif kembali &ge; {selectedRecapDate}
+                      </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
-                      <div className="text-[11px] font-semibold text-amber-800">Total Unit Perlu Cuci / Servis</div>
-                      <div className="text-2xl font-black text-amber-950 mt-1">7 <span className="text-xs font-normal">Unit</span></div>
-                      <div className="text-[10px] text-amber-700 mt-0.5">5 Kotor dicuci + 2 Tenda robek diperbaiki</div>
+                    <div className="p-3.5 rounded-[11px] bg-[#faf6eb] border border-[#eadcb7]">
+                      <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#b48a38]">
+                        Unit Perlu Cuci / Servis
+                      </div>
+                      <div className="text-[24px] font-bold text-[#b48a38] mt-1 tabular-nums">
+                        {dailyRecap.totalMaintenanceUnits}{' '}
+                        <span className="text-[12px] font-normal">Unit</span>
+                      </div>
+                      <div className="text-[11px] text-[#b48a38] mt-0.5 tabular-nums">
+                        {dailyRecap.dirtyWashingUnits} Kotor/Dicuci + {dailyRecap.damagedRepairUnits} Rusak/Servis
+                      </div>
                     </div>
                   </div>
 
                   {/* Checklist Instruksi Pegawai */}
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-                    <div className="font-bold text-slate-900">Instruksi Tim Gudang:</div>
-                    <ul className="space-y-1.5 text-[11px] text-slate-600 list-disc list-inside">
+                  <div className="p-3.5 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] text-[12px] space-y-2">
+                    <div className="font-semibold text-[#27272a]">Instruksi Tim Gudang:</div>
+                    <ul className="space-y-1.5 text-[11px] text-[#525866] list-disc list-inside leading-[1.5]">
                       <li>Pastikan semua flysheet tenda diangin-anginkan sebelum dilipat.</li>
                       <li>Tes nyala kompor dan kelengkapan seal karet tabung gas.</li>
                       <li>Periksa kartu identitas asli pelanggan sebelum serah terima.</li>
@@ -1357,13 +2238,13 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100">
+                <div className="pt-3 border-t border-[#e9ebed]">
                   <button
-                    onClick={() => showToast('success', 'Rekap operasional harian berhasil diperbarui.')}
-                    className="w-full py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                    onClick={() => setActiveModule('orders')}
+                    className="w-full py-2.5 px-4 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-[12px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
-                    <span>Konfirmasi Semua Jadwal Hari Ini</span>
+                    <span>Buka Antrean Pesanan</span>
                   </button>
                 </div>
               </aside>
@@ -1371,171 +2252,212 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           )}
 
           {/* =================================================================== */}
-          {/* CASE 3: MODUL C (OVERVIEW STOK & BUSINESS INSIGHT DS - FITUR 7 & 12)  */}
+          {/* CASE 3: MODUL C (OVERVIEW STOK & BUSINESS INSIGHT DS - DINAMIS)     */}
           {/* =================================================================== */}
           {activeModule === 'module-c' && (
             <>
-              {/* Kolom Tengah (Master Data Produk & Insight Data Science - Sub-fitur 12.2) */}
-              <section className="flex-1 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs overflow-y-auto flex flex-col justify-between">
+              {/* Kolom Tengah (Master Data Produk & Insight Data Science) */}
+              <section className="flex-1 bg-white rounded-[11px] border border-[#e9ebed] p-5 overflow-y-auto flex flex-col justify-between">
                 <div className="space-y-5">
                   {/* Top Bar Modul C */}
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#e9ebed]">
                     <div>
-                      <div className="flex items-center gap-2">
-                        <h1 className="text-lg font-extrabold text-slate-900 tracking-tight">
-                          Overview Stok & Business Insight Data Science
-                        </h1>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800">
-                          Fitur 7 & 12
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-500">
-                        Monitoring master data stok per kondisi dan analisis prediksi kebutuhan (Demand Forecasting).
+                      <h1 className="text-[20px] font-bold text-[#27272a] tracking-[-0.5px]">
+                        Overview Stok &amp; Business Insight
+                      </h1>
+                      <p className="text-[12px] text-[#8a9099]">
+                        Master data produk real-time per kondisi dan ringkasan pendapatan serta forecasting sewa.
                       </p>
                     </div>
 
-                    <div className="text-xs text-slate-400 font-mono">
-                      Real-time Inventory Engine
+                    <div className="text-[11px] text-[#8a9099] uppercase tracking-[1.4px] font-semibold">
+                      Inventory Analytics
                     </div>
                   </div>
 
-                  {/* 3 Metric Cards Ringkasan Stok Real-time */}
+                  {/* 3 Metric Cards Ringkasan Stok Real-time (Live dari detailedStocks) */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                      <div className="text-[11px] font-semibold text-slate-500">Total Aset Keseluruhan</div>
-                      <div className="text-2xl font-black text-slate-900 mt-1">128 <span className="text-xs font-normal text-slate-500">Unit</span></div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">5 Kategori alat camping</div>
+                    <div className="p-3.5 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed]">
+                      <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#8a9099]">
+                        Total Aset Keseluruhan
+                      </div>
+                      <div className="text-[24px] font-bold text-[#27272a] mt-1 tabular-nums">
+                        {overview.totalAsset}{' '}
+                        <span className="text-[12px] font-normal text-[#8a9099]">Unit</span>
+                      </div>
+                      <div className="text-[11px] text-[#525866] mt-0.5 tabular-nums">
+                        {detailedStocks.length} Produk Aktif &bull; {overview.totalDiscarded} Afkir
+                      </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                      <div className="text-[11px] font-semibold text-emerald-800">Ready Siap Disewa</div>
-                      <div className="text-2xl font-black text-emerald-950 mt-1">94 <span className="text-xs font-normal text-emerald-700">Unit</span></div>
-                      <div className="text-[10px] text-emerald-700 mt-0.5">Tingkat ketersediaan 73.4%</div>
+                    <div className="p-3.5 rounded-[11px] bg-[#e9f2ed] border border-[#cde0d6]">
+                      <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#185c47]">
+                        Ready Siap Disewa
+                      </div>
+                      <div className="text-[24px] font-bold text-[#185c47] mt-1 tabular-nums">
+                        {overview.totalReady}{' '}
+                        <span className="text-[12px] font-normal text-[#3d8967]">Unit</span>
+                      </div>
+                      <div className="text-[11px] text-[#185c47] mt-0.5 tabular-nums">
+                        Tingkat ketersediaan {overview.availabilityRate}% &bull; {overview.totalPrepared} Disiapkan
+                      </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
-                      <div className="text-[11px] font-semibold text-indigo-800">Sedang Disewa (Diambil)</div>
-                      <div className="text-2xl font-black text-indigo-950 mt-1">24 <span className="text-xs font-normal text-indigo-700">Unit</span></div>
-                      <div className="text-[10px] text-indigo-700 mt-0.5">10 Unit dalam cuci/perbaikan</div>
+                    <div className="p-3.5 rounded-[11px] bg-[#faf6eb] border border-[#eadcb7]">
+                      <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#b48a38]">
+                        Sedang Disewa (Diambil)
+                      </div>
+                      <div className="text-[24px] font-bold text-[#b48a38] mt-1 tabular-nums">
+                        {overview.totalInUse}{' '}
+                        <span className="text-[12px] font-normal">Unit</span>
+                      </div>
+                      <div className="text-[11px] text-[#b48a38] mt-0.5 tabular-nums">
+                        {overview.totalMaintenance} Unit dalam Kotor/Cuci/Rusak/Servis
+                      </div>
                     </div>
                   </div>
 
-                  {/* Kontainer Visualisasi Data Science (Sub-fitur 12.2 - Demand Forecasting & Estimasi Pendapatan) */}
-                  <div className="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-slate-950 text-white shadow-md relative overflow-hidden">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                  {/* Business Insight: Pendapatan, Pengeluaran & Demand Forecasting (Diagram Page 3 & 5) */}
+                  <div className="p-4 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <TrendingUp className="w-4 h-4 text-emerald-400" />
-                          <h2 className="text-xs font-bold text-white tracking-wide uppercase">
-                            Demand Forecasting & Estimasi Pendapatan Sewa (Sub-fitur 12.2)
+                          <TrendingUp className="w-4 h-4 text-[#185c47]" />
+                          <h2 className="text-[13px] font-semibold text-[#27272a]">
+                            Business Insight: Forecasting Sewa, Pendapatan &amp; Pengeluaran
                           </h2>
                         </div>
-                        <p className="text-[10px] text-slate-300 mt-0.5">
-                          Model regresi prediktif demand lonjakan sewa weekend & musim kemarau pendakian.
+                        <p className="text-[11px] text-[#8a9099] mt-0.5">
+                          Ringkasan pendapatan pesanan aktif dan proyeksi lonjakan sewa akhir pekan.
                         </p>
                       </div>
 
-                      {/* Label Jelas Data Sintetis DS sesuai instruksi */}
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                        🔬 Data Sintetis Model DS Sabana
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-[7px] bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6]">
+                        Analitik Data Science
                       </span>
                     </div>
 
-                    {/* Visual Bar Chart Data Science Simulation */}
-                    <div className="grid grid-cols-6 gap-2 pt-2 items-end h-32 border-b border-slate-700 pb-2">
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-full bg-emerald-500/40 rounded-t h-16 flex items-end justify-center text-[9px] pb-1 font-mono">
-                          65%
+                    {/* Pendapatan vs Pengeluaran (Diagram Hal. 3 & 5: sumber data pengeluaran belum ada) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="p-3 rounded-[9px] bg-white border border-[#e9ebed]">
+                        <div className="text-[10px] uppercase tracking-[1.2px] font-semibold text-[#8a9099]">
+                          Pendapatan Sewa ({overview.activeOrderCount} Pesanan Aktif)
                         </div>
-                        <span className="text-[9px] text-slate-400">Sen-Rab</span>
+                        <div className="text-[18px] font-bold text-[#185c47] mt-0.5 tabular-nums">
+                          {formatRupiah(overview.totalActiveRevenue)}
+                        </div>
+                        <div className="text-[11px] text-[#525866] mt-0.5 tabular-nums">
+                          Lunas tercatat kasir: <strong>{formatRupiah(overview.recordedRevenue)}</strong>
+                        </div>
                       </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-full bg-emerald-500/50 rounded-t h-14 flex items-end justify-center text-[9px] pb-1 font-mono">
-                          58%
+
+                      <div className="p-3 rounded-[9px] bg-white border border-dashed border-[#e9ebed]">
+                        <div className="text-[10px] uppercase tracking-[1.2px] font-semibold text-[#8a9099]">
+                          Pengeluaran Operasional
                         </div>
-                        <span className="text-[9px] text-slate-400">Kamis</span>
-                      </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-full bg-emerald-400 rounded-t h-26 flex items-end justify-center text-[9px] pb-1 font-mono font-bold text-slate-950">
-                          96%
+                        <div className="text-[14px] font-semibold text-[#b48a38] mt-1">
+                          Belum Tersedia
                         </div>
-                        <span className="text-[9px] text-emerald-300 font-bold">Jumat (Peak)</span>
-                      </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-full bg-emerald-400 rounded-t h-28 flex items-end justify-center text-[9px] pb-1 font-mono font-bold text-slate-950">
-                          100%
+                        <div className="text-[11px] text-[#8a9099] mt-0.5">
+                          {overview.expenseNote} (menunggu integrasi modul biaya / DS)
                         </div>
-                        <span className="text-[9px] text-emerald-300 font-bold">Sabtu (Peak)</span>
-                      </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-full bg-emerald-500/70 rounded-t h-20 flex items-end justify-center text-[9px] pb-1 font-mono">
-                          74%
-                        </div>
-                        <span className="text-[9px] text-slate-400">Minggu</span>
-                      </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-full bg-teal-500/50 rounded-t h-18 flex items-end justify-center text-[9px] pb-1 font-mono">
-                          70%
-                        </div>
-                        <span className="text-[9px] text-slate-400">Proyeksi</span>
                       </div>
                     </div>
 
-                    <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-300">
-                      <span>Rekomendasi DS: <strong>Siapkan +6 unit Tenda Borneo ekstra</strong> untuk booking Jumat pagi.</span>
-                      <span className="text-emerald-300 font-mono font-bold">Est. Omset Weekend: Rp 6.850.000</span>
+                    {/* Visual Bar Chart */}
+                    <div className="grid grid-cols-6 gap-2.5 pt-2 items-end h-28 border-b border-[#e9ebed] pb-2">
+                      <div className="flex flex-col items-center gap-1">
+                        <div className="w-full bg-[#cde0d6] rounded-t-[6px] h-14 flex items-end justify-center text-[10px] pb-1 font-semibold text-[#185c47] tabular-nums">
+                          65%
+                        </div>
+                        <span className="text-[10px] text-[#8a9099]">Sen-Rab</span>
+                      </div>
+                      <div className="flex flex-col items-center gap-1">
+                        <div className="w-full bg-[#cde0d6] rounded-t-[6px] h-12 flex items-end justify-center text-[10px] pb-1 font-semibold text-[#185c47] tabular-nums">
+                          58%
+                        </div>
+                        <span className="text-[10px] text-[#8a9099]">Kamis</span>
+                      </div>
+                      <div className="flex flex-col items-center gap-1">
+                        <div className="w-full bg-[#185c47] rounded-t-[6px] h-20 flex items-end justify-center text-[10px] pb-1 font-bold text-white tabular-nums">
+                          96%
+                        </div>
+                        <span className="text-[10px] text-[#185c47] font-semibold">Jumat</span>
+                      </div>
+                      <div className="flex flex-col items-center gap-1">
+                        <div className="w-full bg-[#185c47] rounded-t-[6px] h-24 flex items-end justify-center text-[10px] pb-1 font-bold text-white tabular-nums">
+                          100%
+                        </div>
+                        <span className="text-[10px] text-[#185c47] font-semibold">Sabtu</span>
+                      </div>
+                      <div className="flex flex-col items-center gap-1">
+                        <div className="w-full bg-[#8bb69c] rounded-t-[6px] h-16 flex items-end justify-center text-[10px] pb-1 font-semibold text-white tabular-nums">
+                          74%
+                        </div>
+                        <span className="text-[10px] text-[#8a9099]">Minggu</span>
+                      </div>
+                      <div className="flex flex-col items-center gap-1">
+                        <div className="w-full bg-[#8bb69c] rounded-t-[6px] h-15 flex items-end justify-center text-[10px] pb-1 font-semibold text-white tabular-nums">
+                          70%
+                        </div>
+                        <span className="text-[10px] text-[#8a9099]">Proyeksi</span>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Tabel Master Data Stok per Kategori */}
+                  {/* Tabel Master Data Stok per Kategori (Live dari detailedStocks) */}
                   <div className="space-y-2">
-                    <span className="text-xs font-bold text-slate-800">
-                      Pilih Item untuk Kontrol Kondisi Unit:
+                    <span className="text-[12px] font-semibold text-[#27272a]">
+                      Master Data Produk (Klik item untuk kelola kondisi &amp; total aset):
                     </span>
-                    <div className="border border-slate-200 rounded-xl overflow-hidden">
-                      <table className="w-full text-left text-xs border-collapse">
+                    <div className="border border-[#e9ebed] rounded-[11px] overflow-hidden overflow-x-auto">
+                      <table className="w-full text-left text-[12px] border-collapse">
                         <thead>
-                          <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px]">
-                            <th className="py-2 px-3">Nama Alat</th>
-                            <th className="py-2 px-3">Kategori</th>
-                            <th className="py-2 px-3 text-center">Ready</th>
-                            <th className="py-2 px-3 text-center">Kotor</th>
-                            <th className="py-2 px-3 text-center">Dicuci</th>
-                            <th className="py-2 px-3 text-center">Rusak</th>
-                            <th className="py-2 px-3 text-right">Aksi</th>
+                          <tr className="bg-[#fafbfc] border-b border-[#e9ebed] text-[#8a9099] font-semibold uppercase text-[10px] tracking-[1.2px]">
+                            <th className="py-2.5 px-3">Nama Alat</th>
+                            <th className="py-2.5 px-3 text-center">Total</th>
+                            <th className="py-2.5 px-3 text-center">Ready</th>
+                            <th className="py-2.5 px-3 text-center">Siap/Ambil</th>
+                            <th className="py-2.5 px-3 text-center">Kotor/Cuci</th>
+                            <th className="py-2.5 px-3 text-center">Rusak/Servis</th>
+                            <th className="py-2.5 px-3 text-right">Aksi</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {stockMaster.map((item) => (
+                        <tbody className="divide-y divide-[#e9ebed]">
+                          {detailedStocks.map((item) => (
                             <tr
                               key={item.id}
-                              onClick={() => setSelectedStockItem(item)}
+                              onClick={() => setSelectedStockItemId(item.id)}
                               className={`cursor-pointer transition-colors ${
-                                selectedStockItem.id === item.id
-                                  ? 'bg-emerald-50/80 font-semibold'
-                                  : 'hover:bg-slate-50'
+                                selectedStockItem?.id === item.id
+                                  ? 'bg-[#e9f2ed] font-semibold'
+                                  : 'hover:bg-[#f8fafc]'
                               }`}
                             >
                               <td className="py-2.5 px-3">
-                                <div className="text-slate-900">{item.name}</div>
-                                <div className="text-[10px] text-slate-400 font-normal">{item.brand}</div>
+                                <div className="text-[#27272a]">{item.name}</div>
+                                <div className="text-[10px] text-[#8a9099] font-normal">
+                                  {item.brand} &bull; {item.category}
+                                </div>
                               </td>
-                              <td className="py-2.5 px-3 text-slate-600">{item.category}</td>
-                              <td className="py-2.5 px-3 text-center font-bold text-emerald-800">
-                                {item.ready}
+                              <td className="py-2.5 px-3 text-center font-bold text-[#27272a] tabular-nums">
+                                {item.totalStock}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-amber-800">
-                                {item.kotor}
+                              <td className="py-2.5 px-3 text-center font-bold text-[#185c47] tabular-nums">
+                                {item.stockReady}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-blue-800">
-                                {item.dicuci}
+                              <td className="py-2.5 px-3 text-center font-bold text-[#525866] tabular-nums">
+                                {item.stockPrepared + item.stockInUse}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-rose-800">
-                                {item.rusak}
+                              <td className="py-2.5 px-3 text-center font-bold text-[#b48a38] tabular-nums">
+                                {item.stockDirty + item.stockWashing}
+                              </td>
+                              <td className="py-2.5 px-3 text-center font-bold text-[#b44646] tabular-nums">
+                                {item.stockDamaged + item.stockRepairing}
                               </td>
                               <td className="py-2.5 px-3 text-right">
-                                <span className="text-[10px] text-emerald-700 underline font-semibold">
-                                  Pilih Item &rarr;
+                                <span className="text-[11px] text-[#185c47] font-semibold hover:underline">
+                                  Kelola &rarr;
                                 </span>
                               </td>
                             </tr>
@@ -1546,163 +2468,270 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-400">
-                  Data master stok terhubung langsung ke katalog pemesanan pelanggan.
+                <div className="pt-3 border-t border-[#e9ebed] text-[11px] text-[#8a9099]">
+                  Data master stok terhubung langsung ke Katalog Pelanggan, Manajemen Pesanan, &amp; Inventaris.
                 </div>
               </section>
 
-              {/* Kolom Kanan (Kondisi Barang per Item - Sub-fitur 11.3 & Alur Diagram Sistem) */}
-              <aside className="w-full lg:w-80 xl:w-96 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between overflow-y-auto">
-                <div className="space-y-4">
-                  <div className="pb-2 border-b border-slate-100">
-                    <h2 className="text-sm font-bold text-slate-900">
-                      Kondisi Barang per Item
-                    </h2>
-                    <p className="text-[11px] text-slate-500">Sub-fitur 11.3 & Alur Perpindahan Kondisi</p>
-                  </div>
+              {/* Kolom Kanan (Kondisi Barang per Item & Alur Perpindahan Kondisi) */}
+              {selectedStockItem && (
+                <aside className="w-full lg:w-80 xl:w-96 bg-white rounded-[11px] border border-[#e9ebed] p-5 flex flex-col justify-between overflow-y-auto">
+                  <div className="space-y-4">
+                    <div className="pb-2 border-b border-[#e9ebed]">
+                      <h2 className="text-[14px] font-semibold text-[#27272a]">
+                        Kondisi Barang &amp; Total Aset
+                      </h2>
+                      <p className="text-[11px] text-[#8a9099]">
+                        Alur cuci, perbaikan, afkir, dan tambah/kurangi total aset
+                      </p>
+                    </div>
 
-                  {/* Selected Item Card */}
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                    <div className="text-sm font-extrabold text-slate-900">{selectedStockItem.name}</div>
-                    <div className="text-xs text-slate-500">{selectedStockItem.brand} &bull; {selectedStockItem.category}</div>
-                    <div className="text-xs font-bold text-emerald-800 pt-1 font-mono">
-                      {formatRupiah(selectedStockItem.price)}/hari
+                    {/* Selected Item Card */}
+                    <div className="p-3.5 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] space-y-1">
+                      <div className="text-[14px] font-bold text-[#27272a]">{selectedStockItem.name}</div>
+                      <div className="text-[12px] text-[#8a9099]">
+                        {selectedStockItem.brand} &bull; {selectedStockItem.category}
+                      </div>
+                      <div className="text-[12px] font-bold text-[#185c47] pt-1 tabular-nums">
+                        {formatRupiah(selectedStockItem.rentalPricePerDay)}/hari
+                      </div>
+                    </div>
+
+                    {/* Metrik 8 Kondisi Alat + Update Total Aset */}
+                    <div className="p-3.5 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] space-y-2.5">
+                      <div className="flex items-center justify-between text-[12px] font-semibold text-[#27272a]">
+                        <span>Metrik Kondisi Alat:</span>
+                        <span className="text-[#185c47] tabular-nums">
+                          Total Aset: {selectedStockItem.totalStock} Unit
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] tabular-nums">
+                        <div className="p-1.5 rounded-[7px] bg-[#e9f2ed] text-[#185c47] font-semibold border border-[#cde0d6]">
+                          Ready: {selectedStockItem.stockReady}
+                        </div>
+                        <div className="p-1.5 rounded-[7px] bg-white text-[#27272a] font-semibold border border-[#e9ebed]">
+                          Siap: {selectedStockItem.stockPrepared}
+                        </div>
+                        <div className="p-1.5 rounded-[7px] bg-white text-[#3d8967] font-semibold border border-[#e9ebed]">
+                          Ambil: {selectedStockItem.stockInUse}
+                        </div>
+                        <div className="p-1.5 rounded-[7px] bg-[#faf6eb] text-[#b48a38] font-semibold border border-[#eadcb7]">
+                          Kotor: {selectedStockItem.stockDirty}
+                        </div>
+                        <div className="p-1.5 rounded-[7px] bg-white text-[#525866] font-semibold border border-[#e9ebed]">
+                          Cuci: {selectedStockItem.stockWashing}
+                        </div>
+                        <div className="p-1.5 rounded-[7px] bg-[#fdf2f2] text-[#b44646] font-semibold border border-[#f2cfcf]">
+                          Rusak: {selectedStockItem.stockDamaged}
+                        </div>
+                        <div className="p-1.5 rounded-[7px] bg-[#faf6eb] text-[#b48a38] font-semibold border border-[#eadcb7]">
+                          Servis: {selectedStockItem.stockRepairing}
+                        </div>
+                        <div className="p-1.5 rounded-[7px] bg-[#f4f5f6] text-[#8a9099] font-semibold border border-[#e9ebed]">
+                          Afkir: {selectedStockItem.stockDiscarded || 0}
+                        </div>
+                      </div>
+
+                      <div className="pt-2 border-t border-[#e9ebed] flex items-center justify-between">
+                        <span className="text-[11px] font-medium text-[#525866]">
+                          Tambah / Kurangi Total Aset
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleAdjustTotalAsset(selectedStockItem.id, -1)}
+                            disabled={selectedStockItem.stockReady === 0}
+                            className="px-2.5 py-1 rounded-[6px] border border-[#e9ebed] bg-white hover:bg-[#fdf2f2] hover:text-[#b44646] text-xs font-bold disabled:opacity-40 cursor-pointer"
+                          >
+                            -1 Unit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAdjustTotalAsset(selectedStockItem.id, 1)}
+                            className="px-2.5 py-1 rounded-[6px] border border-[#cde0d6] bg-[#e9f2ed] hover:brightness-95 text-[#185c47] text-xs font-bold cursor-pointer"
+                          >
+                            +1 Unit
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Panel Kontrol Perpindahan Kondisi oleh Pegawai */}
+                    <div className="space-y-2">
+                      <div className="text-[12px] font-semibold text-[#27272a] flex items-center justify-between">
+                        <span>Alur Penanganan Cuci &amp; Servis:</span>
+                        <span className="text-[10px] text-[#8a9099] uppercase tracking-[1px]">Gudang</span>
+                      </div>
+
+                      {/* Alur 1: Cuci */}
+                      <div className="p-2.5 rounded-[11px] border border-[#eadcb7] bg-[#faf6eb] space-y-2">
+                        <div className="text-[11px] font-semibold text-[#b48a38] flex items-center gap-1.5">
+                          <RotateCw className="w-3.5 h-3.5 text-[#b48a38]" />
+                          <span>Alur Cuci: Kotor &rarr; Dicuci &rarr; Ready</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            onClick={() => handleStockFlowTransition('kotorToCuci')}
+                            disabled={selectedStockItem.stockDirty === 0}
+                            className="py-1.5 px-2 bg-white hover:bg-[#f8fafc] text-[#b48a38] border border-[#eadcb7] text-[11px] font-semibold rounded-[7px] transition-colors disabled:opacity-40 cursor-pointer"
+                          >
+                            Kotor &rarr; Dicuci
+                          </button>
+                          <button
+                            onClick={() => handleStockFlowTransition('cuciToReady')}
+                            disabled={selectedStockItem.stockWashing === 0}
+                            className="py-1.5 px-2 bg-[#185c47] hover:bg-[#134938] text-white text-[11px] font-semibold rounded-[7px] transition-colors disabled:opacity-40 cursor-pointer"
+                          >
+                            Dicuci &rarr; Ready
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Alur 2: Servis */}
+                      <div className="p-2.5 rounded-[11px] border border-[#f2cfcf] bg-[#fdf2f2] space-y-2">
+                        <div className="text-[11px] font-semibold text-[#b44646] flex items-center gap-1.5">
+                          <Wrench className="w-3.5 h-3.5 text-[#b44646]" />
+                          <span>Alur Perbaikan: Rusak &rarr; Diperbaiki &rarr; Ready</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            onClick={() => handleStockFlowTransition('rusakToPerbaiki')}
+                            disabled={selectedStockItem.stockDamaged === 0}
+                            className="py-1.5 px-2 bg-white hover:bg-[#f8fafc] text-[#b44646] border border-[#f2cfcf] text-[11px] font-semibold rounded-[7px] transition-colors disabled:opacity-40 cursor-pointer"
+                          >
+                            Rusak &rarr; Diperbaiki
+                          </button>
+                          <button
+                            onClick={() => handleStockFlowTransition('perbaikiToReady')}
+                            disabled={selectedStockItem.stockRepairing === 0}
+                            className="py-1.5 px-2 bg-[#185c47] hover:bg-[#134938] text-white text-[11px] font-semibold rounded-[7px] transition-colors disabled:opacity-40 cursor-pointer"
+                          >
+                            Diperbaiki &rarr; Ready
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Alur 3: Afkir */}
+                      <div className="p-2.5 rounded-[11px] border border-[#e9ebed] bg-[#f8fafc] space-y-2">
+                        <div className="text-[11px] font-semibold text-[#525866] flex items-center gap-1.5">
+                          <Trash2 className="w-3.5 h-3.5 text-[#8a9099]" />
+                          <span>Alur Afkir (Total Aset Berkurang)</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            onClick={() => handleStockFlowTransition('afkirKotor')}
+                            disabled={selectedStockItem.stockDirty === 0}
+                            className="py-1.5 px-2 bg-white hover:bg-[#f8fafc] text-[#525866] border border-[#e9ebed] text-[11px] font-semibold rounded-[7px] transition-colors disabled:opacity-40 cursor-pointer"
+                          >
+                            Afkir Kotor
+                          </button>
+                          <button
+                            onClick={() => handleStockFlowTransition('afkirRusak')}
+                            disabled={selectedStockItem.stockDamaged === 0}
+                            className="py-1.5 px-2 bg-white hover:bg-[#f8fafc] text-[#525866] border border-[#e9ebed] text-[11px] font-semibold rounded-[7px] transition-colors disabled:opacity-40 cursor-pointer"
+                          >
+                            Afkir Rusak
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  {/* 6 Metrik Kondisi Alat Sesuai Diagram Sistem Sabana */}
-                  <div className="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-800">
-                      <span>Metrik Kondisi Alat:</span>
-                      <span className="font-mono text-emerald-900">Total: {selectedStockItem.totalAset} Unit</span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-1.5 text-center text-[10px]">
-                      <div className="p-2 rounded-lg bg-emerald-100/90 text-emerald-950 font-bold border border-emerald-200">
-                        Ready: {selectedStockItem.ready}
-                      </div>
-                      <div className="p-2 rounded-lg bg-amber-100/90 text-amber-950 font-bold border border-amber-200">
-                        Kotor: {selectedStockItem.kotor}
-                      </div>
-                      <div className="p-2 rounded-lg bg-blue-100/90 text-blue-950 font-bold border border-blue-200">
-                        Dicuci: {selectedStockItem.dicuci}
-                      </div>
-                      <div className="p-2 rounded-lg bg-rose-100/90 text-rose-950 font-bold border border-rose-200">
-                        Rusak: {selectedStockItem.rusak}
-                      </div>
-                      <div className="p-2 rounded-lg bg-purple-100/90 text-purple-950 font-bold border border-purple-200">
-                        Diperbaiki: {selectedStockItem.diperbaiki}
-                      </div>
-                      <div className="p-2 rounded-lg bg-slate-200/80 text-slate-800 font-bold border border-slate-300">
-                        Diambil: {selectedStockItem.diambil}
-                      </div>
-                    </div>
+                  <div className="pt-3 border-t border-[#e9ebed]">
+                    <button
+                      onClick={() => showToast('success', `Status kondisi ${selectedStockItem.name} tersinkronisasi di seluruh modul.`)}
+                      className="w-full py-2.5 px-4 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-[12px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-white" />
+                      <span>Sinkronkan Status Aset</span>
+                    </button>
                   </div>
-
-                  {/* Panel Kontrol Perpindahan Kondisi oleh Pegawai Sesuai PDF */}
-                  <div className="space-y-2">
-                    <div className="text-xs font-bold text-slate-800 flex items-center justify-between">
-                      <span>Alur Penanganan Cuci & Servis:</span>
-                      <span className="text-[10px] text-slate-400">Pegawai Toko</span>
-                    </div>
-
-                    {/* Alur 1: Cuci */}
-                    <div className="p-2.5 rounded-xl border border-amber-200 bg-amber-50/60 space-y-2">
-                      <div className="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
-                        <RotateCw className="w-3.5 h-3.5 text-amber-700" />
-                        <span>Alur Cuci: Kotor &rarr; Dicuci &rarr; Ready</span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          onClick={() => handleStockFlowTransition('kotorToCuci')}
-                          disabled={selectedStockItem.kotor === 0}
-                          className="py-1.5 px-2 bg-amber-200/80 hover:bg-amber-300/80 text-amber-950 text-[10px] font-bold rounded-lg transition-colors disabled:opacity-40 cursor-pointer"
-                        >
-                          Kotor &rarr; Dicuci
-                        </button>
-                        <button
-                          onClick={() => handleStockFlowTransition('cuciToReady')}
-                          disabled={selectedStockItem.dicuci === 0}
-                          className="py-1.5 px-2 bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold rounded-lg transition-colors disabled:opacity-40 cursor-pointer"
-                        >
-                          Dicuci &rarr; Ready
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Alur 2: Servis */}
-                    <div className="p-2.5 rounded-xl border border-rose-200 bg-rose-50/60 space-y-2">
-                      <div className="text-[11px] font-bold text-rose-900 flex items-center gap-1.5">
-                        <Wrench className="w-3.5 h-3.5 text-rose-700" />
-                        <span>Alur Perbaikan: Rusak &rarr; Diperbaiki &rarr; Ready</span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          onClick={() => handleStockFlowTransition('rusakToPerbaiki')}
-                          disabled={selectedStockItem.rusak === 0}
-                          className="py-1.5 px-2 bg-rose-200/80 hover:bg-rose-300/80 text-rose-950 text-[10px] font-bold rounded-lg transition-colors disabled:opacity-40 cursor-pointer"
-                        >
-                          Rusak &rarr; Diperbaiki
-                        </button>
-                        <button
-                          onClick={() => handleStockFlowTransition('perbaikiToReady')}
-                          disabled={selectedStockItem.diperbaiki === 0}
-                          className="py-1.5 px-2 bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold rounded-lg transition-colors disabled:opacity-40 cursor-pointer"
-                        >
-                          Diperbaiki &rarr; Ready
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-slate-100">
-                  <button
-                    onClick={() => showToast('success', `Status kondisi ${selectedStockItem.name} berhasil disimpan di database.`)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>Simpan Perubahan Kondisi Aset</span>
-                  </button>
-                </div>
-              </aside>
+                </aside>
+              )}
             </>
           )}
 
         </main>
       </div>
+      </div>
 
-      {/* Manual Add Walk-in Modal for Module A */}
+      {/* Manual Add Walk-in Modal for Module A (Live dari detailedStocks) */}
       {isManualAddOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in"
+          aria-labelledby="manual-add-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#163827]/35 backdrop-blur-[4px]"
         >
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900">Tambah Barang Walk-in Manual</h3>
-            <p className="text-xs text-slate-500">Pilih peralatan outdoor yang langsung diambil pelanggan di kasir:</p>
-            <div className="space-y-2 pt-1">
-              {[
-                { name: 'Nesting Cooking Set DS-308', price: 25000 },
-                { name: 'Lampu Tenda Camping Retro LED', price: 18000 },
-                { name: 'Kompor Ultralight Windproof', price: 15000 },
-                { name: 'Flysheet Waterproof 3x4 Meter', price: 20000 },
-              ].map((it, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleAddManualItem(it.name, it.price)}
-                  className="w-full p-2.5 text-left rounded-xl border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-xs flex justify-between items-center transition-colors cursor-pointer"
-                >
-                  <span className="font-semibold text-slate-800">{it.name}</span>
-                  <span className="font-mono text-emerald-800 font-bold">{formatRupiah(it.price)}/hari</span>
-                </button>
-              ))}
+          <div className="bg-white rounded-[16px] max-w-md w-full p-5 shadow-[0_24px_80px_#16382725] border border-[#e9ebed] space-y-3 max-h-[85vh] overflow-y-auto">
+            <h3 id="manual-add-title" className="text-[14px] font-semibold text-[#27272a]">
+              Pilih Peralatan dari Stok Gudang
+            </h3>
+            <p className="text-[12px] text-[#8a9099]">
+              Pilih peralatan outdoor dan varian (jika ada) berdasarkan stok Ready saat ini:
+            </p>
+            <div className="space-y-2.5 pt-1">
+              {detailedStocks.map((stockItem) => {
+                const activeVar =
+                  stockItem.variants && stockItem.variants.length > 0
+                    ? manualSelectedVariants[stockItem.id] || stockItem.variants[0]
+                    : undefined;
+                return (
+                  <div
+                    key={stockItem.id}
+                    className="p-3 rounded-[9px] border border-[#e9ebed] bg-[#f8fafc] space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-semibold text-xs text-[#27272a]">{stockItem.name}</div>
+                        <div className="text-[11px] text-[#8a9099] tabular-nums">
+                          {formatRupiah(stockItem.rentalPricePerDay)}/hari &bull; Ready:{' '}
+                          <strong className={stockItem.stockReady > 0 ? 'text-[#185c47]' : 'text-[#b44646]'}>
+                            {stockItem.stockReady} unit
+                          </strong>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={stockItem.stockReady === 0}
+                        onClick={() => handleAddManualItem(stockItem, activeVar)}
+                        className="px-3 py-1.5 rounded-[7px] bg-[#185c47] hover:bg-[#134938] disabled:bg-[#e9ebed] disabled:text-[#a0a5ac] text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+                      >
+                        {stockItem.stockReady > 0 ? '+ Pilih' : 'Habis'}
+                      </button>
+                    </div>
+                    {stockItem.variants && stockItem.variants.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {stockItem.variants.map((v) => (
+                          <button
+                            key={v}
+                            type="button"
+                            onClick={() =>
+                              setManualSelectedVariants((prev) => ({
+                                ...prev,
+                                [stockItem.id]: v,
+                              }))
+                            }
+                            className={`px-2 py-0.5 rounded-[5px] text-[10px] font-semibold border cursor-pointer ${
+                              activeVar === v
+                                ? 'bg-[#e9f2ed] text-[#185c47] border-[#185c47]'
+                                : 'bg-white text-[#525866] border-[#e9ebed]'
+                            }`}
+                          >
+                            {v}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
             <div className="pt-2 flex justify-end">
               <button
                 onClick={() => setIsManualAddOpen(false)}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
+                className="px-3.5 py-1.5 text-[12px] font-semibold text-[#525866] hover:bg-[#f8fafc] border border-[#e9ebed] rounded-[7px] cursor-pointer"
               >
                 Tutup
               </button>
@@ -1718,6 +2747,27 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         onAdd={handleAddNewItem}
       />
 
-    </div>
+      {/* Customer Catalog & Booking Receipt Portal Modal (Diagram Page 1 & 2) */}
+      <CustomerCatalogModal
+        isOpen={isCustomerCatalogOpen}
+        onClose={() => setIsCustomerCatalogOpen(false)}
+        stockItems={detailedStocks}
+        allOrders={allOrders}
+        onAddNewOrder={(newOrder) => {
+          setAllOrders((prev) => [newOrder, ...prev]);
+          showToast('success', `Pengajuan booking #${newOrder.receiptCode} berhasil diajukan dan masuk ke Manajemen Pesanan!`);
+        }}
+      />
+
+      {/* Mobile Return Condition Inspection Modal */}
+      {mobileInspectingOrder && (
+        <ReturnConditionModal
+          isOpen={Boolean(mobileInspectingOrder)}
+          onClose={() => setMobileInspectingOrder(null)}
+          order={mobileInspectingOrder}
+          onConfirmReturn={handleMobileConfirmReturnBreakdown}
+        />
+      )}
+    </>
   );
 };

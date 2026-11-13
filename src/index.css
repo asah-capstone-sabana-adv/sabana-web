@@ -1,1 +1,37 @@
 @import "tailwindcss";
+
+:root {
+  --sabana-primary: #185c47;
+  --sabana-primary-light: #e9f2ed;
+  --sabana-bg: #f8fafc;
+  --sabana-surface: #ffffff;
+  --sabana-ink: #27272a;
+  --sabana-muted: #8a9099;
+  --sabana-border: #e9ebed;
+  --sabana-growth: #3d8967;
+  --sabana-amber: #b48a38;
+  --sabana-gray: #87919b;
+}
+
+@layer base {
+  body {
+    background-color: var(--sabana-bg);
+    color: var(--sabana-ink);
+    font-family: Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

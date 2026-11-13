@@ -5,14 +5,19 @@
 export interface OutdoorEquipment {
   id: string;
   name: string;
-  category: 'Tenda Domes' | 'Carrier & Tas' | 'Alat Masak & Kompor' | 'Sleeping Bag & Matras' | 'Penerangan / Lighting';
+  category: 'Tenda Domes' | 'Carrier & Tas' | 'Alat Masak & Kompor' | 'Sleeping Bag & Matras' | 'Penerangan / Lighting' | 'Aksesoris Pendakian';
   brand: 'Naturehike' | 'Deuter' | 'Consina' | 'Eiger' | 'Arei';
   rentalPricePerDay: number;
   totalStock: number;
   stockReady: number;
+  stockPrepared?: number;
   stockInUse: number;
   stockDirty: number;
+  stockWashing?: number;
   stockDamaged: number;
+  stockRepairing?: number;
+  stockDiscarded?: number;
+  variants?: string[];
   badge?: 'Diskon' | 'Populer' | 'Favorit' | 'Ready';
   imageUrl: string;
   rating: number;
@@ -41,10 +46,16 @@ export function filterEquipmentList(
   filters: InventoryFilterState
 ): OutdoorEquipment[] {
   return items.filter((item) => {
+    const maintenanceTotal =
+      item.stockDirty +
+      (item.stockWashing || 0) +
+      item.stockDamaged +
+      (item.stockRepairing || 0);
+
     // Quick status tab filter
     if (filters.quickTab === 'ready' && item.stockReady === 0) return false;
     if (filters.quickTab === 'inUse' && item.stockInUse === 0) return false;
-    if (filters.quickTab === 'maintenance' && (item.stockDirty + item.stockDamaged) === 0) return false;
+    if (filters.quickTab === 'maintenance' && maintenanceTotal === 0) return false;
 
     // Search query
     if (filters.searchQuery.trim()) {
@@ -52,7 +63,8 @@ export function filterEquipmentList(
       const matchName = item.name.toLowerCase().includes(q);
       const matchBrand = item.brand.toLowerCase().includes(q);
       const matchCategory = item.category.toLowerCase().includes(q);
-      if (!matchName && !matchBrand && !matchCategory) return false;
+      const matchVariant = (item.variants || []).some((v) => v.toLowerCase().includes(q));
+      if (!matchName && !matchBrand && !matchCategory && !matchVariant) return false;
     }
 
     // Category filter
@@ -70,12 +82,22 @@ export function filterEquipmentList(
       return false;
     }
 
-    // Condition filter (Ready, Kotor, Rusak)
+    // Condition filter (Ready, Kotor/Dicuci, Rusak/Diperbaiki)
     if (filters.conditions.length > 0) {
       let matchesCondition = false;
       if (filters.conditions.includes('Ready Sewa') && item.stockReady > 0) matchesCondition = true;
-      if (filters.conditions.includes('Kotor / Perlu Cuci') && item.stockDirty > 0) matchesCondition = true;
-      if (filters.conditions.includes('Sedang Diperbaiki') && item.stockDamaged > 0) matchesCondition = true;
+      if (
+        filters.conditions.includes('Kotor / Perlu Cuci') &&
+        item.stockDirty + (item.stockWashing || 0) > 0
+      ) {
+        matchesCondition = true;
+      }
+      if (
+        filters.conditions.includes('Sedang Diperbaiki') &&
+        item.stockDamaged + (item.stockRepairing || 0) > 0
+      ) {
+        matchesCondition = true;
+      }
       if (!matchesCondition) return false;
     }
 

@@ -60,31 +60,30 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[440px] mx-auto py-8 px-4 sm:px-6 flex flex-col justify-between h-full">
-      {/* Top Header / Branding on Right Form */}
+    <div className="w-full max-w-[440px] mx-auto pt-14 pb-6 lg:py-8 px-4 sm:px-6 flex flex-col justify-between h-full">
       <div>
         <div className="mb-6">
           <SabanaLogo variant="default" showSubtitle={false} className="mb-4" />
-          <div className="text-[11px] font-bold tracking-widest text-emerald-700 uppercase">
+          <div className="text-[10px] font-semibold tracking-[1.5px] text-[#185c47] uppercase">
             Dashboard Login
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
+          <h1 className="text-[27px] font-bold text-[#27272a] tracking-[-1px] mt-1 leading-tight">
             Selamat Datang Kembali
           </h1>
-          <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+          <p className="text-[13px] text-[#8a9099] mt-2 leading-relaxed">
             Masuk untuk mengelola operasional dan transaksi rental outdoor Anda.
           </p>
         </div>
 
-        {/* Demo Fast Fill Pill Bar (Makes testing instantaneous & delightful) */}
-        <div className="mb-6 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/60">
+        {/* Demo Akun Instan */}
+        <div className="mb-6 p-3 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-emerald-900 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="text-[11px] font-semibold text-[#27272a] flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#185c47]" />
               Demo Akun Instan
             </span>
             {demoRoleApplied && (
-              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1 animate-pulse">
+              <span className="text-[10px] font-semibold text-[#185c47] bg-[#e9f2ed] px-2 py-0.5 rounded-[6px] flex items-center gap-1">
                 <Check className="w-3 h-3" /> {demoRoleApplied} terisi
               </span>
             )}
@@ -93,34 +92,33 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <button
               type="button"
               onClick={() => handleFillDemo('admin')}
-              className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-emerald-100/60 text-slate-700 hover:text-emerald-900 border border-emerald-200 shadow-2xs transition-all text-left flex items-center justify-between"
+              className="px-3 py-1.5 text-xs font-medium rounded-[7px] bg-white hover:bg-[#e9f2ed] text-[#27272a] hover:text-[#185c47] border border-[#e9ebed] transition-colors text-left flex items-center justify-between cursor-pointer"
             >
-              <span>👑 Super Admin</span>
-              <span className="text-[10px] text-emerald-600">&rarr;</span>
+              <span>Super Admin</span>
+              <span className="text-[10px] text-[#185c47]">&rarr;</span>
             </button>
             <button
               type="button"
               onClick={() => handleFillDemo('staff')}
-              className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-emerald-100/60 text-slate-700 hover:text-emerald-900 border border-emerald-200 shadow-2xs transition-all text-left flex items-center justify-between"
+              className="px-3 py-1.5 text-xs font-medium rounded-[7px] bg-white hover:bg-[#e9f2ed] text-[#27272a] hover:text-[#185c47] border border-[#e9ebed] transition-colors text-left flex items-center justify-between cursor-pointer"
             >
-              <span>📦 Staff Gudang</span>
-              <span className="text-[10px] text-emerald-600">&rarr;</span>
+              <span>Staff Gudang</span>
+              <span className="text-[10px] text-[#185c47]">&rarr;</span>
             </button>
           </div>
         </div>
 
         {/* Main Login Form */}
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          {/* Email / Username Input */}
           <div>
             <label
               htmlFor="login-email"
-              className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5"
+              className="block text-[11px] font-semibold text-[#27272a] uppercase tracking-[0.8px] mb-1.5"
             >
               Email / Username
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8a9099]">
                 <Mail className="w-4 h-4" />
               </div>
               <input
@@ -136,30 +134,25 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                   }
                 }}
                 placeholder="Masukkan email atau username Anda"
-                className={`w-full text-sm pl-10 pr-4 py-3 rounded-xl border bg-white text-slate-900 placeholder:text-slate-400 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent ${
-                  errors.email
-                    ? 'border-rose-400 ring-1 ring-rose-200 bg-rose-50/20'
-                    : 'border-slate-200 hover:border-slate-300'
+                className={`w-full text-[13px] pl-10 pr-4 py-2.5 rounded-[8px] border bg-white text-[#27272a] placeholder:text-[#8a9099] transition-colors focus:outline-none focus:border-[#185c47] ${
+                  errors.email ? 'border-[#b44646] bg-[#fdf2f2]' : 'border-[#e9ebed]'
                 }`}
               />
             </div>
             {errors.email && (
-              <p className="text-xs text-rose-600 font-medium mt-1.5 pl-1">
-                {errors.email}
-              </p>
+              <p className="text-xs text-[#b44646] font-medium mt-1.5 pl-1">{errors.email}</p>
             )}
           </div>
 
-          {/* Password Input */}
           <div>
             <label
               htmlFor="login-password"
-              className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5"
+              className="block text-[11px] font-semibold text-[#27272a] uppercase tracking-[0.8px] mb-1.5"
             >
               Kata Sandi
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8a9099]">
                 <Lock className="w-4 h-4" />
               </div>
               <input
@@ -175,42 +168,33 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                   }
                 }}
                 placeholder="Masukkan kata sandi"
-                className={`w-full text-sm pl-10 pr-11 py-3 rounded-xl border bg-white text-slate-900 placeholder:text-slate-400 transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent ${
-                  errors.password
-                    ? 'border-rose-400 ring-1 ring-rose-200 bg-rose-50/20'
-                    : 'border-slate-200 hover:border-slate-300'
+                className={`w-full text-[13px] pl-10 pr-11 py-2.5 rounded-[8px] border bg-white text-[#27272a] placeholder:text-[#8a9099] transition-colors focus:outline-none focus:border-[#185c47] ${
+                  errors.password ? 'border-[#b44646] bg-[#fdf2f2]' : 'border-[#e9ebed]'
                 }`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none"
+                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#8a9099] hover:text-[#27272a] focus:outline-none"
               >
-                {showPassword ? (
-                  <EyeOff className="w-4 h-4" />
-                ) : (
-                  <Eye className="w-4 h-4" />
-                )}
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
             {errors.password && (
-              <p className="text-xs text-rose-600 font-medium mt-1.5 pl-1">
-                {errors.password}
-              </p>
+              <p className="text-xs text-[#b44646] font-medium mt-1.5 pl-1">{errors.password}</p>
             )}
           </div>
 
-          {/* Remember me checkbox & Forgot Password */}
           <div className="flex items-center justify-between pt-1">
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600 cursor-pointer accent-emerald-700"
+                className="w-4 h-4 rounded-[4px] border-[#e9ebed] accent-[#185c47] cursor-pointer"
               />
-              <span className="text-xs sm:text-sm text-slate-600 font-medium">
+              <span className="text-xs text-[#8a9099] font-medium">
                 Ingat saya di perangkat ini
               </span>
             </label>
@@ -218,28 +202,27 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <button
               type="button"
               onClick={() => onOpenForgotPassword(email)}
-              className="text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:underline transition-colors"
+              className="text-xs font-semibold text-[#185c47] hover:underline transition-colors cursor-pointer"
             >
               Lupa password?
             </button>
           </div>
 
-          {/* Large CTA Button */}
           <div className="pt-2">
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3.5 px-6 rounded-xl bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-md shadow-emerald-900/15 hover:shadow-lg transition-all duration-200 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+              className="w-full py-3 px-6 rounded-[7px] bg-[#185c47] hover:brightness-95 text-white font-semibold text-[13px] flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer disabled:opacity-75"
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   <span>Memverifikasi Akses...</span>
                 </>
               ) : (
                 <>
                   <span>Masuk ke Sabana Admin</span>
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
@@ -247,20 +230,19 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         </form>
       </div>
 
-      {/* Footer Support Contact & Security Assurance */}
-      <div className="mt-8 pt-6 border-t border-slate-100 text-center space-y-2">
-        <p className="text-xs text-slate-500">
+      <div className="mt-8 pt-5 border-t border-[#e9ebed] text-center space-y-1.5">
+        <p className="text-xs text-[#8a9099]">
           Mengalami kendala?{' '}
           <button
             type="button"
             onClick={onOpenSupport}
-            className="font-bold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
+            className="font-semibold text-[#185c47] hover:underline cursor-pointer"
           >
             Hubungi Bantuan Support
           </button>
         </p>
-        <p className="text-[11px] text-slate-400">
-          Sistem Terenkripsi &bull; Sabana Adventure Rental Platform v2.4
+        <p className="text-[11px] text-[#a0a5ac]">
+          Sabana Adventure Rental Management
         </p>
       </div>
     </div>

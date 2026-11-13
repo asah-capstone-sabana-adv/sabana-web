@@ -20,13 +20,26 @@ import { formatRupiah } from '../../utils/rentalAuth';
 
 interface DetailDrawerProps {
   item: OutdoorEquipment | null;
-  onUpdateCondition: (action: 'markDirtyToWash' | 'markDamagedToRepair' | 'markCleanToReady') => void;
+  onUpdateCondition: (
+    action:
+      | 'markDirtyToWash'
+      | 'markDamagedToRepair'
+      | 'markCleanToReady'
+      | 'kotorToCuci'
+      | 'cuciToReady'
+      | 'rusakToPerbaiki'
+      | 'perbaikiToReady'
+      | 'afkirKotor'
+      | 'afkirRusak'
+  ) => void;
+  onAdjustTotalAsset?: (delta: number) => void;
   onSaveChanges: () => void;
 }
 
 export const DetailDrawer: React.FC<DetailDrawerProps> = ({
   item,
   onUpdateCondition,
+  onAdjustTotalAsset,
   onSaveChanges,
 }) => {
   const [activeAccordion, setActiveAccordion] = useState<string>('description');
@@ -34,8 +47,8 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
 
   if (!item) {
     return (
-      <aside className="w-full lg:w-80 xl:w-96 bg-white rounded-2xl border border-slate-200/80 p-6 flex flex-col items-center justify-center text-center shadow-2xs">
-        <p className="text-sm font-semibold text-slate-400">Pilih alat dari daftar untuk melihat detail</p>
+      <aside className="w-full lg:w-80 xl:w-[340px] bg-white rounded-[11px] border border-[#e9ebed] p-6 flex flex-col items-center justify-center text-center shrink-0">
+        <p className="text-xs font-medium text-[#8a9099]">Pilih alat dari daftar untuk melihat detail</p>
       </aside>
     );
   }
@@ -47,218 +60,315 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
   };
 
   return (
-    <aside className="w-full lg:w-80 xl:w-96 bg-white rounded-2xl border border-slate-200/80 p-5 flex flex-col justify-between shadow-2xs h-full overflow-y-auto relative">
+    <aside className="w-full lg:w-80 xl:w-[340px] bg-white rounded-[11px] border border-[#e9ebed] p-5 flex flex-col justify-between h-full overflow-y-auto relative shrink-0">
       {saveToast && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-emerald-900 text-white text-xs px-3.5 py-1.5 rounded-xl shadow-lg z-50 flex items-center gap-1.5 animate-in fade-in">
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Perubahan stok berhasil disimpan!</span>
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-[#185c47] text-white text-xs px-3.5 py-1.5 rounded-[7px] shadow-[0_8px_24px_#16382725] z-50 flex items-center gap-1.5 whitespace-nowrap">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          <span>Perubahan stok tersimpan</span>
         </div>
       )}
 
       <div className="space-y-4">
         {/* Top Header of Detail Panel */}
-        <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-          <h2 className="text-sm font-bold text-slate-900">
-            Detail Alat & Status Sewa
+        <div className="flex items-center justify-between pb-2.5 border-b border-[#e9ebed]">
+          <h2 className="text-[14px] font-semibold text-[#27272a]">
+            Detail Alat &amp; Kondisi
           </h2>
           <button
             title="Perbesar Tampilan"
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            aria-label="Perbesar Tampilan"
+            className="p-1 rounded-[6px] text-[#a0a5ac] hover:text-[#27272a] hover:bg-[#f8fafc] transition-colors cursor-pointer"
           >
             <Maximize2 className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Selected Product Title & Stock Pill */}
+        {/* Selected Product Title & Stock Badge */}
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-base font-extrabold text-slate-900 leading-snug">
+            <h3 className="text-[15px] font-bold text-[#27272a] leading-snug">
               {item.name}
             </h3>
-            <span className="text-xs text-slate-400 font-medium">{item.brand} &bull; {item.category}</span>
+            <span className="text-xs text-[#8a9099]">{item.brand} &bull; {item.category}</span>
+            {item.variants && item.variants.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-1.5">
+                {item.variants.map((v) => (
+                  <span
+                    key={v}
+                    className="text-[10px] font-medium px-2 py-0.5 rounded-[6px] bg-[#f8fafc] border border-[#e9ebed] text-[#525866]"
+                  >
+                    {v}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
-          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shrink-0">
-            In Stock ({item.stockReady})
+          <span className="text-[11px] font-semibold text-[#185c47] bg-[#e9f2ed] px-2.5 py-0.5 rounded-[6px] border border-[#cde0d6] shrink-0 tabular-nums">
+            Ready ({item.stockReady})
           </span>
         </div>
 
-        {/* Large Equipment Studio Photo Banner (Matches 4:3 Catalog Aspect Ratio) */}
-        <div className="w-full aspect-4/3 rounded-2xl bg-[#f8f9fa] border border-slate-200/80 flex items-center justify-center relative overflow-hidden shadow-inner">
+        {/* Studio Photo Banner */}
+        <div className="w-full aspect-4/3 rounded-[8px] bg-[#f8fafc] border border-[#e9ebed] flex items-center justify-center relative overflow-hidden">
           {item.imageUrl ? (
             <img
               src={item.imageUrl}
               alt={item.name}
-              className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+              className="w-full h-full object-cover"
               loading="lazy"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
               }}
             />
           ) : (
-            <div className="flex flex-col items-center justify-center text-slate-400">
-              <span className="text-sm font-semibold">{item.name}</span>
+            <div className="flex flex-col items-center justify-center text-[#a0a5ac]">
+              <span className="text-xs font-semibold">{item.name}</span>
             </div>
           )}
         </div>
 
-        {/* Quick Stats Metrics Row (Exact Match to Reference image: Rating, Views, Sold) */}
-        <div className="grid grid-cols-3 gap-2 py-2 px-1 rounded-xl bg-slate-50 border border-slate-100 text-center">
+        {/* Quick Stats Metrics Row */}
+        <div className="grid grid-cols-3 gap-2 py-2.5 px-1 rounded-[8px] bg-[#f8fafc] border border-[#e9ebed] text-center tabular-nums">
           <div className="flex flex-col items-center">
-            <div className="flex items-center gap-1 text-slate-800 font-bold text-xs">
-              <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+            <div className="flex items-center gap-1 text-[#27272a] font-semibold text-xs">
+              <Star className="w-3.5 h-3.5 text-[#b48a38] fill-[#b48a38]" />
               <span>{item.rating}</span>
             </div>
-            <span className="text-[10px] text-slate-400 font-medium">Rating Alat</span>
+            <span className="text-[10px] text-[#8a9099] mt-0.5">Rating</span>
           </div>
 
-          <div className="flex flex-col items-center border-x border-slate-200">
-            <div className="flex items-center gap-1 text-slate-800 font-bold text-xs">
-              <Eye className="w-3.5 h-3.5 text-blue-500" />
-              <span>1.2K</span>
+          <div className="flex flex-col items-center border-x border-[#e9ebed]">
+            <div className="flex items-center gap-1 text-[#27272a] font-semibold text-xs">
+              <Eye className="w-3.5 h-3.5 text-[#8a9099]" />
+              <span>{formatRupiah(item.rentalPricePerDay)}</span>
             </div>
-            <span className="text-[10px] text-slate-400 font-medium">Dilihat</span>
+            <span className="text-[10px] text-[#8a9099] mt-0.5">Tarif/Hari</span>
           </div>
 
           <div className="flex flex-col items-center">
-            <div className="flex items-center gap-1 text-slate-800 font-bold text-xs">
-              <ShoppingBag className="w-3.5 h-3.5 text-emerald-600" />
+            <div className="flex items-center gap-1 text-[#27272a] font-semibold text-xs">
+              <ShoppingBag className="w-3.5 h-3.5 text-[#185c47]" />
               <span>{item.totalRentedCount}</span>
             </div>
-            <span className="text-[10px] text-slate-400 font-medium">Disewa</span>
+            <span className="text-[10px] text-[#8a9099] mt-0.5">Disewa</span>
           </div>
         </div>
 
-        {/* Sub-fitur 11.3: Metrik Kondisi Barang */}
-        <div className="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200/70 space-y-2">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-800">
-            <span>Metrik Kondisi Barang (Sub-fitur 11.3)</span>
-            <span className="text-emerald-800 font-mono">Total: {item.totalStock} Unit</span>
+        {/* Metrik Kondisi Barang (8 Kondisi per Diagram Hal. 3 & 5) */}
+        <div className="p-3.5 rounded-[8px] bg-[#f8fafc] border border-[#e9ebed] space-y-2.5">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#27272a]">
+            <span>Stok Per Kondisi</span>
+            <span className="text-[#185c47] tabular-nums">Total Aset: {item.totalStock} Unit</span>
           </div>
 
-          <div className="grid grid-cols-4 gap-1 text-center text-[10px]">
-            <div className="p-1.5 rounded-lg bg-emerald-100/80 border border-emerald-200 text-emerald-900 font-bold">
+          <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] tabular-nums">
+            <div className="p-1.5 rounded-[6px] bg-[#e9f2ed] border border-[#cde0d6] text-[#185c47] font-semibold">
               Ready: {item.stockReady}
             </div>
-            <div className="p-1.5 rounded-lg bg-blue-100/80 border border-blue-200 text-blue-900 font-bold">
-              Disewa: {item.stockInUse}
+            <div className="p-1.5 rounded-[6px] bg-white border border-[#e9ebed] text-[#27272a] font-semibold">
+              Siap: {item.stockPrepared || 0}
             </div>
-            <div className="p-1.5 rounded-lg bg-amber-100/80 border border-amber-200 text-amber-900 font-bold">
+            <div className="p-1.5 rounded-[6px] bg-white border border-[#e9ebed] text-[#3d8967] font-semibold">
+              Ambil: {item.stockInUse}
+            </div>
+            <div className="p-1.5 rounded-[6px] bg-[#faf6eb] border border-[#eadcb7] text-[#b48a38] font-semibold">
               Kotor: {item.stockDirty}
             </div>
-            <div className="p-1.5 rounded-lg bg-rose-100/80 border border-rose-200 text-rose-900 font-bold">
+            <div className="p-1.5 rounded-[6px] bg-white border border-[#e9ebed] text-[#525866] font-semibold">
+              Cuci: {item.stockWashing || 0}
+            </div>
+            <div className="p-1.5 rounded-[6px] bg-[#fdf2f2] border border-[#f2cfcf] text-[#b44646] font-semibold">
               Rusak: {item.stockDamaged}
             </div>
-          </div>
-        </div>
-
-        {/* Section Update Kondisi Barang (Aksi Pegawai) */}
-        <div className="space-y-2 pt-1">
-          <div className="text-xs font-bold text-slate-800 flex items-center justify-between">
-            <span>Aksi Petugas Gudang / Pegawai</span>
-            <span className="text-[10px] text-slate-400 font-normal">Perpindahan Status</span>
+            <div className="p-1.5 rounded-[6px] bg-[#faf6eb] border border-[#eadcb7] text-[#b48a38] font-semibold">
+              Servis: {item.stockRepairing || 0}
+            </div>
+            <div className="p-1.5 rounded-[6px] bg-[#f4f5f6] border border-[#e9ebed] text-[#8a9099] font-semibold">
+              Afkir: {item.stockDiscarded || 0}
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={() => onUpdateCondition('markDirtyToWash')}
-              disabled={item.stockReady === 0}
-              className="px-2.5 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Tandai Kotor &rarr; Cuci</span>
-            </button>
-
-            <button
-              onClick={() => onUpdateCondition('markDamagedToRepair')}
-              disabled={item.stockReady + item.stockDirty === 0}
-              className="px-2.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <Wrench className="w-3.5 h-3.5" />
-              <span>Tandai Rusak &rarr; Servis</span>
-            </button>
-          </div>
-
-          {(item.stockDirty > 0 || item.stockDamaged > 0) && (
-            <button
-              onClick={() => onUpdateCondition('markCleanToReady')}
-              className="w-full py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Selesai Cuci/Servis &rarr; Kembalikan ke Ready</span>
-            </button>
+          {/* Update Total Aset (Diagram Page 3 & 5: tambah atau kurangi total asset) */}
+          {onAdjustTotalAsset && (
+            <div className="pt-2 border-t border-[#e9ebed] flex items-center justify-between">
+              <span className="text-[11px] font-medium text-[#525866]">
+                Update Total Aset (Stok Ready)
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => onAdjustTotalAsset(-1)}
+                  disabled={item.stockReady === 0}
+                  aria-label="Kurangi Total Aset"
+                  className="px-2 py-1 rounded-[6px] border border-[#e9ebed] bg-white hover:bg-[#fdf2f2] hover:text-[#b44646] text-xs font-bold disabled:opacity-40 cursor-pointer"
+                >
+                  -1
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onAdjustTotalAsset(1)}
+                  aria-label="Tambah Total Aset"
+                  className="px-2 py-1 rounded-[6px] border border-[#cde0d6] bg-[#e9f2ed] hover:brightness-95 text-[#185c47] text-xs font-bold cursor-pointer"
+                >
+                  +1
+                </button>
+              </div>
+            </div>
           )}
         </div>
 
-        {/* Accordions: Deskripsi, Spesifikasi & Catatan */}
-        <div className="space-y-2 pt-1 border-t border-slate-100 text-xs">
-          {/* 1. Deskripsi */}
-          <div className="border border-slate-200/80 rounded-xl overflow-hidden">
+        {/* Aksi Petugas Gudang (Alur Kondisi Per Diagram Hal. 5) */}
+        <div className="space-y-2 pt-1">
+          <div className="text-xs font-semibold text-[#27272a] flex items-center justify-between">
+            <span>Pindah Kondisi Barang</span>
+            <span className="text-[11px] text-[#8a9099] font-normal">Alur Gudang</span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => onUpdateCondition('markDirtyToWash')}
+              disabled={item.stockReady === 0}
+              className="px-2 py-1.5 rounded-[7px] text-[11px] font-semibold bg-[#faf6eb] hover:bg-[#f5edd8] text-[#b48a38] border border-[#eadcb7] flex items-center justify-center gap-1 transition-colors disabled:opacity-40 cursor-pointer"
+            >
+              <AlertTriangle className="w-3 h-3" />
+              <span>Ready &rarr; Kotor</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onUpdateCondition('markDamagedToRepair')}
+              disabled={item.stockReady + item.stockDirty === 0}
+              className="px-2 py-1.5 rounded-[7px] text-[11px] font-semibold bg-[#fdf2f2] hover:bg-[#fae3e3] text-[#b44646] border border-[#f2cfcf] flex items-center justify-center gap-1 transition-colors disabled:opacity-40 cursor-pointer"
+            >
+              <Wrench className="w-3 h-3" />
+              <span>Tandai Rusak</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onUpdateCondition('kotorToCuci')}
+              disabled={item.stockDirty === 0}
+              className="px-2 py-1.5 rounded-[7px] text-[11px] font-semibold bg-white hover:bg-[#faf6eb] text-[#b48a38] border border-[#eadcb7] transition-colors disabled:opacity-40 cursor-pointer"
+            >
+              Kotor &rarr; Dicuci
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onUpdateCondition('cuciToReady')}
+              disabled={(item.stockWashing || 0) === 0}
+              className="px-2 py-1.5 rounded-[7px] text-[11px] font-semibold bg-[#e9f2ed] hover:bg-[#dcebe3] text-[#185c47] border border-[#cde0d6] transition-colors disabled:opacity-40 cursor-pointer"
+            >
+              Dicuci &rarr; Ready
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onUpdateCondition('rusakToPerbaiki')}
+              disabled={item.stockDamaged === 0}
+              className="px-2 py-1.5 rounded-[7px] text-[11px] font-semibold bg-white hover:bg-[#fdf2f2] text-[#b44646] border border-[#f2cfcf] transition-colors disabled:opacity-40 cursor-pointer"
+            >
+              Rusak &rarr; Perbaiki
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onUpdateCondition('perbaikiToReady')}
+              disabled={(item.stockRepairing || 0) === 0}
+              className="px-2 py-1.5 rounded-[7px] text-[11px] font-semibold bg-[#e9f2ed] hover:bg-[#dcebe3] text-[#185c47] border border-[#cde0d6] transition-colors disabled:opacity-40 cursor-pointer"
+            >
+              Perbaiki &rarr; Ready
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onUpdateCondition('afkirKotor')}
+              disabled={item.stockDirty === 0}
+              className="px-2 py-1.5 rounded-[7px] text-[11px] font-semibold bg-[#f8fafc] hover:bg-[#fdf2f2] text-[#525866] hover:text-[#b44646] border border-[#e9ebed] transition-colors disabled:opacity-40 cursor-pointer"
+            >
+              Afkir Kotor
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onUpdateCondition('afkirRusak')}
+              disabled={item.stockDamaged === 0}
+              className="px-2 py-1.5 rounded-[7px] text-[11px] font-semibold bg-[#f8fafc] hover:bg-[#fdf2f2] text-[#525866] hover:text-[#b44646] border border-[#e9ebed] transition-colors disabled:opacity-40 cursor-pointer"
+            >
+              Afkir Rusak
+            </button>
+          </div>
+        </div>
+
+        {/* Accordions */}
+        <div className="space-y-2 pt-2 border-t border-[#e9ebed] text-xs">
+          <div className="border border-[#e9ebed] rounded-[8px] overflow-hidden">
             <button
               onClick={() =>
                 setActiveAccordion(activeAccordion === 'description' ? '' : 'description')
               }
-              className="w-full p-2.5 bg-slate-50 flex items-center justify-between font-bold text-slate-800 text-left"
+              className="w-full p-2.5 bg-[#f8fafc] flex items-center justify-between font-semibold text-[#27272a] text-left cursor-pointer"
             >
               <span className="flex items-center gap-2">
-                <FileText className="w-3.5 h-3.5 text-slate-500" />
-                <span>Deskripsi & Spesifikasi Singkat</span>
+                <FileText className="w-3.5 h-3.5 text-[#8a9099]" />
+                <span>Deskripsi &amp; Spesifikasi</span>
               </span>
               {activeAccordion === 'description' ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-[#8a9099]" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-[#8a9099]" />
               )}
             </button>
 
             {activeAccordion === 'description' && (
-              <div className="p-3 bg-white space-y-2 text-slate-600 text-[11px] leading-relaxed">
+              <div className="p-3 bg-white space-y-2 text-[#525866] text-[11px] leading-relaxed">
                 <p>{item.description}</p>
-                <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100 font-mono">
+                <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-[#e9ebed] tabular-nums">
                   {item.specifications.capacity && (
-                    <div>Kapasitas: <span className="text-slate-800 font-semibold">{item.specifications.capacity}</span></div>
+                    <div>Kapasitas: <span className="text-[#27272a] font-semibold">{item.specifications.capacity}</span></div>
                   )}
-                  <div>Berat: <span className="text-slate-800 font-semibold">{item.specifications.weight}</span></div>
-                  <div>Bahan: <span className="text-slate-800 font-semibold">{item.specifications.material}</span></div>
+                  <div>Berat: <span className="text-[#27272a] font-semibold">{item.specifications.weight}</span></div>
+                  <div>Bahan: <span className="text-[#27272a] font-semibold">{item.specifications.material}</span></div>
                   {item.specifications.waterproof && (
-                    <div>Waterproof: <span className="text-slate-800 font-semibold">{item.specifications.waterproof}</span></div>
+                    <div>Waterproof: <span className="text-[#27272a] font-semibold">{item.specifications.waterproof}</span></div>
                   )}
                 </div>
               </div>
             )}
           </div>
 
-          {/* 2. Riwayat Servis / Cuci */}
-          <div className="border border-slate-200/80 rounded-xl overflow-hidden">
+          <div className="border border-[#e9ebed] rounded-[8px] overflow-hidden">
             <button
               onClick={() =>
                 setActiveAccordion(activeAccordion === 'service' ? '' : 'service')
               }
-              className="w-full p-2.5 bg-slate-50 flex items-center justify-between font-bold text-slate-800 text-left"
+              className="w-full p-2.5 bg-[#f8fafc] flex items-center justify-between font-semibold text-[#27272a] text-left cursor-pointer"
             >
               <span className="flex items-center gap-2">
-                <Layers className="w-3.5 h-3.5 text-slate-500" />
-                <span>Jadwal Perawatan & Booking</span>
+                <Layers className="w-3.5 h-3.5 text-[#8a9099]" />
+                <span>Jadwal Perawatan &amp; Booking</span>
               </span>
               {activeAccordion === 'service' ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-[#8a9099]" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-[#8a9099]" />
               )}
             </button>
 
             {activeAccordion === 'service' && (
-              <div className="p-3 bg-white text-[11px] text-slate-600 space-y-1.5">
+              <div className="p-3 bg-white text-[11px] text-[#525866] space-y-1.5">
                 <div className="flex justify-between">
-                  <span>Pemeriksaan Terakhir:</span>
-                  <span className="font-semibold text-slate-800">08 Juli 2026</span>
+                  <span>Pemeriksaan Terakhir</span>
+                  <span className="font-semibold text-[#27272a] tabular-nums">08 Juli 2026</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Petugas Penanggung Jawab:</span>
-                  <span className="font-semibold text-slate-800">Fajar (Gudang A)</span>
+                  <span>Petugas Gudang</span>
+                  <span className="font-semibold text-[#27272a]">Fajar (Gudang A)</span>
                 </div>
-                <div className="flex justify-between text-emerald-700 font-medium">
-                  <span>Booking Masuk Mendatang:</span>
-                  <span className="font-bold">2 Pesanan</span>
+                <div className="flex justify-between text-[#185c47] font-medium">
+                  <span>Booking Mendatang</span>
+                  <span className="font-semibold tabular-nums">2 Pesanan</span>
                 </div>
               </div>
             )}
@@ -266,11 +376,11 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
         </div>
       </div>
 
-      {/* Main Bottom Action Button (Save Changes - exact match to reference design!) */}
-      <div className="pt-4 border-t border-slate-100">
+      {/* Main Bottom Action Button */}
+      <div className="pt-4 mt-4 border-t border-[#e9ebed]">
         <button
           onClick={handleSave}
-          className="w-full py-3 px-4 rounded-xl bg-[#593d2b] hover:bg-[#462f21] active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+          className="w-full py-2.5 px-4 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
           <span>Simpan Perubahan Stok</span>
           <ArrowRight className="w-4 h-4" />

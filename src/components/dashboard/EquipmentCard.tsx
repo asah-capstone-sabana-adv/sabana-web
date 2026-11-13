@@ -23,23 +23,22 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Render realistic outdoor equipment studio photography with matching 4:3 aspect ratio
   const renderItemGraphic = () => {
     return (
-      <div className="relative w-full aspect-4/3 rounded-xl bg-[#f8f9fa] border border-slate-100/80 flex items-center justify-center overflow-hidden group shadow-2xs">
+      <div className="relative w-full aspect-4/3 rounded-[8px] bg-[#f4f4f0] border border-[#e9ebed] overflow-hidden group">
         {item.imageUrl ? (
           <img
             src={item.imageUrl}
             alt={item.name}
+            referrerPolicy="no-referrer"
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
             onError={(e) => {
-              // Graceful fallback to catalog image
               (e.target as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
             }}
           />
         ) : (
-          <div className="flex flex-col items-center justify-center text-slate-300">
+          <div className="w-full h-full flex flex-col items-center justify-center text-[#a0a5ac]">
             <span className="text-xs font-semibold">{item.name}</span>
           </div>
         )}
@@ -50,37 +49,37 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
   const getBadgeStyle = (badge?: string) => {
     switch (badge) {
       case 'Diskon':
-        return 'bg-amber-100/80 text-amber-900 border-amber-200';
+        return 'bg-[#faf6eb] text-[#b48a38] border-[#eadcb7]';
       case 'Populer':
-        return 'bg-emerald-100/80 text-emerald-900 border-emerald-200';
+        return 'bg-[#e9f2ed] text-[#185c47] border-[#cde0d6]';
       case 'Favorit':
-        return 'bg-indigo-100/80 text-indigo-900 border-indigo-200';
+        return 'bg-[#f4f5f6] text-[#27272a] border-[#e9ebed]';
       default:
-        return 'bg-slate-100 text-slate-700 border-slate-200';
+        return 'bg-[#f8fafc] text-[#8a9099] border-[#e9ebed]';
     }
   };
 
   return (
     <div
       onClick={() => onSelect(item)}
-      className={`relative bg-white rounded-2xl border p-4 shadow-2xs hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between ${
+      className={`relative bg-white rounded-[11px] border p-3.5 transition-colors cursor-pointer flex flex-col justify-between ${
         isSelected
-          ? 'ring-2 ring-emerald-600 border-emerald-500 shadow-emerald-950/5'
-          : 'border-slate-200/80 hover:border-slate-300'
+          ? 'border-[#185c47] ring-1 ring-[#185c47]'
+          : 'border-[#e9ebed] hover:border-[#cdd4da]'
       }`}
     >
       {/* Top Header Row of the Card */}
-      <div className="flex items-center justify-between mb-2 z-10">
+      <div className="flex items-center justify-between mb-2.5 z-10">
         {item.badge ? (
           <span
-            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md border ${getBadgeStyle(
+            className={`text-[11px] font-semibold px-2 py-0.5 rounded-[6px] border ${getBadgeStyle(
               item.badge
             )}`}
           >
             {item.badge}
           </span>
         ) : (
-          <span className="text-[10px] font-medium text-slate-400">{item.brand}</span>
+          <span className="text-[11px] font-medium text-[#8a9099]">{item.brand}</span>
         )}
 
         {/* Three Dots Menu Button */}
@@ -91,7 +90,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
               setMenuOpen(!menuOpen);
             }}
             title="Opsi Cepat"
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="p-1 rounded-[6px] text-[#a0a5ac] hover:text-[#27272a] hover:bg-[#f8fafc] transition-colors cursor-pointer"
           >
             <MoreVertical className="w-4 h-4" />
           </button>
@@ -99,16 +98,16 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
           {menuOpen && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 top-7 w-44 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-30 text-xs text-slate-700 space-y-0.5"
+              className="absolute right-0 top-7 w-44 bg-white rounded-[8px] shadow-[0_12px_32px_#16382714] border border-[#e9ebed] py-1.5 z-30 text-xs text-[#27272a] space-y-0.5"
             >
               <button
                 onClick={() => {
                   setMenuOpen(false);
                   onQuickAction?.('edit', item);
                 }}
-                className="w-full px-3 py-1.5 text-left hover:bg-slate-50 flex items-center gap-2"
+                className="w-full px-3 py-1.5 text-left hover:bg-[#f8fafc] flex items-center gap-2 cursor-pointer"
               >
-                <Edit2 className="w-3.5 h-3.5 text-slate-400" />
+                <Edit2 className="w-3.5 h-3.5 text-[#8a9099]" />
                 <span>Edit Spesifikasi</span>
               </button>
               <button
@@ -116,7 +115,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
                   setMenuOpen(false);
                   onQuickAction?.('maintenance', item);
                 }}
-                className="w-full px-3 py-1.5 text-left hover:bg-slate-50 flex items-center gap-2 text-amber-700"
+                className="w-full px-3 py-1.5 text-left hover:bg-[#f8fafc] flex items-center gap-2 text-[#b48a38] cursor-pointer"
               >
                 <Wrench className="w-3.5 h-3.5" />
                 <span>Tandai Perawatan</span>
@@ -126,7 +125,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
                   setMenuOpen(false);
                   onQuickAction?.('toggle-active', item);
                 }}
-                className="w-full px-3 py-1.5 text-left hover:bg-slate-50 flex items-center gap-2 text-slate-500"
+                className="w-full px-3 py-1.5 text-left hover:bg-[#f8fafc] flex items-center gap-2 text-[#525866] cursor-pointer"
               >
                 <CheckCircle className="w-3.5 h-3.5" />
                 <span>Status Aset Aktif</span>
@@ -136,33 +135,33 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
         </div>
       </div>
 
-      {/* Graphic Product Mockup Container */}
+      {/* Graphic Product Container */}
       <div className="mb-3">{renderItemGraphic()}</div>
 
       {/* Product Details Section */}
       <div className="pt-1">
-        <h3 className="text-sm font-bold text-slate-900 line-clamp-1 leading-snug">
+        <h3 className="text-[14px] font-semibold text-[#27272a] line-clamp-1 leading-snug">
           {item.name}
         </h3>
 
-        <div className="flex items-center justify-between mt-2 pt-1 border-t border-slate-100">
-          <div className="text-xs font-extrabold text-slate-800">
+        <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#e9ebed]">
+          <div className="text-xs font-bold text-[#27272a] tabular-nums">
             {formatRupiah(item.rentalPricePerDay)}
-            <span className="text-[10px] font-normal text-slate-400">/hari</span>
+            <span className="text-[11px] font-normal text-[#8a9099]">/hari</span>
           </div>
 
-          <div className="text-right">
+          <div className="text-right tabular-nums">
             {item.stockReady > 3 ? (
-              <span className="text-[11px] font-bold text-emerald-700">
-                In Stock ({item.stockReady})
+              <span className="text-[11px] font-semibold text-[#3d8967]">
+                Ready ({item.stockReady})
               </span>
             ) : item.stockReady > 0 ? (
-              <span className="text-[11px] font-bold text-amber-700">
-                Low Stock ({item.stockReady})
+              <span className="text-[11px] font-semibold text-[#b48a38]">
+                Terbatas ({item.stockReady})
               </span>
             ) : (
-              <span className="text-[11px] font-bold text-rose-700">
-                Habis Disewa (0)
+              <span className="text-[11px] font-semibold text-[#b44646]">
+                Habis (0)
               </span>
             )}
           </div>
