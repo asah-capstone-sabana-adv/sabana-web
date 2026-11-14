@@ -73,12 +73,12 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
   };
 
   return (
-    <section className="flex-1 min-w-0 flex flex-col justify-between bg-white rounded-[11px] border border-[#e9ebed] p-5 h-full overflow-y-auto">
+    <section className="flex-1 min-w-0 flex flex-col justify-between glass-panel rounded-[22px] p-6 h-full overflow-y-auto">
       <div className="space-y-4">
         {/* Top Header of Inventory Column */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#e9ebed]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#185c47]/10">
           <div>
-            <h1 className="text-[18px] font-bold text-[#27272a] tracking-tight">
+            <h1 className="font-display text-[22px] font-semibold text-[#27272a] tracking-[-0.02em]">
               Manajemen Stok Alat
             </h1>
             <p className="text-[12px] text-[#8a9099] mt-0.5">
@@ -90,7 +90,7 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
             <div className="relative inline-flex items-center">
               <label
                 htmlFor="inventory-date-input"
-                className="flex items-center gap-2 px-3 py-1.5 rounded-[7px] border border-[#e9ebed] bg-white text-xs font-semibold text-[#27272a] hover:bg-[#f8fafc] cursor-pointer transition-colors"
+                className="flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-card text-xs font-semibold text-[#27272a] hover:bg-white/85 cursor-pointer transition-all"
               >
                 <Calendar className="w-3.5 h-3.5 text-[#8a9099]" />
                 <span className="tabular-nums">{selectedDate}</span>
@@ -118,7 +118,7 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
               onClick={handleSync}
               aria-label="Sinkronkan Stok"
               title="Sinkronkan Stok"
-              className="p-2 rounded-[7px] border border-[#e9ebed] text-[#8a9099] hover:text-[#185c47] hover:bg-[#f8fafc] transition-colors cursor-pointer"
+              className="p-2 rounded-full glass-card text-[#8a9099] hover:text-[#185c47] hover:bg-white/85 transition-all cursor-pointer"
             >
               <RotateCw className={`w-3.5 h-3.5 ${syncDone ? 'text-[#185c47]' : ''}`} />
             </button>
@@ -129,7 +129,7 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#a0a5ac]" />
+              <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a0a5ac]" />
               <input
                 type="text"
                 value={filters.searchQuery}
@@ -137,37 +137,37 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
                   onUpdateFilters({ ...filters, searchQuery: e.target.value })
                 }
                 placeholder="Cari nama alat / merk..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#f8fafc] border border-[#e9ebed] rounded-[8px] text-[#27272a] placeholder-[#a0a5ac] focus:outline-none focus:border-[#185c47] focus:bg-white transition-colors"
+                className="w-full pl-9 pr-3.5 py-2 text-xs glass-input rounded-full text-[#27272a] placeholder-[#8a9099] focus:outline-none focus:border-[#185c47] focus:bg-white/95 transition-all"
               />
             </div>
 
             <button
               aria-label="Opsi Filter Tambahan"
               title="Opsi Filter Tambahan"
-              className="p-2 rounded-[7px] border border-[#e9ebed] text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc] transition-colors cursor-pointer shrink-0"
+              className="p-2 rounded-full glass-card text-[#8a9099] hover:text-[#27272a] hover:bg-white/85 transition-all cursor-pointer shrink-0"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
             </button>
 
             <button
               onClick={onOpenAddModal}
-              className="px-3.5 py-1.5 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-4 min-h-[38px] rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 shadow-[0_6px_18px_rgba(24,92,71,0.2)] font-semibold text-xs flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.2]" />
               <span>Tambah Item Baru</span>
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-[#f8fafc] border border-[#e9ebed] rounded-[8px] w-fit">
+          <div className="flex flex-wrap items-center gap-1 p-1 glass-segmented rounded-full w-fit">
             {quickTabs.map((tab) => {
               const isActive = filters.quickTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   onClick={() => onUpdateFilters({ ...filters, quickTab: tab.id })}
-                  className={`px-2.5 py-1.5 text-xs font-semibold rounded-[6px] transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'bg-white text-[#185c47] border border-[#e9ebed] shadow-[0_1px_4px_#0000000b]'
+                      ? 'bg-white/95 text-[#185c47] shadow-[0_2px_10px_rgba(24,92,71,0.08)]'
                       : 'text-[#8a9099] hover:text-[#27272a]'
                   }`}
                 >
@@ -199,17 +199,18 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
       </div>
 
       {/* Pagination Footer */}
-      <div className="pt-4 mt-4 border-t border-[#e9ebed] flex flex-col sm:flex-row items-center justify-between text-xs text-[#8a9099] gap-3">
+      <div className="pt-4 mt-4 border-t border-[#185c47]/10 flex flex-col sm:flex-row items-center justify-between text-xs text-[#8a9099] gap-3">
         <span className="tabular-nums">
           Menampilkan {items.length === 0 ? 0 : startIndex + 1} -{' '}
           {Math.min(startIndex + itemsPerPage, items.length)} dari {items.length} produk
         </span>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <button
             onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
             disabled={currentPage === 1}
-            className="p-1.5 rounded-[7px] border border-[#e9ebed] text-[#525866] hover:bg-[#f8fafc] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            aria-label="Halaman sebelumnya"
+            className="p-1.5 rounded-full glass-card text-[#525866] hover:bg-white/85 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
@@ -221,10 +222,10 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
               <button
                 key={pageNum}
                 onClick={() => setCurrentPage(pageNum)}
-                className={`w-7 h-7 rounded-[7px] text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                className={`w-7 h-7 rounded-full text-xs font-semibold tabular-nums transition-all cursor-pointer ${
                   isCurrent
-                    ? 'bg-[#185c47] text-white'
-                    : 'text-[#525866] hover:bg-[#f8fafc]'
+                    ? 'bg-[#185c47]/92 text-white shadow-[0_4px_12px_rgba(24,92,71,0.2)]'
+                    : 'text-[#525866] hover:bg-white/75'
                 }`}
               >
                 {pageNum}
@@ -235,7 +236,8 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
           <button
             onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
             disabled={currentPage === totalPages}
-            className="p-1.5 rounded-[7px] border border-[#e9ebed] text-[#525866] hover:bg-[#f8fafc] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            aria-label="Halaman berikutnya"
+            className="p-1.5 rounded-full glass-card text-[#525866] hover:bg-white/85 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </button>

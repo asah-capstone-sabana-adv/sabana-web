@@ -134,12 +134,12 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
   return (
     <div className="flex-1 flex flex-col lg:flex-row gap-[18px] overflow-hidden">
       {/* Kolom Tengah: List & Manajemen Status Pesanan */}
-      <section className="flex-1 bg-white rounded-[11px] border border-[#e9ebed] p-5 overflow-y-auto flex flex-col justify-between">
+      <section className="flex-1 glass-panel rounded-[22px] p-6 overflow-y-auto flex flex-col justify-between">
         <div className="space-y-4">
           {/* Header Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#e9ebed]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#185c47]/10">
             <div>
-              <h1 className="text-[18px] font-bold text-[#27272a] tracking-tight">
+              <h1 className="font-display text-[22px] font-semibold text-[#27272a] tracking-[-0.02em]">
                 Manajemen Pesanan &amp; Status Sewa
               </h1>
               <p className="text-[12px] text-[#8a9099] mt-0.5">
@@ -150,7 +150,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={onOpenCustomerCatalog}
-                className="px-3.5 py-2 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-4 min-h-[38px] rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-[0_8px_18px_rgba(24,92,71,0.22)] cursor-pointer"
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
                 <span>Katalog Pelanggan</span>
@@ -161,17 +161,17 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
           {/* Search & Status Tabs Filter */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative w-full sm:w-72">
-              <Search className="w-3.5 h-3.5 text-[#a0a5ac] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[#a0a5ac] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama, no. WA, atau kode resi..."
-                className="w-full pl-9 pr-3 py-2 bg-[#f8fafc] rounded-[8px] border border-[#e9ebed] text-xs text-[#27272a] placeholder-[#a0a5ac] focus:outline-none focus:border-[#185c47] focus:bg-white transition-colors"
+                className="w-full pl-9 pr-3.5 py-2 glass-input rounded-full text-xs text-[#27272a] placeholder-[#8a9099] focus:outline-none focus:border-[#185c47] focus:bg-white/95 transition-colors"
               />
             </div>
 
-            <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto p-1 bg-[#f8fafc] border border-[#e9ebed] rounded-[8px] text-xs scrollbar-none">
+            <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto p-1 glass-segmented rounded-full text-xs scrollbar-none">
               {[
                 { id: 'all' as const, label: `Semua (${orders.length})` },
                 { id: 'Diajukan' as const, label: `Diajukan (${diajukanCount})` },
@@ -185,9 +185,9 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                   <button
                     key={tab.id}
                     onClick={() => setStatusFilter(tab.id)}
-                    className={`px-2.5 py-1.5 rounded-[6px] font-semibold whitespace-nowrap tabular-nums transition-colors cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-full font-semibold whitespace-nowrap tabular-nums transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-white text-[#185c47] border border-[#e9ebed] shadow-[0_1px_4px_#0000000b]'
+                        ? 'bg-white/95 text-[#185c47] shadow-[0_2px_10px_rgba(24,92,71,0.08)]'
                         : 'text-[#8a9099] hover:text-[#27272a]'
                     }`}
                   >
@@ -201,7 +201,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
           {/* List Kartu Pesanan */}
           <div className="space-y-3">
             {filteredOrders.length === 0 ? (
-              <div className="p-10 text-center rounded-[11px] border border-dashed border-[#e9ebed] bg-[#f8fafc] space-y-2">
+              <div className="p-10 text-center rounded-[16px] border border-dashed border-[#185c47]/15 glass-card space-y-2">
                 <Package className="w-7 h-7 text-[#a0a5ac] mx-auto" />
                 <div className="text-xs font-semibold text-[#27272a]">Tidak ada pesanan ditemukan</div>
                 <p className="text-[11px] text-[#8a9099]">
@@ -226,7 +226,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                 return (
                   <div
                     key={ord.id}
-                    className="p-4 rounded-[11px] border border-[#e9ebed] bg-white hover:border-[#cdd4da] transition-colors space-y-3"
+                    className="p-4 rounded-[18px] glass-card hover:bg-white/80 transition-colors space-y-3"
                   >
                     {/* Bar Atas Pesanan */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#e9ebed] pb-2.5">
@@ -333,13 +333,13 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                           <>
                             <button
                               onClick={() => handleTransition(ord, 'Ditolak')}
-                              className="px-3 py-1.5 rounded-[7px] border border-[#f2cfcf] text-[#b44646] hover:bg-[#fdf2f2] text-xs font-semibold transition-colors cursor-pointer"
+                              className="px-3.5 py-1.5 rounded-full border border-[#f2cfcf] text-[#b44646] hover:bg-[#fdf2f2] text-xs font-semibold transition-colors cursor-pointer"
                             >
                               Tolak
                             </button>
                             <button
                               onClick={() => handleTransition(ord, 'Booking')}
-                              className="px-3.5 py-1.5 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                              className="px-4 py-1.5 rounded-full bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>Terima ke Booking</span>
@@ -351,13 +351,13 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                           <>
                             <button
                               onClick={() => handleTransition(ord, 'Dibatalkan')}
-                              className="px-3 py-1.5 rounded-[7px] border border-[#e9ebed] text-[#525866] hover:bg-[#f8fafc] text-xs font-semibold transition-colors cursor-pointer"
+                              className="px-3.5 py-1.5 rounded-full border border-[#e9ebed] text-[#525866] hover:bg-[#f8fafc] text-xs font-semibold transition-colors cursor-pointer"
                             >
                               Batalkan
                             </button>
                             <button
                               onClick={() => handleTransition(ord, 'Disiapkan')}
-                              className="px-3.5 py-1.5 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                              className="px-4 py-1.5 rounded-full bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                               <Package className="w-3.5 h-3.5" />
                               <span>Siapkan Barang</span>
@@ -369,13 +369,13 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                           <>
                             <button
                               onClick={() => handleTransition(ord, 'Dibatalkan')}
-                              className="px-3 py-1.5 rounded-[7px] border border-[#e9ebed] text-[#525866] hover:bg-[#f8fafc] text-xs font-semibold transition-colors cursor-pointer"
+                              className="px-3.5 py-1.5 rounded-full border border-[#e9ebed] text-[#525866] hover:bg-[#f8fafc] text-xs font-semibold transition-colors cursor-pointer"
                             >
                               Batalkan
                             </button>
                             <button
                               onClick={() => handleTransition(ord, 'Diambil')}
-                              className="px-3.5 py-1.5 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                              className="px-4 py-1.5 rounded-full bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>Serah Terima &amp; Bayar</span>
@@ -386,7 +386,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                         {ord.status === 'Diambil' && (
                           <button
                             onClick={() => setInspectingOrder(ord)}
-                            className="px-3.5 py-1.5 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="px-4 py-1.5 rounded-full bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <RotateCw className="w-3.5 h-3.5" />
                             <span>Cek Pengembalian</span>
@@ -408,10 +408,10 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
       </section>
 
       {/* Kolom Kanan: Alur Status & Akses Cepat */}
-      <aside className="w-full lg:w-80 xl:w-[340px] bg-white rounded-[11px] border border-[#e9ebed] p-5 flex flex-col justify-between overflow-y-auto shrink-0">
+      <aside className="w-full lg:w-80 xl:w-[340px] glass-panel rounded-[22px] p-6 flex flex-col justify-between overflow-y-auto shrink-0">
         <div className="space-y-4">
-          <div className="pb-2.5 border-b border-[#e9ebed]">
-            <h2 className="text-[14px] font-semibold text-[#27272a]">
+          <div className="pb-2.5 border-b border-[#185c47]/10">
+            <h2 className="font-display text-[16px] font-semibold text-[#27272a] tracking-[-0.015em]">
               Alur Status Pesanan
             </h2>
             <p className="text-[11px] text-[#8a9099] mt-0.5">
@@ -419,33 +419,33 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
             </p>
           </div>
 
-          <div className="p-3.5 bg-[#f8fafc] rounded-[11px] border border-[#e9ebed] space-y-2.5 text-xs">
-            <div className="text-[10px] uppercase tracking-[1.5px] font-semibold text-[#8a9099]">
+          <div className="p-3.5 glass-card rounded-[16px] space-y-2.5 text-xs">
+            <div className="text-[11px] font-semibold text-[#8a9099]">
               Tahapan Transaksi
             </div>
 
             <div className="space-y-2 text-[11px]">
-              <div className="p-2.5 rounded-[8px] bg-white border border-[#e9ebed]">
+              <div className="p-2.5 rounded-[12px] bg-white/75 border border-white/90">
                 <div className="font-semibold text-[#b48a38]">1. Diajukan</div>
                 <div className="text-[11px] text-[#8a9099] mt-0.5">Menunggu konfirmasi pegawai. Stok tetap utuh.</div>
               </div>
 
-              <div className="p-2.5 rounded-[8px] bg-white border border-[#e9ebed]">
+              <div className="p-2.5 rounded-[12px] bg-white/75 border border-white/90">
                 <div className="font-semibold text-[#185c47]">2. Booking</div>
                 <div className="text-[11px] text-[#8a9099] mt-0.5">Pesanan tercatat. Stok gudang belum dipotong.</div>
               </div>
 
-              <div className="p-2.5 rounded-[8px] bg-white border border-[#e9ebed]">
+              <div className="p-2.5 rounded-[12px] bg-white/75 border border-white/90">
                 <div className="font-semibold text-[#27272a]">3. Disiapkan</div>
                 <div className="text-[11px] text-[#8a9099] mt-0.5">Packing di gudang. Stok berpindah Ready ke Disiapkan.</div>
               </div>
 
-              <div className="p-2.5 rounded-[8px] bg-white border border-[#e9ebed]">
+              <div className="p-2.5 rounded-[12px] bg-white/75 border border-white/90">
                 <div className="font-semibold text-[#3d8967]">4. Diambil</div>
                 <div className="text-[11px] text-[#8a9099] mt-0.5">Pembayaran dicatat, jaminan ditahan. Stok di tangan penyewa.</div>
               </div>
 
-              <div className="p-2.5 rounded-[8px] bg-white border border-[#e9ebed]">
+              <div className="p-2.5 rounded-[12px] bg-white/75 border border-white/90">
                 <div className="font-semibold text-[#87919b]">5. Dikembalikan</div>
                 <div className="text-[11px] text-[#8a9099] mt-0.5">Pemeriksaan akhir menuju Ready, Kotor, atau Rusak.</div>
               </div>
@@ -453,7 +453,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
           </div>
 
           {/* Quick Shortcuts */}
-          <div className="p-3.5 rounded-[11px] bg-[#e9f2ed] border border-[#cde0d6] text-xs space-y-2">
+          <div className="p-4 rounded-[16px] glass-emerald-tint text-xs space-y-2">
             <div className="font-semibold text-[#185c47]">
               Input Pesanan Baru
             </div>
@@ -463,7 +463,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
             <div className="flex flex-col gap-2 pt-1">
               <button
                 onClick={onSwitchToModuleA}
-                className="w-full py-2 px-3 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-xs flex items-center justify-between cursor-pointer transition-colors"
+                className="w-full min-h-[40px] px-4 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 font-semibold text-xs flex items-center justify-between cursor-pointer transition-colors"
               >
                 <span>Ekstraksi Chat WA &amp; Walk-in</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -471,7 +471,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
 
               <button
                 onClick={onOpenCustomerCatalog}
-                className="w-full py-2 px-3 rounded-[7px] bg-white hover:bg-[#f8fafc] border border-[#cde0d6] text-[#185c47] font-semibold text-xs flex items-center justify-between cursor-pointer transition-colors"
+                className="w-full min-h-[40px] px-4 rounded-full bg-white/80 hover:bg-white border border-[#cde0d6] text-[#185c47] font-semibold text-xs flex items-center justify-between cursor-pointer transition-colors"
               >
                 <span>Portal Katalog Pelanggan</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -480,7 +480,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
           </div>
         </div>
 
-        <div className="pt-3 mt-3 border-t border-[#e9ebed] text-[10px] text-[#a0a5ac]">
+        <div className="pt-3 mt-3 border-t border-[#185c47]/10 text-[10px] text-[#a0a5ac]">
           Sabana Adventure &bull; Sinkronisasi Stok Real-time
         </div>
       </aside>

@@ -238,17 +238,17 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#163827]/35 backdrop-blur-[4px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#163827]/35 backdrop-blur-md"
     >
-      <div className="bg-white rounded-[16px] max-w-5xl w-full h-[92vh] max-h-[850px] shadow-[0_24px_80px_#16382725] border border-[#e9ebed] flex flex-col overflow-hidden">
+      <div className="glass-modal rounded-[24px] max-w-5xl w-full h-[92vh] max-h-[850px] flex flex-col overflow-hidden">
         {/* Header Modal Katalog Pelanggan */}
-        <header className="px-6 py-4 bg-[#185c47] text-white flex items-center justify-between shrink-0">
+        <header className="px-6 py-4 glass-hero text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-[8px] bg-white/10 flex items-center justify-center text-white">
+            <div className="w-9 h-9 rounded-full bg-white/15 border border-white/20 flex items-center justify-center text-white">
               <Tent className="w-4 h-4" />
             </div>
             <div>
-              <div className="font-bold text-[15px] tracking-tight">
+              <div className="font-display font-bold text-[15px] tracking-tight">
                 Sabana Adventure &bull; Katalog Pelanggan
               </div>
               <p className="text-xs text-white/80">
@@ -259,7 +259,8 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-[7px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Tutup Katalog"
+            className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
             title="Tutup Katalog"
           >
             <X className="w-4 h-4" />
@@ -267,14 +268,14 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
         </header>
 
         {/* Tab Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-6 pt-3 border-b border-[#e9ebed] bg-[#f8fafc] shrink-0">
-          <div className="flex gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-3 border-b border-white/75 glass-chrome shrink-0">
+          <div className="flex p-1 glass-segmented rounded-full gap-1">
             <button
               onClick={() => setActiveTab('catalog')}
-              className={`pb-3 px-4 text-xs font-semibold border-b-2 flex items-center gap-2 transition-colors cursor-pointer ${
+              className={`px-4 py-1.5 text-xs font-semibold rounded-full flex items-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'catalog'
-                  ? 'border-[#185c47] text-[#185c47] bg-white rounded-t-[8px]'
-                  : 'border-transparent text-[#8a9099] hover:text-[#27272a]'
+                  ? 'bg-white/95 text-[#185c47] shadow-[0_2px_10px_rgba(24,92,71,0.08)]'
+                  : 'text-[#8a9099] hover:text-[#27272a]'
               }`}
             >
               <ShoppingBag className="w-3.5 h-3.5" />
@@ -283,10 +284,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
             <button
               onClick={() => setActiveTab('check-resi')}
-              className={`pb-3 px-4 text-xs font-semibold border-b-2 flex items-center gap-2 transition-colors cursor-pointer ${
+              className={`px-4 py-1.5 text-xs font-semibold rounded-full flex items-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'check-resi'
-                  ? 'border-[#185c47] text-[#185c47] bg-white rounded-t-[8px]'
-                  : 'border-transparent text-[#8a9099] hover:text-[#27272a]'
+                  ? 'bg-white/95 text-[#185c47] shadow-[0_2px_10px_rgba(24,92,71,0.08)]'
+                  : 'text-[#8a9099] hover:text-[#27272a]'
               }`}
             >
               <Search className="w-3.5 h-3.5" />
@@ -297,7 +298,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           {activeTab === 'catalog' && (
             <button
               onClick={() => setIsCheckoutOpen(true)}
-              className="mb-2 px-3.5 py-1.5 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer tabular-nums"
+              className="px-4 py-1.5 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 shadow-[0_4px_14px_rgba(24,92,71,0.2)] text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer tabular-nums"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span>Keranjang ({cart.reduce((a, b) => a + b.qty, 0)})</span>
@@ -306,9 +307,9 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#f8fafc] space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 sabana-glass-bg space-y-4">
           {inlineAlert && (
-            <div className="p-3 rounded-[8px] bg-[#fdf2f2] border border-[#f2cfcf] text-[#b44646] text-xs font-medium flex items-center gap-2">
+            <div className="p-3 rounded-[14px] glass-crimson-tint text-[#b44646] text-xs font-medium flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{inlineAlert}</span>
             </div>
@@ -319,13 +320,13 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
             <div className="space-y-5">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div className="relative w-full sm:w-72">
-                  <Search className="w-3.5 h-3.5 text-[#a0a5ac] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-[#a0a5ac] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={catalogSearch}
                     onChange={(e) => setCatalogSearch(e.target.value)}
                     placeholder="Cari tenda, carrier, kompor..."
-                    className="w-full pl-9 pr-3 py-2 bg-white rounded-[8px] border border-[#e9ebed] text-xs text-[#27272a] placeholder-[#a0a5ac] focus:outline-none focus:border-[#185c47]"
+                    className="w-full pl-9 pr-3.5 py-2 glass-input rounded-full text-xs text-[#27272a] placeholder-[#a0a5ac] focus:outline-none focus:border-[#185c47] focus:bg-white/95"
                   />
                 </div>
 
@@ -334,10 +335,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     <button
                       key={cat}
                       onClick={() => setSelectedCategory(cat)}
-                      className={`px-3 py-1.5 rounded-[7px] text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                         selectedCategory === cat
-                          ? 'bg-[#185c47] text-white'
-                          : 'bg-white border border-[#e9ebed] text-[#525866] hover:bg-[#f8fafc]'
+                          ? 'bg-[#185c47]/92 text-white shadow-[0_4px_12px_rgba(24,92,71,0.18)]'
+                          : 'glass-card text-[#525866] hover:bg-white/85'
                       }`}
                     >
                       {cat}
@@ -357,10 +358,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   return (
                     <div
                       key={item.id}
-                      className="bg-white rounded-[11px] border border-[#e9ebed] p-4 flex flex-col justify-between hover:border-[#cdd4da] transition-colors"
+                      className="glass-card rounded-[18px] p-4 flex flex-col justify-between hover:bg-white/80 transition-all"
                     >
                       <div className="space-y-2.5">
-                        <div className="aspect-4/3 w-full rounded-[8px] bg-[#f8fafc] overflow-hidden relative border border-[#e9ebed] flex items-center justify-center">
+                        <div className="aspect-4/3 w-full rounded-[12px] bg-white/60 overflow-hidden relative border border-white/80 flex items-center justify-center">
                           {item.imageUrl ? (
                             <img
                               src={item.imageUrl}
@@ -376,11 +377,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
                           <div className="absolute top-2 right-2">
                             {item.stockReady > 0 ? (
-                              <span className="px-2 py-0.5 rounded-[6px] text-[10px] font-semibold bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] tabular-nums">
+                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#e9f2ed]/90 backdrop-blur-md text-[#185c47] border border-[#cde0d6] tabular-nums">
                                 Ready: {item.stockReady}
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded-[6px] text-[10px] font-semibold bg-[#fdf2f2] text-[#b44646] border border-[#f2cfcf]">
+                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#fdf2f2]/90 backdrop-blur-md text-[#b44646] border border-[#f2cfcf]">
                                 Habis
                               </span>
                             )}
@@ -417,10 +418,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                                     onClick={() =>
                                       setSelectedVariants((prev) => ({ ...prev, [item.id]: v }))
                                     }
-                                    className={`px-2 py-1 rounded-[6px] text-[10px] font-semibold border transition-colors cursor-pointer ${
+                                    className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-all cursor-pointer ${
                                       isPicked
-                                        ? 'bg-[#e9f2ed] text-[#185c47] border-[#185c47]'
-                                        : 'bg-[#f8fafc] text-[#525866] border-[#e9ebed] hover:border-[#cdd4da]'
+                                        ? 'glass-emerald-tint text-[#185c47] border-[#185c47]'
+                                        : 'bg-white/70 text-[#525866] border-white/85 hover:bg-white'
                                     }`}
                                   >
                                     {v}
@@ -432,13 +433,13 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         )}
                       </div>
 
-                      <div className="pt-3 mt-3 border-t border-[#e9ebed] flex items-center justify-between">
+                      <div className="pt-3 mt-3 border-t border-[#185c47]/10 flex items-center justify-between">
                         {inCart ? (
-                          <div className="flex items-center gap-2 border border-[#cde0d6] bg-[#e9f2ed] rounded-[7px] p-1">
+                          <div className="flex items-center gap-2 glass-emerald-tint rounded-full p-1">
                             <button
                               onClick={() => handleUpdateCartQty(item.id, activeVariant, -1)}
                               aria-label={`Kurangi ${item.name}`}
-                              className="w-6 h-6 rounded-[5px] bg-white border border-[#e9ebed] text-[#27272a] font-bold hover:bg-[#f8fafc] flex items-center justify-center text-xs cursor-pointer"
+                              className="w-6 h-6 rounded-full bg-white/85 border border-white text-[#27272a] font-bold hover:bg-white flex items-center justify-center text-xs cursor-pointer"
                             >
                               -
                             </button>
@@ -448,7 +449,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                             <button
                               onClick={() => handleUpdateCartQty(item.id, activeVariant, 1)}
                               aria-label={`Tambah ${item.name}`}
-                              className="w-6 h-6 rounded-[5px] bg-[#185c47] text-white font-bold hover:bg-[#134938] flex items-center justify-center text-xs cursor-pointer"
+                              className="w-6 h-6 rounded-full bg-[#185c47] text-white font-bold hover:bg-[#134938] flex items-center justify-center text-xs cursor-pointer"
                             >
                               +
                             </button>
@@ -457,7 +458,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                           <button
                             onClick={() => handleAddToCart(item)}
                             disabled={!availability.available}
-                            className="w-full py-2 px-3 rounded-[7px] bg-[#185c47] hover:bg-[#134938] disabled:bg-[#f4f5f6] disabled:text-[#a0a5ac] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                            className="w-full py-2 px-3 rounded-full bg-[#185c47]/92 hover:bg-[#134938] disabled:bg-white/60 disabled:text-[#a0a5ac] text-white border border-white/20 shadow-[0_4px_12px_rgba(24,92,71,0.18)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                           >
                             <ShoppingBag className="w-3.5 h-3.5" />
                             <span>{availability.available ? 'Pilih Alat' : 'Tidak Tersedia'}</span>
@@ -474,7 +475,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           {/* TAB 2: CEK KODE RESI */}
           {activeTab === 'check-resi' && (
             <div className="max-w-2xl mx-auto space-y-5">
-              <div className="bg-white p-5 rounded-[11px] border border-[#e9ebed] space-y-3">
+              <div className="glass-panel p-5 rounded-[18px] space-y-3">
                 <div className="flex items-center gap-2">
                   <Search className="w-4 h-4 text-[#185c47]" />
                   <h3 className="text-[14px] font-semibold text-[#27272a]">
@@ -491,11 +492,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     value={searchResiCode}
                     onChange={(e) => setSearchResiCode(e.target.value)}
                     placeholder="Contoh: SB-RES-2041"
-                    className="flex-1 px-3.5 py-2.5 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white font-mono text-xs uppercase font-bold text-[#27272a] focus:outline-none focus:border-[#185c47]"
+                    className="flex-1 px-3.5 py-2.5 rounded-full glass-input focus:bg-white/95 font-mono text-xs uppercase font-bold text-[#27272a] focus:outline-none focus:border-[#185c47]"
                   />
                   <button
                     onClick={() => handleSearchResi()}
-                    className="px-5 py-2.5 bg-[#185c47] hover:bg-[#134938] text-white rounded-[7px] text-xs font-semibold transition-colors cursor-pointer"
+                    className="px-5 py-2.5 bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 shadow-[0_4px_14px_rgba(24,92,71,0.2)] rounded-full text-xs font-semibold transition-all cursor-pointer"
                   >
                     Cek Resi
                   </button>
@@ -510,7 +511,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         setSearchResiCode(ord.receiptCode);
                         handleSearchResi(ord.receiptCode);
                       }}
-                      className="px-2.5 py-1 rounded-[6px] bg-[#f8fafc] border border-[#e9ebed] hover:border-[#185c47] text-[#27272a] text-[11px] font-mono font-semibold transition-colors cursor-pointer"
+                      className="px-3 py-1 rounded-full glass-card hover:border-[#185c47] text-[#27272a] text-[11px] font-mono font-semibold transition-all cursor-pointer"
                     >
                       {ord.receiptCode}
                     </button>
@@ -519,7 +520,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               </div>
 
               {resiNotFound && (
-                <div className="p-4 rounded-[11px] bg-[#fdf2f2] border border-[#f2cfcf] text-[#b44646] text-xs flex items-center gap-3">
+                <div className="p-4 rounded-[16px] glass-crimson-tint text-[#b44646] text-xs flex items-center gap-3">
                   <AlertCircle className="w-5 h-5 shrink-0" />
                   <div>
                     <div className="font-semibold">Kode Resi Tidak Ditemukan</div>
@@ -531,8 +532,8 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               )}
 
               {searchedOrder && (
-                <div className="bg-white rounded-[11px] border border-[#e9ebed] p-6 space-y-5">
-                  <div className="flex items-start justify-between border-b border-[#e9ebed] pb-4">
+                <div className="glass-panel rounded-[18px] p-6 space-y-5">
+                  <div className="flex items-start justify-between border-b border-[#185c47]/10 pb-4">
                     <div>
                       <div className="text-[10px] uppercase font-semibold text-[#185c47] tracking-[1.5px]">
                         Bukti Reservasi Sewa
@@ -547,16 +548,16 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
                     <div className="text-right">
                       <span
-                        className={`inline-block px-3 py-1 rounded-[6px] text-xs font-semibold border ${
+                        className={`inline-block px-3 py-1 rounded-full text-xs font-semibold border ${
                           searchedOrder.status === 'Diajukan'
-                            ? 'bg-[#faf6eb] text-[#b48a38] border-[#eadcb7]'
+                            ? 'glass-amber-tint text-[#b48a38]'
                             : searchedOrder.status === 'Booking' || searchedOrder.status === 'Diambil'
-                            ? 'bg-[#e9f2ed] text-[#185c47] border-[#cde0d6]'
+                            ? 'glass-emerald-tint text-[#185c47]'
                             : searchedOrder.status === 'Disiapkan'
-                            ? 'bg-[#f4f5f6] text-[#27272a] border-[#d9dde2]'
+                            ? 'bg-white/75 text-[#27272a] border-white/85'
                             : searchedOrder.status === 'Dikembalikan'
-                            ? 'bg-[#f8fafc] text-[#87919b] border-[#e9ebed]'
-                            : 'bg-[#fdf2f2] text-[#b44646] border-[#f2cfcf]'
+                            ? 'glass-card text-[#87919b]'
+                            : 'glass-crimson-tint text-[#b44646]'
                         }`}
                       >
                         {searchedOrder.status}
@@ -568,7 +569,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </div>
 
                   {/* Stepper Tracker */}
-                  <div className="p-4 bg-[#f8fafc] rounded-[8px] border border-[#e9ebed] space-y-2">
+                  <div className="p-4 glass-card rounded-[14px] space-y-2">
                     <div className="text-xs font-semibold text-[#27272a]">
                       Tahapan Status Pesanan
                     </div>
@@ -583,12 +584,12 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         return (
                           <div
                             key={step}
-                            className={`p-2 rounded-[7px] border transition-colors ${
+                            className={`p-2 rounded-[10px] border transition-colors ${
                               isCurrent
-                                ? 'bg-[#185c47] text-white border-[#185c47]'
+                                ? 'bg-[#185c47]/92 text-white border-white/25'
                                 : isPast
-                                ? 'bg-[#e9f2ed] text-[#185c47] border-[#cde0d6]'
-                                : 'bg-white text-[#a0a5ac] border-[#e9ebed]'
+                                ? 'glass-emerald-tint text-[#185c47]'
+                                : 'bg-white/60 text-[#a0a5ac] border-white/80'
                             }`}
                           >
                             <div className="text-[9px] opacity-75">Tahap {idx + 1}</div>
@@ -623,18 +624,18 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </div>
 
                   {/* Daftar Alat */}
-                  <div className="space-y-2 pt-2 border-t border-[#e9ebed]">
+                  <div className="space-y-2 pt-2 border-t border-[#185c47]/10">
                     <div className="text-xs font-semibold text-[#27272a]">Daftar Alat Rental</div>
-                    <div className="border border-[#e9ebed] rounded-[8px] overflow-hidden">
+                    <div className="glass-card rounded-[12px] overflow-hidden">
                       <table className="w-full text-left text-xs border-collapse">
-                        <thead className="bg-[#fafbfc] border-b border-[#e9ebed] text-[#8a9099] uppercase text-[10px]">
+                        <thead className="bg-white/60 border-b border-[#185c47]/10 text-[#8a9099] uppercase text-[10px]">
                           <tr>
                             <th className="py-2 px-3">Nama Alat</th>
                             <th className="py-2 px-3 text-center">Jumlah</th>
                             <th className="py-2 px-3 text-right">Tarif / Hari</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#e9ebed]">
+                        <tbody className="divide-y divide-[#185c47]/10">
                           {searchedOrder.items.map((it) => (
                             <tr key={it.id}>
                               <td className="py-2.5 px-3 font-medium text-[#27272a]">
@@ -659,7 +660,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </div>
 
                   {/* Total */}
-                  <div className="pt-3 border-t border-[#e9ebed] flex items-center justify-between">
+                  <div className="pt-3 border-t border-[#185c47]/10 flex items-center justify-between">
                     <div>
                       <div className="text-[11px] text-[#8a9099]">Total Estimasi</div>
                       <div className="text-lg font-bold text-[#185c47] tabular-nums">
@@ -669,7 +670,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
                     <button
                       onClick={() => handleCopyResi(searchedOrder.receiptCode)}
-                      className="px-3.5 py-2 rounded-[7px] border border-[#e9ebed] hover:bg-[#f8fafc] text-xs font-semibold text-[#27272a] flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-4 py-2 rounded-full glass-card hover:bg-white/85 text-xs font-semibold text-[#27272a] flex items-center gap-1.5 transition-all cursor-pointer"
                     >
                       {copiedResi ? <Check className="w-4 h-4 text-[#185c47]" /> : <Copy className="w-4 h-4 text-[#8a9099]" />}
                       <span>{copiedResi ? 'Kode Tersalin' : 'Salin Kode Resi'}</span>
@@ -687,12 +688,12 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-5 bg-[#163827]/35 backdrop-blur-[4px]"
+          className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-5 bg-[#163827]/40 backdrop-blur-md"
         >
-          <div className="bg-white rounded-[16px] max-w-lg w-full p-6 shadow-[0_24px_80px_#16382725] border border-[#e9ebed] space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#e9ebed] pb-3.5">
+          <div className="glass-modal rounded-[24px] max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#185c47]/10 pb-3.5">
               <div>
-                <h3 className="text-[15px] font-bold text-[#27272a]">
+                <h3 className="font-display text-[15px] font-bold text-[#27272a]">
                   Konfirmasi Pengajuan Booking
                 </h3>
                 <p className="text-xs text-[#8a9099]">
@@ -701,18 +702,19 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               </div>
               <button
                 onClick={() => setIsCheckoutOpen(false)}
-                className="w-8 h-8 rounded-[7px] hover:bg-[#f8fafc] text-[#8a9099] flex items-center justify-center cursor-pointer"
+                aria-label="Tutup form konfirmasi booking"
+                className="w-8 h-8 rounded-full hover:bg-white/75 text-[#8a9099] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3 bg-[#f8fafc] rounded-[8px] border border-[#e9ebed] text-xs space-y-1.5">
+            <div className="p-3.5 glass-card rounded-[14px] text-xs space-y-1.5">
               <div className="font-semibold text-[#27272a] flex items-center justify-between">
                 <span>Item Terpilih ({cart.length} Jenis)</span>
                 <span className="text-[#185c47] tabular-nums">{rentalDays} Hari</span>
               </div>
-              <ul className="divide-y divide-[#e9ebed] max-h-36 overflow-y-auto pr-1">
+              <ul className="divide-y divide-[#185c47]/10 max-h-36 overflow-y-auto pr-1">
                 {cart.map((c) => (
                   <li key={`${c.item.id}-${c.variant || 'default'}`} className="py-1.5 flex justify-between items-center text-[11px]">
                     <span className="font-medium text-[#525866]">
@@ -724,7 +726,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </li>
                 ))}
               </ul>
-              <div className="pt-2 border-t border-[#e9ebed] flex justify-between font-bold text-xs">
+              <div className="pt-2 border-t border-[#185c47]/10 flex justify-between font-bold text-xs">
                 <span>Total Estimasi</span>
                 <span className="text-[#185c47] tabular-nums">{formatRupiah(cartTotalAmount)}</span>
               </div>
@@ -741,7 +743,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Contoh: Rian Anggara"
-                  className="w-full px-3 py-2 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white focus:outline-none focus:border-[#185c47] text-xs"
+                  className="w-full px-3.5 py-2 rounded-[10px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] text-xs"
                 />
               </div>
 
@@ -756,7 +758,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="0812-xxxx-xxxx"
-                    className="w-full px-3 py-2 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white font-mono text-xs focus:outline-none focus:border-[#185c47]"
+                    className="w-full px-3.5 py-2 rounded-[10px] glass-input focus:bg-white/95 font-mono text-xs focus:outline-none focus:border-[#185c47]"
                   />
                 </div>
 
@@ -770,7 +772,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     value={customerOrigin}
                     onChange={(e) => setCustomerOrigin(e.target.value)}
                     placeholder="Contoh: Sleman / Jogja"
-                    className="w-full px-3 py-2 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white text-xs focus:outline-none focus:border-[#185c47]"
+                    className="w-full px-3.5 py-2 rounded-[10px] glass-input focus:bg-white/95 text-xs focus:outline-none focus:border-[#185c47]"
                   />
                 </div>
               </div>
@@ -785,7 +787,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     required
                     value={pickupDate}
                     onChange={(e) => setPickupDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white text-xs tabular-nums focus:outline-none focus:border-[#185c47]"
+                    className="w-full px-3.5 py-2 rounded-[10px] glass-input focus:bg-white/95 text-xs tabular-nums focus:outline-none focus:border-[#185c47]"
                   />
                 </div>
 
@@ -798,7 +800,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     required
                     value={returnDate}
                     onChange={(e) => setReturnDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white text-xs tabular-nums focus:outline-none focus:border-[#185c47]"
+                    className="w-full px-3.5 py-2 rounded-[10px] glass-input focus:bg-white/95 text-xs tabular-nums focus:outline-none focus:border-[#185c47]"
                   />
                 </div>
               </div>
@@ -810,7 +812,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 <select
                   value={guaranteeType}
                   onChange={(e) => setGuaranteeType(e.target.value as any)}
-                  className="w-full px-3 py-2 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white text-xs focus:outline-none focus:border-[#185c47]"
+                  className="w-full px-3.5 py-2 rounded-[10px] glass-input focus:bg-white/95 text-xs focus:outline-none focus:border-[#185c47]"
                 >
                   <option value="KTP">KTP Asli</option>
                   <option value="SIM">SIM A/C Asli</option>
@@ -828,11 +830,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Permintaan khusus pasak, catatan ambil, dll."
-                  className="w-full px-3 py-2 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white text-xs focus:outline-none focus:border-[#185c47]"
+                  className="w-full px-3.5 py-2 rounded-[10px] glass-input focus:bg-white/95 text-xs focus:outline-none focus:border-[#185c47]"
                 />
               </div>
 
-              <div className="p-3 bg-[#faf6eb] rounded-[8px] border border-[#eadcb7] text-[11px] text-[#7c5f22] leading-relaxed">
+              <div className="p-3 glass-amber-tint rounded-[12px] text-[11px] text-[#7c5f22] leading-relaxed">
                 <strong>Catatan:</strong> Pengajuan akan berstatus <strong>Diajukan</strong> dan menghasilkan Kode Resi untuk diverifikasi admin Sabana.
               </div>
 
@@ -840,13 +842,13 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsCheckoutOpen(false)}
-                  className="px-4 py-2 rounded-[7px] border border-[#e9ebed] text-[#525866] font-semibold hover:bg-[#f8fafc] transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-full glass-card text-[#525866] font-semibold hover:bg-white/85 transition-all cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 shadow-[0_6px_18px_rgba(24,92,71,0.22)] font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
                 >
                   <span>Ajukan Booking</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -862,18 +864,18 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-[#163827]/40 backdrop-blur-[4px]"
+          className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-[#163827]/40 backdrop-blur-md"
         >
-          <div className="bg-white rounded-[16px] max-w-md w-full p-6 text-center space-y-4 shadow-[0_24px_80px_#16382725] border border-[#e9ebed]">
-            <div className="w-12 h-12 rounded-full bg-[#e9f2ed] text-[#185c47] flex items-center justify-center mx-auto">
+          <div className="glass-modal rounded-[24px] max-w-md w-full p-6 text-center space-y-4">
+            <div className="w-12 h-12 rounded-full glass-emerald-tint text-[#185c47] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
             </div>
 
             <div>
-              <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-[6px] bg-[#faf6eb] text-[#b48a38] border border-[#eadcb7] uppercase tracking-[1px]">
+              <span className="text-[10px] font-semibold px-3 py-0.5 rounded-full glass-amber-tint text-[#b48a38] uppercase tracking-[1px]">
                 Status: Diajukan
               </span>
-              <h3 className="text-base font-bold text-[#27272a] mt-2">
+              <h3 className="font-display text-base font-bold text-[#27272a] mt-2">
                 Pengajuan Booking Dibuat
               </h3>
               <p className="text-xs text-[#8a9099] mt-1">
@@ -881,7 +883,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               </p>
             </div>
 
-            <div className="p-4 bg-[#e9f2ed] rounded-[11px] border border-[#cde0d6] space-y-1">
+            <div className="p-4 glass-emerald-tint rounded-[16px] space-y-1">
               <div className="text-[10px] uppercase font-semibold text-[#185c47] tracking-[1px]">
                 Kode Resi Reservasi
               </div>
@@ -896,7 +898,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
             <div className="flex gap-2">
               <button
                 onClick={() => handleCopyResi(createdOrder.receiptCode)}
-                className="flex-1 py-2.5 px-3 rounded-[7px] border border-[#e9ebed] font-semibold text-xs text-[#27272a] hover:bg-[#f8fafc] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="flex-1 py-2.5 px-3 rounded-full glass-card font-semibold text-xs text-[#27272a] hover:bg-white/85 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
                 {copiedResi ? <Check className="w-4 h-4 text-[#185c47]" /> : <Copy className="w-4 h-4 text-[#8a9099]" />}
                 <span>{copiedResi ? 'Tersalin' : 'Salin Kode'}</span>
@@ -909,7 +911,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   setSearchResiCode(resi);
                   handleSearchResi(resi);
                 }}
-                className="flex-1 py-2.5 px-3 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-xs transition-colors cursor-pointer"
+                className="flex-1 py-2.5 px-3 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 shadow-[0_6px_18px_rgba(24,92,71,0.22)] font-semibold text-xs transition-all cursor-pointer"
               >
                 Lacak Resi &rarr;
               </button>

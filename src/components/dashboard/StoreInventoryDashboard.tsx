@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import {
   Package,
-  Bot,
+  MessageSquarePlus,
   Calendar,
   BarChart3,
   Layers,
@@ -55,6 +55,8 @@ import { CustomerCatalogModal } from '../catalog/CustomerCatalogModal';
 import { OrderManagementModule } from './OrderManagementModule';
 import { ReturnConditionModal } from './ReturnConditionModal';
 import { MobileAppView } from '../mobile/MobileAppView';
+import type { MobileWalkInPayload } from '../mobile/MobileQuickOrderSheet';
+import { QuickOrderWidget } from './QuickOrderWidget';
 import {
   type DetailedStockItem,
   type OrderRecord,
@@ -526,8 +528,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   onLogin,
   onLogout,
 }) => {
-  // Navigation Modules: 'orders' (Manajemen Pesanan Diagram Page 3 & 4), 'module-a' (Ekstraksi Chat WA & Walk-in), 'inventory', 'module-b', 'module-c'
-  const [activeModule, setActiveModule] = useState<'orders' | 'inventory' | 'module-a' | 'module-b' | 'module-c'>('orders');
+  // Navigation Modules (Opsi A): 'module-c' (Overview - Default), 'module-b' (Rekap Harian), 'orders' (Manajemen Pesanan), 'module-a' (Tambah Pesanan), 'inventory' (Manajemen Stok Alat)
+  const [activeModule, setActiveModule] = useState<'orders' | 'inventory' | 'module-a' | 'module-b' | 'module-c'>('module-c');
+  const [isQuickOrderWidgetOpen, setIsQuickOrderWidgetOpen] = useState(false);
 
   // Customer Catalog Portal Modal State (Diagram Page 1 & 2)
   const [isCustomerCatalogOpen, setIsCustomerCatalogOpen] = useState(false);
@@ -863,6 +866,18 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     };
 
     setAllOrders((prev) => [savedOrder, ...prev]);
+    if (activeTab === 'manual-walkin') {
+      setManualDraft({
+        customerName: '',
+        customerPhone: '',
+        pickupDate: '2026-11-12',
+        returnDate: '2026-11-14',
+        guaranteeType: 'KTP',
+        items: [],
+        notes: '',
+      });
+    }
+    setIsQuickOrderWidgetOpen(false);
     showToast(
       'success',
       `Pesanan #${receiptCode} atas nama ${name} disimpan sebagai 'Booking' (Stok aman).`
@@ -909,11 +924,51 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
     setAllOrders((prev) => [result.order!, ...prev]);
     setDetailedStocks(result.stockItems);
+    if (activeTab === 'manual-walkin') {
+      setManualDraft({
+        customerName: '',
+        customerPhone: '',
+        pickupDate: '2026-11-12',
+        returnDate: '2026-11-14',
+        guaranteeType: 'KTP',
+        items: [],
+        notes: '',
+      });
+    }
+    setIsQuickOrderWidgetOpen(false);
 
     showToast(
       'success',
       `Transaksi Walk-in berhasil. Resi #${result.order.receiptCode} berstatus 'Diambil' (Stok Ready ➔ Diambil).`
     );
+  };
+
+  const handleResetActiveTabDraft = () => {
+    if (activeTab === 'ai-extract') {
+      setRawChatInput('');
+      setHasAiExtracted(false);
+      setBookingDraft({
+        customerName: '',
+        customerPhone: '',
+        pickupDate: '2026-11-12',
+        returnDate: '2026-11-14',
+        guaranteeType: 'KTP',
+        items: [],
+        notes: '',
+      });
+      showToast('success', 'Draf Ekstraksi WA AI dikosongkan.');
+    } else {
+      setManualDraft({
+        customerName: '',
+        customerPhone: '',
+        pickupDate: '2026-11-12',
+        returnDate: '2026-11-14',
+        guaranteeType: 'KTP',
+        items: [],
+        notes: '',
+      });
+      showToast('success', 'Form Kasir Walk-in direset.');
+    }
   };
 
   // =========================================================================
@@ -1004,25 +1059,49 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     applyUnifiedConditionUpdate(item.id, action);
   };
 
+  const handleMobileConfirmDirectWalkIn = (payload: MobileWalkInPayload): boolean => {
+    const result = createWalkInDirectOrder(payload, detailedStocks);
+    if (!result.success || !result.order) {
+      showToast('error', result.error || 'Gagal memproses transaksi Walk-in.');
+      return false;
+    }
+
+    setAllOrders((prev) => [result.order!, ...prev]);
+    setDetailedStocks(result.stockItems);
+    showToast(
+      'success',
+      `Transaksi Walk-in #${result.order.receiptCode} atas nama ${result.order.customerName} berhasil (Stok Ready ➔ Diambil).`
+    );
+    return true;
+  };
+
   return (
     <>
       {/* ===================================================================== */}
       {/* MOBILE RESPONSIVE VIEW (< md): Bottom Navigation App Layout           */}
       {/* ===================================================================== */}
-      <div className="md:hidden min-h-screen w-full bg-[#f8fafc]">
+      <div className="md:hidden min-h-screen w-full sabana-glass-bg">
         <MobileAppView
           orders={allOrders}
           equipmentList={equipmentList}
           detailedStocks={detailedStocks}
+          sampleChats={SAMPLE_CHATS}
+          toast={toast}
+          onShowToast={showToast}
           onUpdateOrderStatus={handleMobileUpdateOrderStatus}
           onOpenReturnModal={(ord) => setMobileInspectingOrder(ord)}
           onOpenCustomerCatalog={() => setIsCustomerCatalogOpen(true)}
           onOpenAddModal={() => setIsAddModalOpen(true)}
           onUpdateCondition={handleMobileUpdateCondition}
+          onAdjustTotalAsset={handleAdjustTotalAsset}
           onCreateOrderFromAI={(newOrder) => {
             setAllOrders((prev) => [newOrder, ...prev]);
-            showToast('success', `Draf AI ${newOrder.receiptCode} berhasil disimpan ke antrean Booking.`);
+            showToast(
+              'success',
+              `Pesanan #${newOrder.receiptCode} atas nama ${newOrder.customerName} disimpan sebagai Booking.`
+            );
           }}
+          onConfirmDirectWalkIn={handleMobileConfirmDirectWalkIn}
           onSwitchToLogin={onSwitchToLogin}
           currentUser={currentUser}
           onLogin={onLogin}
@@ -1033,12 +1112,12 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       {/* ===================================================================== */}
       {/* DESKTOP VIEW (>= md): 3-Column Store Inventory Dashboard              */}
       {/* ===================================================================== */}
-      <div className="hidden md:flex h-screen w-full bg-[#f8fafc] flex-col overflow-hidden antialiased text-[#27272a] selection:bg-[#e9f2ed] selection:text-[#185c47]">
+      <div className="hidden md:flex h-screen w-full sabana-glass-bg flex-col overflow-hidden antialiased text-[#27272a] selection:bg-[#e9f2ed] selection:text-[#185c47]">
       
       {/* ===================================================================== */}
       {/* 1. HEADER ATAS (Design System Sabana Minimalist)                      */}
       {/* ===================================================================== */}
-      <header className="h-[64px] bg-white border-b border-[#e9ebed] px-5 flex items-center justify-between z-30 shrink-0">
+      <header className="h-[64px] glass-chrome border-b border-white/75 px-5 flex items-center justify-between z-30 shrink-0">
         <div className="flex items-center gap-4">
           <SabanaLogo
             showSubtitle={false}
@@ -1048,8 +1127,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               </>
             }
           />
-          <div className="hidden lg:flex items-center gap-2 pl-4 border-l border-[#e9ebed] text-[12px] text-[#8a9099]">
-            <span className="uppercase tracking-[1.5px] text-[10px] font-semibold text-[#a0a5ac]">Workspace</span>
+          <div className="hidden lg:flex items-center gap-2 pl-4 border-l border-[#185c47]/12 text-[12px] text-[#8a9099]">
+            <span className="text-[11px] font-medium text-[#8a9099]">Workspace</span>
             <span>/</span>
             <span className="font-semibold text-[#27272a]">
               {activeModule === 'orders'
@@ -1057,7 +1136,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 : activeModule === 'inventory'
                 ? 'Inventaris & Stok'
                 : activeModule === 'module-a'
-                ? 'Ekstraksi Chat AI & Walk-in'
+                ? 'Tambah Pesanan'
                 : activeModule === 'module-b'
                 ? 'Rekap Harian Toko'
                 : 'Overview & Insight Stok'}
@@ -1069,12 +1148,12 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         {toast && (
           <div
             role="status"
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-[8px] border text-[12px] font-semibold ${
+            className={`flex items-center gap-2 px-4 py-1.5 rounded-full border backdrop-blur-xl text-[12px] font-semibold shadow-[0_10px_28px_rgba(24,92,71,0.16)] ${
               toast.type === 'loading'
-                ? 'bg-[#27272a] text-white border-[#27272a]'
+                ? 'bg-[#27272a]/90 text-white border-white/15'
                 : toast.type === 'success'
-                ? 'bg-[#e9f2ed] text-[#185c47] border-[#cde0d6]'
-                : 'bg-[#fdf2f2] text-[#b44646] border-[#f2cfcf]'
+                ? 'bg-[#e9f2ed]/92 text-[#185c47] border-[#cde0d6]'
+                : 'bg-[#fdf2f2]/92 text-[#b44646] border-[#f2cfcf]'
             }`}
           >
             {toast.type === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />}
@@ -1088,7 +1167,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           {/* Button Buka Katalog Pelanggan & Cek Resi */}
           <button
             onClick={() => setIsCustomerCatalogOpen(true)}
-            className="px-3.5 py-2 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-4 min-h-[38px] rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 text-[12px] font-semibold flex items-center gap-1.5 transition-colors shadow-[0_8px_18px_rgba(24,92,71,0.24)] cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5 text-white" />
             <span className="hidden sm:inline">Katalog Pelanggan & Cek Resi</span>
@@ -1098,16 +1177,15 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           {onSwitchToLogin && (
             <button
               onClick={onSwitchToLogin}
-              className="px-3 py-2 rounded-[7px] bg-white border border-[#e9ebed] hover:bg-[#f8fafc] text-[12px] font-semibold text-[#525866] flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-4 min-h-[38px] rounded-full glass-card hover:bg-white/85 text-[12px] font-semibold text-[#27272a] flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5 text-[#185c47]" />
               <span>Login Screen</span>
             </button>
           )}
 
-          <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-[#e9ebed]">
-            <span className="w-2 h-2 rounded-full bg-[#3d8967]" />
-            <span className="text-[12px] font-semibold text-[#525866]">Gudang Siap Operasional</span>
+          <div className="hidden sm:flex items-center pl-3 border-l border-[#185c47]/12">
+            <span className="text-[12px] font-medium text-[#525866]">Gudang Siap Operasional</span>
           </div>
         </div>
       </header>
@@ -1118,76 +1196,31 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       <div className="flex-1 flex overflow-hidden">
         
         {/* A. SIDEBAR NAVIGASI KIRI */}
-        <aside className="w-16 bg-white border-r border-[#e9ebed] flex flex-col items-center justify-between py-4 z-20 shrink-0">
+        <aside className="w-16 glass-chrome border-r border-white/75 flex flex-col items-center justify-between py-4 z-20 shrink-0">
           <div className="flex flex-col items-center gap-4">
-            {/* Menu Navigasi Modul */}
+            {/* Menu Navigasi Modul (Urutan Opsi A: Overview -> Rekap -> Pesanan -> Tambah Pesanan -> Stok) */}
             <nav className="flex flex-col items-center gap-2" aria-label="Navigasi Modul Admin">
-              {/* MODUL ORDERS: Manajemen Pesanan & Status */}
+              {/* 1. MODUL C: Overview Stok & Business Insight (Default) */}
               <button
                 onClick={() => {
-                  setActiveModule('orders');
-                  showToast('success', 'Beralih ke Manajemen Pesanan & Status Transaksi.');
+                  setActiveModule('module-c');
+                  showToast('success', 'Beralih ke Modul Overview Stok & Business Insight.');
                 }}
-                aria-label="Manajemen Pesanan & Status Transaksi"
-                title="Manajemen Pesanan & Status Transaksi"
-                className={`relative w-10 h-10 rounded-[8px] flex items-center justify-center transition-colors group cursor-pointer ${
-                  activeModule === 'orders'
-                    ? 'bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] font-semibold'
-                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc]'
+                aria-label="Overview & Insight Stok"
+                title="Overview & Insight Stok"
+                className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all group cursor-pointer ${
+                  activeModule === 'module-c'
+                    ? 'glass-emerald-tint text-[#185c47] font-semibold'
+                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-white/65'
                 }`}
               >
-                <Package className={`w-[18px] h-[18px] ${activeModule === 'orders' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
-                {allOrders.filter((o) => o.status === 'Diajukan').length > 0 && (
-                  <span className="absolute -top-1 -right-1 px-1.5 py-0.5 text-[9px] font-bold bg-[#b48a38] text-white rounded-full tabular-nums leading-none">
-                    {allOrders.filter((o) => o.status === 'Diajukan').length}
-                  </span>
-                )}
-                <span className="absolute left-14 px-2.5 py-1 bg-[#27272a] text-white text-[11px] font-medium rounded-[7px] whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
-                  Manajemen Pesanan
+                <BarChart3 className={`w-[18px] h-[18px] ${activeModule === 'module-c' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
+                <span className="absolute left-14 px-3 py-1.5 bg-[#27272a]/90 backdrop-blur-md border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                  Overview & Insight Stok
                 </span>
               </button>
 
-              {/* MODUL INVENTORY: Manajemen Stok Alat */}
-              <button
-                onClick={() => {
-                  setActiveModule('inventory');
-                  showToast('success', 'Beralih ke Manajemen Stok Alat & Inventory Toko.');
-                }}
-                aria-label="Manajemen Stok Alat & Inventory Toko"
-                title="Manajemen Stok Alat & Inventory Toko"
-                className={`relative w-10 h-10 rounded-[8px] flex items-center justify-center transition-colors group cursor-pointer ${
-                  activeModule === 'inventory'
-                    ? 'bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] font-semibold'
-                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc]'
-                }`}
-              >
-                <Layers className={`w-[18px] h-[18px] ${activeModule === 'inventory' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
-                <span className="absolute left-14 px-2.5 py-1 bg-[#27272a] text-white text-[11px] font-medium rounded-[7px] whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
-                  Manajemen Stok Alat
-                </span>
-              </button>
-
-              {/* MODUL A: Ekstraksi Chat WA AI & Walk-in */}
-              <button
-                onClick={() => {
-                  setActiveModule('module-a');
-                  showToast('success', 'Beralih ke Modul Ekstraksi Chat WA AI & Walk-in.');
-                }}
-                aria-label="Ekstraksi Chat WA AI & Walk-in"
-                title="Ekstraksi Chat WA AI & Walk-in"
-                className={`relative w-10 h-10 rounded-[8px] flex items-center justify-center transition-colors group cursor-pointer ${
-                  activeModule === 'module-a'
-                    ? 'bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] font-semibold'
-                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc]'
-                }`}
-              >
-                <Bot className={`w-[18px] h-[18px] ${activeModule === 'module-a' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
-                <span className="absolute left-14 px-2.5 py-1 bg-[#27272a] text-white text-[11px] font-medium rounded-[7px] whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
-                  Ekstraksi Chat WA AI
-                </span>
-              </button>
-
-              {/* MODUL B: Rekap Harian Operasional Toko */}
+              {/* 2. MODUL B: Rekap Harian Operasional Toko */}
               <button
                 onClick={() => {
                   setActiveModule('module-b');
@@ -1195,35 +1228,81 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 }}
                 aria-label="Rekap Harian Operasional Toko"
                 title="Rekap Harian Operasional Toko"
-                className={`relative w-10 h-10 rounded-[8px] flex items-center justify-center transition-colors group cursor-pointer ${
+                className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all group cursor-pointer ${
                   activeModule === 'module-b'
-                    ? 'bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] font-semibold'
-                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc]'
+                    ? 'glass-emerald-tint text-[#185c47] font-semibold'
+                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-white/65'
                 }`}
               >
                 <Calendar className={`w-[18px] h-[18px] ${activeModule === 'module-b' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
-                <span className="absolute left-14 px-2.5 py-1 bg-[#27272a] text-white text-[11px] font-medium rounded-[7px] whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                <span className="absolute left-14 px-3 py-1.5 bg-[#27272a]/90 backdrop-blur-md border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                   Rekap Harian Toko
                 </span>
               </button>
 
-              {/* MODUL C: Overview Stok & Business Insight DS */}
+              {/* 3. MODUL ORDERS: Manajemen Pesanan & Status */}
               <button
                 onClick={() => {
-                  setActiveModule('module-c');
-                  showToast('success', 'Beralih ke Modul Overview Stok & Business Insight.');
+                  setActiveModule('orders');
+                  showToast('success', 'Beralih ke Manajemen Pesanan & Status Transaksi.');
                 }}
-                aria-label="Overview Stok & Business Insight"
-                title="Overview Stok & Business Insight"
-                className={`relative w-10 h-10 rounded-[8px] flex items-center justify-center transition-colors group cursor-pointer ${
-                  activeModule === 'module-c'
-                    ? 'bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] font-semibold'
-                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc]'
+                aria-label="Manajemen Pesanan & Status Transaksi"
+                title="Manajemen Pesanan & Status Transaksi"
+                className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all group cursor-pointer ${
+                  activeModule === 'orders'
+                    ? 'glass-emerald-tint text-[#185c47] font-semibold'
+                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-white/65'
                 }`}
               >
-                <BarChart3 className={`w-[18px] h-[18px] ${activeModule === 'module-c' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
-                <span className="absolute left-14 px-2.5 py-1 bg-[#27272a] text-white text-[11px] font-medium rounded-[7px] whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
-                  Overview & Insight Stok
+                <Package className={`w-[18px] h-[18px] ${activeModule === 'orders' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
+                {allOrders.filter((o) => o.status === 'Diajukan').length > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 px-1.5 py-0.5 text-[9px] font-bold bg-[#b48a38] text-white rounded-full tabular-nums leading-none">
+                    {allOrders.filter((o) => o.status === 'Diajukan').length}
+                  </span>
+                )}
+                <span className="absolute left-14 px-3 py-1.5 bg-[#27272a]/90 backdrop-blur-md border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                  Manajemen Pesanan
+                </span>
+              </button>
+
+              {/* 4. MODUL A: Tambah Pesanan (Chat WA AI & Walk-in) */}
+              <button
+                onClick={() => {
+                  setIsQuickOrderWidgetOpen(false);
+                  setActiveModule('module-a');
+                  showToast('success', 'Beralih ke Modul Tambah Pesanan (Chat WA AI & Walk-in).');
+                }}
+                aria-label="Tambah Pesanan"
+                title="Tambah Pesanan"
+                className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all group cursor-pointer ${
+                  activeModule === 'module-a'
+                    ? 'glass-emerald-tint text-[#185c47] font-semibold'
+                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-white/65'
+                }`}
+              >
+                <MessageSquarePlus className={`w-[18px] h-[18px] ${activeModule === 'module-a' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
+                <span className="absolute left-14 px-3 py-1.5 bg-[#27272a]/90 backdrop-blur-md border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                  Tambah Pesanan
+                </span>
+              </button>
+
+              {/* 5. MODUL INVENTORY: Manajemen Stok Alat */}
+              <button
+                onClick={() => {
+                  setActiveModule('inventory');
+                  showToast('success', 'Beralih ke Manajemen Stok Alat & Inventory Toko.');
+                }}
+                aria-label="Manajemen Stok Alat & Inventory Toko"
+                title="Manajemen Stok Alat & Inventory Toko"
+                className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all group cursor-pointer ${
+                  activeModule === 'inventory'
+                    ? 'glass-emerald-tint text-[#185c47] font-semibold'
+                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-white/65'
+                }`}
+              >
+                <Layers className={`w-[18px] h-[18px] ${activeModule === 'inventory' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
+                <span className="absolute left-14 px-3 py-1.5 bg-[#27272a]/90 backdrop-blur-md border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                  Manajemen Stok Alat
                 </span>
               </button>
             </nav>
@@ -1234,14 +1313,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               onClick={() => showToast('success', 'Hotline Support Sabana: +62 812-3456-7890')}
               aria-label="Bantuan Operasional"
               title="Bantuan Operasional"
-              className="w-9 h-9 rounded-[8px] text-[#8a9099] hover:text-[#27272a] hover:bg-[#f8fafc] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full text-[#8a9099] hover:text-[#27272a] hover:bg-white/65 flex items-center justify-center transition-colors cursor-pointer"
             >
               <Headphones className="w-4 h-4" />
             </button>
-            <div className="pt-2 border-t border-[#e9ebed] flex flex-col items-center">
+            <div className="pt-2 border-t border-[#185c47]/12 flex flex-col items-center">
               <div
                 title="Admin Toko"
-                className="w-8 h-8 rounded-full bg-[#e9f2ed] text-[#185c47] font-bold text-[11px] flex items-center justify-center border border-[#cde0d6]"
+                className="w-8 h-8 rounded-full glass-emerald-tint text-[#185c47] font-bold text-[11px] flex items-center justify-center"
               >
                 SA
               </div>
@@ -1320,14 +1399,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           {activeModule === 'module-a' && (
             <>
               {/* Kolom Tengah (Form Input & AI Perantara) */}
-              <section className="flex-1 bg-white rounded-[11px] border border-[#e9ebed] p-5 overflow-y-auto flex flex-col justify-between">
+              <section className="flex-1 glass-panel rounded-[22px] p-6 overflow-y-auto flex flex-col justify-between">
                 <div className="space-y-4">
                   
                   {/* Top Bar Modul A */}
-                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-[#e9ebed]">
+                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3.5 border-b border-[#185c47]/10">
                     <div>
-                      <h1 className="text-[20px] font-bold text-[#27272a] tracking-[-0.5px]">
-                        Ekstraksi Chat WhatsApp AI & Walk-in
+                      <h1 className="font-display text-[22px] font-semibold text-[#27272a] tracking-[-0.02em]">
+                        Tambah Pesanan — Chat WA AI &amp; Walk-in
                       </h1>
                       <p className="text-[12px] text-[#8a9099] mt-0.5">
                         Pilih metode pemrosesan pesanan: otomatis dari chat WhatsApp pelanggan atau input langsung kasir walk-in.
@@ -1343,7 +1422,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                               setRawChatInput(sc.text);
                               showToast('success', `Contoh percakapan "${sc.label}" dimuat.`);
                             }}
-                            className="px-2.5 py-1 text-[11px] rounded-[7px] bg-[#f8fafc] border border-[#e9ebed] hover:bg-[#e9f2ed] hover:text-[#185c47] hover:border-[#cde0d6] text-[#525866] font-medium transition-colors cursor-pointer whitespace-nowrap"
+                            className="px-3 py-1.5 text-[11px] rounded-full glass-card hover:bg-[#e9f2ed]/85 hover:text-[#185c47] text-[#525866] font-medium transition-colors cursor-pointer whitespace-nowrap"
                           >
                             {sc.label}
                           </button>
@@ -1353,38 +1432,35 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
 
                   {/* 2-TAB SWITCHER MODERN (Tab 1: AI Chat vs Tab 2: Manual Walk-in) */}
-                  <div role="tablist" className="inline-flex p-1 rounded-[8px] bg-[#f8fafc] border border-[#e9ebed] gap-1">
+                  <div role="tablist" className="inline-flex p-1 rounded-full glass-segmented gap-1">
                     <button
                       role="tab"
                       aria-selected={activeTab === 'ai-extract'}
                       onClick={() => setActiveTab('ai-extract')}
-                      className={`px-3.5 py-2 text-[12px] font-semibold rounded-[7px] flex items-center gap-2 transition-colors cursor-pointer ${
+                      className={`px-4 py-2 text-[12px] font-semibold rounded-full flex items-center gap-2 transition-all cursor-pointer ${
                         activeTab === 'ai-extract'
-                          ? 'bg-white text-[#185c47] border border-[#e9ebed] shadow-[0_1px_4px_#0000000b]'
+                          ? 'bg-white/95 text-[#185c47] shadow-[0_2px_10px_rgba(24,92,71,0.08)]'
                           : 'text-[#8a9099] hover:text-[#27272a]'
                       }`}
                     >
-                      <Bot className="w-3.5 h-3.5" />
-                      <span>Ekstraksi Chat AI</span>
-                      {hasAiExtracted && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#3d8967]" />
-                      )}
+                      <MessageSquarePlus className="w-3.5 h-3.5" />
+                      <span>Ekstraksi Chat WA AI</span>
                     </button>
 
                     <button
                       role="tab"
                       aria-selected={activeTab === 'manual-walkin'}
                       onClick={() => setActiveTab('manual-walkin')}
-                      className={`px-3.5 py-2 text-[12px] font-semibold rounded-[7px] flex items-center gap-2 transition-colors cursor-pointer ${
+                      className={`px-4 py-2 text-[12px] font-semibold rounded-full flex items-center gap-2 transition-all cursor-pointer ${
                         activeTab === 'manual-walkin'
-                          ? 'bg-white text-[#185c47] border border-[#e9ebed] shadow-[0_1px_4px_#0000000b]'
+                          ? 'bg-white/95 text-[#185c47] shadow-[0_2px_10px_rgba(24,92,71,0.08)]'
                           : 'text-[#8a9099] hover:text-[#27272a]'
                       }`}
                     >
                       <PenLine className="w-3.5 h-3.5" />
                       <span>Input Manual (Walk-in)</span>
                       {manualDraft.items.length > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-[#e9f2ed] text-[#185c47] text-[10px] font-semibold tabular-nums">
+                        <span className="px-2 py-0.5 rounded-full bg-[#e9f2ed] text-[#185c47] text-[10px] font-semibold tabular-nums">
                           {manualDraft.items.length} item
                         </span>
                       )}
@@ -1403,7 +1479,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           className="text-[12px] font-semibold text-[#27272a] flex items-center justify-between"
                         >
                           <span className="flex items-center gap-1.5">
-                            <Bot className="w-3.5 h-3.5 text-[#185c47]" />
+                            <MessageSquarePlus className="w-3.5 h-3.5 text-[#185c47]" />
                             <span>Tempel Percakapan WhatsApp Pelanggan</span>
                           </span>
                           <span className="text-[11px] text-[#8a9099] font-normal">
@@ -1416,13 +1492,13 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           value={rawChatInput}
                           onChange={(e) => setRawChatInput(e.target.value)}
                           placeholder="Tempel pesan WhatsApp dari pelanggan di sini (misal: 'Halo kak, mau sewa 1 tenda dome 4p dan 2 carrier atas nama Budi tgl 15-18 Nov...')"
-                          className="w-full text-[13px] p-3.5 rounded-[8px] border border-[#e9ebed] focus:outline-none focus:border-[#185c47] text-[#27272a] leading-[1.5] bg-[#f8fafc]"
+                          className="w-full text-[13px] p-4 rounded-[14px] glass-input focus:outline-none focus:border-[#185c47] text-[#27272a] leading-[1.5] focus:bg-white/95 transition-colors"
                         />
                         <div className="flex justify-end">
                           <button
                             onClick={handleRunAiExtract}
                             disabled={isAiProcessing}
-                            className="px-4 py-2.5 bg-[#185c47] hover:bg-[#134938] text-white rounded-[7px] text-[12px] font-semibold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                            className="px-5 min-h-[40px] bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 rounded-full text-[13px] font-semibold flex items-center gap-2 transition-colors shadow-[0_8px_18px_rgba(24,92,71,0.22)] cursor-pointer disabled:opacity-50"
                           >
                             {isAiProcessing ? (
                               <>
@@ -1443,13 +1519,13 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       {hasAiExtracted ? (
                         <div className="space-y-4 pt-1">
                           {/* Form Draf Hasil Ekstraksi AI (Pre-filled) */}
-                          <div className="p-4 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] space-y-3">
+                          <div className="p-4 rounded-[14px] bg-[#f8fafc] border border-[#e9ebed] space-y-3">
                             <div className="flex items-center justify-between border-b border-[#e9ebed] pb-2">
                               <span className="text-[13px] font-semibold text-[#27272a] flex items-center gap-1.5">
                                 <FileText className="w-3.5 h-3.5 text-[#185c47]" />
                                 <span>Draf Hasil Ekstraksi</span>
                               </span>
-                              <span className="text-[10px] font-semibold text-[#185c47] bg-[#e9f2ed] px-2 py-0.5 rounded-[7px] border border-[#cde0d6]">
+                              <span className="text-[11px] font-semibold text-[#185c47] bg-[#e9f2ed] px-2.5 py-0.5 rounded-full border border-[#cde0d6]">
                                 Terisi Otomatis
                               </span>
                             </div>
@@ -1559,17 +1635,17 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                               </span>
                               <button
                                 onClick={() => setIsManualAddOpen(true)}
-                                className="text-[12px] font-semibold text-[#185c47] hover:underline flex items-center gap-1 cursor-pointer"
+                                className="px-3 py-1 rounded-full bg-[#e9f2ed] border border-[#cde0d6] text-[11px] font-semibold text-[#185c47] hover:bg-[#dcebe3] flex items-center gap-1 cursor-pointer transition-colors"
                               >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>Tambah Barang Manual</span>
                               </button>
                             </div>
 
-                            <div className="border border-[#e9ebed] rounded-[11px] overflow-hidden">
+                            <div className="border border-[#e9ebed] rounded-[14px] overflow-hidden">
                               <table className="w-full text-left text-[12px] border-collapse">
                                 <thead>
-                                  <tr className="bg-[#f8fafc] border-b border-[#e9ebed] text-[#8a9099] font-semibold uppercase text-[10px] tracking-[1.2px]">
+                                  <tr className="bg-[#f8fafc] border-b border-[#e9ebed] text-[#8a9099] font-semibold text-[11px]">
                                     <th className="py-2.5 px-3">Nama Alat</th>
                                     <th className="py-2.5 px-3">Tarif / Hari</th>
                                     <th className="py-2.5 px-3 text-center">Jumlah</th>
@@ -1584,13 +1660,13 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                         <div className="font-semibold text-[#27272a]">
                                           {it.name}
                                           {it.variant && (
-                                            <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#e9f2ed] text-[#185c47]">
+                                            <span className="ml-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#e9f2ed] text-[#185c47]">
                                               {it.variant}
                                             </span>
                                           )}
                                         </div>
                                         {it.warning && (
-                                          <div className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-[#b48a38] bg-[#faf6eb] border border-[#eadcb7] px-1.5 py-0.5 rounded-[7px]">
+                                          <div className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-[#b48a38] bg-[#faf6eb] border border-[#eadcb7] px-2 py-0.5 rounded-full">
                                             {it.warning}
                                           </div>
                                         )}
@@ -1599,11 +1675,11 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                         {formatRupiah(it.pricePerDay)}
                                       </td>
                                       <td className="py-2.5 px-3 text-center">
-                                        <div className="inline-flex items-center gap-1.5 border border-[#e9ebed] rounded-[7px] p-0.5 bg-white">
+                                        <div className="inline-flex items-center gap-1.5 border border-[#e9ebed] rounded-full p-0.5 bg-white">
                                           <button
                                             onClick={() => handleUpdateItemQty(it.id, -1)}
                                             aria-label={`Kurangi jumlah ${it.name}`}
-                                            className="w-5 h-5 rounded hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
+                                            className="w-5 h-5 rounded-full hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
                                           >
                                             -
                                           </button>
@@ -1613,7 +1689,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                           <button
                                             onClick={() => handleUpdateItemQty(it.id, 1)}
                                             aria-label={`Tambah jumlah ${it.name}`}
-                                            className="w-5 h-5 rounded hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
+                                            className="w-5 h-5 rounded-full hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
                                           >
                                             +
                                           </button>
@@ -1626,7 +1702,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                         <button
                                           onClick={() => handleRemoveItem(it.id)}
                                           aria-label={`Hapus ${it.name}`}
-                                          className="p-1 rounded text-[#8a9099] hover:text-[#b44646] transition-colors cursor-pointer"
+                                          className="p-1.5 rounded-full text-[#8a9099] hover:text-[#b44646] hover:bg-[#fdf2f2] transition-colors cursor-pointer"
                                           title="Hapus Item"
                                         >
                                           <Trash2 className="w-3.5 h-3.5" />
@@ -1641,9 +1717,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         </div>
                       ) : (
                         /* Placeholder panduan sebelum tombol ekstrak ditekan */
-                        <div className="p-6 rounded-[11px] border border-dashed border-[#e9ebed] bg-[#f8fafc] text-center space-y-2">
-                          <div className="w-9 h-9 rounded-[8px] bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] flex items-center justify-center mx-auto">
-                            <Bot className="w-4 h-4" />
+                        <div className="p-6 rounded-[14px] border border-dashed border-[#e9ebed] bg-[#f8fafc] text-center space-y-2">
+                          <div className="w-10 h-10 rounded-full bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] flex items-center justify-center mx-auto">
+                            <MessageSquarePlus className="w-4 h-4" />
                           </div>
                           <div className="text-[13px] font-semibold text-[#27272a]">
                             Siap Mengekstrak Percakapan WhatsApp
@@ -1662,20 +1738,20 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   {activeTab === 'manual-walkin' && (
                     <div className="space-y-4">
                       {/* Banner Instruksi Cepat Walk-in */}
-                      <div className="p-3 bg-[#f8fafc] rounded-[11px] border border-[#e9ebed] flex items-center justify-between text-[12px] text-[#525866]">
+                      <div className="p-3.5 bg-[#f8fafc] rounded-[14px] border border-[#e9ebed] flex items-center justify-between text-[12px] text-[#525866]">
                         <div className="flex items-center gap-2">
                           <PenLine className="w-4 h-4 text-[#185c47] shrink-0" />
                           <span className="font-medium">
                             Form Kasir Walk-in: Ketik langsung data pelanggan yang datang ke toko tanpa perantara chat.
                           </span>
                         </div>
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-[7px] bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] shrink-0">
+                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] shrink-0">
                           Blank Form
                         </span>
                       </div>
 
                       {/* Form Blank Pesanan Walk-in */}
-                      <div className="p-4 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] space-y-3">
+                      <div className="p-4 rounded-[14px] bg-[#f8fafc] border border-[#e9ebed] space-y-3">
                         <div className="flex items-center justify-between border-b border-[#e9ebed] pb-2">
                           <span className="text-[13px] font-semibold text-[#27272a] flex items-center gap-1.5">
                             <User className="w-3.5 h-3.5 text-[#185c47]" />
@@ -1793,30 +1869,30 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           </span>
                           <button
                             onClick={() => setIsManualAddOpen(true)}
-                            className="px-3 py-1.5 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-[12px] flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="px-4 py-1.5 rounded-full bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-[12px] flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
-                            <span>+ Tambah Barang Manual</span>
+                            <span>Tambah Barang Manual</span>
                           </button>
                         </div>
 
                         {manualDraft.items.length === 0 ? (
-                          <div className="p-8 rounded-[11px] border border-dashed border-[#e9ebed] bg-[#f8fafc] text-center space-y-2">
-                            <div className="w-9 h-9 rounded-full bg-white border border-[#e9ebed] text-[#8a9099] flex items-center justify-center mx-auto">
+                          <div className="p-8 rounded-[14px] border border-dashed border-[#e9ebed] bg-[#f8fafc] text-center space-y-2">
+                            <div className="w-10 h-10 rounded-full bg-white border border-[#e9ebed] text-[#8a9099] flex items-center justify-center mx-auto">
                               <Package className="w-4 h-4" />
                             </div>
                             <div className="text-[13px] font-semibold text-[#27272a]">
                               Belum ada item rental dipilih
                             </div>
                             <p className="text-[12px] text-[#8a9099]">
-                              Klik tombol <strong>"+ Tambah Barang Manual"</strong> di atas untuk memilih tenda, carrier, atau alat masak dari inventaris toko.
+                              Klik tombol <strong>"Tambah Barang Manual"</strong> di atas untuk memilih tenda, carrier, atau alat masak dari inventaris toko.
                             </p>
                           </div>
                         ) : (
-                          <div className="border border-[#e9ebed] rounded-[11px] overflow-hidden">
+                          <div className="border border-[#e9ebed] rounded-[14px] overflow-hidden">
                             <table className="w-full text-left text-[12px] border-collapse">
                               <thead>
-                                <tr className="bg-[#f8fafc] border-b border-[#e9ebed] text-[#8a9099] font-semibold uppercase text-[10px] tracking-[1.2px]">
+                                <tr className="bg-[#f8fafc] border-b border-[#e9ebed] text-[#8a9099] font-semibold text-[11px]">
                                   <th className="py-2.5 px-3">Nama Alat</th>
                                   <th className="py-2.5 px-3">Tarif / Hari</th>
                                   <th className="py-2.5 px-3 text-center">Jumlah</th>
@@ -1831,7 +1907,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                       <div className="font-semibold text-[#27272a]">
                                         {it.name}
                                         {it.variant && (
-                                          <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#e9f2ed] text-[#185c47]">
+                                          <span className="ml-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#e9f2ed] text-[#185c47]">
                                             {it.variant}
                                           </span>
                                         )}
@@ -1841,11 +1917,11 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                       {formatRupiah(it.pricePerDay)}
                                     </td>
                                     <td className="py-2.5 px-3 text-center">
-                                      <div className="inline-flex items-center gap-1.5 border border-[#e9ebed] rounded-[7px] p-0.5 bg-white">
+                                      <div className="inline-flex items-center gap-1.5 border border-[#e9ebed] rounded-full p-0.5 bg-white">
                                         <button
                                           onClick={() => handleUpdateItemQty(it.id, -1)}
                                           aria-label={`Kurangi jumlah ${it.name}`}
-                                          className="w-5 h-5 rounded hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
+                                          className="w-5 h-5 rounded-full hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
                                         >
                                           -
                                         </button>
@@ -1855,7 +1931,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                         <button
                                           onClick={() => handleUpdateItemQty(it.id, 1)}
                                           aria-label={`Tambah jumlah ${it.name}`}
-                                          className="w-5 h-5 rounded hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
+                                          className="w-5 h-5 rounded-full hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
                                         >
                                           +
                                         </button>
@@ -1868,7 +1944,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                       <button
                                         onClick={() => handleRemoveItem(it.id)}
                                         aria-label={`Hapus ${it.name}`}
-                                        className="p-1 rounded text-[#8a9099] hover:text-[#b44646] transition-colors cursor-pointer"
+                                        className="p-1.5 rounded-full text-[#8a9099] hover:text-[#b44646] hover:bg-[#fdf2f2] transition-colors cursor-pointer"
                                         title="Hapus Item"
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
@@ -1893,17 +1969,17 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               </section>
 
               {/* Kolom Kanan (Ringkasan Draf & Kalkulasi Otomatis) */}
-              <aside className="w-full lg:w-80 xl:w-96 bg-white rounded-[11px] border border-[#e9ebed] p-5 flex flex-col justify-between overflow-y-auto">
+              <aside className="w-full lg:w-80 xl:w-96 glass-panel rounded-[22px] p-6 flex flex-col justify-between overflow-y-auto">
                 <div className="space-y-4">
-                  <div className="pb-2 border-b border-[#e9ebed]">
-                    <h2 className="text-[14px] font-semibold text-[#27272a]">
+                  <div className="pb-2.5 border-b border-[#185c47]/10">
+                    <h2 className="font-display text-[16px] font-semibold text-[#27272a] tracking-[-0.015em]">
                       Ringkasan Biaya & Konfirmasi
                     </h2>
                     <p className="text-[11px] text-[#8a9099]">Kalkulasi otomatis berdasarkan hari kalender sewa</p>
                   </div>
 
                   {/* Customer Preview Card */}
-                  <div className="p-3.5 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] space-y-2 text-[12px]">
+                  <div className="p-3.5 rounded-[14px] glass-card space-y-2 text-[12px]">
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-[#27272a]">
                         {currentDraft.customerName.trim() || (activeTab === 'manual-walkin' ? 'Pelanggan Walk-in (Belum Diisi)' : 'Menunggu Ekstraksi Chat')}
@@ -1923,7 +1999,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
 
                   {/* Kalkulasi Rincian Biaya */}
-                  <div className="p-4 rounded-[11px] bg-[#e9f2ed] border border-[#cde0d6] space-y-2.5 text-[12px]">
+                  <div className="p-4 rounded-[14px] glass-emerald-tint space-y-2.5 text-[12px]">
                     <div className="flex justify-between text-[#525866]">
                       <span>Subtotal Sewa ({rentalDays} Hari):</span>
                       <span className="font-semibold text-[#27272a] tabular-nums">{formatRupiah(costs.subtotal)}</span>
@@ -1943,14 +2019,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
                     <div className="pt-2 border-t border-[#cde0d6] flex justify-between items-center">
                       <span className="text-[13px] font-bold text-[#27272a]">Total Biaya Sewa:</span>
-                      <span className="font-bold text-[#185c47] text-[16px] tabular-nums">
+                      <span className="font-display font-bold text-[#185c47] text-[18px] tabular-nums">
                         {formatRupiah(costs.total)}
                       </span>
                     </div>
                   </div>
 
                   {/* Peringatan Aturan Stok Sabana */}
-                  <div className="p-3 bg-[#faf6eb] rounded-[11px] border border-[#eadcb7] text-[#b48a38] text-[11px] leading-[1.5] space-y-1">
+                  <div className="p-3.5 glass-amber-tint rounded-[14px] text-[#b48a38] text-[11px] leading-[1.5] space-y-1">
                     <div className="font-semibold flex items-center gap-1.5">
                       <AlertTriangle className="w-3.5 h-3.5 text-[#b48a38] shrink-0" />
                       <span>Aturan Stok Sabana Adventure:</span>
@@ -1962,10 +2038,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 </div>
 
                 {/* Tombol Aksi Utama */}
-                <div className="pt-4 border-t border-[#e9ebed] space-y-2">
+                <div className="pt-4 border-t border-[#185c47]/10 space-y-2">
                   <button
                     onClick={handleConfirmDirect}
-                    className="w-full py-2.5 px-4 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-[12px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full min-h-[42px] px-4 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors shadow-[0_8px_20px_rgba(24,92,71,0.24)] cursor-pointer"
                   >
                     <Zap className="w-4 h-4 text-white" />
                     <span>Konfirmasi Booking Direct (Walk-in)</span>
@@ -1973,7 +2049,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
                   <button
                     onClick={handleSaveDraftBooking}
-                    className="w-full py-2.5 px-4 rounded-[7px] bg-white hover:bg-[#f8fafc] text-[#27272a] border border-[#e9ebed] font-semibold text-[12px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full min-h-[42px] px-4 rounded-full glass-card hover:bg-white/85 text-[#27272a] font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <span>Simpan Draf Booking</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#8a9099]" />
@@ -1989,12 +2065,12 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           {activeModule === 'module-b' && (
             <>
               {/* Kolom Tengah (Tabel Jadwal Operasional & Filter Tab) */}
-              <section className="flex-1 bg-white rounded-[11px] border border-[#e9ebed] p-5 overflow-y-auto flex flex-col justify-between">
+              <section className="flex-1 glass-panel rounded-[22px] p-6 overflow-y-auto flex flex-col justify-between">
                 <div className="space-y-4">
                   {/* Header Modul B */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#e9ebed]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#185c47]/10">
                     <div>
-                      <h1 className="text-[20px] font-bold text-[#27272a] tracking-[-0.5px]">
+                      <h1 className="font-display text-[22px] font-semibold text-[#27272a] tracking-[-0.02em]">
                         Rekap Harian Operasional Toko
                       </h1>
                       <p className="text-[12px] text-[#8a9099]">
@@ -2003,7 +2079,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white text-[12px] font-semibold text-[#27272a]">
+                      <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-card text-[12px] font-semibold text-[#27272a]">
                         <Calendar className="w-3.5 h-3.5 text-[#8a9099]" />
                         <input
                           type="date"
@@ -2017,7 +2093,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       <button
                         onClick={() => window.print()}
                         title="Cetak Jadwal Operasional"
-                        className="px-3 py-1.5 rounded-[7px] border border-[#e9ebed] bg-white text-[#525866] hover:bg-[#f8fafc] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="px-4 py-1.5 rounded-full glass-card text-[#27272a] hover:bg-white/85 text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Printer className="w-3.5 h-3.5" />
                         <span>Cetak</span>
@@ -2026,14 +2102,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
 
                   {/* Tab Kategori: Perlu Disiapkan, Pengambilan, Pengembalian, Terlambat */}
-                  <div role="tablist" className="inline-flex p-1 rounded-[8px] bg-[#f8fafc] border border-[#e9ebed] gap-1 overflow-x-auto text-[12px]">
+                  <div role="tablist" className="inline-flex p-1 rounded-full glass-segmented gap-1 overflow-x-auto text-[12px]">
                     <button
                       role="tab"
                       aria-selected={recapTab === 'disiapkan'}
                       onClick={() => setRecapTab('disiapkan')}
-                      className={`px-3 py-1.5 rounded-[7px] font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         recapTab === 'disiapkan'
-                          ? 'bg-white text-[#185c47] border border-[#e9ebed] shadow-[0_1px_4px_#0000000b]'
+                          ? 'bg-white/95 text-[#185c47] shadow-[0_2px_10px_rgba(24,92,71,0.08)]'
                           : 'text-[#8a9099] hover:text-[#27272a]'
                       }`}
                     >
@@ -2045,9 +2121,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       role="tab"
                       aria-selected={recapTab === 'ambil'}
                       onClick={() => setRecapTab('ambil')}
-                      className={`px-3 py-1.5 rounded-[7px] font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         recapTab === 'ambil'
-                          ? 'bg-white text-[#185c47] border border-[#e9ebed] shadow-[0_1px_4px_#0000000b]'
+                          ? 'bg-white/95 text-[#185c47] shadow-[0_2px_10px_rgba(24,92,71,0.08)]'
                           : 'text-[#8a9099] hover:text-[#27272a]'
                       }`}
                     >
@@ -2059,9 +2135,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       role="tab"
                       aria-selected={recapTab === 'kembali'}
                       onClick={() => setRecapTab('kembali')}
-                      className={`px-3 py-1.5 rounded-[7px] font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         recapTab === 'kembali'
-                          ? 'bg-white text-[#185c47] border border-[#e9ebed] shadow-[0_1px_4px_#0000000b]'
+                          ? 'bg-white text-[#185c47]'
                           : 'text-[#8a9099] hover:text-[#27272a]'
                       }`}
                     >
@@ -2073,9 +2149,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       role="tab"
                       aria-selected={recapTab === 'terlambat'}
                       onClick={() => setRecapTab('terlambat')}
-                      className={`px-3 py-1.5 rounded-[7px] font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         recapTab === 'terlambat'
-                          ? 'bg-white text-[#b44646] border border-[#f2cfcf] shadow-[0_1px_4px_#0000000b]'
+                          ? 'bg-white text-[#b44646]'
                           : 'text-[#8a9099] hover:text-[#b44646]'
                       }`}
                     >
@@ -2087,14 +2163,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   {/* List Pesanan Sesuai Tab Terpilih (Live dari allOrders) */}
                   <div className="space-y-3">
                     {filteredRecapList.length === 0 ? (
-                      <div className="p-8 text-center rounded-[11px] border border-dashed border-[#e9ebed] bg-[#f8fafc] text-xs text-[#8a9099]">
+                      <div className="p-8 text-center rounded-[16px] border border-dashed border-[#185c47]/15 glass-card text-xs text-[#8a9099]">
                         Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
                       </div>
                     ) : (
                       filteredRecapList.map((ord) => (
                         <div
                           key={ord.id}
-                          className="p-4 rounded-[11px] border border-[#e9ebed] bg-[#f8fafc] hover:bg-white transition-colors space-y-3"
+                          className="p-4 rounded-[14px] glass-card hover:bg-white/80 transition-colors space-y-3"
                         >
                           <div className="flex items-center justify-between flex-wrap gap-2">
                             <div className="flex items-center gap-2">
@@ -2110,17 +2186,17 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                             </div>
 
                             <div className="flex items-center gap-2">
-                              <span className="text-[11px] font-semibold text-[#185c47] bg-[#e9f2ed] px-2.5 py-0.5 rounded-[6px] border border-[#cde0d6]">
+                              <span className="text-[11px] font-semibold text-[#185c47] glass-emerald-tint px-2.5 py-0.5 rounded-full">
                                 {ord.status}
                               </span>
-                              <span className="text-[11px] font-semibold text-[#525866] bg-white px-2.5 py-0.5 rounded-[6px] border border-[#e9ebed] tabular-nums">
+                              <span className="text-[11px] font-semibold text-[#525866] bg-white/75 px-2.5 py-0.5 rounded-full border border-white/85 tabular-nums">
                                 {ord.pickupDate} &ndash; {ord.returnDate}
                               </span>
                             </div>
                           </div>
 
                           {/* Items Checklist for Warehouse staff */}
-                          <div className="p-3 bg-white rounded-[8px] border border-[#e9ebed] text-[12px] space-y-1.5">
+                          <div className="p-3 bg-white/55 rounded-[10px] border border-white/80 text-[12px] space-y-1.5">
                             <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#8a9099]">
                               Peralatan yang Harus Dicek Pegawai Gudang:
                             </div>
@@ -2131,7 +2207,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                 return (
                                   <div
                                     key={item.id}
-                                    className="flex items-center justify-between gap-2 text-[#525866] bg-[#f8fafc] px-2.5 py-1.5 rounded-[6px] border border-[#e9ebed]"
+                                    className="flex items-center justify-between gap-2 text-[#525866] bg-white/65 px-2.5 py-1.5 rounded-[8px] border border-white/85"
                                   >
                                     <span className="font-medium text-[#27272a]">
                                       {item.qty}x {item.name}{item.variant ? ` (${item.variant})` : ''}
@@ -2169,17 +2245,17 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#e9ebed] text-[11px] text-[#8a9099] flex items-center justify-between">
+                <div className="pt-3 border-t border-[#185c47]/10 text-[11px] text-[#8a9099] flex items-center justify-between">
                   <span>Rekap dihitung otomatis dari Manajemen Pesanan &amp; Stok Gudang</span>
                   <span>Petugas shift: {currentUser?.name || 'Budi Santoso'}</span>
                 </div>
               </section>
 
               {/* Kolom Kanan (Metrik Ringkasan Harian Live) */}
-              <aside className="w-full lg:w-80 xl:w-96 bg-white rounded-[11px] border border-[#e9ebed] p-5 flex flex-col justify-between overflow-y-auto">
+              <aside className="w-full lg:w-80 xl:w-96 glass-panel rounded-[22px] p-6 pb-20 flex flex-col justify-between overflow-y-auto">
                 <div className="space-y-4">
-                  <div className="pb-2 border-b border-[#e9ebed]">
-                    <h2 className="text-[14px] font-semibold text-[#27272a]">
+                  <div className="pb-2.5 border-b border-[#185c47]/10">
+                    <h2 className="font-display text-[16px] font-semibold text-[#27272a] tracking-[-0.015em]">
                       Metrik Ringkasan Harian
                     </h2>
                     <p className="text-[11px] text-[#8a9099]">Statistik operasional real-time</p>
@@ -2187,11 +2263,11 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
                   {/* 3 Kartu Statistik Ringkasan Live */}
                   <div className="space-y-3">
-                    <div className="p-3.5 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed]">
-                      <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#8a9099]">
+                    <div className="p-4 rounded-[14px] glass-card">
+                      <div className="text-[11px] font-semibold text-[#8a9099]">
                         Pesanan Perlu Disiapkan / Ambil
                       </div>
-                      <div className="text-[24px] font-bold text-[#27272a] mt-1 tabular-nums">
+                      <div className="font-display text-[26px] font-bold text-[#27272a] mt-1 tabular-nums">
                         {dailyRecap.totalPreparedOrders}{' '}
                         <span className="text-[12px] font-normal text-[#8a9099]">Pesanan</span>
                       </div>
@@ -2200,11 +2276,11 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-[11px] bg-[#e9f2ed] border border-[#cde0d6]">
-                      <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#185c47]">
+                    <div className="p-4 rounded-[14px] glass-emerald-tint">
+                      <div className="text-[11px] font-semibold text-[#185c47]">
                         Total Unit di Luar (Diambil)
                       </div>
-                      <div className="text-[24px] font-bold text-[#185c47] mt-1 tabular-nums">
+                      <div className="font-display text-[26px] font-bold text-[#185c47] mt-1 tabular-nums">
                         {dailyRecap.totalUnitsOut}{' '}
                         <span className="text-[12px] font-normal text-[#3d8967]">Unit Alat</span>
                       </div>
@@ -2213,11 +2289,11 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-[11px] bg-[#faf6eb] border border-[#eadcb7]">
-                      <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#b48a38]">
+                    <div className="p-4 rounded-[14px] glass-amber-tint">
+                      <div className="text-[11px] font-semibold text-[#b48a38]">
                         Unit Perlu Cuci / Servis
                       </div>
-                      <div className="text-[24px] font-bold text-[#b48a38] mt-1 tabular-nums">
+                      <div className="font-display text-[26px] font-bold text-[#b48a38] mt-1 tabular-nums">
                         {dailyRecap.totalMaintenanceUnits}{' '}
                         <span className="text-[12px] font-normal">Unit</span>
                       </div>
@@ -2228,7 +2304,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
 
                   {/* Checklist Instruksi Pegawai */}
-                  <div className="p-3.5 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] text-[12px] space-y-2">
+                  <div className="p-4 rounded-[14px] bg-[#f8fafc] border border-[#e9ebed] text-[12px] space-y-2">
                     <div className="font-semibold text-[#27272a]">Instruksi Tim Gudang:</div>
                     <ul className="space-y-1.5 text-[11px] text-[#525866] list-disc list-inside leading-[1.5]">
                       <li>Pastikan semua flysheet tenda diangin-anginkan sebelum dilipat.</li>
@@ -2241,7 +2317,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 <div className="pt-3 border-t border-[#e9ebed]">
                   <button
                     onClick={() => setActiveModule('orders')}
-                    className="w-full py-2.5 px-4 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-[12px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full min-h-[42px] px-4 rounded-full bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
                     <span>Buka Antrean Pesanan</span>
@@ -2257,31 +2333,31 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           {activeModule === 'module-c' && (
             <>
               {/* Kolom Tengah (Master Data Produk & Insight Data Science) */}
-              <section className="flex-1 bg-white rounded-[11px] border border-[#e9ebed] p-5 overflow-y-auto flex flex-col justify-between">
+              <section className="flex-1 glass-panel rounded-[22px] p-6 overflow-y-auto flex flex-col justify-between">
                 <div className="space-y-5">
                   {/* Top Bar Modul C */}
-                  <div className="flex items-center justify-between pb-3 border-b border-[#e9ebed]">
+                  <div className="flex items-center justify-between pb-3.5 border-b border-[#185c47]/10">
                     <div>
-                      <h1 className="text-[20px] font-bold text-[#27272a] tracking-[-0.5px]">
+                      <h1 className="font-display text-[22px] font-semibold text-[#27272a] tracking-[-0.02em]">
                         Overview Stok &amp; Business Insight
                       </h1>
-                      <p className="text-[12px] text-[#8a9099]">
+                      <p className="text-[12px] text-[#8a9099] mt-0.5">
                         Master data produk real-time per kondisi dan ringkasan pendapatan serta forecasting sewa.
                       </p>
                     </div>
 
-                    <div className="text-[11px] text-[#8a9099] uppercase tracking-[1.4px] font-semibold">
+                    <div className="text-[11px] text-[#8a9099] font-medium px-3 py-1 rounded-full glass-card">
                       Inventory Analytics
                     </div>
                   </div>
 
                   {/* 3 Metric Cards Ringkasan Stok Real-time (Live dari detailedStocks) */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-3.5 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed]">
-                      <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#8a9099]">
+                    <div className="p-4 rounded-[16px] glass-card">
+                      <div className="text-[11px] font-semibold text-[#8a9099]">
                         Total Aset Keseluruhan
                       </div>
-                      <div className="text-[24px] font-bold text-[#27272a] mt-1 tabular-nums">
+                      <div className="font-display text-[26px] font-bold text-[#27272a] mt-1 tabular-nums">
                         {overview.totalAsset}{' '}
                         <span className="text-[12px] font-normal text-[#8a9099]">Unit</span>
                       </div>
@@ -2290,11 +2366,11 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-[11px] bg-[#e9f2ed] border border-[#cde0d6]">
-                      <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#185c47]">
+                    <div className="p-4 rounded-[16px] glass-emerald-tint">
+                      <div className="text-[11px] font-semibold text-[#185c47]">
                         Ready Siap Disewa
                       </div>
-                      <div className="text-[24px] font-bold text-[#185c47] mt-1 tabular-nums">
+                      <div className="font-display text-[26px] font-bold text-[#185c47] mt-1 tabular-nums">
                         {overview.totalReady}{' '}
                         <span className="text-[12px] font-normal text-[#3d8967]">Unit</span>
                       </div>
@@ -2303,11 +2379,11 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-[11px] bg-[#faf6eb] border border-[#eadcb7]">
-                      <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#b48a38]">
+                    <div className="p-4 rounded-[16px] glass-amber-tint">
+                      <div className="text-[11px] font-semibold text-[#b48a38]">
                         Sedang Disewa (Diambil)
                       </div>
-                      <div className="text-[24px] font-bold text-[#b48a38] mt-1 tabular-nums">
+                      <div className="font-display text-[26px] font-bold text-[#b48a38] mt-1 tabular-nums">
                         {overview.totalInUse}{' '}
                         <span className="text-[12px] font-normal">Unit</span>
                       </div>
@@ -2318,12 +2394,12 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
 
                   {/* Business Insight: Pendapatan, Pengeluaran & Demand Forecasting (Diagram Page 3 & 5) */}
-                  <div className="p-4 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] space-y-4">
+                  <div className="p-4 rounded-[18px] glass-card space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-1.5">
                           <TrendingUp className="w-4 h-4 text-[#185c47]" />
-                          <h2 className="text-[13px] font-semibold text-[#27272a]">
+                          <h2 className="font-display text-[15px] font-semibold text-[#27272a]">
                             Business Insight: Forecasting Sewa, Pendapatan &amp; Pengeluaran
                           </h2>
                         </div>
@@ -2332,18 +2408,18 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         </p>
                       </div>
 
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-[7px] bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6]">
+                      <span className="text-[11px] font-semibold px-3 py-1 rounded-full glass-emerald-tint text-[#185c47]">
                         Analitik Data Science
                       </span>
                     </div>
 
                     {/* Pendapatan vs Pengeluaran (Diagram Hal. 3 & 5: sumber data pengeluaran belum ada) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="p-3 rounded-[9px] bg-white border border-[#e9ebed]">
-                        <div className="text-[10px] uppercase tracking-[1.2px] font-semibold text-[#8a9099]">
+                      <div className="p-3.5 rounded-[14px] bg-white/75 border border-white/90">
+                        <div className="text-[11px] font-semibold text-[#8a9099]">
                           Pendapatan Sewa ({overview.activeOrderCount} Pesanan Aktif)
                         </div>
-                        <div className="text-[18px] font-bold text-[#185c47] mt-0.5 tabular-nums">
+                        <div className="font-display text-[20px] font-bold text-[#185c47] mt-0.5 tabular-nums">
                           {formatRupiah(overview.totalActiveRevenue)}
                         </div>
                         <div className="text-[11px] text-[#525866] mt-0.5 tabular-nums">
@@ -2351,8 +2427,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-[9px] bg-white border border-dashed border-[#e9ebed]">
-                        <div className="text-[10px] uppercase tracking-[1.2px] font-semibold text-[#8a9099]">
+                      <div className="p-3.5 rounded-[14px] bg-white/55 border border-dashed border-[#185c47]/20">
+                        <div className="text-[11px] font-semibold text-[#8a9099]">
                           Pengeluaran Operasional
                         </div>
                         <div className="text-[14px] font-semibold text-[#b48a38] mt-1">
@@ -2410,10 +2486,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     <span className="text-[12px] font-semibold text-[#27272a]">
                       Master Data Produk (Klik item untuk kelola kondisi &amp; total aset):
                     </span>
-                    <div className="border border-[#e9ebed] rounded-[11px] overflow-hidden overflow-x-auto">
+                    <div className="glass-card rounded-[14px] overflow-hidden overflow-x-auto">
                       <table className="w-full text-left text-[12px] border-collapse">
                         <thead>
-                          <tr className="bg-[#fafbfc] border-b border-[#e9ebed] text-[#8a9099] font-semibold uppercase text-[10px] tracking-[1.2px]">
+                          <tr className="bg-white/60 border-b border-[#185c47]/10 text-[#8a9099] font-semibold uppercase text-[10px] tracking-[1.2px]">
                             <th className="py-2.5 px-3">Nama Alat</th>
                             <th className="py-2.5 px-3 text-center">Total</th>
                             <th className="py-2.5 px-3 text-center">Ready</th>
@@ -2423,15 +2499,15 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                             <th className="py-2.5 px-3 text-right">Aksi</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#e9ebed]">
+                        <tbody className="divide-y divide-[#185c47]/8">
                           {detailedStocks.map((item) => (
                             <tr
                               key={item.id}
                               onClick={() => setSelectedStockItemId(item.id)}
                               className={`cursor-pointer transition-colors ${
                                 selectedStockItem?.id === item.id
-                                  ? 'bg-[#e9f2ed] font-semibold'
-                                  : 'hover:bg-[#f8fafc]'
+                                  ? 'bg-[#e9f2ed]/80 font-semibold'
+                                  : 'hover:bg-white/60'
                               }`}
                             >
                               <td className="py-2.5 px-3">
@@ -2468,17 +2544,17 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#e9ebed] text-[11px] text-[#8a9099]">
+                <div className="pt-3 border-t border-[#185c47]/10 text-[11px] text-[#8a9099]">
                   Data master stok terhubung langsung ke Katalog Pelanggan, Manajemen Pesanan, &amp; Inventaris.
                 </div>
               </section>
 
               {/* Kolom Kanan (Kondisi Barang per Item & Alur Perpindahan Kondisi) */}
               {selectedStockItem && (
-                <aside className="w-full lg:w-80 xl:w-96 bg-white rounded-[11px] border border-[#e9ebed] p-5 flex flex-col justify-between overflow-y-auto">
+                <aside className="w-full lg:w-80 xl:w-96 glass-panel rounded-[22px] p-6 pb-20 flex flex-col justify-between overflow-y-auto">
                   <div className="space-y-4">
-                    <div className="pb-2 border-b border-[#e9ebed]">
-                      <h2 className="text-[14px] font-semibold text-[#27272a]">
+                    <div className="pb-2.5 border-b border-[#185c47]/10">
+                      <h2 className="font-display text-[16px] font-semibold text-[#27272a] tracking-[-0.015em]">
                         Kondisi Barang &amp; Total Aset
                       </h2>
                       <p className="text-[11px] text-[#8a9099]">
@@ -2487,7 +2563,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     </div>
 
                     {/* Selected Item Card */}
-                    <div className="p-3.5 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] space-y-1">
+                    <div className="p-3.5 rounded-[14px] glass-card space-y-1">
                       <div className="text-[14px] font-bold text-[#27272a]">{selectedStockItem.name}</div>
                       <div className="text-[12px] text-[#8a9099]">
                         {selectedStockItem.brand} &bull; {selectedStockItem.category}
@@ -2498,7 +2574,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     </div>
 
                     {/* Metrik 8 Kondisi Alat + Update Total Aset */}
-                    <div className="p-3.5 rounded-[11px] bg-[#f8fafc] border border-[#e9ebed] space-y-2.5">
+                    <div className="p-3.5 rounded-[14px] glass-card space-y-2.5">
                       <div className="flex items-center justify-between text-[12px] font-semibold text-[#27272a]">
                         <span>Metrik Kondisi Alat:</span>
                         <span className="text-[#185c47] tabular-nums">
@@ -2507,28 +2583,28 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       </div>
 
                       <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] tabular-nums">
-                        <div className="p-1.5 rounded-[7px] bg-[#e9f2ed] text-[#185c47] font-semibold border border-[#cde0d6]">
+                        <div className="p-1.5 rounded-[10px] glass-emerald-tint text-[#185c47] font-semibold">
                           Ready: {selectedStockItem.stockReady}
                         </div>
-                        <div className="p-1.5 rounded-[7px] bg-white text-[#27272a] font-semibold border border-[#e9ebed]">
+                        <div className="p-1.5 rounded-[10px] bg-white/75 text-[#27272a] font-semibold border border-white/85">
                           Siap: {selectedStockItem.stockPrepared}
                         </div>
-                        <div className="p-1.5 rounded-[7px] bg-white text-[#3d8967] font-semibold border border-[#e9ebed]">
+                        <div className="p-1.5 rounded-[10px] bg-white/75 text-[#3d8967] font-semibold border border-white/85">
                           Ambil: {selectedStockItem.stockInUse}
                         </div>
-                        <div className="p-1.5 rounded-[7px] bg-[#faf6eb] text-[#b48a38] font-semibold border border-[#eadcb7]">
+                        <div className="p-1.5 rounded-[10px] glass-amber-tint text-[#b48a38] font-semibold">
                           Kotor: {selectedStockItem.stockDirty}
                         </div>
-                        <div className="p-1.5 rounded-[7px] bg-white text-[#525866] font-semibold border border-[#e9ebed]">
+                        <div className="p-1.5 rounded-[10px] bg-white/75 text-[#525866] font-semibold border border-white/85">
                           Cuci: {selectedStockItem.stockWashing}
                         </div>
-                        <div className="p-1.5 rounded-[7px] bg-[#fdf2f2] text-[#b44646] font-semibold border border-[#f2cfcf]">
+                        <div className="p-1.5 rounded-[10px] glass-crimson-tint text-[#b44646] font-semibold">
                           Rusak: {selectedStockItem.stockDamaged}
                         </div>
-                        <div className="p-1.5 rounded-[7px] bg-[#faf6eb] text-[#b48a38] font-semibold border border-[#eadcb7]">
+                        <div className="p-1.5 rounded-[10px] glass-amber-tint text-[#b48a38] font-semibold">
                           Servis: {selectedStockItem.stockRepairing}
                         </div>
-                        <div className="p-1.5 rounded-[7px] bg-[#f4f5f6] text-[#8a9099] font-semibold border border-[#e9ebed]">
+                        <div className="p-1.5 rounded-[10px] bg-[#f4f5f6]/75 text-[#8a9099] font-semibold border border-white/80">
                           Afkir: {selectedStockItem.stockDiscarded || 0}
                         </div>
                       </div>
@@ -2542,14 +2618,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                             type="button"
                             onClick={() => handleAdjustTotalAsset(selectedStockItem.id, -1)}
                             disabled={selectedStockItem.stockReady === 0}
-                            className="px-2.5 py-1 rounded-[6px] border border-[#e9ebed] bg-white hover:bg-[#fdf2f2] hover:text-[#b44646] text-xs font-bold disabled:opacity-40 cursor-pointer"
+                            className="px-3 py-1 rounded-full border border-[#e9ebed] bg-white hover:bg-[#fdf2f2] hover:text-[#b44646] text-xs font-bold disabled:opacity-40 cursor-pointer transition-colors"
                           >
                             -1 Unit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleAdjustTotalAsset(selectedStockItem.id, 1)}
-                            className="px-2.5 py-1 rounded-[6px] border border-[#cde0d6] bg-[#e9f2ed] hover:brightness-95 text-[#185c47] text-xs font-bold cursor-pointer"
+                            className="px-3 py-1 rounded-full border border-[#cde0d6] bg-[#e9f2ed] hover:brightness-95 text-[#185c47] text-xs font-bold cursor-pointer transition-all"
                           >
                             +1 Unit
                           </button>
@@ -2558,14 +2634,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     </div>
 
                     {/* Panel Kontrol Perpindahan Kondisi oleh Pegawai */}
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <div className="text-[12px] font-semibold text-[#27272a] flex items-center justify-between">
                         <span>Alur Penanganan Cuci &amp; Servis:</span>
-                        <span className="text-[10px] text-[#8a9099] uppercase tracking-[1px]">Gudang</span>
+                        <span className="text-[11px] text-[#8a9099] font-medium">Gudang</span>
                       </div>
 
                       {/* Alur 1: Cuci */}
-                      <div className="p-2.5 rounded-[11px] border border-[#eadcb7] bg-[#faf6eb] space-y-2">
+                      <div className="p-3 rounded-[14px] glass-amber-tint space-y-2">
                         <div className="text-[11px] font-semibold text-[#b48a38] flex items-center gap-1.5">
                           <RotateCw className="w-3.5 h-3.5 text-[#b48a38]" />
                           <span>Alur Cuci: Kotor &rarr; Dicuci &rarr; Ready</span>
@@ -2574,14 +2650,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           <button
                             onClick={() => handleStockFlowTransition('kotorToCuci')}
                             disabled={selectedStockItem.stockDirty === 0}
-                            className="py-1.5 px-2 bg-white hover:bg-[#f8fafc] text-[#b48a38] border border-[#eadcb7] text-[11px] font-semibold rounded-[7px] transition-colors disabled:opacity-40 cursor-pointer"
+                            className="py-1.5 px-2.5 bg-white/80 hover:bg-white text-[#b48a38] border border-[#eadcb7] text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
                           >
                             Kotor &rarr; Dicuci
                           </button>
                           <button
                             onClick={() => handleStockFlowTransition('cuciToReady')}
                             disabled={selectedStockItem.stockWashing === 0}
-                            className="py-1.5 px-2 bg-[#185c47] hover:bg-[#134938] text-white text-[11px] font-semibold rounded-[7px] transition-colors disabled:opacity-40 cursor-pointer"
+                            className="py-1.5 px-2.5 bg-[#185c47]/92 hover:bg-[#134938] text-white text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
                           >
                             Dicuci &rarr; Ready
                           </button>
@@ -2589,7 +2665,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       </div>
 
                       {/* Alur 2: Servis */}
-                      <div className="p-2.5 rounded-[11px] border border-[#f2cfcf] bg-[#fdf2f2] space-y-2">
+                      <div className="p-3 rounded-[14px] glass-crimson-tint space-y-2">
                         <div className="text-[11px] font-semibold text-[#b44646] flex items-center gap-1.5">
                           <Wrench className="w-3.5 h-3.5 text-[#b44646]" />
                           <span>Alur Perbaikan: Rusak &rarr; Diperbaiki &rarr; Ready</span>
@@ -2598,14 +2674,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           <button
                             onClick={() => handleStockFlowTransition('rusakToPerbaiki')}
                             disabled={selectedStockItem.stockDamaged === 0}
-                            className="py-1.5 px-2 bg-white hover:bg-[#f8fafc] text-[#b44646] border border-[#f2cfcf] text-[11px] font-semibold rounded-[7px] transition-colors disabled:opacity-40 cursor-pointer"
+                            className="py-1.5 px-2.5 bg-white/80 hover:bg-white text-[#b44646] border border-[#f2cfcf] text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
                           >
                             Rusak &rarr; Diperbaiki
                           </button>
                           <button
                             onClick={() => handleStockFlowTransition('perbaikiToReady')}
                             disabled={selectedStockItem.stockRepairing === 0}
-                            className="py-1.5 px-2 bg-[#185c47] hover:bg-[#134938] text-white text-[11px] font-semibold rounded-[7px] transition-colors disabled:opacity-40 cursor-pointer"
+                            className="py-1.5 px-2.5 bg-[#185c47]/92 hover:bg-[#134938] text-white text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
                           >
                             Diperbaiki &rarr; Ready
                           </button>
@@ -2613,7 +2689,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       </div>
 
                       {/* Alur 3: Afkir */}
-                      <div className="p-2.5 rounded-[11px] border border-[#e9ebed] bg-[#f8fafc] space-y-2">
+                      <div className="p-3 rounded-[14px] glass-card space-y-2">
                         <div className="text-[11px] font-semibold text-[#525866] flex items-center gap-1.5">
                           <Trash2 className="w-3.5 h-3.5 text-[#8a9099]" />
                           <span>Alur Afkir (Total Aset Berkurang)</span>
@@ -2622,14 +2698,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           <button
                             onClick={() => handleStockFlowTransition('afkirKotor')}
                             disabled={selectedStockItem.stockDirty === 0}
-                            className="py-1.5 px-2 bg-white hover:bg-[#f8fafc] text-[#525866] border border-[#e9ebed] text-[11px] font-semibold rounded-[7px] transition-colors disabled:opacity-40 cursor-pointer"
+                            className="py-1.5 px-2.5 bg-white/80 hover:bg-white text-[#525866] border border-white/90 text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
                           >
                             Afkir Kotor
                           </button>
                           <button
                             onClick={() => handleStockFlowTransition('afkirRusak')}
                             disabled={selectedStockItem.stockDamaged === 0}
-                            className="py-1.5 px-2 bg-white hover:bg-[#f8fafc] text-[#525866] border border-[#e9ebed] text-[11px] font-semibold rounded-[7px] transition-colors disabled:opacity-40 cursor-pointer"
+                            className="py-1.5 px-2.5 bg-white/80 hover:bg-white text-[#525866] border border-white/90 text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
                           >
                             Afkir Rusak
                           </button>
@@ -2638,10 +2714,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#e9ebed]">
+                  <div className="pt-3 border-t border-[#185c47]/10">
                     <button
                       onClick={() => showToast('success', `Status kondisi ${selectedStockItem.name} tersinkronisasi di seluruh modul.`)}
-                      className="w-full py-2.5 px-4 rounded-[7px] bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-[12px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="w-full min-h-[42px] px-4 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors shadow-[0_8px_20px_rgba(24,92,71,0.24)] cursor-pointer"
                     >
                       <CheckCircle2 className="w-4 h-4 text-white" />
                       <span>Sinkronkan Status Aset</span>
@@ -2654,6 +2730,42 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
         </main>
       </div>
+
+      {/* Floating Quick Order Widget (FAB + Popup 2-Tab) */}
+      {activeModule !== 'module-a' && (
+        <QuickOrderWidget
+          isOpen={isQuickOrderWidgetOpen}
+          onToggleOpen={() => setIsQuickOrderWidgetOpen((prev) => !prev)}
+          onClose={() => setIsQuickOrderWidgetOpen(false)}
+          onExpandToFull={() => {
+            setIsQuickOrderWidgetOpen(false);
+            setActiveModule('module-a');
+            showToast('success', 'Beralih ke tampilan penuh Tambah Pesanan.');
+          }}
+          activeTab={activeTab}
+          onChangeTab={setActiveTab}
+          sampleChats={SAMPLE_CHATS}
+          rawChatInput={rawChatInput}
+          onChangeRawChatInput={setRawChatInput}
+          hasAiExtracted={hasAiExtracted}
+          isAiProcessing={isAiProcessing}
+          onRunAiExtract={handleRunAiExtract}
+          onResetDraft={handleResetActiveTabDraft}
+          bookingDraft={bookingDraft}
+          onChangeBookingDraft={setBookingDraft}
+          manualDraft={manualDraft}
+          onChangeManualDraft={setManualDraft}
+          rentalDays={rentalDays}
+          costs={costs}
+          detailedStocks={detailedStocks}
+          onUpdateItemQty={handleUpdateItemQty}
+          onRemoveItem={handleRemoveItem}
+          onAddItem={handleAddManualItem}
+          onSaveBookingDraft={handleSaveDraftBooking}
+          onConfirmDirectWalkIn={handleConfirmDirect}
+          onShowToast={showToast}
+        />
+      )}
       </div>
 
       {/* Manual Add Walk-in Modal for Module A (Live dari detailedStocks) */}
@@ -2662,10 +2774,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           role="dialog"
           aria-modal="true"
           aria-labelledby="manual-add-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#163827]/35 backdrop-blur-[4px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#163827]/35 backdrop-blur-md"
         >
-          <div className="bg-white rounded-[16px] max-w-md w-full p-5 shadow-[0_24px_80px_#16382725] border border-[#e9ebed] space-y-3 max-h-[85vh] overflow-y-auto">
-            <h3 id="manual-add-title" className="text-[14px] font-semibold text-[#27272a]">
+          <div className="glass-modal rounded-[24px] max-w-md w-full p-6 space-y-3 max-h-[85vh] overflow-y-auto">
+            <h3 id="manual-add-title" className="font-display text-[17px] font-semibold text-[#27272a]">
               Pilih Peralatan dari Stok Gudang
             </h3>
             <p className="text-[12px] text-[#8a9099]">
@@ -2680,7 +2792,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 return (
                   <div
                     key={stockItem.id}
-                    className="p-3 rounded-[9px] border border-[#e9ebed] bg-[#f8fafc] space-y-2"
+                    className="p-3.5 rounded-[14px] glass-card space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -2696,13 +2808,13 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         type="button"
                         disabled={stockItem.stockReady === 0}
                         onClick={() => handleAddManualItem(stockItem, activeVar)}
-                        className="px-3 py-1.5 rounded-[7px] bg-[#185c47] hover:bg-[#134938] disabled:bg-[#e9ebed] disabled:text-[#a0a5ac] text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full bg-[#185c47]/92 hover:bg-[#134938] disabled:bg-[#e9ebed] disabled:text-[#a0a5ac] text-white text-[11px] font-semibold shrink-0 cursor-pointer"
                       >
                         {stockItem.stockReady > 0 ? '+ Pilih' : 'Habis'}
                       </button>
                     </div>
                     {stockItem.variants && stockItem.variants.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex flex-wrap gap-1.5">
                         {stockItem.variants.map((v) => (
                           <button
                             key={v}
@@ -2713,10 +2825,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                 [stockItem.id]: v,
                               }))
                             }
-                            className={`px-2 py-0.5 rounded-[5px] text-[10px] font-semibold border cursor-pointer ${
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border cursor-pointer ${
                               activeVar === v
                                 ? 'bg-[#e9f2ed] text-[#185c47] border-[#185c47]'
-                                : 'bg-white text-[#525866] border-[#e9ebed]'
+                                : 'bg-white/70 text-[#525866] border-white/85'
                             }`}
                           >
                             {v}
@@ -2731,7 +2843,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
             <div className="pt-2 flex justify-end">
               <button
                 onClick={() => setIsManualAddOpen(false)}
-                className="px-3.5 py-1.5 text-[12px] font-semibold text-[#525866] hover:bg-[#f8fafc] border border-[#e9ebed] rounded-[7px] cursor-pointer"
+                className="px-4 py-2 text-[12px] font-semibold text-[#27272a] glass-card hover:bg-white/85 rounded-full cursor-pointer"
               >
                 Tutup
               </button>

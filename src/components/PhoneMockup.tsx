@@ -26,9 +26,9 @@ export const PhoneMockup: React.FC = () => {
         <div className="absolute -right-[5px] top-28 w-[3px] h-12 bg-[#333d38] rounded-r-sm" />
 
         {/* Screen Container */}
-        <div className="relative w-full h-full bg-[#f8fafc] rounded-[34px] overflow-hidden flex flex-col border border-[#e9ebed]">
+        <div className="relative w-full h-full sabana-glass-bg rounded-[34px] overflow-hidden flex flex-col border border-white/80">
           {/* Status Bar */}
-          <div className="relative w-full bg-[#185c47] text-white pt-2 pb-2 px-5 flex items-center justify-between text-[11px] font-semibold">
+          <div className="relative w-full bg-[#185c47]/95 backdrop-blur-md text-white pt-2 pb-2 px-5 flex items-center justify-between text-[11px] font-semibold">
             <span className="tabular-nums">09:41</span>
             <div className="absolute left-1/2 -translate-x-1/2 top-2 w-20 h-4 bg-black rounded-full" />
             <div className="flex items-center gap-1.5">
@@ -40,10 +40,10 @@ export const PhoneMockup: React.FC = () => {
           </div>
 
           {/* App Header */}
-          <div className="bg-[#185c47] text-white px-4 pb-3">
+          <div className="glass-hero text-white px-4 pb-3 rounded-b-[16px] border-x-0 border-t-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <div className="w-6 h-6 rounded-[6px] bg-white/15 flex items-center justify-center">
+                <div className="w-6 h-6 rounded-full bg-white/15 border border-white/20 flex items-center justify-center">
                   <Tent className="w-3.5 h-3.5 text-white" />
                 </div>
                 <div>
@@ -51,7 +51,7 @@ export const PhoneMockup: React.FC = () => {
                   <span className="text-[10px] text-white/75 ml-1">Outdoor</span>
                 </div>
               </div>
-              <div className="bg-white/15 px-2 py-0.5 rounded-[5px] text-[9px] font-medium text-white">
+              <div className="bg-white/15 border border-white/20 px-2 py-0.5 rounded-full text-[9px] font-medium text-white">
                 Sync Aktif
               </div>
             </div>
@@ -62,7 +62,7 @@ export const PhoneMockup: React.FC = () => {
                 type="text"
                 readOnly
                 placeholder="Cari tenda, carrier, matras..."
-                className="w-full bg-white text-[#27272a] placeholder-[#a0a5ac] text-[10px] pl-8 pr-3 py-1.5 rounded-[7px] border-0 focus:outline-none"
+                className="w-full bg-white/90 backdrop-blur-md text-[#27272a] placeholder-[#a0a5ac] text-[10px] pl-8 pr-3 py-1.5 rounded-full border border-white/80 focus:outline-none"
               />
             </div>
           </div>
@@ -81,8 +81,8 @@ export const PhoneMockup: React.FC = () => {
                   { Icon: Flame, label: 'Cooking' },
                   { Icon: Moon, label: 'Sleeping' },
                 ].map(({ Icon, label }) => (
-                  <div key={label} className="flex flex-col items-center bg-white p-1.5 rounded-[8px] border border-[#e9ebed]">
-                    <div className="w-7 h-7 rounded-[6px] bg-[#e9f2ed] text-[#185c47] flex items-center justify-center">
+                  <div key={label} className="flex flex-col items-center glass-card p-1.5 rounded-[12px]">
+                    <div className="w-7 h-7 rounded-full glass-emerald-tint text-[#185c47] flex items-center justify-center">
                       <Icon className="w-3.5 h-3.5" />
                     </div>
                     <span className="text-[9px] font-medium text-[#525866] mt-1">{label}</span>
@@ -92,9 +92,9 @@ export const PhoneMockup: React.FC = () => {
             </div>
 
             {/* AI WhatsApp Chat Extraction Widget */}
-            <div className="bg-[#e9f2ed] text-[#27272a] rounded-[10px] p-2.5 border border-[#cde0d6]">
+            <div className="glass-emerald-tint text-[#27272a] rounded-[14px] p-2.5">
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="bg-[#185c47] text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-[4px] flex items-center gap-1">
+                <span className="bg-[#185c47] text-white text-[9px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
                   <Sparkles className="w-2.5 h-2.5" /> AI WA EXTRACT
                 </span>
                 <span className="text-[9px] text-[#525866]">Pesanan Instan</span>
@@ -104,7 +104,7 @@ export const PhoneMockup: React.FC = () => {
               </p>
               <div className="mt-2 flex items-center justify-between pt-1.5 border-t border-[#cde0d6]">
                 <span className="text-[9px] text-[#185c47] font-medium">Draf Order Siap</span>
-                <span className="text-[9px] bg-[#185c47] text-white font-semibold px-2 py-0.5 rounded-[4px]">
+                <span className="text-[9px] bg-[#185c47] text-white font-semibold px-2 py-0.5 rounded-full">
                   Review &gt;
                 </span>
               </div>
@@ -118,9 +118,9 @@ export const PhoneMockup: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <div className="bg-white p-2 rounded-[8px] border border-[#e9ebed] flex items-center justify-between">
+                <div className="glass-card p-2 rounded-[12px] flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-[6px] bg-[#e9f2ed] text-[#185c47] flex items-center justify-center">
+                    <div className="w-6 h-6 rounded-full glass-emerald-tint text-[#185c47] flex items-center justify-center">
                       <Tent className="w-3 h-3" />
                     </div>
                     <div>
@@ -128,14 +128,14 @@ export const PhoneMockup: React.FC = () => {
                       <div className="text-[9px] text-[#8a9099]">Kapasitas 4 Orang</div>
                     </div>
                   </div>
-                  <span className="text-[9px] font-semibold text-[#185c47] bg-[#e9f2ed] px-1.5 py-0.5 rounded-[4px] tabular-nums">
+                  <span className="text-[9px] font-semibold text-[#185c47] glass-emerald-tint px-2 py-0.5 rounded-full tabular-nums">
                     Ready: 12
                   </span>
                 </div>
 
-                <div className="bg-white p-2 rounded-[8px] border border-[#e9ebed] flex items-center justify-between">
+                <div className="glass-card p-2 rounded-[12px] flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-[6px] bg-[#e9f2ed] text-[#185c47] flex items-center justify-center">
+                    <div className="w-6 h-6 rounded-full glass-emerald-tint text-[#185c47] flex items-center justify-center">
                       <Compass className="w-3 h-3" />
                     </div>
                     <div>
@@ -143,21 +143,21 @@ export const PhoneMockup: React.FC = () => {
                       <div className="text-[9px] text-[#8a9099]">Carrier Ergonomis</div>
                     </div>
                   </div>
-                  <span className="text-[9px] font-semibold text-[#b48a38] bg-[#faf6eb] px-1.5 py-0.5 rounded-[4px] tabular-nums">
+                  <span className="text-[9px] font-semibold text-[#b48a38] glass-amber-tint px-2 py-0.5 rounded-full tabular-nums">
                     Disewa: 8
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-[8px] border border-[#e9ebed] p-2 text-center text-[9px] text-[#8a9099] flex items-center justify-center gap-1.5">
+            <div className="glass-card rounded-[12px] p-2 text-center text-[9px] text-[#8a9099] flex items-center justify-center gap-1.5">
               <ShieldCheck className="w-3 h-3 text-[#185c47]" />
               <span>Sistem Manajemen Rental Terintegrasi</span>
             </div>
           </div>
 
           {/* Phone Bottom Navigation Bar */}
-          <div className="bg-white border-t border-[#e9ebed] px-4 py-2 flex items-center justify-between text-[#a0a5ac]">
+          <div className="glass-chrome border-t border-white/75 px-4 py-2 flex items-center justify-between text-[#a0a5ac]">
             <div className="flex flex-col items-center text-[#185c47]">
               <Tent className="w-4 h-4" />
               <span className="text-[8px] font-bold mt-0.5">Beranda</span>
@@ -171,13 +171,13 @@ export const PhoneMockup: React.FC = () => {
               <span className="text-[8px] font-medium mt-0.5">Stok</span>
             </div>
             <div className="flex flex-col items-center">
-              <div className="w-4 h-4 rounded-full bg-[#e9ebed]" />
+              <div className="w-4 h-4 rounded-full bg-white/80 border border-white" />
               <span className="text-[8px] font-medium mt-0.5">Profil</span>
             </div>
           </div>
 
-          <div className="w-full bg-white pb-1.5 flex justify-center">
-            <div className="w-24 h-1 bg-[#e9ebed] rounded-full" />
+          <div className="w-full glass-chrome pb-1.5 flex justify-center">
+            <div className="w-24 h-1 bg-[#185c47]/20 rounded-full" />
           </div>
         </div>
       </div>

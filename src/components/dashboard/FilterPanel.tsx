@@ -96,11 +96,11 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   };
 
   return (
-    <aside className="w-full lg:w-64 xl:w-72 bg-white rounded-[11px] border border-[#e9ebed] p-5 flex flex-col gap-4 h-full overflow-y-auto shrink-0">
+    <aside className="w-full lg:w-64 xl:w-72 glass-panel rounded-[22px] p-6 flex flex-col gap-4 h-full overflow-y-auto shrink-0">
       {/* Header Panel Filter */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#e9ebed]">
+      <div className="flex items-center justify-between pb-3 border-b border-[#185c47]/10">
         <div>
-          <h2 className="text-[14px] font-semibold text-[#27272a] tracking-tight">
+          <h2 className="font-display text-[16px] font-semibold text-[#27272a] tracking-[-0.015em]">
             Filter Peralatan
           </h2>
           <p className="text-[11px] text-[#8a9099]">Sesuaikan kriteria stok alat</p>
@@ -116,7 +116,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       </div>
 
       {/* 1. Supplier / Status Toko */}
-      <div className="border-b border-[#e9ebed] pb-4">
+      <div className="border-b border-[#185c47]/10 pb-4">
         <button
           onClick={() => toggleSection('supplier')}
           className="w-full flex items-center justify-between text-[10px] font-semibold text-[#a0a5ac] uppercase tracking-[1.5px] mb-2.5 cursor-pointer"
@@ -148,7 +148,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       </div>
 
       {/* 2. Filter Kategori */}
-      <div className="border-b border-[#e9ebed] pb-4">
+      <div className="border-b border-[#185c47]/10 pb-4">
         <button
           onClick={() => toggleSection('category')}
           className="w-full flex items-center justify-between text-[10px] font-semibold text-[#a0a5ac] uppercase tracking-[1.5px] mb-2.5 cursor-pointer"
@@ -188,7 +188,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       </div>
 
       {/* 3. Filter Kondisi Alat (Status Per Unit) */}
-      <div className="border-b border-[#e9ebed] pb-4">
+      <div className="border-b border-[#185c47]/10 pb-4">
         <button
           onClick={() => toggleSection('condition')}
           className="w-full flex items-center justify-between text-[10px] font-semibold text-[#a0a5ac] uppercase tracking-[1.5px] mb-2.5 cursor-pointer"
@@ -228,7 +228,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       </div>
 
       {/* 4. Filter Harga Sewa per Hari (Price Range) */}
-      <div className="border-b border-[#e9ebed] pb-4">
+      <div className="border-b border-[#185c47]/10 pb-4">
         <button
           onClick={() => toggleSection('price')}
           className="w-full flex items-center justify-between text-[10px] font-semibold text-[#a0a5ac] uppercase tracking-[1.5px] mb-2.5 cursor-pointer"
@@ -240,11 +240,11 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         {!collapsed.price && (
           <div className="space-y-3 pt-0.5">
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="p-2 rounded-[8px] bg-[#f8fafc] border border-[#e9ebed]">
+              <div className="p-2.5 rounded-[12px] glass-card">
                 <span className="text-[10px] text-[#8a9099] block">Min</span>
                 <span className="font-semibold text-[#27272a] tabular-nums">{formatRupiah(filters.priceRange[0])}</span>
               </div>
-              <div className="p-2 rounded-[8px] bg-[#f8fafc] border border-[#e9ebed]">
+              <div className="p-2.5 rounded-[12px] glass-card">
                 <span className="text-[10px] text-[#8a9099] block">Maks</span>
                 <span className="font-semibold text-[#27272a] tabular-nums">{formatRupiah(filters.priceRange[1])}</span>
               </div>

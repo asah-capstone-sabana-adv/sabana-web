@@ -69,23 +69,23 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, onClose, onA
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-item-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#163827]/35 backdrop-blur-[4px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#163827]/35 backdrop-blur-md"
     >
-      <div className="bg-white rounded-[16px] max-w-lg w-full p-6 shadow-[0_24px_80px_#16382725] border border-[#e9ebed] relative max-h-[90vh] overflow-y-auto">
+      <div className="glass-modal rounded-[24px] max-w-lg w-full p-6 relative max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
           aria-label="Tutup form tambah item"
-          className="absolute top-4 right-4 p-2 text-[#8a9099] hover:text-[#27272a] rounded-[7px] hover:bg-[#f8fafc] transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-2 text-[#8a9099] hover:text-[#27272a] rounded-full hover:bg-white/75 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-[8px] bg-[#e9f2ed] text-[#185c47] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full glass-emerald-tint text-[#185c47] flex items-center justify-center">
             <PackagePlus className="w-5 h-5" />
           </div>
           <div>
-            <h2 id="add-item-modal-title" className="text-[16px] font-bold text-[#27272a]">
+            <h2 id="add-item-modal-title" className="font-display text-[16px] font-bold text-[#27272a]">
               Tambah Item Alat Outdoor
             </h2>
             <p className="text-xs text-[#8a9099]">
@@ -106,7 +106,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, onClose, onA
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Tenda Great Outdoor Java 4 Pro"
-              className="w-full text-xs px-3.5 py-2.5 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white focus:outline-none focus:border-[#185c47]"
+              className="w-full text-xs px-3.5 py-2.5 rounded-[10px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47]"
             />
           </div>
 
@@ -119,7 +119,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, onClose, onA
                 id="add-item-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as OutdoorEquipment['category'])}
-                className="w-full text-xs px-3.5 py-2.5 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white focus:outline-none focus:border-[#185c47]"
+                className="w-full text-xs px-3.5 py-2.5 rounded-[10px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47]"
               >
                 <option value="Tenda Domes">Tenda Domes</option>
                 <option value="Carrier & Tas">Carrier &amp; Tas</option>
@@ -138,7 +138,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, onClose, onA
                 id="add-item-brand"
                 value={brand}
                 onChange={(e) => setBrand(e.target.value as OutdoorEquipment['brand'])}
-                className="w-full text-xs px-3.5 py-2.5 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white focus:outline-none focus:border-[#185c47]"
+                className="w-full text-xs px-3.5 py-2.5 rounded-[10px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47]"
               >
                 <option value="Naturehike">Naturehike</option>
                 <option value="Consina">Consina</option>
@@ -159,7 +159,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, onClose, onA
               value={variantsInput}
               onChange={(e) => setVariantsInput(e.target.value)}
               placeholder="Contoh: Hijau Army - 4P, Oranye - 4P (atau M, L, XL)"
-              className="w-full text-xs px-3.5 py-2.5 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white focus:outline-none focus:border-[#185c47]"
+              className="w-full text-xs px-3.5 py-2.5 rounded-[10px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47]"
             />
           </div>
 
@@ -175,7 +175,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, onClose, onA
                 step={5000}
                 value={price}
                 onChange={(e) => setPrice(Number(e.target.value))}
-                className="w-full text-xs px-3.5 py-2.5 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white focus:outline-none focus:border-[#185c47] tabular-nums"
+                className="w-full text-xs px-3.5 py-2.5 rounded-[10px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] tabular-nums"
               />
             </div>
 
@@ -189,7 +189,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, onClose, onA
                 min={1}
                 value={stock}
                 onChange={(e) => setStock(Number(e.target.value))}
-                className="w-full text-xs px-3.5 py-2.5 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white focus:outline-none focus:border-[#185c47] tabular-nums"
+                className="w-full text-xs px-3.5 py-2.5 rounded-[10px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] tabular-nums"
               />
             </div>
 
@@ -201,7 +201,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, onClose, onA
                 id="add-item-badge"
                 value={badge}
                 onChange={(e) => setBadge(e.target.value as OutdoorEquipment['badge'])}
-                className="w-full text-xs px-3.5 py-2.5 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white focus:outline-none focus:border-[#185c47]"
+                className="w-full text-xs px-3.5 py-2.5 rounded-[10px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47]"
               >
                 <option value="Ready">Ready</option>
                 <option value="Populer">Populer</option>
@@ -221,21 +221,21 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, onClose, onA
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
               placeholder="Kapasitas, kelengkapan frame, pasak, dan kondisi..."
-              className="w-full text-xs px-3.5 py-2 rounded-[8px] border border-[#e9ebed] bg-[#f8fafc] focus:bg-white focus:outline-none focus:border-[#185c47]"
+              className="w-full text-xs px-3.5 py-2 rounded-[10px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47]"
             />
           </div>
 
-          <div className="pt-3 flex justify-end gap-2 border-t border-[#e9ebed]">
+          <div className="pt-3 flex justify-end gap-2 border-t border-[#185c47]/10">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-[#525866] border border-[#e9ebed] hover:bg-[#f8fafc] rounded-[7px] cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-[#525866] glass-card hover:bg-white/85 rounded-full cursor-pointer transition-all"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold rounded-[7px] flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 shadow-[0_6px_18px_rgba(24,92,71,0.22)] text-xs font-semibold rounded-full flex items-center gap-1.5 cursor-pointer transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>Tambah ke Stok</span>

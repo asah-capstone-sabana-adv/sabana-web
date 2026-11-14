@@ -70,16 +70,16 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-5 bg-[#163827]/35 backdrop-blur-[4px]"
+      className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-5 bg-[#163827]/35 backdrop-blur-md"
     >
-      <div className="bg-white rounded-[16px] max-w-xl w-full p-6 shadow-[0_24px_80px_#16382725] border border-[#e9ebed] space-y-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-[#e9ebed] pb-3.5">
+      <div className="glass-modal rounded-[24px] max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between border-b border-[#185c47]/10 pb-3.5">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-[8px] bg-[#e9f2ed] text-[#185c47] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full glass-emerald-tint text-[#185c47] flex items-center justify-center">
               <RotateCw className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-[15px] font-bold text-[#27272a]">
+              <h3 className="font-display text-[15px] font-bold text-[#27272a]">
                 Pemeriksaan Kondisi Pengembalian
               </h3>
               <p className="text-xs text-[#8a9099]">
@@ -89,14 +89,15 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-[7px] hover:bg-[#f8fafc] text-[#8a9099] flex items-center justify-center cursor-pointer"
+            aria-label="Tutup pemeriksaan pengembalian"
+            className="w-8 h-8 rounded-full hover:bg-white/75 text-[#8a9099] flex items-center justify-center cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Customer & Order Reference */}
-        <div className="p-3 bg-[#f8fafc] rounded-[8px] border border-[#e9ebed] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="p-3 glass-card rounded-[12px] flex flex-wrap items-center justify-between gap-2 text-xs">
           <div>
             <span className="font-semibold text-[#27272a]">{order.customerName}</span>
             <span className="text-[#8a9099] font-mono text-[11px] ml-2 tabular-nums">({order.receiptCode})</span>
@@ -107,7 +108,7 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
         </div>
 
         {validationError && (
-          <div className="p-2.5 rounded-[8px] bg-[#fdf2f2] border border-[#f2cfcf] text-[#b44646] text-xs font-medium">
+          <div className="p-2.5 rounded-[12px] glass-crimson-tint text-[#b44646] text-xs font-medium">
             {validationError}
           </div>
         )}
@@ -122,10 +123,10 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
               return (
                 <div
                   key={item.equipmentId}
-                  className={`p-3.5 rounded-[11px] border transition-colors ${
+                  className={`p-3.5 rounded-[14px] transition-all ${
                     isMismatch
-                      ? 'border-[#f2cfcf] bg-[#fdf2f2]/40'
-                      : 'border-[#e9ebed] bg-white'
+                      ? 'glass-crimson-tint'
+                      : 'glass-card'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2.5">
@@ -136,7 +137,7 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-xs">
-                    <div className="p-2.5 rounded-[8px] bg-[#e9f2ed] border border-[#cde0d6] space-y-1">
+                    <div className="p-2.5 rounded-[10px] glass-emerald-tint space-y-1">
                       <label className="text-[10px] font-semibold text-[#185c47] block">
                         Baik (Ready)
                       </label>
@@ -148,11 +149,11 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
                         onChange={(e) =>
                           handleUpdateItemCondition(item.equipmentId, 'goodQty', parseInt(e.target.value) || 0)
                         }
-                        className="w-full px-2 py-1 bg-white rounded-[6px] border border-[#cde0d6] text-center font-bold tabular-nums text-xs text-[#27272a]"
+                        className="w-full px-2 py-1 bg-white/85 rounded-[8px] border border-[#cde0d6] text-center font-bold tabular-nums text-xs text-[#27272a] focus:outline-none focus:border-[#185c47]"
                       />
                     </div>
 
-                    <div className="p-2.5 rounded-[8px] bg-[#faf6eb] border border-[#eadcb7] space-y-1">
+                    <div className="p-2.5 rounded-[10px] glass-amber-tint space-y-1">
                       <label className="text-[10px] font-semibold text-[#b48a38] block">
                         Kotor (Cuci)
                       </label>
@@ -164,11 +165,11 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
                         onChange={(e) =>
                           handleUpdateItemCondition(item.equipmentId, 'dirtyQty', parseInt(e.target.value) || 0)
                         }
-                        className="w-full px-2 py-1 bg-white rounded-[6px] border border-[#eadcb7] text-center font-bold tabular-nums text-xs text-[#27272a]"
+                        className="w-full px-2 py-1 bg-white/85 rounded-[8px] border border-[#eadcb7] text-center font-bold tabular-nums text-xs text-[#27272a] focus:outline-none focus:border-[#b48a38]"
                       />
                     </div>
 
-                    <div className="p-2.5 rounded-[8px] bg-[#fdf2f2] border border-[#f2cfcf] space-y-1">
+                    <div className="p-2.5 rounded-[10px] glass-crimson-tint space-y-1">
                       <label className="text-[10px] font-semibold text-[#b44646] block">
                         Rusak (Servis)
                       </label>
@@ -180,7 +181,7 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
                         onChange={(e) =>
                           handleUpdateItemCondition(item.equipmentId, 'damagedQty', parseInt(e.target.value) || 0)
                         }
-                        className="w-full px-2 py-1 bg-white rounded-[6px] border border-[#f2cfcf] text-center font-bold tabular-nums text-xs text-[#27272a]"
+                        className="w-full px-2 py-1 bg-white/85 rounded-[8px] border border-[#f2cfcf] text-center font-bold tabular-nums text-xs text-[#27272a] focus:outline-none focus:border-[#b44646]"
                       />
                     </div>
                   </div>
@@ -198,7 +199,7 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
             })}
           </div>
 
-          <div className="p-3 bg-[#f8fafc] rounded-[8px] border border-[#e9ebed] text-[11px] text-[#525866] leading-relaxed">
+          <div className="p-3 glass-card rounded-[12px] text-[11px] text-[#525866] leading-relaxed">
             <div className="font-semibold text-[#27272a] mb-0.5">Aturan Distribusi Stok</div>
             <p>
               Unit baik langsung kembali ke stok Ready. Unit kotor masuk antrean pencucian dan unit rusak masuk daftar perbaikan atau afkir.
@@ -209,14 +210,14 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-[7px] border border-[#e9ebed] text-[#525866] font-semibold text-xs hover:bg-[#f8fafc] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-full glass-card text-[#525866] font-semibold text-xs hover:bg-white/85 transition-all cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={!isValid}
-              className="px-4 py-2 rounded-[7px] bg-[#185c47] hover:bg-[#134938] disabled:opacity-50 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-full bg-[#185c47]/92 hover:bg-[#134938] disabled:opacity-50 text-white border border-white/20 shadow-[0_6px_18px_rgba(24,92,71,0.22)] font-semibold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>Selesaikan Pengembalian</span>

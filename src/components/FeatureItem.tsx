@@ -16,7 +16,7 @@ export const FeatureItem: React.FC<FeatureItemProps> = ({
 }) => {
   return (
     <div className="flex items-start gap-3.5">
-      <div className="flex-shrink-0 w-10 h-10 rounded-[8px] bg-[#e9f2ed] text-[#185c47] flex items-center justify-center border border-[#cde0d6]">
+      <div className="flex-shrink-0 w-10 h-10 rounded-[12px] glass-emerald-tint text-[#185c47] flex items-center justify-center">
         <Icon className="w-4 h-4 text-[#185c47]" />
       </div>
 
@@ -26,12 +26,12 @@ export const FeatureItem: React.FC<FeatureItemProps> = ({
             {title}
           </h3>
           {badge && (
-            <span className="text-[10px] font-semibold uppercase tracking-[1px] text-[#185c47] bg-[#e9f2ed] border border-[#cde0d6] px-1.5 py-0.5 rounded-[5px]">
+            <span className="text-[10px] font-semibold uppercase tracking-[1px] text-[#185c47] glass-emerald-tint px-2 py-0.5 rounded-full">
               {badge}
             </span>
           )}
         </div>
-        <p className="text-xs text-[#8a9099] leading-relaxed mt-0.5">
+        <p className="text-xs text-[#525866] leading-relaxed mt-0.5">
           {description}
         </p>
       </div>
