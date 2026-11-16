@@ -1,6 +1,8 @@
 {
-  "name": "Sabana Adventure Admin Login",
+  "name": "Sabana Adventure Admin",
   "description": "Portal admin dashboard Sabana Adventure untuk manajemen rental alat outdoor dan camping.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
