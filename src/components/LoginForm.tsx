@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, Sparkles, Check } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Sparkles, Check, AlertCircle } from 'lucide-react';
 import { SabanaLogo } from './SabanaLogo';
 import { validateLoginForm, type LoginFormErrors } from '../utils/rentalAuth';
+import { authApi } from '../api';
+import type { StaffUser } from '../types/auth';
+import { Button } from './common/Button';
+import { Input } from './common/Input';
 
 interface LoginFormProps {
-  onSuccessLogin: (user: { email: string; role: string; name: string }) => void;
+  onSuccessLogin: (user: StaffUser) => void;
   onOpenForgotPassword: (email: string) => void;
   onOpenSupport: () => void;
 }
@@ -20,10 +24,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<LoginFormErrors>({});
-  const [demoRoleApplied, setDemoRoleApplied] = useState<string | null>(null);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [demoApplied, setDemoApplied] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setApiError(null);
 
     const validation = validateLoginForm(email, password);
     if (!validation.isValid) {
@@ -34,215 +40,175 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     setErrors({});
     setIsLoading(true);
 
-    // Simulate login API call with realistic latency
-    setTimeout(() => {
-      setIsLoading(false);
-      onSuccessLogin({
+    try {
+      const result = await authApi.login({
         email: email.trim(),
-        name: email.includes('admin') ? 'Budi Santoso' : 'Rian Outdoor Staff',
-        role: email.includes('admin') ? 'Super Admin (Owner)' : 'Staff Operasional & Gudang',
+        password,
       });
-    }, 900);
+      onSuccessLogin(result.user);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Terjadi kesalahan saat masuk. Silakan coba lagi.';
+      setApiError(msg);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleFillDemo = (type: 'admin' | 'staff') => {
-    if (type === 'admin') {
-      setEmail('admin@sabanaoutdoor.id');
-      setPassword('sabana2026!');
-      setDemoRoleApplied('Super Admin');
-    } else {
-      setEmail('gudang@sabanaoutdoor.id');
-      setPassword('gudang2026!');
-      setDemoRoleApplied('Staff Gudang');
-    }
+  const handleFillDemo = () => {
+    setEmail('admin@sabanaoutdoor.id');
+    setPassword('sabana2026!');
+    setDemoApplied(true);
     setErrors({});
-    setTimeout(() => setDemoRoleApplied(null), 2500);
+    setApiError(null);
+    setTimeout(() => setDemoApplied(false), 3000);
   };
 
   return (
-    <div className="w-full max-w-[440px] mx-auto pt-14 pb-6 lg:py-8 px-4 sm:px-6 flex flex-col justify-between h-full">
+    <div className="w-full max-w-[440px] mx-auto pt-10 pb-6 lg:py-8 px-4 sm:px-6 flex flex-col justify-between h-full">
       <div>
         <div className="mb-6">
           <SabanaLogo variant="default" showSubtitle={false} className="mb-5" />
-          <div className="text-[12px] font-medium text-[#185c47]">
+          <div className="text-[12px] font-semibold text-[#185c47] tracking-wider uppercase">
             Sabana Admin Portal
           </div>
-          <h1 className="font-display text-[30px] font-semibold text-[#27272a] tracking-[-0.02em] mt-1 leading-[1.15]">
-            Selamat Datang Kembali
+          <h1 className="font-display text-[27px] font-bold text-[#27272a] tracking-tight mt-1 leading-[1.2]">
+            Masuk Pegawai Toko
           </h1>
-          <p className="text-[14px] text-[#8a9099] mt-2 leading-[1.45]">
-            Masuk untuk mengelola operasional dan transaksi rental outdoor Anda.
+          <p className="text-[13px] text-[#525866] mt-2 leading-[1.5]">
+            Akses dashboard operasional sewa alat camping Sabana Adventure Jombor.
           </p>
         </div>
 
-        {/* Demo Akun Instan */}
-        <div className="mb-6 p-3.5 rounded-[18px] glass-emerald-tint">
-          <div className="flex items-center justify-between mb-2.5">
-            <span className="text-[12px] font-medium text-[#27272a] flex items-center gap-1.5">
+        {/* Demo Akun Instan Pegawai */}
+        <div className="mb-6 p-3.5 rounded-[14px] bg-[#e9f2ed]/70 border border-[#185c47]/20">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[12px] font-semibold text-[#185c47] flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-[#185c47]" />
-              Demo Akun Instan
+              Akun Demo Pegawai
             </span>
-            {demoRoleApplied && (
+            {demoApplied && (
               <span className="text-[11px] font-medium text-[#185c47] flex items-center gap-1">
-                <Check className="w-3 h-3" /> {demoRoleApplied} terisi
+                <Check className="w-3 h-3" /> Kredensial terisi
               </span>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleFillDemo('admin')}
-              className="min-h-[38px] px-3.5 py-1.5 text-[12px] font-medium rounded-full glass-card hover:bg-white/90 text-[#27272a] hover:text-[#185c47] transition-colors flex items-center justify-between cursor-pointer"
-            >
-              <span>Super Admin</span>
-              <span className="text-[11px] text-[#185c47]">&rarr;</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleFillDemo('staff')}
-              className="min-h-[38px] px-3.5 py-1.5 text-[12px] font-medium rounded-full glass-card hover:bg-white/90 text-[#27272a] hover:text-[#185c47] transition-colors flex items-center justify-between cursor-pointer"
-            >
-              <span>Staff Gudang</span>
-              <span className="text-[11px] text-[#185c47]">&rarr;</span>
-            </button>
-          </div>
+          <p className="text-xs text-[#525866] mb-2.5">
+            Gunakan akun demo untuk menguji alur operasional toko:
+          </p>
+          <button
+            type="button"
+            onClick={handleFillDemo}
+            className="w-full min-h-[44px] px-4 py-2 text-[12px] font-medium rounded-[8px] bg-white hover:bg-[#f8fafc] border border-[#e9ebed] text-[#27272a] hover:text-[#185c47] transition-all flex items-center justify-between cursor-pointer shadow-xs active:scale-[0.99]"
+          >
+            <span>admin@sabanaoutdoor.id</span>
+            <span className="text-[12px] font-semibold text-[#185c47]">Isi Otomatis &rarr;</span>
+          </button>
         </div>
 
-        {/* Main Login Form */}
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <div>
-            <label
-              htmlFor="login-email"
-              className="block text-[12px] font-medium text-[#525866] mb-1.5"
-            >
-              Email atau Username
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8a9099]">
-                <Mail className="w-4 h-4" />
-              </div>
-              <input
-                id="login-email"
-                name="email"
-                type="text"
-                autoComplete="username"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (errors.email) {
-                    setErrors((prev) => ({ ...prev, email: undefined }));
-                  }
-                }}
-                placeholder="Masukkan email atau username Anda"
-                className={`w-full text-[14px] pl-10 pr-4 py-2.5 rounded-[12px] glass-input focus:bg-white/90 text-[#27272a] placeholder:text-[#8a9099] transition-colors focus:outline-none focus:border-[#185c47] ${
-                  errors.email ? 'border-[#b44646] bg-[#fdf2f2]/85' : ''
-                }`}
-              />
-            </div>
-            {errors.email && (
-              <p className="text-xs text-[#b44646] font-medium mt-1.5 pl-1">{errors.email}</p>
-            )}
+        {/* Banner Pesan Error API */}
+        {apiError && (
+          <div className="mb-5 p-3.5 rounded-[10px] bg-[#fdf2f2] border border-[#b44646]/30 flex items-start gap-2.5 text-[#b44646]">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="text-xs font-medium leading-relaxed">{apiError}</div>
           </div>
+        )}
 
-          <div>
-            <label
-              htmlFor="login-password"
-              className="block text-[12px] font-medium text-[#525866] mb-1.5"
-            >
-              Kata Sandi
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8a9099]">
-                <Lock className="w-4 h-4" />
-              </div>
-              <input
-                id="login-password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (errors.password) {
-                    setErrors((prev) => ({ ...prev, password: undefined }));
-                  }
-                }}
-                placeholder="Masukkan kata sandi"
-                className={`w-full text-[14px] pl-10 pr-11 py-2.5 rounded-[12px] glass-input focus:bg-white/90 text-[#27272a] placeholder:text-[#8a9099] transition-colors focus:outline-none focus:border-[#185c47] ${
-                  errors.password ? 'border-[#b44646] bg-[#fdf2f2]/85' : ''
-                }`}
-              />
+        {/* Form Login */}
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <Input
+            id="login-email"
+            name="email"
+            type="text"
+            label="Email atau Username"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+              if (apiError) setApiError(null);
+            }}
+            placeholder="Masukkan email pegawai"
+            error={errors.email}
+            leftIcon={<Mail className="w-4 h-4" />}
+          />
+
+          <Input
+            id="login-password"
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            label="Kata Sandi"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
+              if (apiError) setApiError(null);
+            }}
+            placeholder="Masukkan kata sandi"
+            error={errors.password}
+            leftIcon={<Lock className="w-4 h-4" />}
+            rightIcon={
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#8a9099] hover:text-[#27272a] focus:outline-none cursor-pointer"
+                className="min-h-[44px] min-w-[36px] flex items-center justify-center text-[#525866] hover:text-[#27272a] focus:outline-none cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
-            </div>
-            {errors.password && (
-              <p className="text-xs text-[#b44646] font-medium mt-1.5 pl-1">{errors.password}</p>
-            )}
-          </div>
+            }
+          />
 
           <div className="flex items-center justify-between pt-1">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
+            <label className="flex items-center gap-2 cursor-pointer select-none min-h-[44px]">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded-[5px] border-[#e9ebed] accent-[#185c47] cursor-pointer"
+                className="w-4 h-4 rounded-[4px] border-[#e9ebed] accent-[#185c47] cursor-pointer"
               />
               <span className="text-[13px] text-[#525866]">
-                Ingat saya
+                Ingat sesi saya
               </span>
             </label>
 
             <button
               type="button"
               onClick={() => onOpenForgotPassword(email)}
-              className="text-[13px] font-medium text-[#185c47] hover:underline transition-colors cursor-pointer"
+              className="text-[13px] font-medium text-[#185c47] hover:underline transition-colors cursor-pointer min-h-[44px] flex items-center"
             >
               Lupa password?
             </button>
           </div>
 
           <div className="pt-2">
-            <button
+            <Button
               type="submit"
-              disabled={isLoading}
-              className="w-full min-h-[44px] py-2.5 px-6 rounded-full bg-[#185c47] hover:bg-[#134938] border border-white/20 shadow-[0_10px_24px_-8px_rgba(24,92,71,0.45)] text-white font-medium text-[15px] flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer disabled:opacity-75"
+              variant="primary"
+              size="md"
+              isLoading={isLoading}
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+              className="w-full"
             >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Memverifikasi Akses...</span>
-                </>
-              ) : (
-                <>
-                  <span>Masuk ke Sabana Admin</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
+              Masuk ke Dashboard
+            </Button>
           </div>
         </form>
       </div>
 
       <div className="mt-8 pt-5 border-t border-[#e9ebed] text-center space-y-1.5">
-        <p className="text-xs text-[#8a9099]">
-          Mengalami kendala?{' '}
+        <p className="text-xs text-[#525866]">
+          Mengalami kendala akun?{' '}
           <button
             type="button"
             onClick={onOpenSupport}
             className="font-semibold text-[#185c47] hover:underline cursor-pointer"
           >
-            Hubungi Bantuan Support
+            Hubungi Bantuan
           </button>
         </p>
-        <p className="text-[11px] text-[#a0a5ac]">
-          Sabana Adventure Rental Management
+        <p className="text-[11px] text-[#8a9099]">
+          Sabana Adventure &bull; Operasional Jombor
         </p>
       </div>
     </div>
