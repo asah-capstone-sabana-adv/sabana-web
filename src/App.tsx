@@ -15,30 +15,18 @@ import { ForgotPasswordModal } from './components/ForgotPasswordModal';
 import { StoreInventoryDashboard } from './components/dashboard/StoreInventoryDashboard';
 import { Toast, type ToastType } from './components/common/Toast';
 import { authApi } from './api';
+import { readSession } from './utils/authSession';
 import type { StaffUser } from './types/auth';
 
 export default function App() {
-  // Inisialisasi auth dari sesi localStorage jika ada
-  const [currentUser, setCurrentUser] = useState<StaffUser | null>(() => {
-    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
-      const stored = localStorage.getItem('sabana_current_user');
-      const token = localStorage.getItem('sabana_auth_token');
-      if (stored && token) {
-        try {
-          return JSON.parse(stored);
-        } catch {}
-      }
-    }
-    return null;
-  });
+  // Inisialisasi auth dari sesi tersimpan (localStorage atau sessionStorage)
+  const [currentUser, setCurrentUser] = useState<StaffUser | null>(
+    () => readSession()?.user ?? null
+  );
 
-  const [currentView, setCurrentView] = useState<'dashboard' | 'login'>(() => {
-    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
-      const token = localStorage.getItem('sabana_auth_token');
-      if (token) return 'dashboard';
-    }
-    return 'login';
-  });
+  const [currentView, setCurrentView] = useState<'dashboard' | 'login'>(() =>
+    readSession()?.token ? 'dashboard' : 'login'
+  );
 
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
@@ -111,9 +99,9 @@ export default function App() {
     );
   }
 
-  // Tampilan Layar Login (Responsive: Mobile Adventure Theme x Desktop Split-Screen)
+  // Tampilan Layar Login
   return (
-    <div className="min-h-screen w-full bg-[#071711] lg:bg-[#f8fafc] flex flex-col justify-center items-center p-0 md:p-4 lg:p-6 text-[#27272a] font-sans">
+    <div className="min-h-screen w-full bg-[#f8fafc] flex flex-col justify-center items-center p-0 md:p-4 lg:p-6 text-[#27272a] font-sans">
       {/* Toast Notifikasi Global */}
       <Toast
         message={toast?.message || null}
@@ -122,7 +110,7 @@ export default function App() {
       />
 
       {/* Main Container Split-Screen */}
-      <div className="w-full max-w-[1340px] min-h-screen lg:min-h-[760px] bg-[#0d2119] lg:bg-white lg:border border-[#e9ebed] lg:rounded-[20px] shadow-sm overflow-hidden flex flex-col lg:flex-row">
+      <div className="w-full max-w-[1340px] min-h-screen lg:min-h-[760px] bg-white border border-[#e9ebed] lg:rounded-[20px] shadow-sm overflow-hidden flex flex-col lg:flex-row">
         
         {/* PANEL KIRI: Visual & Branding (Desktop Only) */}
         <div className="hidden lg:flex w-full lg:w-[56%] xl:w-[58%] bg-[#e9f2ed]/40 border-r border-[#e9ebed] p-8 lg:p-11 flex-col justify-between relative">
@@ -187,8 +175,8 @@ export default function App() {
           </div>
         </div>
 
-        {/* PANEL KANAN: Form Login Pegawai (Mobile Immersive & Desktop Form) */}
-        <div className="w-full lg:w-[44%] xl:w-[42%] bg-[#0d2119] flex-1 flex flex-col justify-between relative">
+        {/* PANEL KANAN: Form Login Pegawai */}
+        <div className="w-full lg:w-[44%] xl:w-[42%] bg-white flex-1 flex flex-col justify-between relative">
           <LoginForm
             onSuccessLogin={handleLoginSuccess}
             onOpenForgotPassword={handleOpenForgot}

@@ -1,3 +1,4 @@
+import { clearSession, persistSession, readSession } from '../utils/authSession';
 import type { LoginPayload, LoginResult, StaffUser } from '../types/auth';
 
 const MOCK_STAFF: StaffUser = {
@@ -16,7 +17,7 @@ function sleep(ms: number) {
 export const mockAuthApi = {
   async login(payload: LoginPayload): Promise<LoginResult> {
     await sleep(SIMULATED_DELAY);
-    const { email, password } = payload;
+    const { email, password, rememberMe = true } = payload;
 
     // Kredensial default untuk pengujian lokal
     if (
@@ -24,10 +25,7 @@ export const mockAuthApi = {
       password === 'sabana2026!'
     ) {
       const token = 'mock-jwt-token-staff-jombor-2026';
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('sabana_auth_token', token);
-        localStorage.setItem('sabana_current_user', JSON.stringify(MOCK_STAFF));
-      }
+      persistSession({ token, user: MOCK_STAFF }, rememberMe);
       return { token, user: MOCK_STAFF };
     }
 
@@ -36,22 +34,11 @@ export const mockAuthApi = {
 
   async getProfile(): Promise<StaffUser> {
     await sleep(SIMULATED_DELAY);
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('sabana_current_user');
-      if (stored) {
-        try {
-          return JSON.parse(stored);
-        } catch {}
-      }
-    }
-    return MOCK_STAFF;
+    return readSession()?.user ?? MOCK_STAFF;
   },
 
   async logout(): Promise<void> {
     await sleep(SIMULATED_DELAY);
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('sabana_auth_token');
-      localStorage.removeItem('sabana_current_user');
-    }
+    clearSession();
   },
 };

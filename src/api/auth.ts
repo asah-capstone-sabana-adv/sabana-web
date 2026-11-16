@@ -1,19 +1,20 @@
 import { apiClient } from './client';
 import { isMockMode } from './env';
 import { mockAuthApi } from '../mocks/mockAuth';
+import { clearSession, persistSession } from '../utils/authSession';
 import type { LoginPayload, LoginResult, StaffUser } from '../types/auth';
 
 export const authApi = {
   async login(payload: LoginPayload): Promise<LoginResult> {
+    const { rememberMe = true, ...credentials } = payload;
+
     if (isMockMode()) {
-      return mockAuthApi.login(payload);
+      return mockAuthApi.login({ ...credentials, rememberMe });
     }
-    const res = await apiClient.post<{ data: LoginResult }>('/auth/login', payload);
+
+    const res = await apiClient.post<{ data: LoginResult }>('/auth/login', credentials);
     const data = res.data.data;
-    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined' && data.token) {
-      localStorage.setItem('sabana_auth_token', data.token);
-      localStorage.setItem('sabana_current_user', JSON.stringify(data.user));
-    }
+    persistSession(data, rememberMe);
     return data;
   },
 
@@ -32,10 +33,7 @@ export const authApi = {
     try {
       await apiClient.post('/auth/logout');
     } finally {
-      if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
-        localStorage.removeItem('sabana_auth_token');
-        localStorage.removeItem('sabana_current_user');
-      }
+      clearSession();
     }
   },
 };
