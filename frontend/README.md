@@ -3,6 +3,8 @@
 Frontend Admin Dashboard untuk operasional penyewaan alat camping **Sabana Adventure** (Jombor, Sleman).
 Didesain khusus untuk pegawai toko dengan antarmuka yang optimal untuk penggunaan ponsel satu tangan (*mobile-first*).
 
+Bagian dari repo `sabana-web`; lihat [README root](../README.md) untuk gambaran frontend + backend.
+
 ---
 
 ## 🛠️ Tech Stack
@@ -41,7 +43,7 @@ Isi variabel lingkungan:
 npm run dev
 ```
 Aplikasi akan berjalan di `http://localhost:5173`.
-Saat `npm run dev` berjalan, request ke `/api/*` secara otomatis diteruskan (*proxied*) ke server backend FastAPI Fariz di `http://localhost:8000`.
+Saat `npm run dev` berjalan, request ke `/api/*` secara otomatis diteruskan (*proxied*) ke server backend Express di `http://localhost:8000`.
 
 ---
 
@@ -69,7 +71,7 @@ npm run build
 
 1. **Aturan Single API Client**: Seluruh panggilan HTTP ke backend wajib melalui modul `src/api/`. Tidak boleh ada `fetch` atau `axios` liar langsung di komponen UI.
 2. **Tanpa SDK AI di Frontend**: Frontend tidak memuat SDK AI (seperti `@google/genai`) atau API Key model bahasa. Seluruh fitur cerdas (ekstraksi chat WA) dipanggil melalui API backend Fariz (`/api`).
-3. **Kontrak API**: Mengikuti spesifikasi kontrak yang telah disepakati bersama di `contracts/openapi.yaml`.
+3. **Kontrak API**: Mengikuti spesifikasi kontrak yang telah disepakati bersama di `sabana-docs/contracts/openapi.yaml`.
 
 ---
 

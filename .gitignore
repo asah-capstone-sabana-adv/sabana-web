@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs & OS files
+*.log
+.DS_Store
+
+# Dokumen referensi lokal (tidak di-commit)
+Project Plan.pdf
+Workflow Guide.pdf
