@@ -23,7 +23,6 @@ import {
   Plus,
   Wrench,
   RotateCw,
-  Mountain,
   Calendar,
   TrendingUp,
   MessageSquarePlus,
@@ -275,9 +274,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <header className="sticky top-0 z-30 h-[52px] glass-chrome border-b border-white/75 px-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-full bg-[#185c47] text-white flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(24,92,71,0.28)]">
-            <Mountain className="w-3.5 h-3.5 stroke-[2.2]" />
-          </div>
+          <img
+            src="/sabana.svg"
+            alt=""
+            aria-hidden="true"
+            className="w-7 h-7 rounded-[7px] shrink-0 shadow-[0_4px_12px_rgba(24,92,71,0.28)]"
+          />
           <span className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[#27272a] whitespace-nowrap truncate">
             Sabana <span className="text-[#185c47]">Adventure</span>
           </span>
@@ -1492,9 +1494,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       </main>
 
       {/* ================================================================= */}
-      {/* 3. FLOATING FAB "TAMBAH PESANAN" (Zona Ibu Jari)                  */}
+      {/* 3. FLOATING FAB "TAMBAH PESANAN" (Kecuali Pesanan & Profil)       */}
       {/* ================================================================= */}
-      {activeTab !== 'profil' && (
+      {activeTab !== 'profil' && activeTab !== 'pesanan' && (
         <button
           type="button"
           onClick={() => openQuickOrder('ai-extract')}

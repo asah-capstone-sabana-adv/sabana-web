@@ -32,7 +32,13 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
-    if (error.response?.status === 401 && typeof window !== 'undefined') {
+    const requestUrl = error.config?.url || '';
+    const isLoginRequest = requestUrl.endsWith('/auth/login');
+    if (
+      error.response?.status === 401 &&
+      !isLoginRequest &&
+      typeof window !== 'undefined'
+    ) {
       clearSession();
       window.dispatchEvent(new CustomEvent('sabana:unauthorized'));
     }

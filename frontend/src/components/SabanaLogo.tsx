@@ -1,5 +1,4 @@
 import React from 'react';
-import { Mountain } from 'lucide-react';
 
 interface SabanaLogoProps {
   variant?: 'default' | 'compact' | 'light';
@@ -18,9 +17,12 @@ export const SabanaLogo: React.FC<SabanaLogoProps> = ({
 
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>
-      <div className="flex items-center justify-center w-9 h-9 rounded-[8px] bg-[#185c47] text-white shrink-0">
-        <Mountain className="w-4 h-4 stroke-[2.2]" />
-      </div>
+      <img
+        src="/sabana.svg"
+        alt=""
+        aria-hidden="true"
+        className="w-9 h-9 rounded-[8px] shrink-0"
+      />
 
       <div className="flex flex-col leading-tight">
         <span className={`text-[18px] font-bold tracking-[-0.5px] ${isLight ? 'text-white' : 'text-[#27272a]'}`}>
