@@ -1,76 +1,206 @@
 import { apiClient } from './client';
 import { isMockMode } from './env';
 import { mockOrdersApi } from '../mocks/mockOrders';
+import {
+  toConditionRecords,
+  toOrderCreateInput,
+  toOrderRecord,
+  toOrderSourceDTO,
+  toOrderStatusDTO,
+  toCollateralType,
+  toGuaranteeType,
+} from './mappers';
+import type {
+  DailyRecapDataDTO,
+  OrderConditionRecordsInput,
+  OrderDTO,
+  OrderListResponse,
+  OrderStatusDTO,
+  OrderStatusUpdateInput,
+  OrderSummaryDTO,
+} from './contracts';
 import type {
   CreateOrderPayload,
   DailyRecapSummary,
   OrderFilterParams,
   OrderRecord,
+  ReturnConditionBreakdown,
   StockOverviewMetrics,
   UpdateOrderStatusPayload,
 } from '../types/order';
 
+function toDTOStatus(status: OrderFilterParams['status']): OrderStatusDTO | undefined {
+  if (!status || status === 'Semua') return undefined;
+  return toOrderStatusDTO(status);
+}
+
+async function loadOrderDetails(
+  summaries: OrderSummaryDTO[]
+): Promise<OrderRecord[]> {
+  if (isMockMode()) {
+    const details = await Promise.all(
+      summaries.map((summary) => mockOrdersApi.getOrderById(summary.id))
+    );
+    return details
+      .filter((order): order is OrderDTO => Boolean(order))
+      .map(toOrderRecord);
+  }
+
+  const details = await Promise.all(
+    summaries.map(async (summary) => {
+      try {
+        const res = await apiClient.get<{ data: OrderDTO }>(
+          `/orders/${summary.id}`
+        );
+        return res.data.data;
+      } catch {
+        return null;
+      }
+    })
+  );
+
+  return details
+    .filter((order): order is OrderDTO => Boolean(order))
+    .map(toOrderRecord);
+}
+
 export const ordersApi = {
   async getOrders(params?: OrderFilterParams): Promise<OrderRecord[]> {
+    const status = toDTOStatus(params?.status);
+    const requestParams = {
+      status,
+      q: params?.search,
+      source: params?.source ? toOrderSourceDTO(params.source) : undefined,
+      start_date: params?.startDate || params?.date,
+      end_date: params?.endDate,
+      is_overdue: params?.isOverdue,
+      limit: 100,
+    };
+
     if (isMockMode()) {
-      return mockOrdersApi.getOrders(params);
+      const summaries = await mockOrdersApi.getOrders(requestParams);
+      return loadOrderDetails(summaries);
     }
-    const res = await apiClient.get<{ data: OrderRecord[] }>('/orders', {
-      params,
+
+    const res = await apiClient.get<OrderListResponse>('/orders', {
+      params: requestParams,
     });
-    return res.data.data;
+    return loadOrderDetails(res.data.data);
   },
 
   async getOrderById(id: string): Promise<OrderRecord | null> {
     if (isMockMode()) {
-      return mockOrdersApi.getOrderById(id);
+      const order = await mockOrdersApi.getOrderById(id);
+      return order ? toOrderRecord(order) : null;
     }
-    const res = await apiClient.get<{ data: OrderRecord }>(`/orders/${id}`);
-    return res.data.data;
+    const res = await apiClient.get<{ data: OrderDTO }>(`/orders/${id}`);
+    return toOrderRecord(res.data.data);
   },
 
   async createOrder(payload: CreateOrderPayload): Promise<OrderRecord> {
+    const input = toOrderCreateInput(payload);
     if (isMockMode()) {
-      return mockOrdersApi.createOrder(payload);
+      const order = await mockOrdersApi.createOrder(input);
+      return toOrderRecord(order);
     }
-    const res = await apiClient.post<{ data: OrderRecord }>('/orders', payload);
-    return res.data.data;
+    const res = await apiClient.post<{ data: OrderDTO }>('/orders', input);
+    return toOrderRecord(res.data.data);
   },
 
   async updateOrderStatus(
     id: string,
     payload: UpdateOrderStatusPayload
   ): Promise<OrderRecord> {
+    const collateralType = payload.guaranteeType
+      ? toCollateralType(payload.guaranteeType)
+      : payload.collateralType
+        ? toCollateralType(toGuaranteeType(payload.collateralType))
+        : undefined;
+
+    const input: OrderStatusUpdateInput = {
+      status: toOrderStatusDTO(payload.status),
+      collateral: collateralType ? { type: collateralType } : undefined,
+    };
+
     if (isMockMode()) {
-      return mockOrdersApi.updateOrderStatus(id, payload);
+      const order = await mockOrdersApi.updateOrderStatus(id, input);
+      return toOrderRecord(order);
     }
-    const res = await apiClient.patch<{ data: OrderRecord }>(
+    const res = await apiClient.patch<{ data: OrderDTO }>(
       `/orders/${id}/status`,
-      payload
+      input
     );
-    return res.data.data;
+    return toOrderRecord(res.data.data);
+  },
+
+  async addConditionRecords(
+    id: string,
+    breakdown: ReturnConditionBreakdown[]
+  ): Promise<void> {
+    const records = toConditionRecords(breakdown);
+    if (records.length === 0) return;
+    const input: OrderConditionRecordsInput = { records };
+
+    if (isMockMode()) {
+      await mockOrdersApi.addConditionRecords(id, input);
+      return;
+    }
+    await apiClient.post(`/orders/${id}/condition-records`, input);
   },
 
   async getDailyRecap(targetDate: string): Promise<DailyRecapSummary> {
     if (isMockMode()) {
+      const recap = await mockOrdersApi.getDailyRecap(targetDate);
+      return {
+        date: recap.date,
+        disiapkanCount: recap.summary.total_disiapkan,
+        diambilCount: recap.summary.total_diambil,
+        dikembalikanCount: recap.summary.total_dikembalikan,
+        selesaiCount: 0,
+      };
+    }
+    const res = await apiClient.get<{ data: DailyRecapDataDTO }>('/recaps/daily', {
+      params: { date: targetDate },
+    });
+    return {
+      date: res.data.data.date,
+      disiapkanCount: res.data.data.summary.total_disiapkan,
+      diambilCount: res.data.data.summary.total_diambil,
+      dikembalikanCount: res.data.data.summary.total_dikembalikan,
+      selesaiCount: 0,
+    };
+  },
+
+  async getDailyRecapData(targetDate: string): Promise<DailyRecapDataDTO> {
+    if (isMockMode()) {
       return mockOrdersApi.getDailyRecap(targetDate);
     }
-    const res = await apiClient.get<{ data: DailyRecapSummary }>(
-      '/orders/daily-recap',
-      {
-        params: { date: targetDate },
-      }
-    );
+    const res = await apiClient.get<{ data: DailyRecapDataDTO }>('/recaps/daily', {
+      params: { date: targetDate },
+    });
     return res.data.data;
   },
 
   async getStockOverview(): Promise<StockOverviewMetrics> {
     if (isMockMode()) {
-      return mockOrdersApi.getStockOverview();
+      const overview = await mockOrdersApi.getStockOverview();
+      return {
+        totalAsset: overview.total_assets,
+        totalRented: overview.total_rented,
+        totalReady: overview.total_ready,
+      };
     }
-    const res = await apiClient.get<{ data: StockOverviewMetrics }>(
-      '/orders/stock-overview'
-    );
-    return res.data.data;
+    const res = await apiClient.get<{
+      data: {
+        total_assets: number;
+        total_rented: number;
+        total_ready: number;
+      };
+    }>('/overview/stock-summary');
+    return {
+      totalAsset: res.data.data.total_assets,
+      totalRented: res.data.data.total_rented,
+      totalReady: res.data.data.total_ready,
+    };
   },
 };

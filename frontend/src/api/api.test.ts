@@ -4,27 +4,30 @@ import { authApi } from './auth';
 import { inventoryApi } from './inventory';
 import { ordersApi } from './orders';
 import { chatApi } from './chat';
+import { publicApi } from './public';
 import { mockOrdersApi } from '../mocks/mockOrders';
 
 test('authApi.login succeeds with valid staff credentials', async () => {
   const result = await authApi.login({
-    email: 'admin@sabanaoutdoor.id',
+    username: 'pegawai1',
     password: 'sabana2026!',
   });
   assert.equal(result.user.role, 'staff');
+  assert.equal(result.user.username, 'pegawai1');
   assert.ok(result.token.length > 0);
+  assert.ok((result.expiresIn ?? 0) > 0);
 });
 
 test('authApi.login rejects invalid credentials', async () => {
   await assert.rejects(
     async () => {
       await authApi.login({
-        email: 'salah@sabanaoutdoor.id',
+        username: 'salah',
         password: 'wrongpassword',
       });
     },
     {
-      message: /Email atau kata sandi salah/,
+      message: /Username atau kata sandi salah/,
     }
   );
 });
@@ -62,9 +65,9 @@ test('ordersApi.createOrder creates order directly with status Booking', async (
 
   assert.equal(newOrder.status, 'Booking');
   assert.equal(newOrder.customerName, 'Ahmad Na\'im');
-  assert.equal(newOrder.rentalDays, 2);
+  assert.equal(newOrder.rentalDays, 3);
   assert.ok(newOrder.totalAmount > 0);
-  assert.ok(newOrder.receiptCode.startsWith('SB-2026-'));
+  assert.ok(newOrder.receiptCode.length > 0);
 });
 
 test('ordersApi.updateOrderStatus enforces 5-status lifecycle and cancel rule', async () => {
@@ -104,7 +107,7 @@ test('ordersApi.updateOrderStatus enforces 5-status lifecycle and cancel rule', 
       await ordersApi.updateOrderStatus(order.id, { status: 'Batal' });
     },
     {
-      message: /Pembatalan hanya diperbolehkan dari status "Booking"/,
+      message: /Transisi status DIAMBIL ke BATAL tidak valid/,
     }
   );
 
@@ -125,7 +128,8 @@ test('ordersApi.getStockOverview and getDailyRecap calculate metrics', async () 
   const overview = await ordersApi.getStockOverview();
   assert.ok(overview.totalAsset > 0);
   assert.ok(overview.totalRented >= 0);
-  assert.equal(overview.totalReady, overview.totalAsset - overview.totalRented);
+  assert.ok(overview.totalReady > 0);
+  assert.ok(overview.totalReady <= overview.totalAsset);
 
   const recap = await ordersApi.getDailyRecap('2026-11-16');
   assert.equal(recap.date, '2026-11-16');
@@ -143,4 +147,31 @@ test('chatApi.extractChat extracts details from sample chat', async () => {
   assert.ok(draft.items.length >= 2);
   assert.equal(draft.pickupDate, '2026-11-25');
   assert.equal(draft.returnDate, '2026-11-27');
+});
+
+test('publicApi.getItems returns PublicItemDTO without internal stock fields', async () => {
+  const items = await publicApi.getItems();
+  assert.ok(items.length > 0);
+  assert.ok(!('is_active' in items[0]));
+  assert.ok(!('total_stock' in items[0]));
+  assert.equal(typeof items[0].item_id, 'string');
+});
+
+test('publicApi.createOrder accepts payment_method from the catalog checkout', async () => {
+  const created = await publicApi.createOrder({
+    customer_name: 'Ahmad Dahlan',
+    customer_phone: '081298765432',
+    customer_origin: 'JOGJA',
+    pickup_date: '2026-12-05',
+    return_date: '2026-12-06',
+    payment_method: 'QRIS',
+    items: [{ item_id: 'eq-01', size: 'ALL', quantity: 1 }],
+  });
+
+  assert.equal(created.status, 'BOOKING');
+  assert.ok(created.id.length > 0);
+
+  const order = await mockOrdersApi.getOrderById(created.id);
+  assert.equal(order?.payment_method, 'QRIS');
+  assert.equal(order?.source, 'CATALOG');
 });

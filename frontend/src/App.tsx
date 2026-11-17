@@ -30,7 +30,7 @@ export default function App() {
 
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
-  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotUsername, setForgotUsername] = useState('');
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
 
   // Tangani event global 401 Unauthorized dari Axios interceptor
@@ -71,8 +71,8 @@ export default function App() {
     });
   };
 
-  const handleOpenForgot = (email: string) => {
-    setForgotEmail(email);
+  const handleOpenForgot = (username: string) => {
+    setForgotUsername(username);
     setIsForgotOpen(true);
   };
 
@@ -82,14 +82,14 @@ export default function App() {
       <StoreInventoryDashboard
         onSwitchToLogin={handleLogout}
         currentUser={{
-          email: currentUser.email,
+          username: currentUser.username,
           name: currentUser.name,
           role: 'Pegawai Toko',
         }}
         onLogin={(user) => {
           setCurrentUser({
             id: 'usr-jombor-01',
-            email: user.email,
+            username: user.username ?? user.email ?? 'pegawai',
             name: user.name,
             role: 'staff',
           });
@@ -194,7 +194,7 @@ export default function App() {
       <ForgotPasswordModal
         isOpen={isForgotOpen}
         onClose={() => setIsForgotOpen(false)}
-        defaultEmail={forgotEmail}
+        defaultUsername={forgotUsername}
       />
     </div>
   );

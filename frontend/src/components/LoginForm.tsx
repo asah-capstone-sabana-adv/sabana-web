@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, Sparkles, Check, AlertCircle } from 'lucide-react';
+import { User, Lock, Eye, EyeOff, ArrowRight, Sparkles, Check, AlertCircle } from 'lucide-react';
 import { SabanaLogo } from './SabanaLogo';
 import { validateLoginForm, type LoginFormErrors } from '../utils/rentalAuth';
 import { authApi, isMockMode } from '../api';
@@ -9,7 +9,7 @@ import { Input } from './common/Input';
 
 interface LoginFormProps {
   onSuccessLogin: (user: StaffUser) => void;
-  onOpenForgotPassword: (email: string) => void;
+  onOpenForgotPassword: (username: string) => void;
   onOpenSupport: () => void;
 }
 
@@ -18,7 +18,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   onOpenForgotPassword,
   onOpenSupport,
 }) => {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -32,7 +32,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     e.preventDefault();
     setApiError(null);
 
-    const validation = validateLoginForm(email, password);
+    const validation = validateLoginForm(username, password);
     if (!validation.isValid) {
       setErrors(validation.errors);
       return;
@@ -43,7 +43,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
     try {
       const result = await authApi.login({
-        email: email.trim(),
+        username: username.trim(),
         password,
         rememberMe,
       });
@@ -57,7 +57,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   };
 
   const handleFillDemo = () => {
-    setEmail('admin@sabanaoutdoor.id');
+    setUsername('pegawai1');
     setPassword('sabana2026!');
     setDemoApplied(true);
     setErrors({});
@@ -103,7 +103,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               onClick={handleFillDemo}
               className="w-full min-h-[44px] px-4 py-2 text-[12px] font-medium rounded-[8px] bg-white hover:bg-[#f8fafc] border border-[#e9ebed] text-[#27272a] hover:text-[#185c47] transition-all flex items-center justify-between cursor-pointer shadow-xs active:scale-[0.99]"
             >
-              <span>admin@sabanaoutdoor.id</span>
+              <span>pegawai1</span>
               <span className="text-[12px] font-semibold text-[#185c47]">Isi Otomatis &rarr;</span>
             </button>
           </div>
@@ -120,20 +120,20 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         {/* Form Login */}
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <Input
-            id="login-email"
-            name="email"
+            id="login-username"
+            name="username"
             type="text"
-            label="Email atau Username"
+            label="Username"
             autoComplete="username"
-            value={email}
+            value={username}
             onChange={(e) => {
-              setEmail(e.target.value);
-              if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+              setUsername(e.target.value);
+              if (errors.username) setErrors((prev) => ({ ...prev, username: undefined }));
               if (apiError) setApiError(null);
             }}
-            placeholder="Masukkan email pegawai"
-            error={errors.email}
-            leftIcon={<Mail className="w-4 h-4" />}
+            placeholder="Masukkan username pegawai"
+            error={errors.username}
+            leftIcon={<User className="w-4 h-4" />}
           />
 
           <Input
@@ -178,7 +178,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
             <button
               type="button"
-              onClick={() => onOpenForgotPassword(email)}
+              onClick={() => onOpenForgotPassword(username)}
               className="text-[13px] font-medium text-[#185c47] hover:underline transition-colors cursor-pointer min-h-[44px] flex items-center"
             >
               Lupa password?

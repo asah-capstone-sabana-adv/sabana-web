@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
-import { X, Mail, CheckCircle, ArrowRight, Loader2 } from 'lucide-react';
+import { X, User, CheckCircle, ArrowRight, Loader2 } from 'lucide-react';
 
 interface ForgotPasswordModalProps {
   isOpen: boolean;
   onClose: () => void;
-  defaultEmail?: string;
+  defaultUsername?: string;
 }
 
 export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   isOpen,
   onClose,
-  defaultEmail = '',
+  defaultUsername = '',
 }) => {
-  const [email, setEmail] = useState(defaultEmail);
+  const [username, setUsername] = useState(defaultUsername);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState('');
@@ -21,8 +21,8 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) {
-      setError('Masukkan email akun Sabana Admin Anda');
+    if (!username.trim()) {
+      setError('Masukkan username akun Sabana Admin Anda');
       return;
     }
     setError('');
@@ -36,7 +36,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
 
   const handleReset = () => {
     setIsSuccess(false);
-    setEmail('');
+    setUsername('');
     setError('');
     onClose();
   };
@@ -62,10 +62,10 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             <div className="w-14 h-14 glass-emerald-tint text-[#185c47] rounded-full flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-8 h-8" />
             </div>
-            <h2 className="font-display text-xl font-semibold text-[#27272a] mb-2">Instruksi Reset Terkirim</h2>
+            <h2 className="font-display text-xl font-semibold text-[#27272a] mb-2">Permintaan Reset Dicatat</h2>
             <p className="text-sm text-[#525866] mb-6">
-              Tautan pemulihan kata sandi telah dikirim ke{' '}
-              <strong className="text-[#185c47]">{email}</strong>. Silakan periksa folder Inbox atau Spam email Anda.
+              Permintaan reset kata sandi untuk username{' '}
+              <strong className="text-[#185c47]">{username}</strong> telah dicatat. Hubungi admin toko untuk verifikasi.
             </p>
             <button
               onClick={handleReset}
@@ -78,34 +78,34 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
           <div>
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-full glass-emerald-tint text-[#185c47] flex items-center justify-center">
-                <Mail className="w-5 h-5" />
+                <User className="w-5 h-5" />
               </div>
               <div>
                 <h2 id="forgot-password-title" className="font-display text-lg font-semibold text-[#27272a]">
                   Lupa Kata Sandi?
                 </h2>
                 <p className="text-xs text-[#8a9099]">
-                  Masukkan email terdaftar untuk menerima link reset akses admin.
+                  Masukkan username terdaftar untuk meminta reset akses admin.
                 </p>
               </div>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="reset-email" className="block text-xs font-semibold text-[#525866] mb-1.5">
-                  Email Admin
+                <label htmlFor="reset-username" className="block text-xs font-semibold text-[#525866] mb-1.5">
+                  Username Admin
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8a9099]" />
+                  <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8a9099]" />
                   <input
-                    id="reset-email"
-                    type="email"
-                    value={email}
+                    id="reset-username"
+                    type="text"
+                    value={username}
                     onChange={(e) => {
-                      setEmail(e.target.value);
+                      setUsername(e.target.value);
                       if (error) setError('');
                     }}
-                    placeholder="nama@sabanaoutdoor.id"
+                    placeholder="pegawai1"
                     className="w-full text-sm pl-10 pr-4 py-2.5 rounded-[12px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] text-[#27272a] placeholder-[#8a9099]"
                   />
                 </div>

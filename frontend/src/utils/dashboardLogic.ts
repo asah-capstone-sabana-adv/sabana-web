@@ -9,6 +9,7 @@ export interface RentItem {
   name: string;
   qty: number;
   pricePerDay: number;
+  price3Day?: number;
   availableStock: number;
   warning?: string;
 }
@@ -16,9 +17,11 @@ export interface RentItem {
 export interface BookingDraft {
   customerName: string;
   customerPhone: string;
+  customerOrigin?: string;
   pickupDate: string;
   returnDate: string;
-  guaranteeType: 'KTP' | 'SIM' | 'Kartu Mahasiswa' | 'Paspor';
+  paymentMethod?: 'Tunai' | 'Transfer' | 'QRIS';
+  guaranteeType: 'KTP' | 'SIM' | 'KTM' | 'Paspor' | 'Lainnya';
   items: RentItem[];
   notes?: string;
 }
@@ -41,28 +44,33 @@ export interface DailyRecapOrder {
  */
 export function calculateRentalDays(startDateStr: string, endDateStr: string): number {
   if (!startDateStr || !endDateStr) return 1;
-  const start = new Date(startDateStr);
-  const end = new Date(endDateStr);
-  const diffTime = end.getTime() - start.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  return Math.max(diffDays, 1);
+  const start = new Date(`${startDateStr}T00:00:00+07:00`).getTime();
+  const end = new Date(`${endDateStr}T00:00:00+07:00`).getTime();
+  const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
+  return Math.max(1, Number.isNaN(diffDays) ? 1 : diffDays + 1);
 }
 
-/**
- * Sub-fitur 13.2: Formula kalkulasi sewa alat Sabana
- * Rental fee = sum(qty * pricePerDay * rentalDays)
- * Deposit/jaminan terpisah
- */
+export function calculateItemRentalCost(item: RentItem, rentalDays: number): number {
+  const days = Math.max(1, rentalDays);
+  const daily = Math.max(0, item.pricePerDay);
+  if (days <= 2) return daily * days * item.qty;
+  if (days === 3) {
+    const threeDay = item.price3Day ?? Math.round(daily * 1.5);
+    return threeDay * item.qty;
+  }
+  return Math.round((daily * days) / 2) * item.qty;
+}
+
 export function calculateRentalCosts(items: RentItem[], rentalDays: number) {
-  const subtotal = items.reduce((acc, curr) => acc + (curr.qty * curr.pricePerDay * rentalDays), 0);
-  // Optional package discount for >= 3 days
-  const discount = rentalDays >= 3 ? Math.round(subtotal * 0.05) : 0;
-  const total = subtotal - discount;
+  const subtotal = items.reduce(
+    (sum, item) => sum + calculateItemRentalCost(item, rentalDays),
+    0
+  );
 
   return {
     subtotal,
-    discount,
-    total,
+    discount: 0,
+    total: subtotal,
     rentalDays,
   };
 }
@@ -83,7 +91,7 @@ export function parseWhatsAppChatAI(rawText: string): BookingDraft {
   const guaranteeType: BookingDraft['guaranteeType'] = /\bSIM\b/i.test(clean)
     ? 'SIM'
     : /\bKTM|Mahasiswa\b/i.test(clean)
-    ? 'Kartu Mahasiswa'
+    ? 'KTM'
     : /\bPaspor\b/i.test(clean)
     ? 'Paspor'
     : 'KTP';
@@ -95,7 +103,7 @@ export function parseWhatsAppChatAI(rawText: string): BookingDraft {
     const qtyMatch = clean.match(/(\d+)\s*x?\s*tenda/i);
     detectedItems.push({
       id: 'it-1',
-      equipmentId: 'eq-1',
+      equipmentId: 'eq-01',
       variant: 'Hijau Forest - 4P',
       name: 'Tenda Borneo 4 Person',
       qty: qtyMatch ? Math.max(1, parseInt(qtyMatch[1], 10)) : 1,
@@ -108,7 +116,7 @@ export function parseWhatsAppChatAI(rawText: string): BookingDraft {
     const qtyMatch = clean.match(/(\d+)\s*x?\s*carrier/i);
     detectedItems.push({
       id: 'it-2',
-      equipmentId: 'eq-2',
+      equipmentId: 'eq-02',
       variant: '60+10L - Navy',
       name: 'Carrier Deuter Aircontact 60+10L',
       qty: qtyMatch ? Math.max(1, parseInt(qtyMatch[1], 10)) : 2,
@@ -121,7 +129,7 @@ export function parseWhatsAppChatAI(rawText: string): BookingDraft {
     const qtyMatch = clean.match(/(\d+)\s*x?\s*kompor/i);
     detectedItems.push({
       id: 'it-4',
-      equipmentId: 'eq-3',
+      equipmentId: 'eq-03',
       name: 'Kompor Ultralight Windproof',
       qty: qtyMatch ? Math.max(1, parseInt(qtyMatch[1], 10)) : 1,
       pricePerDay: 15000,
@@ -133,7 +141,7 @@ export function parseWhatsAppChatAI(rawText: string): BookingDraft {
     const qtyMatch = clean.match(/(\d+)\s*x?\s*sleeping bag/i);
     detectedItems.push({
       id: 'it-5',
-      equipmentId: 'eq-4',
+      equipmentId: 'eq-04',
       variant: 'Size L - Abu-abu',
       name: 'Sleeping Bag Dacron Polar Bulu',
       qty: qtyMatch ? Math.max(1, parseInt(qtyMatch[1], 10)) : 1,
@@ -147,7 +155,7 @@ export function parseWhatsAppChatAI(rawText: string): BookingDraft {
     if (!detectedItems.some((i) => i.equipmentId === 'eq-2') && clean.includes('mau sewa tenda an Rizky')) {
       detectedItems.push({
         id: 'it-2',
-        equipmentId: 'eq-2',
+        equipmentId: 'eq-02',
         variant: '60+10L - Navy',
         name: 'Carrier Deuter Aircontact 60+10L',
         qty: 2,
@@ -157,7 +165,7 @@ export function parseWhatsAppChatAI(rawText: string): BookingDraft {
     }
     detectedItems.push({
       id: 'it-3',
-      equipmentId: 'eq-5',
+      equipmentId: 'eq-05',
       variant: '200x100cm',
       name: 'Matras Camping Alumunium Foil & Foam',
       qty: qtyMatch ? Math.max(1, parseInt(qtyMatch[1], 10)) : 2,

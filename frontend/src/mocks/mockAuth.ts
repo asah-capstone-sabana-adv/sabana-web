@@ -1,11 +1,15 @@
-import { clearSession, persistSession, readSession } from '../utils/authSession';
-import type { LoginPayload, LoginResult, StaffUser } from '../types/auth';
+import { clearSession, readSession } from '../utils/authSession';
+import type { AuthData, ContractUser } from '../api/contracts';
+import type { LoginPayload } from '../types/auth';
 
-const MOCK_STAFF: StaffUser = {
-  id: 'usr-jombor-01',
-  email: 'admin@sabanaoutdoor.id',
+export const MOCK_DEMO_USERNAME = 'pegawai1';
+export const MOCK_DEMO_PASSWORD = 'sabana2026!';
+
+const MOCK_STAFF: ContractUser = {
+  id: 1,
+  username: MOCK_DEMO_USERNAME,
   name: 'Pegawai Toko Jombor',
-  role: 'staff',
+  role: 'STAFF',
 };
 
 const SIMULATED_DELAY = 150;
@@ -15,26 +19,35 @@ function sleep(ms: number) {
 }
 
 export const mockAuthApi = {
-  async login(payload: LoginPayload): Promise<LoginResult> {
+  async login(payload: LoginPayload): Promise<AuthData> {
     await sleep(SIMULATED_DELAY);
-    const { email, password, rememberMe = true } = payload;
+    const { username, password } = payload;
 
-    // Kredensial default untuk pengujian lokal
     if (
-      email.trim().toLowerCase() === 'admin@sabanaoutdoor.id' &&
-      password === 'sabana2026!'
+      username.trim().toLowerCase() === MOCK_DEMO_USERNAME &&
+      password === MOCK_DEMO_PASSWORD
     ) {
-      const token = 'mock-jwt-token-staff-jombor-2026';
-      persistSession({ token, user: MOCK_STAFF }, rememberMe);
-      return { token, user: MOCK_STAFF };
+      return {
+        token: 'mock-jwt-token-staff-jombor-2026',
+        expires_in: 28800,
+        user: MOCK_STAFF,
+      };
     }
 
-    throw new Error('Email atau kata sandi salah. Silakan periksa kembali.');
+    throw new Error('Username atau kata sandi salah. Silakan periksa kembali.');
   },
 
-  async getProfile(): Promise<StaffUser> {
+  async getProfile(): Promise<ContractUser> {
     await sleep(SIMULATED_DELAY);
-    return readSession()?.user ?? MOCK_STAFF;
+    const sessionUser = readSession()?.user;
+    if (!sessionUser) return MOCK_STAFF;
+
+    return {
+      id: Number(sessionUser.id) || MOCK_STAFF.id,
+      username: sessionUser.username,
+      name: sessionUser.name,
+      role: sessionUser.role === 'staff' ? 'STAFF' : sessionUser.role,
+    };
   },
 
   async logout(): Promise<void> {

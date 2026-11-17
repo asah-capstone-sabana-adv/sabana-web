@@ -20,17 +20,17 @@ import {
 } from 'lucide-react';
 import { formatRupiah } from '../../utils/rentalAuth';
 import {
+  type DetailedStockItem,
   type OrderRecord,
   type OrderStatus,
-  type DetailedStockItem,
   type ReturnConditionBreakdown,
-  executeOrderTransition,
 } from '../../utils/systemDiagramLogic';
+import { ordersApi } from '../../api/orders';
+import { inventoryApi } from '../../api/inventory';
 import { ReturnConditionModal } from './ReturnConditionModal';
 
 interface OrderManagementModuleProps {
   orders: OrderRecord[];
-  stockItems: DetailedStockItem[];
   onUpdateOrders: (updatedOrders: OrderRecord[]) => void;
   onUpdateStocks: (updatedStocks: DetailedStockItem[]) => void;
   onShowToast: (type: 'success' | 'error' | 'loading', msg: string) => void;
@@ -40,7 +40,6 @@ interface OrderManagementModuleProps {
 
 export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
   orders,
-  stockItems,
   onUpdateOrders,
   onUpdateStocks,
   onShowToast,
@@ -54,62 +53,76 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
   // Selected order for return inspection modal
   const [inspectingOrder, setInspectingOrder] = useState<OrderRecord | null>(null);
 
-  // Status transition execution
-  const handleTransition = (order: OrderRecord, targetStatus: OrderStatus) => {
+  const refreshStocks = async () => {
+    const freshStocks = await inventoryApi.getDetailedStocks();
+    onUpdateStocks(freshStocks);
+  };
+
+  const handleTransition = async (order: OrderRecord, targetStatus: OrderStatus) => {
     if (targetStatus === 'Dikembalikan') {
-      // Open inspection modal for recording condition breakdown
       setInspectingOrder(order);
       return;
     }
 
-    const result = executeOrderTransition(order, targetStatus, stockItems);
-    if (!result.success) {
-      onShowToast('error', result.error || 'Gagal mengubah status pesanan.');
-      return;
-    }
+    try {
+      const updated = await ordersApi.updateOrderStatus(order.id, {
+        status: targetStatus,
+        guaranteeType:
+          targetStatus === 'Diambil' ? order.guaranteeType || 'KTP' : undefined,
+      });
+      onUpdateOrders(orders.map((entry) => (entry.id === updated.id ? updated : entry)));
+      await refreshStocks();
 
-    onUpdateOrders(
-      orders.map((o) => (o.id === result.order.id ? result.order : o))
-    );
-    onUpdateStocks(result.stockItems);
-
-    if (targetStatus === 'Booking') {
-      onShowToast('success', `Pesanan ${order.receiptCode} diterima sebagai Booking (Stok belum berubah).`);
-    } else if (targetStatus === 'Disiapkan') {
-      onShowToast('success', `Alat untuk ${order.receiptCode} disiapkan. Stok Ready ➔ Disiapkan.`);
-    } else if (targetStatus === 'Diambil') {
-      onShowToast('success', `Serah terima ${order.receiptCode} selesai. Stok Disiapkan ➔ Diambil & Pembayaran dicatat.`);
-    } else if (targetStatus === 'Dibatalkan') {
-      onShowToast('success', `Pesanan ${order.receiptCode} dibatalkan. Stok dipulihkan.`);
-    } else if (targetStatus === 'Ditolak') {
-      onShowToast('success', `Pengajuan ${order.receiptCode} ditolak.`);
+      if (targetStatus === 'Diambil') {
+        onShowToast(
+          'success',
+          `Serah terima ${order.receiptCode} selesai. Jaminan dicatat dan stok masuk masa sewa.`
+        );
+      } else if (targetStatus === 'Batal') {
+        onShowToast('success', `Pesanan ${order.receiptCode} dibatalkan.`);
+      } else if (targetStatus === 'Selesai') {
+        onShowToast('success', `Pesanan ${order.receiptCode} telah selesai.`);
+      }
+    } catch (error) {
+      onShowToast(
+        'error',
+        error instanceof Error ? error.message : 'Gagal mengubah status pesanan.'
+      );
     }
   };
 
-  const handleConfirmReturnBreakdown = (
+  const handleConfirmReturnBreakdown = async (
     orderId: string,
     breakdown: ReturnConditionBreakdown[]
   ) => {
-    const targetOrder = orders.find((o) => o.id === orderId);
+    const targetOrder = orders.find((order) => order.id === orderId);
     if (!targetOrder) return;
 
-    const result = executeOrderTransition(
-      targetOrder,
-      'Dikembalikan',
-      stockItems,
-      breakdown
-    );
-
-    if (!result.success) {
-      onShowToast('error', result.error || 'Gagal memproses pengembalian barang.');
-      return;
+    try {
+      const returned = await ordersApi.updateOrderStatus(orderId, {
+        status: 'Dikembalikan',
+      });
+      await ordersApi.addConditionRecords(orderId, breakdown);
+      await refreshStocks();
+      onUpdateOrders(
+        orders.map((order) =>
+          order.id === returned.id
+            ? { ...returned, returnConditions: breakdown }
+            : order
+        )
+      );
+      onShowToast(
+        'success',
+        `Pengembalian ${targetOrder.receiptCode} dicatat. Unit kotor/rusak sudah masuk perawatan.`
+      );
+    } catch (error) {
+      onShowToast(
+        'error',
+        error instanceof Error
+          ? error.message
+          : 'Gagal memproses pengembalian barang.'
+      );
     }
-
-    onUpdateOrders(
-      orders.map((o) => (o.id === result.order.id ? result.order : o))
-    );
-    onUpdateStocks(result.stockItems);
-    onShowToast('success', `Pengembalian ${targetOrder.receiptCode} selesai! Stok masuk ke Ready, Kotor, dan Rusak.`);
   };
 
   const filteredOrders = orders.filter((o) => {
@@ -124,12 +137,13 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
     return true;
   });
 
-  // Metric counts
-  const diajukanCount = orders.filter((o) => o.status === 'Diajukan').length;
-  const bookingCount = orders.filter((o) => o.status === 'Booking').length;
-  const disiapkanCount = orders.filter((o) => o.status === 'Disiapkan').length;
-  const diambilCount = orders.filter((o) => o.status === 'Diambil').length;
-  const dikembalikanCount = orders.filter((o) => o.status === 'Dikembalikan').length;
+  const bookingCount = orders.filter((order) => order.status === 'Booking').length;
+  const diambilCount = orders.filter((order) => order.status === 'Diambil').length;
+  const dikembalikanCount = orders.filter(
+    (order) => order.status === 'Dikembalikan'
+  ).length;
+  const selesaiCount = orders.filter((order) => order.status === 'Selesai').length;
+  const batalCount = orders.filter((order) => order.status === 'Batal').length;
 
   return (
     <div className="flex-1 flex flex-col lg:flex-row gap-[18px] overflow-hidden">
@@ -174,11 +188,11 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
             <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto p-1 glass-segmented rounded-full text-xs scrollbar-none">
               {[
                 { id: 'all' as const, label: `Semua (${orders.length})` },
-                { id: 'Diajukan' as const, label: `Diajukan (${diajukanCount})` },
                 { id: 'Booking' as const, label: `Booking (${bookingCount})` },
-                { id: 'Disiapkan' as const, label: `Disiapkan (${disiapkanCount})` },
                 { id: 'Diambil' as const, label: `Diambil (${diambilCount})` },
-                { id: 'Dikembalikan' as const, label: `Selesai (${dikembalikanCount})` },
+                { id: 'Dikembalikan' as const, label: `Dikembalikan (${dikembalikanCount})` },
+                { id: 'Selesai' as const, label: `Selesai (${selesaiCount})` },
+                { id: 'Batal' as const, label: `Batal (${batalCount})` },
               ].map((tab) => {
                 const isActive = statusFilter === tab.id;
                 return (
@@ -211,16 +225,14 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
             ) : (
               filteredOrders.map((ord) => {
                 const statusBadgeStyle =
-                  ord.status === 'Diajukan'
+                  ord.status === 'Booking'
                     ? 'bg-[#faf6eb] text-[#b48a38] border-[#eadcb7]'
-                    : ord.status === 'Booking'
-                    ? 'bg-[#e9f2ed] text-[#185c47] border-[#cde0d6]'
-                    : ord.status === 'Disiapkan'
-                    ? 'bg-[#f4f5f6] text-[#27272a] border-[#d9dde2]'
                     : ord.status === 'Diambil'
                     ? 'bg-[#e9f2ed] text-[#185c47] border-[#b8d4c5]'
                     : ord.status === 'Dikembalikan'
-                    ? 'bg-[#f8fafc] text-[#87919b] border-[#e9ebed]'
+                    ? 'bg-[#f8fafc] text-[#525866] border-[#e9ebed]'
+                    : ord.status === 'Selesai'
+                    ? 'bg-[#e9f2ed] text-[#3d8967] border-[#cde0d6]'
                     : 'bg-[#fdf2f2] text-[#b44646] border-[#f2cfcf]';
 
                 return (
@@ -245,6 +257,10 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                               ? 'Katalog Online'
                               : ord.source === 'whatsapp-ai'
                               ? 'Ekstraksi Chat WA'
+                              : ord.source === 'instagram'
+                              ? 'Instagram'
+                              : ord.source === 'lainnya'
+                              ? 'Lainnya'
                               : 'Walk-in Kasir'}
                           </span>
                         </span>
@@ -287,7 +303,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                           {ord.pickupDate} s/d {ord.returnDate}
                         </div>
                         <div className="text-[#8a9099] text-[11px]">
-                          Jaminan: <strong className="text-[#27272a] font-semibold">{ord.guaranteeType}</strong>
+                           Jaminan: <strong className="text-[#27272a] font-semibold">{ord.guaranteeType || '-'}</strong>
                         </div>
                       </div>
 
@@ -321,54 +337,18 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                     {/* Action Transition Buttons */}
                     <div className="pt-2.5 border-t border-[#e9ebed] flex flex-wrap items-center justify-between gap-2">
                       <div className="text-[11px] text-[#8a9099]">
-                        {ord.status === 'Diajukan' && 'Menunggu konfirmasi pegawai toko. Stok belum berubah.'}
-                        {ord.status === 'Booking' && 'Terkonfirmasi. Stok alat belum terpotong.'}
-                        {ord.status === 'Disiapkan' && 'Barang disisihkan di gudang (Ready ke Disiapkan).'}
-                        {ord.status === 'Diambil' && 'Barang dibawa pelanggan dan pembayaran tercatat.'}
-                        {ord.status === 'Dikembalikan' && 'Selesai. Unit dikelompokkan ke Ready, Kotor, atau Rusak.'}
+                        {ord.status === 'Booking' && 'Terkonfirmasi. Stok belum terpotong sampai serah terima.'}
+                        {ord.status === 'Diambil' && 'Barang di tangan penyewa. Jaminan ditahan sampai kembali.'}
+                        {ord.status === 'Dikembalikan' && 'Kondisi sudah dicatat. Selesaikan setelah administrasi tuntas.'}
+                        {ord.status === 'Selesai' && 'Transaksi selesai dan tidak dapat diubah lagi.'}
+                        {ord.status === 'Batal' && 'Pesanan dibatalkan dari status Booking.'}
                       </div>
 
                       <div className="flex items-center gap-2">
-                        {ord.status === 'Diajukan' && (
-                          <>
-                            <button
-                              onClick={() => handleTransition(ord, 'Ditolak')}
-                              className="px-3.5 py-1.5 rounded-full border border-[#f2cfcf] text-[#b44646] hover:bg-[#fdf2f2] text-xs font-semibold transition-colors cursor-pointer"
-                            >
-                              Tolak
-                            </button>
-                            <button
-                              onClick={() => handleTransition(ord, 'Booking')}
-                              className="px-4 py-1.5 rounded-full bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Terima ke Booking</span>
-                            </button>
-                          </>
-                        )}
-
                         {ord.status === 'Booking' && (
                           <>
                             <button
-                              onClick={() => handleTransition(ord, 'Dibatalkan')}
-                              className="px-3.5 py-1.5 rounded-full border border-[#e9ebed] text-[#525866] hover:bg-[#f8fafc] text-xs font-semibold transition-colors cursor-pointer"
-                            >
-                              Batalkan
-                            </button>
-                            <button
-                              onClick={() => handleTransition(ord, 'Disiapkan')}
-                              className="px-4 py-1.5 rounded-full bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                            >
-                              <Package className="w-3.5 h-3.5" />
-                              <span>Siapkan Barang</span>
-                            </button>
-                          </>
-                        )}
-
-                        {ord.status === 'Disiapkan' && (
-                          <>
-                            <button
-                              onClick={() => handleTransition(ord, 'Dibatalkan')}
+                              onClick={() => handleTransition(ord, 'Batal')}
                               className="px-3.5 py-1.5 rounded-full border border-[#e9ebed] text-[#525866] hover:bg-[#f8fafc] text-xs font-semibold transition-colors cursor-pointer"
                             >
                               Batalkan
@@ -378,7 +358,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                               className="px-4 py-1.5 rounded-full bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Serah Terima &amp; Bayar</span>
+                              <span>Serah Terima</span>
                             </button>
                           </>
                         )}
@@ -390,6 +370,16 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                           >
                             <RotateCw className="w-3.5 h-3.5" />
                             <span>Cek Pengembalian</span>
+                          </button>
+                        )}
+
+                        {ord.status === 'Dikembalikan' && (
+                          <button
+                            onClick={() => handleTransition(ord, 'Selesai')}
+                            className="px-4 py-1.5 rounded-full bg-[#185c47] hover:bg-[#134938] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Selesaikan Pesanan</span>
                           </button>
                         )}
                       </div>
@@ -426,28 +416,28 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
 
             <div className="space-y-2 text-[11px]">
               <div className="p-2.5 rounded-[12px] bg-white/75 border border-white/90">
-                <div className="font-semibold text-[#b48a38]">1. Diajukan</div>
-                <div className="text-[11px] text-[#8a9099] mt-0.5">Menunggu konfirmasi pegawai. Stok tetap utuh.</div>
-              </div>
-
-              <div className="p-2.5 rounded-[12px] bg-white/75 border border-white/90">
-                <div className="font-semibold text-[#185c47]">2. Booking</div>
+                <div className="font-semibold text-[#b48a38]">1. Booking</div>
                 <div className="text-[11px] text-[#8a9099] mt-0.5">Pesanan tercatat. Stok gudang belum dipotong.</div>
               </div>
 
               <div className="p-2.5 rounded-[12px] bg-white/75 border border-white/90">
-                <div className="font-semibold text-[#27272a]">3. Disiapkan</div>
-                <div className="text-[11px] text-[#8a9099] mt-0.5">Packing di gudang. Stok berpindah Ready ke Disiapkan.</div>
+                <div className="font-semibold text-[#185c47]">2. Diambil</div>
+                <div className="text-[11px] text-[#8a9099] mt-0.5">Jaminan dicatat, stok masuk masa sewa.</div>
               </div>
 
               <div className="p-2.5 rounded-[12px] bg-white/75 border border-white/90">
-                <div className="font-semibold text-[#3d8967]">4. Diambil</div>
-                <div className="text-[11px] text-[#8a9099] mt-0.5">Pembayaran dicatat, jaminan ditahan. Stok di tangan penyewa.</div>
+                <div className="font-semibold text-[#27272a]">3. Dikembalikan</div>
+                <div className="text-[11px] text-[#8a9099] mt-0.5">Unit baik, kotor, dan rusak dicatat sesuai kondisi.</div>
               </div>
 
               <div className="p-2.5 rounded-[12px] bg-white/75 border border-white/90">
-                <div className="font-semibold text-[#87919b]">5. Dikembalikan</div>
-                <div className="text-[11px] text-[#8a9099] mt-0.5">Pemeriksaan akhir menuju Ready, Kotor, atau Rusak.</div>
+                <div className="font-semibold text-[#3d8967]">4. Selesai</div>
+                <div className="text-[11px] text-[#8a9099] mt-0.5">Administrasi tuntas. Status akhir transaksi.</div>
+              </div>
+
+              <div className="p-2.5 rounded-[12px] bg-white/75 border border-white/90">
+                <div className="font-semibold text-[#b44646]">Batal</div>
+                <div className="text-[11px] text-[#8a9099] mt-0.5">Hanya dapat dilakukan dari status Booking.</div>
               </div>
             </div>
           </div>

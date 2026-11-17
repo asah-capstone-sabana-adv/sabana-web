@@ -1,90 +1,24 @@
-/**
- * Business logic and state transitions strictly matching the Sabana Adventure System Diagram (Nov 4, 2026).
- *
- * Page 1: Overall System Architecture (Pelanggan & Pegawai Toko)
- * Page 2: Alur Katalog Pelanggan (Cek stok saat ini, keranjang, ajukan booking -> Diajukan + Kode Resi, cek booking resi)
- * Page 3 & 4: Alur Admin Pesanan & Stok (Diajukan -> Booking -> Disiapkan -> Diambil -> Dikembalikan; Ditolak, Dibatalkan)
- * Page 5: Alur Stok per Kondisi (Ready, Disiapkan, Diambil, Kotor, Dicuci, Rusak, Diperbaiki, Afkir) & Overview
- */
-
-export type OrderStatus =
-  | 'Diajukan'
-  | 'Booking'
-  | 'Disiapkan'
-  | 'Diambil'
-  | 'Dikembalikan'
-  | 'Ditolak'
-  | 'Dibatalkan';
-
-export type OrderSource = 'katalog' | 'whatsapp-ai' | 'walk-in';
-
-export interface OrderItem {
-  id: string;
-  equipmentId: string;
-  name: string;
-  variant?: string; // warna/ukuran
-  qty: number;
-  pricePerDay: number;
-}
-
-export interface ReturnConditionBreakdown {
-  equipmentId: string;
-  name: string;
-  totalQty: number;
-  goodQty: number; // kembali ke Ready
-  dirtyQty: number; // masuk ke Kotor
-  damagedQty: number; // masuk ke Rusak
-}
-
 import type { OutdoorEquipment } from './inventoryLogic';
+import type { DetailedStockItem } from '../types/inventory';
+import type {
+  GuaranteeType,
+  OrderItem,
+  OrderRecord,
+  OrderStatus,
+  PaymentMethod,
+  ReturnConditionBreakdown,
+} from '../types/order';
 
-export interface OrderRecord {
-  id: string;
-  receiptCode: string; // Kode Resi (e.g., SB-RES-8821)
-  customerName: string;
-  customerPhone: string;
-  customerOrigin?: string; // Asal kota (dari katalog)
-  pickupDate: string;
-  returnDate: string;
-  guaranteeType: 'KTP' | 'SIM' | 'Kartu Mahasiswa' | 'Paspor';
-  items: OrderItem[];
-  status: OrderStatus;
-  source: OrderSource;
-  totalAmount: number;
-  paymentRecorded: boolean; // Pembayaran dicatat saat Diambil (Page 3/4)
-  notes?: string;
-  originalAiDraftText?: string; // Draf chat asli sebelum dikoreksi pegawai (Page 1 & 3)
-  createdAt: string;
-  returnConditions?: ReturnConditionBreakdown[];
-}
+export type {
+  DetailedStockItem,
+  GuaranteeType,
+  OrderItem,
+  OrderRecord,
+  OrderStatus,
+  PaymentMethod,
+  ReturnConditionBreakdown,
+};
 
-export interface DetailedStockItem {
-  id: string;
-  name: string;
-  category: OutdoorEquipment['category'] | string;
-  brand: OutdoorEquipment['brand'] | string;
-  rentalPricePerDay: number;
-  totalStock: number; // Total Aset
-  stockReady: number; // Siap disewa
-  stockPrepared: number; // Disiapkan
-  stockInUse: number; // Diambil
-  stockDirty: number; // Kotor
-  stockWashing: number; // Dicuci
-  stockDamaged: number; // Rusak
-  stockRepairing: number; // Diperbaiki
-  stockDiscarded?: number; // Afkir (historis pengurangan total aset)
-  variants?: string[]; // Pilihan ukuran atau warna (Page 2, 3, 5)
-  badge?: OutdoorEquipment['badge'];
-  rating?: number;
-  totalRentedCount?: number;
-  specifications?: OutdoorEquipment['specifications'];
-  description?: string;
-  imageUrl?: string;
-}
-
-/**
- * Validates that the sum of all active conditions matches the total stock.
- */
 export function validateStockConservation(item: DetailedStockItem): boolean {
   const sum =
     item.stockReady +
@@ -97,10 +31,10 @@ export function validateStockConservation(item: DetailedStockItem): boolean {
   return sum === item.totalStock;
 }
 
-/**
- * Checks current availability of equipment without date (Page 2: "Cek ketersediaan alat dari stok saat ini, tanpa tanggal")
- */
-export function checkEquipmentAvailability(item: DetailedStockItem, requestedQty: number): {
+export function checkEquipmentAvailability(
+  item: DetailedStockItem,
+  requestedQty: number
+): {
   available: boolean;
   currentReady: number;
   message: string;
@@ -116,45 +50,30 @@ export function checkEquipmentAvailability(item: DetailedStockItem, requestedQty
   return {
     available: false,
     currentReady: ready,
-    message: ready === 0 ? 'Stok sedang kosong' : `Hanya tersisa ${ready} unit siap sewa`,
+    message:
+      ready === 0
+        ? 'Stok sedang kosong'
+        : `Hanya tersisa ${ready} unit siap sewa`,
   };
 }
 
-/**
- * Validates order status transitions according to Page 4 of the system diagram:
- * - Diajukan -> Booking (pegawai terima) | Ditolak | Dibatalkan
- * - Booking -> Disiapkan (stok: Ready -> Disiapkan) | Dibatalkan
- * - Disiapkan -> Diambil (stok: Disiapkan -> Diambil, pembayaran dicatat) | Dibatalkan (stok: Disiapkan -> Ready)
- * - Diambil -> Dikembalikan (stok: Diambil -> Ready, Kotor, Rusak per kondisi)
- * - Walk-in: Langsung Diambil (stok: Ready -> Diambil, pembayaran dicatat)
- */
 export function canTransitionOrderStatus(
   currentStatus: OrderStatus,
   targetStatus: OrderStatus
 ): boolean {
   if (currentStatus === targetStatus) return true;
-
-  switch (currentStatus) {
-    case 'Diajukan':
-      return targetStatus === 'Booking' || targetStatus === 'Ditolak' || targetStatus === 'Dibatalkan';
-    case 'Booking':
-      return targetStatus === 'Disiapkan' || targetStatus === 'Dibatalkan';
-    case 'Disiapkan':
-      return targetStatus === 'Diambil' || targetStatus === 'Dibatalkan';
-    case 'Diambil':
-      return targetStatus === 'Dikembalikan';
-    case 'Dikembalikan':
-    case 'Ditolak':
-    case 'Dibatalkan':
-      return false; // Terminal states
-    default:
-      return false;
+  if (currentStatus === 'Booking') {
+    return targetStatus === 'Diambil' || targetStatus === 'Batal';
   }
+  if (currentStatus === 'Diambil') {
+    return targetStatus === 'Dikembalikan';
+  }
+  if (currentStatus === 'Dikembalikan') {
+    return targetStatus === 'Selesai';
+  }
+  return false;
 }
 
-/**
- * Executes an order status transition and adjusts stock accordingly strictly per diagram.
- */
 export function executeOrderTransition(
   order: OrderRecord,
   targetStatus: OrderStatus,
@@ -175,82 +94,77 @@ export function executeOrderTransition(
     };
   }
 
-  const updatedStocks = stockItems.map((s) => ({ ...s }));
-  const updatedOrder = { ...order, status: targetStatus };
-
-  // Case 1: Booking -> Disiapkan (Stok: Ready -> Disiapkan)
-  if (order.status === 'Booking' && targetStatus === 'Disiapkan') {
-    for (const ordItem of order.items) {
-      const stock = updatedStocks.find((s) => s.id === ordItem.equipmentId);
-      if (stock) {
-        if (stock.stockReady < ordItem.qty) {
-          return {
-            success: false,
-            order,
-            stockItems,
-            error: `Stok Ready untuk ${stock.name} tidak mencukupi (Tersisa: ${stock.stockReady}, Diperlukan: ${ordItem.qty}).`,
-          };
-        }
-        stock.stockReady -= ordItem.qty;
-        stock.stockPrepared += ordItem.qty;
-      }
-    }
+  if (order.status === targetStatus) {
+    return { success: true, order, stockItems };
   }
 
-  // Case 2: Disiapkan -> Diambil (Stok: Disiapkan -> Diambil, Pembayaran dicatat)
-  else if (order.status === 'Disiapkan' && targetStatus === 'Diambil') {
+  const updatedStocks = stockItems.map((stock) => ({ ...stock }));
+  const updatedOrder: OrderRecord = {
+    ...order,
+    status: targetStatus,
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (order.status === 'Booking' && targetStatus === 'Diambil') {
     for (const ordItem of order.items) {
-      const stock = updatedStocks.find((s) => s.id === ordItem.equipmentId);
-      if (stock) {
-        const moveQty = Math.min(stock.stockPrepared, ordItem.qty);
-        stock.stockPrepared -= moveQty;
-        stock.stockInUse += moveQty;
+      const stock = updatedStocks.find((entry) => entry.id === ordItem.equipmentId);
+      if (!stock) {
+        return {
+          success: false,
+          order,
+          stockItems,
+          error: `Data stok ${ordItem.name} tidak ditemukan.`,
+        };
       }
+      if (stock.stockReady < ordItem.qty) {
+        return {
+          success: false,
+          order,
+          stockItems,
+          error: `Stok Ready ${stock.name} tidak mencukupi (Sisa: ${stock.stockReady}, Diperlukan: ${ordItem.qty}).`,
+        };
+      }
+    }
+
+    for (const ordItem of order.items) {
+      const stock = updatedStocks.find((entry) => entry.id === ordItem.equipmentId)!;
+      stock.stockReady -= ordItem.qty;
+      stock.stockInUse += ordItem.qty;
     }
     updatedOrder.paymentRecorded = true;
+    updatedOrder.collateralStatus = 'DITAHAN';
   }
 
-  // Case 3: Disiapkan -> Dibatalkan (Stok: Disiapkan -> Ready)
-  else if (order.status === 'Disiapkan' && targetStatus === 'Dibatalkan') {
-    for (const ordItem of order.items) {
-      const stock = updatedStocks.find((s) => s.id === ordItem.equipmentId);
-      if (stock) {
-        const returnQty = Math.min(stock.stockPrepared, ordItem.qty);
-        stock.stockPrepared -= returnQty;
-        stock.stockReady += returnQty;
-      }
+  if (order.status === 'Booking' && targetStatus === 'Batal') {
+    updatedOrder.collateralStatus = 'DIKEMBALIKAN';
+  }
+
+  if (order.status === 'Diambil' && targetStatus === 'Dikembalikan') {
+    const breakdown =
+      returnBreakdown && returnBreakdown.length > 0
+        ? returnBreakdown
+        : order.items.map((item) => ({
+            equipmentId: item.equipmentId,
+            orderItemId: item.orderItemId,
+            name: item.name,
+            totalQty: item.qty,
+            goodQty: item.qty,
+            dirtyQty: 0,
+            damagedQty: 0,
+          }));
+
+    for (const line of breakdown) {
+      const stock = updatedStocks.find((entry) => entry.id === line.equipmentId);
+      if (!stock) continue;
+      const returned = line.goodQty + line.dirtyQty + line.damagedQty;
+      stock.stockInUse = Math.max(0, stock.stockInUse - returned);
+      stock.stockReady += line.goodQty;
+      stock.stockDirty += line.dirtyQty;
+      stock.stockDamaged += line.damagedQty;
     }
+    updatedOrder.returnConditions = breakdown;
+    updatedOrder.collateralStatus = 'DIKEMBALIKAN';
   }
-
-  // Case 4: Diambil -> Dikembalikan (Stok: Diambil -> Ready, Kotor, Rusak)
-  else if (order.status === 'Diambil' && targetStatus === 'Dikembalikan') {
-    if (!returnBreakdown || returnBreakdown.length === 0) {
-      // Default fallback: semua unit dianggap kembali dengan kondisi Baik (Ready)
-      for (const ordItem of order.items) {
-        const stock = updatedStocks.find((s) => s.id === ordItem.equipmentId);
-        if (stock) {
-          const returnQty = Math.min(stock.stockInUse, ordItem.qty);
-          stock.stockInUse -= returnQty;
-          stock.stockReady += returnQty;
-        }
-      }
-    } else {
-      for (const bd of returnBreakdown) {
-        const stock = updatedStocks.find((s) => s.id === bd.equipmentId);
-        if (stock) {
-          const totalReturned = bd.goodQty + bd.dirtyQty + bd.damagedQty;
-          stock.stockInUse = Math.max(0, stock.stockInUse - totalReturned);
-          stock.stockReady += bd.goodQty;
-          stock.stockDirty += bd.dirtyQty;
-          stock.stockDamaged += bd.damagedQty;
-        }
-      }
-      updatedOrder.returnConditions = returnBreakdown;
-    }
-  }
-
-  // Walk-in direct creation: Ready -> Diambil
-  // Handled when creating new Walk-in order
 
   return {
     success: true,
@@ -259,11 +173,22 @@ export function executeOrderTransition(
   };
 }
 
-/**
- * Creates a walk-in order directly in status "Diambil" with Ready -> Diambil stock shift.
- */
+export interface WalkInOrderInput {
+  customerName: string;
+  customerPhone: string;
+  customerOrigin?: string;
+  pickupDate: string;
+  returnDate: string;
+  guaranteeType?: GuaranteeType;
+  paymentMethod?: PaymentMethod;
+  items: OrderItem[];
+  totalAmount?: number;
+  notes?: string;
+  originalAiDraftText?: string;
+}
+
 export function createWalkInDirectOrder(
-  newOrder: Omit<OrderRecord, 'id' | 'receiptCode' | 'status' | 'source' | 'paymentRecorded' | 'createdAt'>,
+  newOrder: WalkInOrderInput,
   stockItems: DetailedStockItem[]
 ): {
   success: boolean;
@@ -271,87 +196,102 @@ export function createWalkInDirectOrder(
   stockItems: DetailedStockItem[];
   error?: string;
 } {
-  const updatedStocks = stockItems.map((s) => ({ ...s }));
-
-  // Check and deduct stock from Ready -> Diambil
   for (const item of newOrder.items) {
-    const stock = updatedStocks.find((s) => s.id === item.equipmentId);
-    if (stock) {
-      if (stock.stockReady < item.qty) {
-        return {
-          success: false,
-          stockItems,
-          error: `Stok Ready ${stock.name} tidak cukup untuk Walk-in langsung (Sisa: ${stock.stockReady}).`,
-        };
-      }
-      stock.stockReady -= item.qty;
-      stock.stockInUse += item.qty;
+    const stock = stockItems.find((entry) => entry.id === item.equipmentId);
+    if (!stock) {
+      return {
+        success: false,
+        stockItems,
+        error: `Data stok ${item.name} tidak ditemukan.`,
+      };
+    }
+    if (stock.stockReady < item.qty) {
+      return {
+        success: false,
+        stockItems,
+        error: `Stok Ready ${stock.name} tidak cukup (Sisa: ${stock.stockReady}).`,
+      };
     }
   }
 
-  const receiptCode = `SB-WKN-${Math.floor(1000 + Math.random() * 9000)}`;
-  const orderRecord: OrderRecord = {
-    ...newOrder,
+  const now = new Date().toISOString();
+  const order: OrderRecord = {
     id: `ord-${Date.now()}`,
-    receiptCode,
-    status: 'Diambil',
+    receiptCode: `SB-WKN-${Math.floor(1000 + Math.random() * 9000)}`,
+    customerName: newOrder.customerName,
+    customerPhone: newOrder.customerPhone,
+    customerOrigin: newOrder.customerOrigin || 'Jogja',
+    pickupDate: newOrder.pickupDate,
+    returnDate: newOrder.returnDate,
+    rentalDays: 1,
+    paymentMethod: newOrder.paymentMethod || 'Tunai',
+    items: newOrder.items,
+    totalAmount:
+      newOrder.totalAmount ??
+      newOrder.items.reduce(
+        (sum, item) => sum + item.pricePerDay * item.qty,
+        0
+      ),
+    status: 'Booking',
     source: 'walk-in',
-    paymentRecorded: true,
-    createdAt: new Date().toISOString(),
+    guaranteeType: newOrder.guaranteeType,
+    notes: newOrder.notes,
+    originalAiDraftText: newOrder.originalAiDraftText,
+    paymentRecorded: false,
+    createdAt: now,
+    updatedAt: now,
   };
 
   return {
     success: true,
-    order: orderRecord,
-    stockItems: updatedStocks,
+    order,
+    stockItems,
   };
 }
 
-/**
- * Creates an online catalog booking order in status "Diajukan" (Stok belum berubah per diagram).
- */
-export function createCustomerCatalogOrder(
-  data: {
-    customerName: string;
-    customerPhone: string;
-    customerOrigin: string;
-    pickupDate: string;
-    returnDate: string;
-    guaranteeType: 'KTP' | 'SIM' | 'Kartu Mahasiswa' | 'Paspor';
-    items: OrderItem[];
-    notes?: string;
-    totalAmount: number;
-  }
-): OrderRecord {
-  const receiptCode = `SB-RES-${Math.floor(1000 + Math.random() * 9000)}`;
+export function createCustomerCatalogOrder(data: {
+  customerName: string;
+  customerPhone: string;
+  customerOrigin: string;
+  pickupDate: string;
+  returnDate: string;
+  guaranteeType?: GuaranteeType;
+  items: OrderItem[];
+  notes?: string;
+  totalAmount: number;
+}): OrderRecord {
+  const now = new Date().toISOString();
   return {
     id: `ord-cat-${Date.now()}`,
-    receiptCode,
+    receiptCode: `SB-RES-${Math.floor(1000 + Math.random() * 9000)}`,
     customerName: data.customerName,
     customerPhone: data.customerPhone,
     customerOrigin: data.customerOrigin,
     pickupDate: data.pickupDate,
     returnDate: data.returnDate,
-    guaranteeType: data.guaranteeType,
+    rentalDays: 1,
+    paymentMethod: 'Tunai',
     items: data.items,
-    status: 'Diajukan',
-    source: 'katalog',
     totalAmount: data.totalAmount,
-    paymentRecorded: false,
+    status: 'Booking',
+    source: 'katalog',
+    guaranteeType: data.guaranteeType,
     notes: data.notes,
-    createdAt: new Date().toISOString(),
+    paymentRecorded: false,
+    createdAt: now,
+    updatedAt: now,
   };
 }
 
-/**
- * Equipment condition workflows per Diagram Page 3 & 5:
- * - Kotor -> [Cuci] -> Dicuci -> [Selesai] -> Ready
- * - Rusak -> [Perbaiki] -> Diperbaiki -> [Selesai] -> Ready
- * - Kotor/Rusak -> [Afkir] -> Afkir (mengurangi Total Aset)
- */
 export function transitionEquipmentCondition(
   item: DetailedStockItem,
-  action: 'kotorToCuci' | 'cuciToReady' | 'rusakToPerbaiki' | 'perbaikiToReady' | 'afkirKotor' | 'afkirRusak'
+  action:
+    | 'kotorToCuci'
+    | 'cuciToReady'
+    | 'rusakToPerbaiki'
+    | 'perbaikiToReady'
+    | 'afkirKotor'
+    | 'afkirRusak'
 ): DetailedStockItem {
   const updated = { ...item };
 
@@ -392,10 +332,6 @@ export function transitionEquipmentCondition(
   return updated;
 }
 
-/**
- * Updates Total Aset (add new units or reduce ready units) while preserving stock conservation
- * per Diagram Page 3 & 5 ("Update barang -> stok: tambah atau kurangi total asset").
- */
 export function adjustTotalStockAsset(
   item: DetailedStockItem,
   delta: number
@@ -438,10 +374,9 @@ export function adjustTotalStockAsset(
   };
 }
 
-/**
- * Maps Single-Source-of-Truth DetailedStockItem[] to OutdoorEquipment[] for Inventory Grid / FilterPanel / Mobile.
- */
-export function toOutdoorEquipmentList(stocks: DetailedStockItem[]): OutdoorEquipment[] {
+export function toOutdoorEquipmentList(
+  stocks: DetailedStockItem[]
+): OutdoorEquipment[] {
   const validCategories: OutdoorEquipment['category'][] = [
     'Tenda Domes',
     'Carrier & Tas',
@@ -458,36 +393,36 @@ export function toOutdoorEquipmentList(stocks: DetailedStockItem[]): OutdoorEqui
     'Arei',
   ];
 
-  return stocks.map((s) => ({
-    id: s.id,
-    name: s.name,
-    category: (validCategories.includes(s.category as OutdoorEquipment['category'])
-      ? s.category
+  return stocks.map((stock) => ({
+    id: stock.id,
+    name: stock.name,
+    category: (validCategories.includes(stock.category as OutdoorEquipment['category'])
+      ? stock.category
       : 'Tenda Domes') as OutdoorEquipment['category'],
-    brand: (validBrands.includes(s.brand as OutdoorEquipment['brand'])
-      ? s.brand
+    brand: (validBrands.includes(stock.brand as OutdoorEquipment['brand'])
+      ? stock.brand
       : 'Naturehike') as OutdoorEquipment['brand'],
-    rentalPricePerDay: s.rentalPricePerDay,
-    totalStock: s.totalStock,
-    stockReady: s.stockReady,
-    stockPrepared: s.stockPrepared,
-    stockInUse: s.stockInUse,
-    stockDirty: s.stockDirty,
-    stockWashing: s.stockWashing,
-    stockDamaged: s.stockDamaged,
-    stockRepairing: s.stockRepairing,
-    stockDiscarded: s.stockDiscarded,
-    variants: s.variants,
-    badge: s.badge || 'Ready',
-    imageUrl: s.imageUrl || '/assets/products/tenda_catalog.jpg',
-    rating: s.rating ?? 4.8,
-    totalRentedCount: s.totalRentedCount ?? 0,
-    specifications: s.specifications || {
+    rentalPricePerDay: stock.rentalPricePerDay,
+    totalStock: stock.totalStock,
+    stockReady: stock.stockReady,
+    stockPrepared: stock.stockPrepared,
+    stockInUse: stock.stockInUse,
+    stockDirty: stock.stockDirty,
+    stockWashing: stock.stockWashing,
+    stockDamaged: stock.stockDamaged,
+    stockRepairing: stock.stockRepairing,
+    stockDiscarded: stock.stockDiscarded,
+    variants: stock.variants,
+    badge: stock.badge || 'Ready',
+    imageUrl: stock.imageUrl || '/assets/products/tenda_catalog.jpg',
+    rating: stock.rating ?? 4.8,
+    totalRentedCount: stock.totalRentedCount ?? 0,
+    specifications: stock.specifications || {
       weight: '1.5 kg',
       material: 'Outdoor Grade Ripstop',
     },
     description:
-      s.description ||
+      stock.description ||
       'Peralatan rental outdoor standar Sabana Adventure dengan kontrol kebersihan gudang.',
   }));
 }
@@ -504,36 +439,31 @@ export interface DailyRecapSummary {
   damagedRepairUnits: number;
 }
 
-/**
- * Computes Modul B (Rekap Harian) dynamically from Orders & Stock per Condition (Diagram Page 3 & 5).
- */
 export function computeDailyRecap(
   orders: OrderRecord[],
   stocks: DetailedStockItem[],
   referenceDate: string
 ): DailyRecapSummary {
   const disiapkan = orders.filter(
-    (o) => o.status === 'Booking' || o.status === 'Disiapkan'
+    (order) => order.status === 'Booking' && order.pickupDate <= referenceDate
   );
   const ambil = orders.filter(
-    (o) =>
-      (o.status === 'Booking' || o.status === 'Disiapkan') &&
-      o.pickupDate <= referenceDate
+    (order) => order.status === 'Booking' && order.pickupDate <= referenceDate
   );
   const kembali = orders.filter(
-    (o) => o.status === 'Diambil' && o.returnDate >= referenceDate
+    (order) => order.status === 'Diambil' && order.returnDate === referenceDate
   );
   const terlambat = orders.filter(
-    (o) => o.status === 'Diambil' && o.returnDate < referenceDate
+    (order) => order.status === 'Diambil' && order.returnDate < referenceDate
   );
 
-  const totalUnitsOut = stocks.reduce((acc, s) => acc + s.stockInUse, 0);
+  const totalUnitsOut = stocks.reduce((sum, stock) => sum + stock.stockInUse, 0);
   const dirtyWashingUnits = stocks.reduce(
-    (acc, s) => acc + s.stockDirty + s.stockWashing,
+    (sum, stock) => sum + stock.stockDirty + stock.stockWashing,
     0
   );
   const damagedRepairUnits = stocks.reduce(
-    (acc, s) => acc + s.stockDamaged + s.stockRepairing,
+    (sum, stock) => sum + stock.stockDamaged + stock.stockRepairing,
     0
   );
 
@@ -569,31 +499,33 @@ export interface InventoryOverviewSummary {
   expenseNote: string;
 }
 
-/**
- * Computes Modul C (Overview Master Data & Business Insight) dynamically from Stocks & Orders (Diagram Page 3 & 5).
- */
 export function computeInventoryOverview(
   stocks: DetailedStockItem[],
   orders: OrderRecord[]
 ): InventoryOverviewSummary {
-  const totalAsset = stocks.reduce((acc, s) => acc + s.totalStock, 0);
-  const totalReady = stocks.reduce((acc, s) => acc + s.stockReady, 0);
-  const totalPrepared = stocks.reduce((acc, s) => acc + s.stockPrepared, 0);
-  const totalInUse = stocks.reduce((acc, s) => acc + s.stockInUse, 0);
-  const totalDirty = stocks.reduce((acc, s) => acc + s.stockDirty, 0);
-  const totalWashing = stocks.reduce((acc, s) => acc + s.stockWashing, 0);
-  const totalDamaged = stocks.reduce((acc, s) => acc + s.stockDamaged, 0);
-  const totalRepairing = stocks.reduce((acc, s) => acc + s.stockRepairing, 0);
-  const totalDiscarded = stocks.reduce((acc, s) => acc + (s.stockDiscarded || 0), 0);
-  const totalMaintenance = totalDirty + totalWashing + totalDamaged + totalRepairing;
-
-  const validOrders = orders.filter(
-    (o) => o.status !== 'Ditolak' && o.status !== 'Dibatalkan'
+  const totalAsset = stocks.reduce((sum, stock) => sum + stock.totalStock, 0);
+  const totalReady = stocks.reduce((sum, stock) => sum + stock.stockReady, 0);
+  const totalPrepared = stocks.reduce((sum, stock) => sum + stock.stockPrepared, 0);
+  const totalInUse = stocks.reduce((sum, stock) => sum + stock.stockInUse, 0);
+  const totalDirty = stocks.reduce((sum, stock) => sum + stock.stockDirty, 0);
+  const totalWashing = stocks.reduce((sum, stock) => sum + stock.stockWashing, 0);
+  const totalDamaged = stocks.reduce((sum, stock) => sum + stock.stockDamaged, 0);
+  const totalRepairing = stocks.reduce((sum, stock) => sum + stock.stockRepairing, 0);
+  const totalDiscarded = stocks.reduce(
+    (sum, stock) => sum + (stock.stockDiscarded || 0),
+    0
   );
-  const totalActiveRevenue = validOrders.reduce((acc, o) => acc + o.totalAmount, 0);
+  const totalMaintenance =
+    totalDirty + totalWashing + totalDamaged + totalRepairing;
+
+  const validOrders = orders.filter((order) => order.status !== 'Batal');
+  const totalActiveRevenue = validOrders.reduce(
+    (sum, order) => sum + order.totalAmount,
+    0
+  );
   const recordedRevenue = validOrders
-    .filter((o) => o.paymentRecorded)
-    .reduce((acc, o) => acc + o.totalAmount, 0);
+    .filter((order) => order.paymentRecorded)
+    .reduce((sum, order) => sum + order.totalAmount, 0);
 
   return {
     totalAsset,
@@ -606,7 +538,10 @@ export function computeInventoryOverview(
     totalRepairing,
     totalMaintenance,
     totalDiscarded,
-    availabilityRate: totalAsset > 0 ? Number(((totalReady / totalAsset) * 100).toFixed(1)) : 0,
+    availabilityRate:
+      totalAsset > 0
+        ? Number(((totalReady / totalAsset) * 100).toFixed(1))
+        : 0,
     totalActiveRevenue,
     recordedRevenue,
     activeOrderCount: validOrders.length,

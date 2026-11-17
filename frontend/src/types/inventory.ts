@@ -1,7 +1,4 @@
-/**
- * Equipment & Inventory Types
- * Sesuai Scope: Alat dapat ditambah, diubah, dinonaktifkan, dicari, dan difilter per kategori.
- */
+import type { OutdoorEquipment } from '../utils/inventoryLogic';
 
 export type EquipmentCategory =
   | 'Tenda'
@@ -15,6 +12,7 @@ export interface Equipment {
   id: string;
   name: string;
   category: EquipmentCategory;
+  capacity?: string | null;
   totalStock: number;
   pricePerDay: number;
   isActive: boolean;
@@ -27,6 +25,7 @@ export interface Equipment {
 export interface CreateEquipmentPayload {
   name: string;
   category: EquipmentCategory;
+  capacity?: string | null;
   totalStock: number;
   pricePerDay: number;
   imageUrl?: string;
@@ -36,6 +35,7 @@ export interface CreateEquipmentPayload {
 export interface UpdateEquipmentPayload {
   name?: string;
   category?: EquipmentCategory;
+  capacity?: string | null;
   totalStock?: number;
   pricePerDay?: number;
   isActive?: boolean;
@@ -47,4 +47,40 @@ export interface EquipmentFilterParams {
   category?: EquipmentCategory | 'Semua';
   search?: string;
   activeOnly?: boolean;
+}
+
+export type StockCondition = 'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI';
+
+export interface StockConditionItem {
+  itemId: string;
+  name: string;
+  condition: StockCondition;
+  quantity: number;
+  updatedAt: string;
+}
+
+export interface DetailedStockItem {
+  id: string;
+  name: string;
+  category: OutdoorEquipment['category'] | string;
+  brand: OutdoorEquipment['brand'] | string;
+  rentalPricePerDay: number;
+  price3Day?: number;
+  totalStock: number;
+  stockReady: number;
+  stockPrepared: number;
+  stockInUse: number;
+  stockDirty: number;
+  stockWashing: number;
+  stockDamaged: number;
+  stockRepairing: number;
+  stockDiscarded?: number;
+  variants?: string[];
+  badge?: OutdoorEquipment['badge'];
+  rating?: number;
+  totalRentedCount?: number;
+  specifications?: OutdoorEquipment['specifications'];
+  description?: string;
+  imageUrl?: string;
+  isActive?: boolean;
 }

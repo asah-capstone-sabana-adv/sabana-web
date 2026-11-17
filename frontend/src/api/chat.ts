@@ -1,6 +1,8 @@
 import { apiClient } from './client';
 import { isMockMode } from './env';
 import { mockChatApi } from '../mocks/mockChat';
+import { toChatDraftResult } from './mappers';
+import type { ChatExtractionResponse } from './contracts';
 import type { ChatDraftResult } from '../types/chat';
 
 export const chatApi = {
@@ -8,9 +10,11 @@ export const chatApi = {
     if (isMockMode()) {
       return mockChatApi.extractChat(rawText);
     }
-    const res = await apiClient.post<{ data: ChatDraftResult }>('/chat/extract', {
-      text: rawText,
-    });
-    return res.data.data;
+    const res = await apiClient.post<ChatExtractionResponse>(
+      '/chat-extractions',
+      { chat_text: rawText },
+      { timeout: 30000 }
+    );
+    return toChatDraftResult(res.data.data);
   },
 };

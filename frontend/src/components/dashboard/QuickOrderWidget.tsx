@@ -661,7 +661,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                       >
                         <option value="KTP">KTP Asli</option>
                         <option value="SIM">SIM A / C</option>
-                        <option value="Kartu Mahasiswa">KTM</option>
+                        <option value="KTM">KTM</option>
                         <option value="Paspor">Paspor</option>
                       </select>
                     </div>

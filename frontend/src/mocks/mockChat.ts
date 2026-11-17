@@ -63,7 +63,41 @@ export const mockChatApi = {
       pickupDate = isoDates[0];
     }
 
-    // Jika tidak ada ISO, gunakan tanggal default hari ini & 2 hari lagi
+    if (!pickupDate) {
+      const monthMap: Record<string, string> = {
+        januari: '01',
+        feb: '02',
+        februari: '02',
+        maret: '03',
+        april: '04',
+        mei: '05',
+        juni: '06',
+        juli: '07',
+        agustus: '08',
+        sep: '09',
+        september: '09',
+        okt: '10',
+        oktober: '10',
+        nov: '11',
+        november: '11',
+        des: '12',
+        desember: '12',
+      };
+      const datePattern =
+        /(\d{1,2})\s+(januari|februari|feb|maret|april|mei|juni|juli|agustus|september|sep|oktober|okt|november|nov|desember|des)\s*(\d{4})?/gi;
+      const parsedDates = [...rawText.matchAll(datePattern)].map((match) => {
+        const day = match[1].padStart(2, '0');
+        const month = monthMap[match[2].toLowerCase()];
+        const year = match[3] || String(new Date().getFullYear());
+        return `${year}-${month}-${day}`;
+      });
+      if (parsedDates.length > 0) {
+        pickupDate = parsedDates[0];
+        returnDate = parsedDates[1];
+      }
+    }
+
+    // Jika tidak ada tanggal eksplisit, gunakan hari ini & 2 hari lagi
     if (!pickupDate) {
       const now = new Date();
       pickupDate = now.toISOString().split('T')[0];
@@ -78,18 +112,18 @@ export const mockChatApi = {
     // 5. Ekstraksi Item & Jumlah
     const items: ChatExtractedItem[] = [];
     const itemCatalogMap: { keyword: string; id: string; name: string }[] = [
-      { keyword: 'tenda', id: 'eq-01', name: 'Tenda Dome Borneo 4 Pro (Kapasitas 4-5 Orang)' },
-      { keyword: 'carrier', id: 'eq-02', name: 'Carrier Deuter Futura 60+10L' },
-      { keyword: 'tas gunung', id: 'eq-02', name: 'Carrier Deuter Futura 60+10L' },
-      { keyword: 'sleeping bag', id: 'eq-03', name: 'Sleeping Bag Polar Tebal Mummy' },
-      { keyword: 'sb', id: 'eq-03', name: 'Sleeping Bag Polar Tebal Mummy' },
-      { keyword: 'kompor', id: 'eq-04', name: 'Kompor Portable Windproof Kovar' },
-      { keyword: 'nesting', id: 'eq-05', name: 'Nesting Cookset DS-308 (3-4 Orang)' },
-      { keyword: 'headlamp', id: 'eq-06', name: 'Headlamp LED Cree Outdoor Waterproof' },
-      { keyword: 'matras', id: 'eq-07', name: 'Matras Foil Aluminium Double Sided' },
-      { keyword: 'flysheet', id: 'eq-08', name: 'Flysheet Waterproof 3x4 Meter' },
-      { keyword: 'lampu', id: 'eq-09', name: 'Lampu Tenda Rechargeable LED Camping' },
-      { keyword: 'trekking pole', id: 'eq-10', name: 'Trekking Pole Duralumin 3-Section' },
+      { keyword: 'tenda', id: 'eq-01', name: 'Tenda Borneo 4 Person' },
+      { keyword: 'carrier', id: 'eq-02', name: 'Carrier Deuter Aircontact 60+10L' },
+      { keyword: 'tas gunung', id: 'eq-02', name: 'Carrier Deuter Aircontact 60+10L' },
+      { keyword: 'sleeping bag', id: 'eq-04', name: 'Sleeping Bag Dacron Polar Bulu' },
+      { keyword: 'sb', id: 'eq-04', name: 'Sleeping Bag Dacron Polar Bulu' },
+      { keyword: 'kompor', id: 'eq-03', name: 'Kompor Ultralight Windproof' },
+      { keyword: 'nesting', id: 'eq-10', name: 'Nesting Cooking Set Aluminum 3-in-1' },
+      { keyword: 'headlamp', id: 'eq-07', name: 'Headlamp LED Waterproof 400 Lumens' },
+      { keyword: 'matras', id: 'eq-05', name: 'Matras Camping Alumunium Foil & Foam' },
+      { keyword: 'lampu', id: 'eq-06', name: 'Lampu Tenda Camping Retro LED' },
+      { keyword: 'trekking pole', id: 'eq-08', name: 'Trekking Pole Carbon Ultralight (Sepasang)' },
+      { keyword: 'kacamata', id: 'eq-09', name: 'Kacamata Gunung UV400 Polarized' },
     ];
 
     for (const cat of itemCatalogMap) {

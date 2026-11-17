@@ -24,6 +24,7 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
   const [breakdown, setBreakdown] = useState<ReturnConditionBreakdown[]>(() =>
     order.items.map((it) => ({
       equipmentId: it.equipmentId,
+      orderItemId: it.orderItemId,
       name: it.name,
       totalQty: it.qty,
       goodQty: it.qty, // default all good

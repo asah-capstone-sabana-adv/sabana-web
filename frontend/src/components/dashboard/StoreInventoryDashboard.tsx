@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Package,
   MessageSquarePlus,
@@ -41,12 +41,6 @@ import {
   PenLine,
 } from 'lucide-react';
 import { SabanaLogo } from '../SabanaLogo';
-import headlampImg from '../../assets/images/headlamp_outdoor_1794581515693.jpg';
-import trekkingPoleImg from '../../assets/images/trekking_pole_1794581515836.jpg';
-import kacamataImg from '../../assets/images/kacamata_gunung_1794581517411.jpg';
-import nestingImg from '../../assets/images/nesting_cookset_1794581516879.jpg';
-import jaketImg from '../../assets/images/jaket_gunung_1794581517853.jpg';
-import matrasImg from '../../assets/images/matras_camping_1794582035946.jpg';
 import { FilterPanel } from './FilterPanel';
 import { InventoryGrid } from './InventoryGrid';
 import { DetailDrawer } from './DetailDrawer';
@@ -61,11 +55,8 @@ import {
   type DetailedStockItem,
   type OrderRecord,
   type OrderStatus,
-  type OrderItem,
   type ReturnConditionBreakdown,
-  createWalkInDirectOrder,
   transitionEquipmentCondition,
-  executeOrderTransition,
   adjustTotalStockAsset,
   toOutdoorEquipmentList,
   computeDailyRecap,
@@ -84,11 +75,14 @@ import {
   type BookingDraft,
 } from '../../utils/dashboardLogic';
 import { formatRupiah } from '../../utils/rentalAuth';
+import { ordersApi } from '../../api/orders';
+import { inventoryApi } from '../../api/inventory';
+import { chatApi } from '../../api/chat';
 
 interface StoreInventoryDashboardProps {
   onSwitchToLogin?: () => void;
-  currentUser?: { email: string; name: string; role: string } | null;
-  onLogin?: (user: { email: string; name: string; role: string }) => void;
+  currentUser?: { username?: string; email?: string; name: string; role: string } | null;
+  onLogin?: (user: { username?: string; email?: string; name: string; role: string }) => void;
   onLogout?: () => void;
 }
 
@@ -122,406 +116,6 @@ Sewa 1 Tenda Dome + 2 Sleeping Bag dacron untuk 2 hari. Jaminan SIM A.`,
   },
 ];
 
-// Initial Detailed Stocks — Single Source of Truth (Page 3 & 5: Ready + Prepared + InUse + Dirty + Washing + Damaged + Repairing = Total)
-const INITIAL_DETAILED_STOCKS: DetailedStockItem[] = [
-  {
-    id: 'eq-1',
-    name: 'Tenda Borneo 4 Person',
-    category: 'Tenda Domes',
-    brand: 'Consina',
-    rentalPricePerDay: 45000,
-    totalStock: 10,
-    stockReady: 7,
-    stockPrepared: 1,
-    stockInUse: 1,
-    stockDirty: 1,
-    stockWashing: 0,
-    stockDamaged: 0,
-    stockRepairing: 0,
-    stockDiscarded: 0,
-    variants: ['Hijau Forest - 4P', 'Oranye Ekspedisi - 4P'],
-    badge: 'Populer',
-    rating: 4.8,
-    totalRentedCount: 340,
-    specifications: {
-      capacity: '4 Orang',
-      weight: '3.4 kg',
-      material: '190T Polyester PU 3000mm',
-      waterproof: '3000 mm Flysheet',
-    },
-    description: 'Tenda dome ekspedisi dengan double layer dan vestibule luas untuk menyimpan ransel atau memasak saat hujan badai.',
-    imageUrl: '/assets/products/tenda_catalog.jpg',
-  },
-  {
-    id: 'eq-2',
-    name: 'Carrier Deuter Aircontact 60+10L',
-    category: 'Carrier & Tas',
-    brand: 'Deuter',
-    rentalPricePerDay: 50000,
-    totalStock: 8,
-    stockReady: 4,
-    stockPrepared: 0,
-    stockInUse: 2,
-    stockDirty: 1,
-    stockWashing: 0,
-    stockDamaged: 1,
-    stockRepairing: 0,
-    stockDiscarded: 0,
-    variants: ['60+10L - Navy', '60+10L - Hitam'],
-    badge: 'Diskon',
-    rating: 4.9,
-    totalRentedCount: 420,
-    specifications: {
-      capacity: '60 + 10 Liter',
-      weight: '2.1 kg',
-      material: 'High-Tenacity Polytex 600D',
-    },
-    description: 'Ransel carrier ergonomis dengan sistem sirkulasi udara Aircontact untuk kenyamanan punggung saat mendaki jalur terjal.',
-    imageUrl: '/assets/products/carrier_catalog.jpg',
-  },
-  {
-    id: 'eq-3',
-    name: 'Kompor Ultralight Windproof',
-    category: 'Alat Masak & Kompor',
-    brand: 'Naturehike',
-    rentalPricePerDay: 15000,
-    totalStock: 15,
-    stockReady: 11,
-    stockPrepared: 1,
-    stockInUse: 2,
-    stockDirty: 1,
-    stockWashing: 0,
-    stockDamaged: 0,
-    stockRepairing: 0,
-    stockDiscarded: 0,
-    badge: 'Populer',
-    rating: 4.7,
-    totalRentedCount: 280,
-    specifications: {
-      weight: '280 gram',
-      material: 'Stainless Steel & Copper Alloy',
-    },
-    description: 'Kompor gas mini lipat dengan windshield lotus tahan terpaan angin gunung. Efisien dan hemat bahan bakar tabung kaleng.',
-    imageUrl: '/assets/products/kompor_catalog.jpg',
-  },
-  {
-    id: 'eq-4',
-    name: 'Sleeping Bag Dacron Polar Bulu',
-    category: 'Sleeping Bag & Matras',
-    brand: 'Eiger',
-    rentalPricePerDay: 20000,
-    totalStock: 20,
-    stockReady: 14,
-    stockPrepared: 1,
-    stockInUse: 3,
-    stockDirty: 1,
-    stockWashing: 1,
-    stockDamaged: 0,
-    stockRepairing: 0,
-    stockDiscarded: 0,
-    variants: ['Size M - Hijau', 'Size L - Abu-abu'],
-    badge: 'Ready',
-    rating: 4.8,
-    totalRentedCount: 510,
-    specifications: {
-      weight: '950 gram',
-      material: 'Outer Ripstop, Inner Polar Fleece',
-    },
-    description: 'Kantong tidur hangat dengan lapisan polar fleece halus yang menjaga suhu tubuh tetap nyaman pada suhu 5-15 derajat Celcius.',
-    imageUrl: '/assets/products/sleeping_bag_catalog.jpg',
-  },
-  {
-    id: 'eq-5',
-    name: 'Matras Camping Alumunium Foil & Foam',
-    category: 'Sleeping Bag & Matras',
-    brand: 'Naturehike',
-    rentalPricePerDay: 10000,
-    totalStock: 25,
-    stockReady: 18,
-    stockPrepared: 0,
-    stockInUse: 5,
-    stockDirty: 2,
-    stockWashing: 0,
-    stockDamaged: 0,
-    stockRepairing: 0,
-    stockDiscarded: 0,
-    variants: ['180x60cm', '200x100cm'],
-    badge: 'Ready',
-    rating: 4.6,
-    totalRentedCount: 390,
-    specifications: {
-      weight: '350 gram',
-      material: 'IXPE Foam + Thermal Reflector Foil',
-    },
-    description: 'Matras gulung isolasi termal anti dingin tanah gunung. Ringan, tahan air, dan mudah dikaitkan di bagian bawah carrier.',
-    imageUrl: matrasImg,
-  },
-  {
-    id: 'eq-6',
-    name: 'Lampu Tenda Camping Retro LED',
-    category: 'Penerangan / Lighting',
-    brand: 'Naturehike',
-    rentalPricePerDay: 18000,
-    totalStock: 12,
-    stockReady: 9,
-    stockPrepared: 0,
-    stockInUse: 2,
-    stockDirty: 1,
-    stockWashing: 0,
-    stockDamaged: 0,
-    stockRepairing: 0,
-    stockDiscarded: 0,
-    variants: ['Olive Green', 'Warm Bronze'],
-    badge: 'Favorit',
-    rating: 4.8,
-    totalRentedCount: 230,
-    specifications: {
-      weight: '260 gram',
-      material: 'ABS Plastic & Iron Cage',
-    },
-    description: 'Lentera gantung retro vintage dengan baterai rechargeable Type-C, pencahayaan warm white 360 derajat yang estetik.',
-    imageUrl: '/assets/products/lampu.jpg',
-  },
-  {
-    id: 'eq-7',
-    name: 'Headlamp LED Waterproof 400 Lumens',
-    category: 'Penerangan / Lighting',
-    brand: 'Naturehike',
-    rentalPricePerDay: 15000,
-    totalStock: 16,
-    stockReady: 13,
-    stockPrepared: 1,
-    stockInUse: 2,
-    stockDirty: 0,
-    stockWashing: 0,
-    stockDamaged: 0,
-    stockRepairing: 0,
-    stockDiscarded: 0,
-    variants: ['Hitam - 400 Lumens', 'Olive - 400 Lumens'],
-    badge: 'Populer',
-    rating: 4.9,
-    totalRentedCount: 315,
-    specifications: {
-      weight: '75 gram',
-      material: 'ABS Polycarbonate IPX6 + Elastic Strap',
-    },
-    description: 'Senter kepala tahan air IPX6 dengan 4 mode cahaya (High, Medium, Strobe, Red Light) dan baterai rechargeable Type-C.',
-    imageUrl: headlampImg,
-  },
-  {
-    id: 'eq-8',
-    name: 'Trekking Pole Carbon Ultralight (Sepasang)',
-    category: 'Aksesoris Pendakian',
-    brand: 'Eiger',
-    rentalPricePerDay: 20000,
-    totalStock: 14,
-    stockReady: 11,
-    stockPrepared: 0,
-    stockInUse: 2,
-    stockDirty: 1,
-    stockWashing: 0,
-    stockDamaged: 0,
-    stockRepairing: 0,
-    stockDiscarded: 0,
-    variants: ['110-135cm - Hitam', '110-135cm - Olive'],
-    badge: 'Favorit',
-    rating: 4.8,
-    totalRentedCount: 270,
-    specifications: {
-      weight: '420 gram / pasang',
-      material: 'Carbon Alloy 7075 + Cork EVA Grip',
-    },
-    description: 'Sepasang tongkat gunung lipat teleskopik quick-lock yang meringankan beban lutut saat jalur tanjakan dan turunan curam.',
-    imageUrl: trekkingPoleImg,
-  },
-  {
-    id: 'eq-9',
-    name: 'Kacamata Gunung UV400 Polarized',
-    category: 'Aksesoris Pendakian',
-    brand: 'Consina',
-    rentalPricePerDay: 12000,
-    totalStock: 12,
-    stockReady: 10,
-    stockPrepared: 0,
-    stockInUse: 1,
-    stockDirty: 1,
-    stockWashing: 0,
-    stockDamaged: 0,
-    stockRepairing: 0,
-    stockDiscarded: 0,
-    variants: ['Matte Olive - Smoke', 'Matte Black - Amber'],
-    badge: 'Ready',
-    rating: 4.7,
-    totalRentedCount: 165,
-    specifications: {
-      weight: '38 gram',
-      material: 'TR90 Frame + Polarized UV400 Side Shield',
-    },
-    description: 'Kacamata summit dengan pelindung angin samping yang melindungi mata dari silau matahari puncak, debu vulkanik, dan angin kencang.',
-    imageUrl: kacamataImg,
-  },
-  {
-    id: 'eq-10',
-    name: 'Nesting Cooking Set Aluminum 3-in-1',
-    category: 'Alat Masak & Kompor',
-    brand: 'Consina',
-    rentalPricePerDay: 20000,
-    totalStock: 14,
-    stockReady: 10,
-    stockPrepared: 1,
-    stockInUse: 2,
-    stockDirty: 1,
-    stockWashing: 0,
-    stockDamaged: 0,
-    stockRepairing: 0,
-    stockDiscarded: 0,
-    variants: ['Set 2-3 Orang', 'Set 4-5 Orang'],
-    badge: 'Populer',
-    rating: 4.8,
-    totalRentedCount: 345,
-    specifications: {
-      capacity: '2 - 4 Orang',
-      weight: '620 gram',
-      material: 'Hard-Anodized Aluminum Alloy',
-    },
-    description: 'Set alat masak nesting ringkas berisi panci utama, wajan penggorengan, dan tutup anti lengket dengan gagang lipat tahan panas.',
-    imageUrl: nestingImg,
-  },
-  {
-    id: 'eq-11',
-    name: 'Jaket Gunung Waterproof Shell 3L',
-    category: 'Aksesoris Pendakian',
-    brand: 'Arei',
-    rentalPricePerDay: 35000,
-    totalStock: 10,
-    stockReady: 7,
-    stockPrepared: 0,
-    stockInUse: 2,
-    stockDirty: 0,
-    stockWashing: 1,
-    stockDamaged: 0,
-    stockRepairing: 0,
-    stockDiscarded: 0,
-    variants: ['Size M - Olive', 'Size L - Olive', 'Size XL - Olive'],
-    badge: 'Ready',
-    rating: 4.9,
-    totalRentedCount: 195,
-    specifications: {
-      weight: '520 gram',
-      material: '3-Layer Taslan Ripstop Seam-Sealed',
-      waterproof: '10000 mm',
-    },
-    description: 'Jaket outdoor windproof dan waterproof dengan jahitan full seam-seal untuk menghadapi hujan deras dan angin dingin di ketinggian.',
-    imageUrl: jaketImg,
-  },
-];
-
-// Initial Orders representing all 3 sources (Katalog, WhatsApp AI, Walk-in) per Diagram Page 3 & 4
-const INITIAL_ORDERS: OrderRecord[] = [
-  {
-    id: 'ord-101',
-    receiptCode: 'SB-RES-2045',
-    customerName: 'Anisa Larasati',
-    customerPhone: '0813-9988-7711',
-    customerOrigin: 'Sleman, DIY',
-    pickupDate: '2026-11-15',
-    returnDate: '2026-11-17',
-    guaranteeType: 'KTP',
-    items: [
-      { id: 'i-1', equipmentId: 'eq-1', name: 'Tenda Borneo 4 Person', qty: 1, pricePerDay: 45000 },
-      { id: 'i-2', equipmentId: 'eq-3', name: 'Kompor Ultralight Windproof', qty: 1, pricePerDay: 15000 },
-    ],
-    status: 'Diajukan',
-    source: 'katalog',
-    totalAmount: 120000,
-    paymentRecorded: false,
-    notes: 'Pengajuan via katalog pelanggan online. Menunggu review pegawai.',
-    createdAt: '2026-11-12T08:30:00Z',
-  },
-  {
-    id: 'ord-102',
-    receiptCode: 'SB-RES-2041',
-    customerName: 'Fajar Pratama',
-    customerPhone: '0812-9876-5432',
-    customerOrigin: 'Kota Yogyakarta',
-    pickupDate: '2026-11-12',
-    returnDate: '2026-11-14',
-    guaranteeType: 'KTP',
-    items: [
-      { id: 'i-3', equipmentId: 'eq-1', name: 'Tenda Borneo 4 Person', qty: 1, pricePerDay: 45000 },
-      { id: 'i-4', equipmentId: 'eq-2', name: 'Carrier Deuter Aircontact 60+10L', qty: 2, pricePerDay: 50000 },
-    ],
-    status: 'Booking',
-    source: 'whatsapp-ai',
-    totalAmount: 290000,
-    paymentRecorded: false,
-    notes: 'Hasil konfirmasi draf ekstraksi chat WhatsApp. Ambil siang ini.',
-    createdAt: '2026-11-12T09:15:00Z',
-  },
-  {
-    id: 'ord-103',
-    receiptCode: 'SB-RES-2038',
-    customerName: 'Rangga Prawira',
-    customerPhone: '0812-4455-6677',
-    customerOrigin: 'Bantul',
-    pickupDate: '2026-11-12',
-    returnDate: '2026-11-14',
-    guaranteeType: 'SIM',
-    items: [
-      { id: 'i-5', equipmentId: 'eq-4', name: 'Sleeping Bag Dacron Polar Bulu', qty: 1, pricePerDay: 20000 },
-      { id: 'i-6', equipmentId: 'eq-3', name: 'Kompor Ultralight Windproof', qty: 1, pricePerDay: 15000 },
-    ],
-    status: 'Disiapkan',
-    source: 'whatsapp-ai',
-    totalAmount: 70000,
-    paymentRecorded: false,
-    notes: 'Barang sudah disisihkan di keranjang packing gudang.',
-    createdAt: '2026-11-11T14:20:00Z',
-  },
-  {
-    id: 'ord-104',
-    receiptCode: 'SB-WKN-8012',
-    customerName: 'Dimas Setiawan (Walk-in)',
-    customerPhone: '0857-1234-5678',
-    customerOrigin: 'Mlati, Sleman',
-    pickupDate: '2026-11-12',
-    returnDate: '2026-11-14',
-    guaranteeType: 'KTP',
-    items: [
-      { id: 'i-7', equipmentId: 'eq-2', name: 'Carrier Deuter Aircontact 60+10L', qty: 1, pricePerDay: 50000 },
-      { id: 'i-8', equipmentId: 'eq-4', name: 'Sleeping Bag Dacron Polar Bulu', qty: 2, pricePerDay: 20000 },
-    ],
-    status: 'Diambil',
-    source: 'walk-in',
-    totalAmount: 180000,
-    paymentRecorded: true,
-    notes: 'Pelanggan walk-in datang langsung ke kasir toko. KTP asli ditahan.',
-    createdAt: '2026-11-12T10:00:00Z',
-  },
-  {
-    id: 'ord-105',
-    receiptCode: 'SB-RES-2029',
-    customerName: 'Bagus Mahardika',
-    customerPhone: '0819-2233-8899',
-    customerOrigin: 'Kulon Progo',
-    pickupDate: '2026-11-09',
-    returnDate: '2026-11-11',
-    guaranteeType: 'KTP',
-    items: [
-      { id: 'i-9', equipmentId: 'eq-1', name: 'Tenda Borneo 4 Person', qty: 1, pricePerDay: 45000 },
-    ],
-    status: 'Dikembalikan',
-    source: 'katalog',
-    totalAmount: 90000,
-    paymentRecorded: true,
-    notes: 'Pengembalian selesai. Flysheet kotor perlu dicuci.',
-    returnConditions: [
-      { equipmentId: 'eq-1', name: 'Tenda Borneo 4 Person', totalQty: 1, goodQty: 0, dirtyQty: 1, damagedQty: 0 },
-    ],
-    createdAt: '2026-11-09T08:00:00Z',
-  },
-];
-
 export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = ({
   onSwitchToLogin,
   currentUser,
@@ -539,8 +133,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   const [mobileInspectingOrder, setMobileInspectingOrder] = useState<OrderRecord | null>(null);
 
   // System Diagram Core States (Shared across orders, stock, recap, and overview)
-  const [allOrders, setAllOrders] = useState<OrderRecord[]>(INITIAL_ORDERS);
-  const [detailedStocks, setDetailedStocks] = useState<DetailedStockItem[]>(INITIAL_DETAILED_STOCKS);
+  const [allOrders, setAllOrders] = useState<OrderRecord[]>([]);
+  const [detailedStocks, setDetailedStocks] = useState<DetailedStockItem[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
+  const [dataError, setDataError] = useState<string | null>(null);
 
   // Global Toast Feedback State (Fitur 8: Berhasil, Gagal/Error Kuota AI, Loading)
   const [toast, setToast] = useState<{
@@ -555,6 +151,39 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     }
   };
 
+  async function refreshDashboardData(options?: { silent?: boolean }) {
+    if (!options?.silent) {
+      setIsLoadingData(true);
+    }
+    try {
+      const [orders, stocks] = await Promise.all([
+        ordersApi.getOrders(),
+        inventoryApi.getDetailedStocks(),
+      ]);
+      setAllOrders(orders);
+      setDetailedStocks(stocks);
+      setSelectedEquipmentId((current) =>
+        stocks.some((stock) => stock.id === current) ? current : stocks[0]?.id || ''
+      );
+      setSelectedStockItemId((current) =>
+        stocks.some((stock) => stock.id === current) ? current : stocks[0]?.id || ''
+      );
+      setDataError(null);
+    } catch (error) {
+      setDataError(
+        error instanceof Error ? error.message : 'Gagal memuat data dashboard.'
+      );
+    } finally {
+      if (!options?.silent) {
+        setIsLoadingData(false);
+      }
+    }
+  }
+
+  useEffect(() => {
+    void refreshDashboardData();
+  }, []);
+
   // =========================================================================
   // STATE: MANAJEMEN STOK ALAT & INVENTORY TOKO (SINGLE SOURCE OF TRUTH)
   // =========================================================================
@@ -562,7 +191,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     () => toOutdoorEquipmentList(detailedStocks),
     [detailedStocks]
   );
-  const [selectedEquipmentId, setSelectedEquipmentId] = useState<string>(INITIAL_DETAILED_STOCKS[0].id);
+  const [selectedEquipmentId, setSelectedEquipmentId] = useState<string>('');
   const selectedEquipment = useMemo(
     () => equipmentList.find((e) => e.id === selectedEquipmentId) || equipmentList[0] || null,
     [equipmentList, selectedEquipmentId]
@@ -605,12 +234,93 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     | 'afkirKotor'
     | 'afkirRusak';
 
-  const applyUnifiedConditionUpdate = (
+  const applyUnifiedConditionUpdate = async (
     targetId: string,
     action: UnifiedConditionAction
   ) => {
     const current = detailedStocks.find((s) => s.id === targetId);
     if (!current) return;
+
+    const apiTransitions: Partial<
+      Record<
+        UnifiedConditionAction,
+        { from: 'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI'; to: 'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI' }
+      >
+    > = {
+      kotorToCuci: { from: 'KOTOR', to: 'DICUCI' },
+      cuciToReady: { from: 'DICUCI', to: 'READY' },
+      rusakToPerbaiki: { from: 'RUSAK', to: 'DIPERBAIKI' },
+      perbaikiToReady: { from: 'DIPERBAIKI', to: 'READY' },
+    };
+
+    const transition = apiTransitions[action];
+    if (transition) {
+      try {
+        await inventoryApi.transitionCondition(
+          targetId,
+          transition.from,
+          transition.to,
+          1
+        );
+        await refreshDashboardData({ silent: true });
+        showToast(
+          'success',
+          `Status kondisi ${current.name} diperbarui & tersinkron ke seluruh modul.`
+        );
+      } catch (error) {
+        showToast(
+          'error',
+          error instanceof Error ? error.message : 'Gagal memindahkan kondisi stok.'
+        );
+      }
+      return;
+    }
+
+    if (action === 'markCleanToReady') {
+      const steps: Array<
+        [
+          'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI',
+          'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI'
+        ]
+      > =
+        current.stockWashing > 0
+          ? [['DICUCI', 'READY']]
+          : current.stockRepairing > 0
+          ? [['DIPERBAIKI', 'READY']]
+          : current.stockDirty > 0
+          ? [
+              ['KOTOR', 'DICUCI'],
+              ['DICUCI', 'READY'],
+            ]
+          : current.stockDamaged > 0
+          ? [
+              ['RUSAK', 'DIPERBAIKI'],
+              ['DIPERBAIKI', 'READY'],
+            ]
+          : [];
+
+      if (steps.length === 0) {
+        showToast('error', `Tidak ada unit perawatan pada ${current.name}.`);
+        return;
+      }
+
+      try {
+        for (const [from, to] of steps) {
+          await inventoryApi.transitionCondition(targetId, from, to, 1);
+        }
+        await refreshDashboardData({ silent: true });
+        showToast(
+          'success',
+          `Unit ${current.name} dipindahkan kembali ke Ready.`
+        );
+      } catch (error) {
+        showToast(
+          'error',
+          error instanceof Error ? error.message : 'Gagal memindahkan kondisi stok.'
+        );
+      }
+      return;
+    }
 
     let updated: DetailedStockItem = { ...current };
     if (action === 'markDirtyToWash') {
@@ -632,21 +342,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         showToast('error', `Tidak ada unit Ready/Kotor pada ${updated.name}.`);
         return;
       }
-    } else if (action === 'markCleanToReady') {
-      if (updated.stockWashing > 0) {
-        updated = transitionEquipmentCondition(updated, 'cuciToReady');
-      } else if (updated.stockRepairing > 0) {
-        updated = transitionEquipmentCondition(updated, 'perbaikiToReady');
-      } else if (updated.stockDirty > 0) {
-        updated.stockDirty -= 1;
-        updated.stockReady += 1;
-      } else if (updated.stockDamaged > 0) {
-        updated.stockDamaged -= 1;
-        updated.stockReady += 1;
-      } else {
-        showToast('error', `Tidak ada unit perawatan pada ${updated.name}.`);
-        return;
-      }
     } else {
       updated = transitionEquipmentCondition(updated, action);
     }
@@ -660,7 +355,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     applyUnifiedConditionUpdate(selectedEquipment.id, action);
   };
 
-  const handleAdjustTotalAsset = (targetId: string, delta: number) => {
+  const handleAdjustTotalAsset = async (targetId: string, delta: number) => {
     const target = detailedStocks.find((s) => s.id === targetId);
     if (!target) return;
     const res = adjustTotalStockAsset(target, delta);
@@ -668,22 +363,50 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       showToast('error', res.error || 'Gagal memperbarui total aset.');
       return;
     }
-    setDetailedStocks((prev) => prev.map((s) => (s.id === targetId ? res.item : s)));
-    showToast(
-      'success',
-      `Total aset ${res.item.name} diperbarui menjadi ${res.item.totalStock} unit.`
-    );
+    try {
+      await inventoryApi.updateItem(targetId, {
+        total_stock: res.item.totalStock,
+      });
+      await refreshDashboardData({ silent: true });
+      showToast(
+        'success',
+        `Total aset ${res.item.name} diperbarui menjadi ${res.item.totalStock} unit.`
+      );
+    } catch (error) {
+      showToast(
+        'error',
+        error instanceof Error ? error.message : 'Gagal memperbarui total aset.'
+      );
+    }
   };
 
   const handleSaveInventoryChanges = () => {
     showToast('success', 'Perubahan stok tersinkronisasi di seluruh modul Sabana!');
   };
 
-  const handleAddNewItem = (newItem: DetailedStockItem) => {
-    setDetailedStocks((prev) => [newItem, ...prev]);
-    setSelectedEquipmentId(newItem.id);
-    setSelectedStockItemId(newItem.id);
-    showToast('success', `Item "${newItem.name}" didaftarkan ke master stok, Katalog, & Walk-in.`);
+  const handleAddNewItem = async (newItem: DetailedStockItem) => {
+    try {
+      const created = await inventoryApi.createItem({
+        name: newItem.name,
+        category: newItem.category,
+        capacity: newItem.specifications?.capacity,
+        total_stock: newItem.totalStock,
+        price_per_day: newItem.rentalPricePerDay,
+        price_3day: newItem.price3Day,
+      });
+      await refreshDashboardData({ silent: true });
+      setSelectedEquipmentId(created.item_id);
+      setSelectedStockItemId(created.item_id);
+      showToast(
+        'success',
+        `Item "${created.name}" didaftarkan ke master stok, Katalog, & Walk-in.`
+      );
+    } catch (error) {
+      showToast(
+        'error',
+        error instanceof Error ? error.message : 'Gagal menambah item baru.'
+      );
+    }
   };
 
   // =========================================================================
@@ -725,7 +448,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     return calculateRentalCosts(currentDraft.items, rentalDays);
   }, [currentDraft.items, rentalDays]);
 
-  const handleRunAiExtract = () => {
+  const handleRunAiExtract = async () => {
     if (!rawChatInput.trim()) {
       showToast('error', 'Masukkan atau tempel percakapan WhatsApp terlebih dahulu.');
       return;
@@ -734,26 +457,53 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     setIsAiProcessing(true);
     showToast('loading', 'AI sedang menganalisis entitas pesan WhatsApp...');
 
-    setTimeout(() => {
-      setIsAiProcessing(false);
-      const parsed = parseWhatsAppChatAI(rawChatInput);
-      // Sync live stock availability into parsed draft
-      const syncedItems = parsed.items.map((it) => {
-        const realStock = detailedStocks.find((s) => s.id === it.equipmentId);
-        return realStock
-          ? {
-              ...it,
-              name: realStock.name,
-              pricePerDay: realStock.rentalPricePerDay,
-              availableStock: realStock.stockReady,
-            }
-          : it;
+    try {
+      const parsed = await chatApi.extractChat(rawChatInput);
+      const syncedItems: RentItem[] = parsed.items.map((item, index) => {
+        const realStock =
+          detailedStocks.find((stock) => stock.id === item.equipmentId) ||
+          detailedStocks.find((stock) =>
+            stock.name.toLowerCase().includes(item.rawName.toLowerCase().split(' ')[0])
+          );
+
+        return {
+          id: `ai-${Date.now()}-${index}`,
+          equipmentId: realStock?.id || item.equipmentId,
+          variant: item.size,
+          name: realStock?.name || item.matchedName || item.rawName,
+          qty: Math.max(1, item.qty),
+          pricePerDay: realStock?.rentalPricePerDay || 0,
+          availableStock: realStock?.stockReady || 0,
+          warning:
+            item.needsReview ||
+            parsed.confidence === 'low' ||
+            (item.confidence !== undefined && item.confidence < 0.5)
+              ? `Perlu dicek: ${item.rawName}`
+              : undefined,
+        };
       });
-      setBookingDraft({ ...parsed, items: syncedItems });
+
+      setBookingDraft({
+        customerName: parsed.customerName || '',
+        customerPhone: parsed.customerPhone || '',
+        customerOrigin: parsed.customerOrigin,
+        pickupDate: parsed.pickupDate || '2026-11-12',
+        returnDate: parsed.returnDate || '2026-11-14',
+        guaranteeType: 'KTP',
+        items: syncedItems,
+        notes: parsed.notes || '',
+      });
       setOriginalAiChatText(rawChatInput);
       setHasAiExtracted(true);
       showToast('success', 'Ekstraksi Chat WA berhasil! Periksa & koreksi draf sebelum disimpan.');
-    }, 550);
+    } catch (error) {
+      showToast(
+        'error',
+        error instanceof Error ? error.message : 'Gagal mengekstrak chat WhatsApp.'
+      );
+    } finally {
+      setIsAiProcessing(false);
+    }
   };
 
   const handleUpdateItemQty = (id: string, delta: number) => {
@@ -830,61 +580,65 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     return matched ? matched.id : detailedStocks[0]?.id || 'eq-1';
   };
 
-  const handleSaveDraftBooking = () => {
+  const handleSaveDraftBooking = async () => {
     if (currentDraft.items.length === 0) {
       showToast('error', 'Pilih minimal 1 item alat rental terlebih dahulu.');
       return;
     }
 
-    const name = currentDraft.customerName.trim() || (activeTab === 'manual-walkin' ? 'Pelanggan Walk-in' : 'Pelanggan WA');
-    const orderItems: OrderItem[] = currentDraft.items.map((it) => ({
-      id: `oi-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      equipmentId: resolveEquipmentId(it),
-      name: it.name,
-      variant: it.variant,
-      qty: it.qty,
-      pricePerDay: it.pricePerDay,
-    }));
+    const name =
+      currentDraft.customerName.trim() ||
+      (activeTab === 'manual-walkin' ? 'Pelanggan Walk-in' : 'Pelanggan WA');
 
-    const receiptCode = `SB-RES-${Math.floor(1000 + Math.random() * 9000)}`;
-    const savedOrder: OrderRecord = {
-      id: `ord-${Date.now()}`,
-      receiptCode,
-      customerName: name,
-      customerPhone: currentDraft.customerPhone.trim() || '0812-9876-5432',
-      pickupDate: currentDraft.pickupDate,
-      returnDate: currentDraft.returnDate,
-      guaranteeType: currentDraft.guaranteeType,
-      items: orderItems,
-      status: 'Booking',
-      source: activeTab === 'ai-extract' ? 'whatsapp-ai' : 'walk-in',
-      totalAmount: costs.total,
-      paymentRecorded: false,
-      originalAiDraftText: activeTab === 'ai-extract' ? originalAiChatText : undefined,
-      notes: currentDraft.notes || 'Draf tersimpan dari input kasir/AI.',
-      createdAt: new Date().toISOString(),
-    };
-
-    setAllOrders((prev) => [savedOrder, ...prev]);
-    if (activeTab === 'manual-walkin') {
-      setManualDraft({
-        customerName: '',
-        customerPhone: '',
-        pickupDate: '2026-11-12',
-        returnDate: '2026-11-14',
-        guaranteeType: 'KTP',
-        items: [],
-        notes: '',
+    try {
+      const savedOrder = await ordersApi.createOrder({
+        customerName: name,
+        customerPhone: currentDraft.customerPhone.trim() || '0812-9876-5432',
+        customerOrigin: currentDraft.customerOrigin || 'Kota Yogyakarta',
+        pickupDate: currentDraft.pickupDate,
+        returnDate: currentDraft.returnDate,
+        paymentMethod: currentDraft.paymentMethod || 'Tunai',
+        items: currentDraft.items.map((item) => ({
+          equipmentId: resolveEquipmentId(item),
+          qty: item.qty,
+          variant: item.variant,
+        })),
+        notes:
+          currentDraft.notes ||
+          (activeTab === 'ai-extract'
+            ? 'Draf hasil ekstraksi chat WhatsApp.'
+            : 'Booking walk-in dari kasir.'),
+        source: activeTab === 'ai-extract' ? 'whatsapp-ai' : 'walk-in',
       });
+
+      setAllOrders((prev) => [savedOrder, ...prev]);
+      await refreshDashboardData({ silent: true });
+
+      if (activeTab === 'manual-walkin') {
+        setManualDraft({
+          customerName: '',
+          customerPhone: '',
+          pickupDate: '2026-11-12',
+          returnDate: '2026-11-14',
+          guaranteeType: 'KTP',
+          items: [],
+          notes: '',
+        });
+      }
+      setIsQuickOrderWidgetOpen(false);
+      showToast(
+        'success',
+        `Pesanan #${savedOrder.receiptCode} atas nama ${name} disimpan sebagai 'Booking' (Stok aman).`
+      );
+    } catch (error) {
+      showToast(
+        'error',
+        error instanceof Error ? error.message : 'Gagal menyimpan booking.'
+      );
     }
-    setIsQuickOrderWidgetOpen(false);
-    showToast(
-      'success',
-      `Pesanan #${receiptCode} atas nama ${name} disimpan sebagai 'Booking' (Stok aman).`
-    );
   };
 
-  const handleConfirmDirect = () => {
+  const handleConfirmDirect = async () => {
     if (activeTab === 'manual-walkin' && !manualDraft.customerName.trim()) {
       showToast('error', 'Masukkan nama pelanggan walk-in terlebih dahulu.');
       return;
@@ -894,53 +648,53 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       return;
     }
 
-    const orderItems: OrderItem[] = currentDraft.items.map((it) => ({
-      id: `oi-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      equipmentId: resolveEquipmentId(it),
-      name: it.name,
-      variant: it.variant,
-      qty: it.qty,
-      pricePerDay: it.pricePerDay,
-    }));
-
-    const result = createWalkInDirectOrder(
-      {
+    try {
+      const created = await ordersApi.createOrder({
         customerName: currentDraft.customerName.trim() || 'Pelanggan Walk-in',
         customerPhone: currentDraft.customerPhone.trim() || '0812-9876-5432',
+        customerOrigin: currentDraft.customerOrigin || 'Kota Yogyakarta',
         pickupDate: currentDraft.pickupDate,
         returnDate: currentDraft.returnDate,
-        guaranteeType: currentDraft.guaranteeType,
-        items: orderItems,
-        totalAmount: costs.total,
+        paymentMethod: currentDraft.paymentMethod || 'Tunai',
+        items: currentDraft.items.map((item) => ({
+          equipmentId: resolveEquipmentId(item),
+          qty: item.qty,
+          variant: item.variant,
+        })),
         notes: currentDraft.notes || 'Transaksi walk-in langsung di kasir toko.',
-      },
-      detailedStocks
-    );
-
-    if (!result.success || !result.order) {
-      showToast('error', result.error || 'Gagal memproses Walk-in langsung.');
-      return;
-    }
-
-    setAllOrders((prev) => [result.order!, ...prev]);
-    setDetailedStocks(result.stockItems);
-    if (activeTab === 'manual-walkin') {
-      setManualDraft({
-        customerName: '',
-        customerPhone: '',
-        pickupDate: '2026-11-12',
-        returnDate: '2026-11-14',
-        guaranteeType: 'KTP',
-        items: [],
-        notes: '',
+        source: 'walk-in',
       });
-    }
-    setIsQuickOrderWidgetOpen(false);
 
-    showToast(
-      'success',
-      `Transaksi Walk-in berhasil. Resi #${result.order.receiptCode} berstatus 'Diambil' (Stok Ready ➔ Diambil).`
-    );
+      await ordersApi.updateOrderStatus(created.id, {
+        status: 'Diambil',
+        guaranteeType: currentDraft.guaranteeType,
+      });
+      await refreshDashboardData({ silent: true });
+
+      if (activeTab === 'manual-walkin') {
+        setManualDraft({
+          customerName: '',
+          customerPhone: '',
+          pickupDate: '2026-11-12',
+          returnDate: '2026-11-14',
+          guaranteeType: 'KTP',
+          items: [],
+          notes: '',
+        });
+      }
+      setIsQuickOrderWidgetOpen(false);
+
+      showToast(
+        'success',
+        `Transaksi Walk-in berhasil. Resi #${created.receiptCode} berstatus 'Diambil'.`
+      );
+    } catch (error) {
+      await refreshDashboardData({ silent: true });
+      showToast(
+        'error',
+        error instanceof Error ? error.message : 'Gagal memproses Walk-in langsung.'
+      );
+    }
   };
 
   const handleResetActiveTabDraft = () => {
@@ -987,7 +741,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   // =========================================================================
   // STATE: MODUL C (Overview Stok & Business Insight - Dinamis dari detailedStocks)
   // =========================================================================
-  const [selectedStockItemId, setSelectedStockItemId] = useState<string>(INITIAL_DETAILED_STOCKS[0].id);
+  const [selectedStockItemId, setSelectedStockItemId] = useState<string>('');
 
   const selectedStockItem = useMemo(
     () => detailedStocks.find((s) => s.id === selectedStockItemId) || detailedStocks[0],
@@ -1007,8 +761,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     applyUnifiedConditionUpdate(selectedStockItem.id, action);
   };
 
-  // Mobile handlers sharing exact business logic from systemDiagramLogic
-  const handleMobileUpdateOrderStatus = (orderId: string, targetStatus: OrderStatus) => {
+  const handleMobileUpdateOrderStatus = async (
+    orderId: string,
+    targetStatus: OrderStatus
+  ) => {
     const order = allOrders.find((o) => o.id === orderId);
     if (!order) return;
 
@@ -1017,39 +773,48 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       return;
     }
 
-    const result = executeOrderTransition(order, targetStatus, detailedStocks);
-    if (!result.success) {
-      showToast('error', result.error || 'Gagal mengubah status pesanan.');
-      return;
+    try {
+      await ordersApi.updateOrderStatus(orderId, {
+        status: targetStatus,
+        guaranteeType:
+          targetStatus === 'Diambil' ? order.guaranteeType || 'KTP' : undefined,
+      });
+      await refreshDashboardData({ silent: true });
+      showToast(
+        'success',
+        `Status pesanan ${order.receiptCode} diperbarui menjadi ${targetStatus}.`
+      );
+    } catch (error) {
+      showToast(
+        'error',
+        error instanceof Error ? error.message : 'Gagal mengubah status pesanan.'
+      );
     }
-
-    setAllOrders((prev) => prev.map((o) => (o.id === result.order.id ? result.order : o)));
-    setDetailedStocks(result.stockItems);
-    showToast('success', `Status pesanan ${order.receiptCode} diperbarui menjadi ${targetStatus}.`);
   };
 
-  const handleMobileConfirmReturnBreakdown = (
+  const handleMobileConfirmReturnBreakdown = async (
     orderId: string,
     breakdown: ReturnConditionBreakdown[]
   ) => {
     const targetOrder = allOrders.find((o) => o.id === orderId);
     if (!targetOrder) return;
 
-    const result = executeOrderTransition(
-      targetOrder,
-      'Dikembalikan',
-      detailedStocks,
-      breakdown
-    );
-
-    if (!result.success) {
-      showToast('error', result.error || 'Gagal memproses pengembalian barang.');
-      return;
+    try {
+      await ordersApi.updateOrderStatus(orderId, { status: 'Dikembalikan' });
+      await ordersApi.addConditionRecords(orderId, breakdown);
+      await refreshDashboardData({ silent: true });
+      showToast(
+        'success',
+        `Pengembalian ${targetOrder.receiptCode} selesai! Stok diperbarui.`
+      );
+    } catch (error) {
+      showToast(
+        'error',
+        error instanceof Error
+          ? error.message
+          : 'Gagal memproses pengembalian barang.'
+      );
     }
-
-    setAllOrders((prev) => prev.map((o) => (o.id === result.order.id ? result.order : o)));
-    setDetailedStocks(result.stockItems);
-    showToast('success', `Pengembalian ${targetOrder.receiptCode} selesai! Stok diperbarui.`);
   };
 
   const handleMobileUpdateCondition = (
@@ -1059,24 +824,82 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     applyUnifiedConditionUpdate(item.id, action);
   };
 
-  const handleMobileConfirmDirectWalkIn = (payload: MobileWalkInPayload): boolean => {
-    const result = createWalkInDirectOrder(payload, detailedStocks);
-    if (!result.success || !result.order) {
-      showToast('error', result.error || 'Gagal memproses transaksi Walk-in.');
+  const handleMobileConfirmDirectWalkIn = async (
+    payload: MobileWalkInPayload
+  ): Promise<boolean> => {
+    try {
+      const created = await ordersApi.createOrder({
+        customerName: payload.customerName,
+        customerPhone: payload.customerPhone,
+        customerOrigin: 'Kota Yogyakarta',
+        pickupDate: payload.pickupDate,
+        returnDate: payload.returnDate,
+        paymentMethod: 'Tunai',
+        items: payload.items.map((item) => ({
+          equipmentId: item.equipmentId,
+          qty: item.qty,
+          variant: item.variant,
+        })),
+        notes: payload.notes || 'Transaksi walk-in langsung via kasir mobile.',
+        source: 'walk-in',
+      });
+
+      try {
+        await ordersApi.updateOrderStatus(created.id, {
+          status: 'Diambil',
+          guaranteeType: payload.guaranteeType,
+        });
+      } catch (error) {
+        await refreshDashboardData({ silent: true });
+        showToast(
+          'error',
+          `Booking ${created.receiptCode} tersimpan, tetapi serah terima gagal: ${
+            error instanceof Error ? error.message : 'jaminan belum dicatat.'
+          }`
+        );
+        return false;
+      }
+
+      await refreshDashboardData({ silent: true });
+      showToast(
+        'success',
+        `Transaksi Walk-in #${created.receiptCode} atas nama ${created.customerName} berhasil (Booking ➔ Diambil).`
+      );
+      return true;
+    } catch (error) {
+      showToast(
+        'error',
+        error instanceof Error ? error.message : 'Gagal memproses transaksi Walk-in.'
+      );
       return false;
     }
-
-    setAllOrders((prev) => [result.order!, ...prev]);
-    setDetailedStocks(result.stockItems);
-    showToast(
-      'success',
-      `Transaksi Walk-in #${result.order.receiptCode} atas nama ${result.order.customerName} berhasil (Stok Ready ➔ Diambil).`
-    );
-    return true;
   };
 
   return (
     <>
+      {isLoadingData && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[#163827]/25 backdrop-blur-sm">
+          <div className="glass-modal rounded-[20px] px-6 py-5 flex items-center gap-3 text-sm font-semibold text-[#27272a]">
+            <Loader2 className="w-5 h-5 text-[#185c47] animate-spin" />
+            Memuat data pesanan dan stok...
+          </div>
+        </div>
+      )}
+
+      {dataError && !isLoadingData && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] flex items-center gap-3 rounded-full glass-crimson-tint px-4 py-2.5 text-xs font-medium text-[#b44646] shadow-lg">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span className="max-w-[70vw] truncate">{dataError}</span>
+          <button
+            type="button"
+            onClick={() => void refreshDashboardData()}
+            className="underline font-semibold cursor-pointer"
+          >
+            Coba lagi
+          </button>
+        </div>
+      )}
+
       {/* ===================================================================== */}
       {/* MOBILE RESPONSIVE VIEW (< md): Bottom Navigation App Layout           */}
       {/* ===================================================================== */}
@@ -1255,9 +1078,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 }`}
               >
                 <Package className={`w-[18px] h-[18px] ${activeModule === 'orders' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
-                {allOrders.filter((o) => o.status === 'Diajukan').length > 0 && (
+                {allOrders.filter((o) => o.status === 'Booking').length > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 px-1.5 py-0.5 text-[9px] font-bold bg-[#b48a38] text-white rounded-full tabular-nums leading-none">
-                    {allOrders.filter((o) => o.status === 'Diajukan').length}
+                    {allOrders.filter((o) => o.status === 'Booking').length}
                   </span>
                 )}
                 <span className="absolute left-14 px-3 py-1.5 bg-[#27272a]/90 backdrop-blur-md border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
@@ -1337,7 +1160,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           {activeModule === 'orders' && (
             <OrderManagementModule
               orders={allOrders}
-              stockItems={detailedStocks}
               onUpdateOrders={setAllOrders}
               onUpdateStocks={setDetailedStocks}
               onShowToast={showToast}
@@ -1605,7 +1427,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                 >
                                   <option value="KTP">KTP Asli (Wajib Ditahan)</option>
                                   <option value="SIM">SIM A/C Asli</option>
-                                  <option value="Kartu Mahasiswa">Kartu Mahasiswa (KTM)</option>
+                                  <option value="KTM">Kartu Mahasiswa (KTM)</option>
                                   <option value="Paspor">Paspor WNA/Wisatawan</option>
                                 </select>
                               </div>
@@ -1839,7 +1661,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                             >
                               <option value="KTP">KTP Asli (Sangat Disarankan)</option>
                               <option value="SIM">SIM A / C Asli</option>
-                              <option value="Kartu Mahasiswa">Kartu Tanda Mahasiswa (KTM)</option>
+                              <option value="KTM">Kartu Tanda Mahasiswa (KTM)</option>
                               <option value="Paspor">Paspor Asli</option>
                             </select>
                           </div>
@@ -2867,7 +2689,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         allOrders={allOrders}
         onAddNewOrder={(newOrder) => {
           setAllOrders((prev) => [newOrder, ...prev]);
-          showToast('success', `Pengajuan booking #${newOrder.receiptCode} berhasil diajukan dan masuk ke Manajemen Pesanan!`);
+          void refreshDashboardData({ silent: true });
+          showToast('success', `Booking #${newOrder.receiptCode} berhasil dibuat dan masuk ke Manajemen Pesanan!`);
         }}
       />
 

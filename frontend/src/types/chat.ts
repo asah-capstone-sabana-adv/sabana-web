@@ -1,12 +1,18 @@
-/**
- * Chat Extraction Types
- * Draf hasil ekstraksi pesan WhatsApp pelanggan untuk diisi ke Form Pesanan
- */
+export interface ChatCandidate {
+  itemId: string;
+  name: string;
+  confidence: number;
+}
 
 export interface ChatExtractedItem {
   equipmentId?: string;
   rawName: string;
+  matchedName?: string;
+  size?: string;
   qty: number;
+  confidence?: number;
+  needsReview?: boolean;
+  candidates?: ChatCandidate[];
 }
 
 export interface ChatDraftResult {
@@ -15,6 +21,7 @@ export interface ChatDraftResult {
   customerOrigin?: string;
   pickupDate?: string;
   returnDate?: string;
+  mentionedDurationDays?: number;
   items: ChatExtractedItem[];
   notes?: string;
   confidence?: 'high' | 'medium' | 'low';

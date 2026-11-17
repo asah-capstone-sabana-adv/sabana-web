@@ -15,7 +15,6 @@ import {
   ChevronUp,
   Eye,
   EyeOff,
-  Mail,
   Lock,
   LogIn,
   LogOut,
@@ -75,11 +74,11 @@ interface MobileAppViewProps {
   onUpdateCondition?: (item: OutdoorEquipment, action: MobileConditionAction) => void;
   onAdjustTotalAsset?: (targetId: string, delta: number) => void;
   onCreateOrderFromAI?: (order: OrderRecord) => void;
-  onConfirmDirectWalkIn?: (payload: MobileWalkInPayload) => boolean;
+  onConfirmDirectWalkIn?: (payload: MobileWalkInPayload) => boolean | Promise<boolean>;
   onSwitchToDesktop?: () => void;
   onSwitchToLogin?: () => void;
-  currentUser?: { email: string; name: string; role: string } | null;
-  onLogin?: (user: { email: string; name: string; role: string }) => void;
+  currentUser?: { username?: string; email?: string; name: string; role: string } | null;
+  onLogin?: (user: { username?: string; email?: string; name: string; role: string }) => void;
   onLogout?: () => void;
 }
 
@@ -146,7 +145,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [quickOrderInitialTab, setQuickOrderInitialTab] = useState<'ai-extract' | 'manual-walkin'>('ai-extract');
 
   // Mobile Profile Login State (when logged out)
-  const [loginEmail, setLoginEmail] = useState(currentUser?.email || 'admin@sabanaoutdoor.id');
+  const [loginUsername, setLoginUsername] = useState(
+    currentUser?.username || currentUser?.email || 'pegawai1'
+  );
   const [loginPassword, setLoginPassword] = useState('sabana2026!');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -160,7 +161,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       setIsLoggingIn(false);
       if (onLogin) {
         onLogin({
-          email: loginEmail,
+          username: loginUsername,
           name: 'Budi Santoso',
           role: 'Admin Gudang',
         });
@@ -251,7 +252,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     );
   }, [dailyRecap, recapTab, searchQuery]);
 
-  const pendingCount = orders.filter((o) => o.status === 'Diajukan').length;
+  const pendingCount = orders.filter((o) => o.status === 'Booking').length;
 
   const searchPlaceholder =
     activeTab === 'rekap'
@@ -830,13 +831,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               {(
                 [
                   'Semua',
-                  'Diajukan',
                   'Booking',
-                  'Disiapkan',
                   'Diambil',
                   'Dikembalikan',
-                  'Dibatalkan',
-                  'Ditolak',
+                  'Selesai',
+                  'Batal',
                 ] as const
               ).map((st) => (
                 <button
@@ -864,13 +863,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               ) : (
                 filteredOrders.map((ord) => {
                   const statusColorMap: Record<OrderStatus, string> = {
-                    Diajukan: 'text-[#b48a38]',
-                    Booking: 'text-[#185c47]',
-                    Disiapkan: 'text-[#27272a]',
+                    Booking: 'text-[#b48a38]',
                     Diambil: 'text-[#3d8967]',
-                    Dikembalikan: 'text-[#87919b]',
-                    Dibatalkan: 'text-[#b44646]',
-                    Ditolak: 'text-[#b44646]',
+                    Dikembalikan: 'text-[#27272a]',
+                    Selesai: 'text-[#185c47]',
+                    Batal: 'text-[#b44646]',
                   };
 
                   const sourceLabel =
@@ -878,6 +875,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       ? 'WhatsApp AI'
                       : ord.source === 'walk-in'
                       ? 'Kasir Walk-in'
+                      : ord.source === 'instagram'
+                      ? 'Instagram'
+                      : ord.source === 'lainnya'
+                      ? 'Lainnya'
                       : 'Katalog Online';
 
                   return (
@@ -916,7 +917,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </div>
                         <div className="flex items-center justify-between">
                           <span>
-                            Jaminan: {ord.guaranteeType} &middot;{' '}
+                            Jaminan: {ord.guaranteeType || '-'} &middot;{' '}
                             {ord.paymentRecorded ? 'Lunas' : 'Belum Lunas'}
                           </span>
                           <span className="tabular-nums">{ord.customerPhone}</span>
@@ -929,63 +930,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       </div>
 
                       <div className="flex items-center gap-2 pt-1 flex-wrap">
-                        {ord.status === 'Diajukan' && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Booking')}
-                              className="flex-1 min-h-[44px] px-4 bg-[#185c47] hover:bg-[#134938] text-white text-[13px] font-medium py-2 rounded-full transition-colors shadow-none cursor-pointer"
-                            >
-                              Terima Booking
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Ditolak')}
-                              className="min-h-[44px] px-4 bg-transparent border border-[#e9ebed] hover:bg-[#fdf2f2] hover:text-[#b44646] text-[#8a9099] text-[13px] font-medium py-2 rounded-full transition-colors cursor-pointer"
-                            >
-                              Tolak
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Dibatalkan')}
-                              className="min-h-[44px] px-4 bg-transparent border border-[#e9ebed] hover:bg-[#f8fafc] text-[#525866] text-[13px] font-medium py-2 rounded-full transition-colors cursor-pointer"
-                            >
-                              Batal
-                            </button>
-                          </>
-                        )}
-
                         {ord.status === 'Booking' && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Disiapkan')}
-                              className="flex-1 min-h-[44px] px-4 bg-[#185c47] hover:bg-[#134938] text-white text-[13px] font-medium py-2 rounded-full transition-colors shadow-none cursor-pointer"
-                            >
-                              Siapkan Alat
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Dibatalkan')}
-                              className="min-h-[44px] px-4 bg-transparent border border-[#e9ebed] hover:bg-[#fdf2f2] hover:text-[#b44646] text-[#8a9099] text-[13px] font-medium py-2 rounded-full transition-colors cursor-pointer"
-                            >
-                              Batalkan
-                            </button>
-                          </>
-                        )}
-
-                        {ord.status === 'Disiapkan' && (
                           <>
                             <button
                               type="button"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
                               className="flex-1 min-h-[44px] px-4 bg-[#185c47] hover:bg-[#134938] text-white text-[13px] font-medium py-2 rounded-full transition-colors shadow-none cursor-pointer"
                             >
-                              Serah Terima &amp; Catat Bayar
+                              Serah Terima
                             </button>
                             <button
                               type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Dibatalkan')}
+                              onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
                               className="min-h-[44px] px-4 bg-transparent border border-[#e9ebed] hover:bg-[#fdf2f2] hover:text-[#b44646] text-[#8a9099] text-[13px] font-medium py-2 rounded-full transition-colors cursor-pointer"
                             >
                               Batalkan
@@ -1005,14 +961,24 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         )}
 
                         {ord.status === 'Dikembalikan' && (
-                          <div className="w-full text-center text-[12px] font-medium text-[#87919b] py-2 bg-white/55 border border-white/75 rounded-full">
+                          <button
+                            type="button"
+                            onClick={() => onUpdateOrderStatus(ord.id, 'Selesai')}
+                            className="flex-1 min-h-[44px] px-4 bg-[#185c47] hover:bg-[#134938] text-white text-[13px] font-medium py-2 rounded-full transition-colors shadow-none cursor-pointer"
+                          >
+                            Selesaikan Pesanan
+                          </button>
+                        )}
+
+                        {ord.status === 'Selesai' && (
+                          <div className="w-full text-center text-[12px] font-medium text-[#185c47] py-2 bg-white/55 border border-white/75 rounded-full">
                             Transaksi selesai &amp; kondisi diperiksa
                           </div>
                         )}
 
-                        {(ord.status === 'Dibatalkan' || ord.status === 'Ditolak') && (
+                        {ord.status === 'Batal' && (
                           <div className="w-full text-center text-[12px] font-medium text-[#b44646] py-2 glass-crimson-tint rounded-full">
-                            Pesanan {ord.status}
+                            Pesanan dibatalkan
                           </div>
                         )}
                       </div>
@@ -1358,7 +1324,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     {currentUser.name}
                   </h3>
                   <p className="text-[13px] text-[#8a9099] truncate mt-0.5">
-                    {currentUser.role} &middot; {currentUser.email}
+                    {currentUser.role} &middot; {currentUser.username || currentUser.email}
                   </p>
                   <div className="mt-4 pt-3.5 border-t border-white/80 flex items-center justify-between text-[12px] text-[#8a9099]">
                     <span>Outlet: Gudang Jombor Sleman</span>
@@ -1443,20 +1409,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 <form onSubmit={handleMobileLogin} className="space-y-3.5">
                   <div>
                     <label
-                      htmlFor="mobile-email"
+                      htmlFor="mobile-username"
                       className="block text-[12px] font-medium text-[#525866] mb-1.5"
                     >
-                      Email
+                      Username
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8a9099]" />
+                      <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8a9099]" />
                       <input
-                        id="mobile-email"
-                        type="email"
+                        id="mobile-username"
+                        type="text"
                         required
-                        value={loginEmail}
-                        onChange={(e) => setLoginEmail(e.target.value)}
-                        placeholder="Masukkan email Anda"
+                        value={loginUsername}
+                        onChange={(e) => setLoginUsername(e.target.value)}
+                        placeholder="Masukkan username Anda"
                         className="w-full text-[14px] pl-10 pr-3.5 py-2.5 glass-input rounded-[12px] focus:bg-white/95 focus:outline-none focus:border-[#185c47]"
                       />
                     </div>

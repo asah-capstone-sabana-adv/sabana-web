@@ -25,11 +25,12 @@ import type {
 import {
   calculateRentalDays,
   calculateRentalCosts,
-  parseWhatsAppChatAI,
   type BookingDraft,
   type RentItem,
 } from '../../utils/dashboardLogic';
 import { formatRupiah } from '../../utils/rentalAuth';
+import { ordersApi } from '../../api/orders';
+import { chatApi } from '../../api/chat';
 
 export interface MobileSampleChatOption {
   label: string;
@@ -41,7 +42,7 @@ export interface MobileWalkInPayload {
   customerPhone: string;
   pickupDate: string;
   returnDate: string;
-  guaranteeType: 'KTP' | 'SIM' | 'Kartu Mahasiswa' | 'Paspor';
+  guaranteeType: 'KTP' | 'SIM' | 'KTM' | 'Paspor' | 'Lainnya';
   items: OrderItem[];
   totalAmount: number;
   notes?: string;
@@ -54,7 +55,7 @@ interface MobileQuickOrderSheetProps {
   detailedStocks: DetailedStockItem[];
   sampleChats: MobileSampleChatOption[];
   onSaveBookingOrder: (order: OrderRecord) => void;
-  onConfirmDirectWalkIn: (payload: MobileWalkInPayload) => boolean;
+  onConfirmDirectWalkIn: (payload: MobileWalkInPayload) => boolean | Promise<boolean>;
   onShowToast?: (type: 'success' | 'error' | 'loading', message: string) => void;
 }
 
@@ -144,31 +145,58 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
     return detailedStocks.find((s) => s.name.toLowerCase().includes(firstWord));
   };
 
-  const handleRunExtract = () => {
+  const handleRunExtract = async () => {
     if (!rawChatInput.trim()) {
       onShowToast?.('error', 'Tempel percakapan WhatsApp pelanggan terlebih dahulu.');
       return;
     }
     setIsAiProcessing(true);
-    setTimeout(() => {
-      setIsAiProcessing(false);
-      const parsed = parseWhatsAppChatAI(rawChatInput);
-      const syncedItems = parsed.items.map((it) => {
-        const matched = resolveEquipment(it);
-        return matched
-          ? {
-              ...it,
-              equipmentId: matched.id,
-              name: matched.name,
-              pricePerDay: matched.rentalPricePerDay,
-              availableStock: matched.stockReady,
-            }
-          : it;
+    try {
+      const parsed = await chatApi.extractChat(rawChatInput);
+      const syncedItems: RentItem[] = parsed.items.map((item, index) => {
+        const matched =
+          detailedStocks.find((stock) => stock.id === item.equipmentId) ||
+          detailedStocks.find((stock) =>
+            stock.name.toLowerCase().includes(item.rawName.toLowerCase().split(' ')[0])
+          );
+
+        return {
+          id: `ai-mob-${Date.now()}-${index}`,
+          equipmentId: matched?.id || item.equipmentId,
+          variant: item.size,
+          name: matched?.name || item.matchedName || item.rawName,
+          qty: Math.max(1, item.qty),
+          pricePerDay: matched?.rentalPricePerDay || 0,
+          availableStock: matched?.stockReady || 0,
+          warning:
+            item.needsReview ||
+            parsed.confidence === 'low' ||
+            (item.confidence !== undefined && item.confidence < 0.5)
+              ? `Perlu dicek: ${item.rawName}`
+              : undefined,
+        };
       });
-      setAiDraft({ ...parsed, items: syncedItems });
+
+      setAiDraft({
+        customerName: parsed.customerName || '',
+        customerPhone: parsed.customerPhone || '',
+        customerOrigin: parsed.customerOrigin,
+        pickupDate: parsed.pickupDate || '2026-11-12',
+        returnDate: parsed.returnDate || '2026-11-14',
+        guaranteeType: 'KTP',
+        items: syncedItems,
+        notes: parsed.notes || '',
+      });
       setHasExtracted(true);
       onShowToast?.('success', 'Chat WA berhasil diekstrak! Periksa draf sebelum disimpan.');
-    }, 350);
+    } catch (error) {
+      onShowToast?.(
+        'error',
+        error instanceof Error ? error.message : 'Gagal mengekstrak chat WhatsApp.'
+      );
+    } finally {
+      setIsAiProcessing(false);
+    }
   };
 
   const handleResetTab = () => {
@@ -256,7 +284,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       };
     });
 
-  const handleSaveBooking = () => {
+  const handleSaveBooking = async () => {
     if (activeDraft.items.length === 0) {
       onShowToast?.('error', 'Pilih minimal 1 peralatan rental terlebih dahulu.');
       return;
@@ -264,46 +292,53 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
     const name =
       activeDraft.customerName.trim() ||
       (sheetTab === 'manual-walkin' ? 'Pelanggan Walk-in' : 'Pelanggan WA');
-    const receiptCode = `SB-RES-${Math.floor(1000 + Math.random() * 9000)}`;
-    const newOrder: OrderRecord = {
-      id: `ord-mob-${Date.now()}`,
-      receiptCode,
-      customerName: name,
-      customerPhone: activeDraft.customerPhone.trim() || '0812-0000-0000',
-      customerOrigin: sheetTab === 'ai-extract' ? 'Chat WhatsApp' : 'Walk-in Kasir',
-      pickupDate: activeDraft.pickupDate,
-      returnDate: activeDraft.returnDate,
-      guaranteeType: activeDraft.guaranteeType,
-      items: buildOrderItems(activeDraft),
-      status: 'Booking',
-      source: sheetTab === 'ai-extract' ? 'whatsapp-ai' : 'walk-in',
-      totalAmount: costs.total,
-      paymentRecorded: false,
-      originalAiDraftText: sheetTab === 'ai-extract' ? rawChatInput : undefined,
-      notes:
-        activeDraft.notes ||
-        (sheetTab === 'ai-extract'
-          ? 'Hasil ekstraksi WA AI via Mobile.'
-          : 'Booking walk-in via Mobile.'),
-      createdAt: new Date().toISOString(),
-    };
 
-    onSaveBookingOrder(newOrder);
-    if (sheetTab === 'manual-walkin') {
-      setWalkInDraft({
-        customerName: '',
-        customerPhone: '',
-        pickupDate: '2026-11-12',
-        returnDate: '2026-11-14',
-        guaranteeType: 'KTP',
-        items: [],
-        notes: '',
+    try {
+      const newOrder = await ordersApi.createOrder({
+        customerName: name,
+        customerPhone: activeDraft.customerPhone.trim() || '0812-0000-0000',
+        customerOrigin: 'Kota Yogyakarta',
+        pickupDate: activeDraft.pickupDate,
+        returnDate: activeDraft.returnDate,
+        paymentMethod: 'Tunai',
+        items: activeDraft.items.map((item) => {
+          const matched = resolveEquipment(item);
+          return {
+            equipmentId: matched?.id || detailedStocks[0]?.id || '',
+            qty: item.qty,
+            variant: item.variant,
+          };
+        }),
+        notes:
+          activeDraft.notes ||
+          (sheetTab === 'ai-extract'
+            ? 'Hasil ekstraksi WA AI via Mobile.'
+            : 'Booking walk-in via Mobile.'),
+        source: sheetTab === 'ai-extract' ? 'whatsapp-ai' : 'walk-in',
       });
+
+      onSaveBookingOrder(newOrder);
+      if (sheetTab === 'manual-walkin') {
+        setWalkInDraft({
+          customerName: '',
+          customerPhone: '',
+          pickupDate: '2026-11-12',
+          returnDate: '2026-11-14',
+          guaranteeType: 'KTP',
+          items: [],
+          notes: '',
+        });
+      }
+      onClose();
+    } catch (error) {
+      onShowToast?.(
+        'error',
+        error instanceof Error ? error.message : 'Gagal menyimpan booking.'
+      );
     }
-    onClose();
   };
 
-  const handleConfirmWalkIn = () => {
+  const handleConfirmWalkIn = async () => {
     if (sheetTab === 'manual-walkin' && !walkInDraft.customerName.trim()) {
       onShowToast?.('error', 'Masukkan nama pelanggan walk-in terlebih dahulu.');
       return;
@@ -313,7 +348,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       return;
     }
 
-    const ok = onConfirmDirectWalkIn({
+    const ok = await onConfirmDirectWalkIn({
       customerName: activeDraft.customerName.trim() || 'Pelanggan Walk-in',
       customerPhone: activeDraft.customerPhone.trim() || '0812-0000-0000',
       pickupDate: activeDraft.pickupDate,
@@ -841,7 +876,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                     >
                       <option value="KTP">KTP Asli</option>
                       <option value="SIM">SIM A / C</option>
-                      <option value="Kartu Mahasiswa">KTM</option>
+                      <option value="KTM">KTM</option>
                       <option value="Paspor">Paspor</option>
                     </select>
                   </div>

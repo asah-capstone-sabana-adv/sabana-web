@@ -20,12 +20,19 @@ import {
 } from 'lucide-react';
 import { formatRupiah } from '../../utils/rentalAuth';
 import { calculateRentalDays } from '../../utils/dashboardLogic';
+import { publicApi } from '../../api/public';
+import { ordersApi } from '../../api/orders';
+import {
+  toCustomerOriginDTO,
+  toPaymentMethodDTO,
+} from '../../api/mappers';
+import type { PaymentMethod } from '../../types/order';
 import {
   type DetailedStockItem,
+  type GuaranteeType,
   type OrderRecord,
   type OrderItem,
   checkEquipmentAvailability,
-  createCustomerCatalogOrder,
 } from '../../utils/systemDiagramLogic';
 
 interface CustomerCatalogModalProps {
@@ -61,12 +68,14 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
   const [customerOrigin, setCustomerOrigin] = useState('');
   const [pickupDate, setPickupDate] = useState('2026-11-15');
   const [returnDate, setReturnDate] = useState('2026-11-17');
-  const [guaranteeType, setGuaranteeType] = useState<'KTP' | 'SIM' | 'Kartu Mahasiswa' | 'Paspor'>('KTP');
+  const [guaranteeType, setGuaranteeType] = useState<GuaranteeType>('KTP');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Tunai');
   const [notes, setNotes] = useState('');
 
   // Generated Order Success Modal
   const [createdOrder, setCreatedOrder] = useState<OrderRecord | null>(null);
   const [copiedResi, setCopiedResi] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Check Resi Tab state
   const [searchResiCode, setSearchResiCode] = useState('');
@@ -157,7 +166,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
     }
   };
 
-  const handleSubmitBooking = (e: React.FormEvent) => {
+  const handleSubmitBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim() || !customerPhone.trim() || !customerOrigin.trim()) {
       showInlineAlert('Lengkapi Nama, Nomor WhatsApp, dan Asal Kota.');
@@ -177,23 +186,40 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       pricePerDay: c.item.rentalPricePerDay,
     }));
 
-    const newOrder = createCustomerCatalogOrder({
-      customerName: customerName.trim(),
-      customerPhone: customerPhone.trim(),
-      customerOrigin: customerOrigin.trim(),
-      pickupDate,
-      returnDate,
-      guaranteeType,
-      items: orderItems,
-      notes: notes.trim(),
-      totalAmount: cartTotalAmount,
-    });
-
-    onAddNewOrder(newOrder);
-    setCreatedOrder(newOrder);
-    setCart([]);
-    setIsCheckoutOpen(false);
+    setIsSubmitting(true);
     setInlineAlert(null);
+    try {
+      const created = await publicApi.createOrder({
+        customer_name: customerName.trim(),
+        customer_phone: customerPhone.trim(),
+        customer_origin: toCustomerOriginDTO(customerOrigin.trim()),
+        pickup_date: pickupDate,
+        return_date: returnDate,
+        payment_method: toPaymentMethodDTO(paymentMethod),
+        items: orderItems.map((item) => ({
+          item_id: item.equipmentId,
+          size: item.variant || 'ALL',
+          quantity: item.qty,
+        })),
+        notes: notes.trim() || undefined,
+      });
+
+      const newOrder = await ordersApi.getOrderById(created.id);
+      if (!newOrder) {
+        throw new Error('Pesanan berhasil dibuat tetapi detail pesanan belum tersedia.');
+      }
+
+      onAddNewOrder(newOrder);
+      setCreatedOrder(newOrder);
+      setCart([]);
+      setIsCheckoutOpen(false);
+    } catch (error) {
+      showInlineAlert(
+        error instanceof Error ? error.message : 'Gagal membuat booking katalog.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleSearchResi = (codeToSearch?: string) => {
@@ -549,14 +575,14 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     <div className="text-right">
                       <span
                         className={`inline-block px-3 py-1 rounded-full text-xs font-semibold border ${
-                          searchedOrder.status === 'Diajukan'
+                          searchedOrder.status === 'Booking'
                             ? 'glass-amber-tint text-[#b48a38]'
-                            : searchedOrder.status === 'Booking' || searchedOrder.status === 'Diambil'
+                            : searchedOrder.status === 'Diambil'
                             ? 'glass-emerald-tint text-[#185c47]'
-                            : searchedOrder.status === 'Disiapkan'
-                            ? 'bg-white/75 text-[#27272a] border-white/85'
                             : searchedOrder.status === 'Dikembalikan'
-                            ? 'glass-card text-[#87919b]'
+                            ? 'glass-card text-[#525866]'
+                            : searchedOrder.status === 'Selesai'
+                            ? 'glass-emerald-tint text-[#3d8967]'
                             : 'glass-crimson-tint text-[#b44646]'
                         }`}
                       >
@@ -573,11 +599,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     <div className="text-xs font-semibold text-[#27272a]">
                       Tahapan Status Pesanan
                     </div>
-                    <div className="grid grid-cols-5 gap-1.5 text-center text-[10px] font-semibold">
-                      {['Diajukan', 'Booking', 'Disiapkan', 'Diambil', 'Dikembalikan'].map((step, idx) => {
+                    <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] font-semibold">
+                      {['Booking', 'Diambil', 'Dikembalikan', 'Selesai'].map((step, idx) => {
                         const isCurrent = searchedOrder.status === step;
                         const isPast =
-                          ['Diajukan', 'Booking', 'Disiapkan', 'Diambil', 'Dikembalikan'].indexOf(
+                          ['Booking', 'Diambil', 'Dikembalikan', 'Selesai'].indexOf(
                             searchedOrder.status
                           ) >= idx;
 
@@ -805,20 +831,40 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 </div>
               </div>
 
-              <div>
-                <label className="block font-semibold text-[#27272a] mb-1">
-                  Jenis Jaminan Identitas
-                </label>
-                <select
-                  value={guaranteeType}
-                  onChange={(e) => setGuaranteeType(e.target.value as any)}
-                  className="w-full px-3.5 py-2 rounded-[10px] glass-input focus:bg-white/95 text-xs focus:outline-none focus:border-[#185c47]"
-                >
-                  <option value="KTP">KTP Asli</option>
-                  <option value="SIM">SIM A/C Asli</option>
-                  <option value="Kartu Mahasiswa">Kartu Mahasiswa (KTM)</option>
-                  <option value="Paspor">Paspor Asli</option>
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-[#27272a] mb-1">
+                    Metode Pembayaran <span className="text-[#b44646]">*</span>
+                  </label>
+                  <select
+                    required
+                    value={paymentMethod}
+                    onChange={(e) =>
+                      setPaymentMethod(e.target.value as PaymentMethod)
+                    }
+                    className="w-full px-3.5 py-2 rounded-[10px] glass-input focus:bg-white/95 text-xs focus:outline-none focus:border-[#185c47]"
+                  >
+                    <option value="Tunai">Tunai</option>
+                    <option value="Transfer">Transfer Bank</option>
+                    <option value="QRIS">QRIS</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-[#27272a] mb-1">
+                    Jenis Jaminan Identitas
+                  </label>
+                  <select
+                    value={guaranteeType}
+                    onChange={(e) => setGuaranteeType(e.target.value as any)}
+                    className="w-full px-3.5 py-2 rounded-[10px] glass-input focus:bg-white/95 text-xs focus:outline-none focus:border-[#185c47]"
+                  >
+                    <option value="KTP">KTP Asli</option>
+                    <option value="SIM">SIM A/C Asli</option>
+                    <option value="KTM">Kartu Mahasiswa (KTM)</option>
+                    <option value="Paspor">Paspor Asli</option>
+                  </select>
+                </div>
               </div>
 
               <div>
@@ -835,7 +881,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               </div>
 
               <div className="p-3 glass-amber-tint rounded-[12px] text-[11px] text-[#7c5f22] leading-relaxed">
-                <strong>Catatan:</strong> Pengajuan akan berstatus <strong>Diajukan</strong> dan menghasilkan Kode Resi untuk diverifikasi admin Sabana.
+                <strong>Catatan:</strong> Pesanan akan berstatus <strong>Booking</strong> dan menghasilkan Kode Resi untuk diverifikasi admin Sabana.
               </div>
 
               <div className="pt-2 flex justify-end gap-2">
@@ -848,9 +894,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 shadow-[0_6px_18px_rgba(24,92,71,0.22)] font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
+                  disabled={isSubmitting}
+                  className="px-4 py-2 rounded-full bg-[#185c47]/92 hover:bg-[#134938] disabled:opacity-60 disabled:cursor-not-allowed text-white border border-white/20 shadow-[0_6px_18px_rgba(24,92,71,0.22)] font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
                 >
-                  <span>Ajukan Booking</span>
+                  <span>{isSubmitting ? 'Memproses...' : 'Ajukan Booking'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -873,13 +920,13 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
             <div>
               <span className="text-[10px] font-semibold px-3 py-0.5 rounded-full glass-amber-tint text-[#b48a38] uppercase tracking-[1px]">
-                Status: Diajukan
+                Status: Booking
               </span>
               <h3 className="font-display text-base font-bold text-[#27272a] mt-2">
-                Pengajuan Booking Dibuat
+                Booking Katalog Dibuat
               </h3>
               <p className="text-xs text-[#8a9099] mt-1">
-                Pesanan telah dikirim ke admin Sabana Adventure untuk verifikasi.
+                Pesanan telah dikirim ke admin Sabana Adventure untuk diverifikasi saat pengambilan.
               </p>
             </div>
 
