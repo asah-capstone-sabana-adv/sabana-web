@@ -231,7 +231,7 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
     },
     description:
       'Terpal pelindung hujan dan panas tambahan untuk bivak darurat maupun kanopi teras tenda.',
-    imageUrl: '/assets/products/tenda_catalog.jpg',
+    imageUrl: '/assets/products/flysheet_tenda.jpg',
   },
   'eq-14': {
     name: 'Hammock Tempat Tidur Gantung',
@@ -264,7 +264,7 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
     },
     description:
       'Kursi lipat camping nyaman dengan sandaran punggung dan kantong samping untuk bersantai di depan tenda.',
-    imageUrl: '/assets/products/trekking_pole.jpg',
+    imageUrl: '/assets/products/kursi_lipat.jpg',
   },
   'eq-16': {
     name: 'Tenda Double Layer Poluxx / Java 2 (Frame Alloy)',
@@ -472,7 +472,7 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
     brand: 'Sabana Gear',
     specifications: { capacity: '4 x 6 Meter', weight: '1.1 kg', material: '210T Polyester PU 3000mm' },
     description: 'Flysheet potongan heksagonal ukuran ekstra lebar untuk shelter kumpul rombongan.',
-    imageUrl: '/assets/products/tenda_catalog.jpg',
+    imageUrl: '/assets/products/flysheet_tenda.jpg',
   },
   'eq-42': {
     name: 'Flysheet Tenda 3x4 Meter',
@@ -480,7 +480,7 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
     brand: 'Tendaki / Sabana',
     specifications: { capacity: '3 x 4 Meter', weight: '820 gram', material: '210T Polyester PU 3000mm' },
     description: 'Terpal pelindung hujan ukuran 3x4 meter serbaguna untuk kanopi tenda maupun dapur umum.',
-    imageUrl: '/assets/products/tenda_catalog.jpg',
+    imageUrl: '/assets/products/flysheet_tenda.jpg',
   },
   'eq-43': {
     name: 'Tiang Flysheet Set (Sepasang 2 Meter)',
@@ -504,7 +504,7 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
     brand: 'Sabana Gear',
     specifications: { weight: '550 gram', material: 'Oxford 600D + Frame Lipat Ringkas' },
     description: 'Kursi lipat saku tanpa sandaran yang ringan dibawa di dalam tas carrier.',
-    imageUrl: '/assets/products/trekking_pole.jpg',
+    imageUrl: '/assets/products/kursi_lipat.jpg',
   },
   'eq-46': {
     name: 'Meja Lipat Aluminium Portabel',
@@ -512,7 +512,7 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
     brand: 'Naturehike / Sabana',
     specifications: { weight: '1.2 kg', material: 'Roll-Top Aluminum Alloy' },
     description: 'Meja lipat gulung berbahan aluminium ringan dan tahan panas untuk menaruh kompor serta makanan.',
-    imageUrl: '/assets/products/trekking_pole.jpg',
+    imageUrl: '/assets/products/meja_lipat.jpg',
   },
   'eq-47': {
     name: 'Meja Lipat Rangka Besi (Kecil / Besar)',
@@ -520,7 +520,7 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
     brand: 'Sabana Gear',
     specifications: { weight: '2.1 kg', material: 'Steel Mesh / MDF + Rangka Besi' },
     description: 'Meja lipat kokoh untuk kebutuhan basecamp, family camp, dan meja saji BBQ.',
-    imageUrl: '/assets/products/trekking_pole.jpg',
+    imageUrl: '/assets/products/meja_lipat.jpg',
   },
   'eq-48': {
     name: 'Sekop Lipat Mini Survival',

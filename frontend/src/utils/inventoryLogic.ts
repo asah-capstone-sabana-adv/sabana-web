@@ -14,7 +14,7 @@ export interface OutdoorEquipment {
     | 'Penerangan'
     | 'Shelter & Camp'
     | 'Furnitur & Aksesori';
-  brand: 'Naturehike' | 'Deuter' | 'Consina' | 'Eiger' | 'Arei';
+  brand: 'Naturehike' | 'Deuter' | 'Consina' | 'Eiger' | 'Arei' | string;
   rentalPricePerDay: number;
   totalStock: number;
   stockReady: number;
@@ -90,8 +90,18 @@ export function filterEquipmentList(
       return false;
     }
 
-    // Brand filter
-    if (filters.brands.length > 0 && !filters.brands.includes(item.brand)) {
+    // Brand filter (supports exact and composite brand labels like "Consina / Rei")
+    if (
+      filters.brands.length > 0 &&
+      !filters.brands.some((b) => {
+        const brandLower = item.brand.toLowerCase();
+        const targetLower = b.toLowerCase();
+        if (targetLower === 'arei') {
+          return brandLower.includes('arei') || brandLower.includes('rei');
+        }
+        return brandLower.includes(targetLower);
+      })
+    ) {
       return false;
     }
 

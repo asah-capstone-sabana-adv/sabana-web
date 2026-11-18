@@ -33,7 +33,14 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     items.filter((i) => i.category === cat).reduce((acc, i) => acc + i.totalStock, 0);
 
   const countUnitsByBrand = (brand: string) =>
-    items.filter((i) => i.brand === brand).reduce((acc, i) => acc + i.totalStock, 0);
+    items
+      .filter((i) => {
+        const lower = i.brand.toLowerCase();
+        const target = brand.toLowerCase();
+        if (target === 'arei') return lower.includes('arei') || lower.includes('rei');
+        return lower.includes(target);
+      })
+      .reduce((acc, i) => acc + i.totalStock, 0);
 
   const categories = EQUIPMENT_CATEGORIES.map((name) => ({
     name,
@@ -59,11 +66,12 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   ];
 
   const brands = [
+    { name: 'Tendaki', count: countUnitsByBrand('Tendaki') },
     { name: 'Consina', count: countUnitsByBrand('Consina') },
     { name: 'Naturehike', count: countUnitsByBrand('Naturehike') },
-    { name: 'Deuter', count: countUnitsByBrand('Deuter') },
     { name: 'Eiger', count: countUnitsByBrand('Eiger') },
     { name: 'Arei', count: countUnitsByBrand('Arei') },
+    { name: 'Sabana Gear', count: countUnitsByBrand('Sabana') },
   ];
 
   const handleCategoryToggle = (categoryName: string) => {
@@ -88,8 +96,11 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   };
 
   const handlePriceChange = (maxPrice: number) => {
-    onUpdateFilters({ ...filters, priceRange: [10000, maxPrice] });
+    onUpdateFilters({ ...filters, priceRange: [0, maxPrice] });
   };
+
+  const totalUnitsAll = items.reduce((acc, i) => acc + i.totalStock, 0);
+  const totalReadyAll = items.reduce((acc, i) => acc + i.stockReady, 0);
 
   return (
     <aside className="w-full lg:w-64 xl:w-72 glass-panel rounded-[16px] p-5 flex flex-col gap-4 h-full overflow-y-auto shrink-0">
@@ -111,34 +122,26 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         </button>
       </div>
 
-      {/* 1. Supplier / Status Toko */}
+      {/* 1. Ringkasan Status Gudang */}
       <div className="border-b border-[#e5e5e0] pb-4">
         <button
           onClick={() => toggleSection('supplier')}
           className="w-full flex items-center justify-between text-xs font-medium text-[#525252] mb-2.5 cursor-pointer"
         >
-          <span>Tipe inventaris</span>
+          <span>Ringkasan gudang</span>
           {collapsed.supplier ? <ChevronDown className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" /> : <ChevronUp className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" />}
         </button>
 
         {!collapsed.supplier && (
-          <div className="space-y-2 pt-0.5 text-xs text-[#525252]">
-            <label className="flex items-center gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                defaultChecked
-                className="w-4 h-4 rounded-[4px] border-[#e5e5e0] text-[#185c47] accent-[#185c47] cursor-pointer"
-              />
-              <span className="font-medium text-[#171717]">Aset resmi toko</span>
-            </label>
-            <label className="flex items-center gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                defaultChecked
-                className="w-4 h-4 rounded-[4px] border-[#e5e5e0] text-[#185c47] accent-[#185c47] cursor-pointer"
-              />
-              <span className="font-medium text-[#171717]">Stok terverifikasi</span>
-            </label>
+          <div className="space-y-1.5 pt-0.5 text-xs text-[#525252] tabular-nums">
+            <div className="flex items-center justify-between py-1 px-2.5 rounded-[6px] bg-[#f6f6f3] border border-[#e5e5e0]">
+              <span>Produk katalog</span>
+              <span className="font-semibold text-[#171717]">{items.length} item</span>
+            </div>
+            <div className="flex items-center justify-between py-1 px-2.5 rounded-[6px] bg-[#f6f6f3] border border-[#e5e5e0]">
+              <span>Unit siap sewa</span>
+              <span className="font-semibold text-[#185c47]">{totalReadyAll} / {totalUnitsAll}</span>
+            </div>
           </div>
         )}
       </div>
@@ -248,7 +251,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
             <input
               type="range"
-              min={20000}
+              min={5000}
               max={100000}
               step={5000}
               value={filters.priceRange[1]}
@@ -256,7 +259,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               className="w-full accent-[#185c47] cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-[#737373] tabular-nums">
-              <span>Rp10.000</span>
+              <span>Rp3.000</span>
               <span>Rp100.000+</span>
             </div>
           </div>

@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Package,
   MessageSquarePlus,
@@ -227,7 +227,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   const [inventoryFilters, setInventoryFilters] = useState<InventoryFilterState>({
     categories: [],
     conditions: [],
-    priceRange: [10000, 100000],
+    priceRange: [0, 100000],
     brands: [],
     searchQuery: '',
     quickTab: 'all',
@@ -241,7 +241,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     setInventoryFilters({
       categories: [],
       conditions: [],
-      priceRange: [10000, 100000],
+      priceRange: [0, 100000],
       brands: [],
       searchQuery: '',
       quickTab: 'all',
@@ -440,6 +440,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   const [originalAiChatText, setOriginalAiChatText] = useState<string>(SAMPLE_CHATS[0].text);
   const [isAiProcessing, setIsAiProcessing] = useState(false);
   const [isManualAddOpen, setIsManualAddOpen] = useState(false);
+  const [manualAddSearchQuery, setManualAddSearchQuery] = useState('');
   const [manualSelectedVariants, setManualSelectedVariants] = useState<Record<string, string>>({});
 
   // AI draft state starts empty; fields are filled only from a real extraction.
@@ -779,11 +780,34 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   // STATE: MODUL C (Overview Stok & Business Insight - Dinamis dari detailedStocks)
   // =========================================================================
   const [selectedStockItemId, setSelectedStockItemId] = useState<string>('');
+  const [overviewSearchQuery, setOverviewSearchQuery] = useState('');
+  const [overviewCategory, setOverviewCategory] = useState('Semua');
 
   const selectedStockItem = useMemo(
     () => detailedStocks.find((s) => s.id === selectedStockItemId) || detailedStocks[0],
     [detailedStocks, selectedStockItemId]
   );
+
+  const filteredOverviewStocks = useMemo(() => {
+    const q = overviewSearchQuery.trim().toLowerCase();
+    return detailedStocks.filter((item) => {
+      if (overviewCategory !== 'Semua' && item.category !== overviewCategory) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.brand.toLowerCase().includes(q)
+      );
+    });
+  }, [detailedStocks, overviewSearchQuery, overviewCategory]);
+
+  const topRentedItems = useMemo(() => {
+    return [...detailedStocks]
+      .sort((a, b) => (b.totalRentedCount || 0) - (a.totalRentedCount || 0))
+      .slice(0, 5);
+  }, [detailedStocks]);
 
   const overview = useMemo(
     () => computeInventoryOverview(detailedStocks, allOrders),
@@ -1028,19 +1052,24 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
             <span className="sm:hidden">Katalog</span>
           </button>
 
-          {onSwitchToLogin && (
+          <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-[#143d33]/12">
+            <span className="w-2 h-2 rounded-full bg-[#185c47]" />
+            <span className="text-[12px] font-medium text-[#171717]">
+              {currentUser?.name || 'Petugas Gudang'}
+            </span>
+          </div>
+
+          {(onLogout || onSwitchToLogin) && (
             <button
-              onClick={onSwitchToLogin}
-              className="px-4 min-h-[38px] rounded-[8px] glass-card hover:bg-white/85 text-[12px] font-semibold text-[#171717] flex items-center gap-1.5 transition-colors cursor-pointer"
+              onClick={onLogout || onSwitchToLogin}
+              aria-label="Keluar dari dashboard"
+              title="Keluar dari dashboard"
+              className="px-3.5 min-h-[38px] rounded-[8px] glass-card hover:bg-[#fdf2f2] hover:text-[#b44646] text-[12px] font-semibold text-[#171717] flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <LogIn className="w-3.5 h-3.5 text-[#143d33]" />
-              <span>Login Screen</span>
+              <LogOut className="w-3.5 h-3.5 text-[#78756e]" />
+              <span>Keluar</span>
             </button>
           )}
-
-          <div className="hidden sm:flex items-center pl-3 border-l border-[#143d33]/12">
-            <span className="text-[12px] font-medium text-[#525866]">Gudang Siap Operasional</span>
-          </div>
         </div>
       </header>
 
@@ -1058,7 +1087,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               <button
                 onClick={() => {
                   setActiveModule('module-c');
-                  showToast('success', 'Beralih ke Modul Overview Stok & Business Insight.');
                 }}
                 aria-label="Overview & Insight Stok"
                 title="Overview & Insight Stok"
@@ -1078,7 +1106,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               <button
                 onClick={() => {
                   setActiveModule('module-b');
-                  showToast('success', 'Beralih ke Modul Rekap Harian Operasional Toko.');
                 }}
                 aria-label="Rekap Harian Operasional Toko"
                 title="Rekap Harian Operasional Toko"
@@ -1098,7 +1125,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               <button
                 onClick={() => {
                   setActiveModule('orders');
-                  showToast('success', 'Beralih ke Manajemen Pesanan & Status Transaksi.');
                 }}
                 aria-label="Manajemen Pesanan & Status Transaksi"
                 title="Manajemen Pesanan & Status Transaksi"
@@ -1124,7 +1150,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 onClick={() => {
                   setIsQuickOrderWidgetOpen(false);
                   setActiveModule('module-a');
-                  showToast('success', 'Beralih ke Modul Tambah Pesanan (Chat WA AI & Walk-in).');
                 }}
                 aria-label="Tambah Pesanan"
                 title="Tambah Pesanan"
@@ -1144,7 +1169,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               <button
                 onClick={() => {
                   setActiveModule('inventory');
-                  showToast('success', 'Beralih ke Manajemen Stok Alat & Inventory Toko.');
                 }}
                 aria-label="Manajemen Stok Alat & Inventory Toko"
                 title="Manajemen Stok Alat & Inventory Toko"
@@ -1173,10 +1197,15 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
             </button>
             <div className="pt-2 border-t border-[#143d33]/12 flex flex-col items-center">
               <div
-                title="Admin Toko"
+                title={`${currentUser?.name || 'Admin Toko'} (${currentUser?.username || 'staff'})`}
                 className="w-8 h-8 rounded-full glass-emerald-tint text-[#143d33] font-semibold text-[11px] flex items-center justify-center"
               >
-                SA
+                {(currentUser?.name || 'SA')
+                  .split(' ')
+                  .map((part) => part[0])
+                  .join('')
+                  .slice(0, 2)
+                  .toUpperCase()}
               </div>
             </div>
           </div>
@@ -2157,21 +2186,48 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between text-[12px] pt-1">
+                          <div className="flex items-center justify-between text-[12px] pt-1 flex-wrap gap-2">
                             <div className="text-[#78756e] text-[11px]">
-                              Jaminan: <strong className="text-[#171717]">{ord.guaranteeType}</strong>
+                              Jaminan: <strong className="text-[#171717]">{ord.guaranteeType || '-'}</strong>
                               {ord.notes ? ` • ${ord.notes}` : ''}
                             </div>
-                            <div className="flex items-center gap-3">
-                              <span className="font-semibold text-[#171717] tabular-nums">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-semibold text-[#171717] tabular-nums mr-1">
                                 {formatRupiah(ord.totalAmount)}
                               </span>
+                              {ord.status === 'Diajukan' && (
+                                <button
+                                  type="button"
+                                  onClick={() => void handleMobileUpdateOrderStatus(ord.id, 'Disiapkan')}
+                                  className="px-2.5 py-1 rounded-[6px] bg-[#e9f2ed] text-[#143d33] border border-[#cde0d6] text-[11px] font-semibold hover:bg-[#dcebe3] cursor-pointer transition-colors"
+                                >
+                                  Siapkan
+                                </button>
+                              )}
+                              {(ord.status === 'Diajukan' || ord.status === 'Disiapkan') && (
+                                <button
+                                  type="button"
+                                  onClick={() => void handleMobileUpdateOrderStatus(ord.id, 'Diambil')}
+                                  className="px-2.5 py-1 rounded-[6px] bg-[#143d33] text-white text-[11px] font-semibold hover:bg-[#0f3129] cursor-pointer transition-colors"
+                                >
+                                  Serah Terima
+                                </button>
+                              )}
+                              {ord.status === 'Diambil' && (
+                                <button
+                                  type="button"
+                                  onClick={() => setMobileInspectingOrder(ord)}
+                                  className="px-2.5 py-1 rounded-[6px] bg-[#143d33] text-white text-[11px] font-semibold hover:bg-[#0f3129] cursor-pointer transition-colors"
+                                >
+                                  Cek Kembali
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => setActiveModule('orders')}
                                 className="text-[11px] font-semibold text-[#143d33] hover:underline cursor-pointer"
                               >
-                                Kelola di Pesanan &rarr;
+                                Detail &rarr;
                               </button>
                             </div>
                           </div>
@@ -2413,16 +2469,82 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         </div>
                       </div>
                     </div>
+
+                    {/* Top 5 Produk Paling Sering Disewa (Parity dengan Mobile Beranda) */}
+                    {topRentedItems.length > 0 && (
+                      <div className="pt-3 border-t border-[#143d33]/10 space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-[#525252]">Top 5 peralatan paling diminati</span>
+                          <span className="text-[11px] text-[#78756e]">Berdasarkan frekuensi sewa</span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                          {topRentedItems.map((item, idx) => {
+                            const maxRent = Math.max(1, topRentedItems[0]?.totalRentedCount || 1);
+                            const pct = Math.max(18, Math.round(((item.totalRentedCount || 0) / maxRent) * 100));
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => setSelectedStockItemId(item.id)}
+                                className="p-2.5 rounded-[10px] bg-white/70 hover:bg-white border border-white/85 text-left space-y-1.5 transition-colors cursor-pointer"
+                              >
+                                <div className="flex items-center justify-between text-[10px] text-[#78756e] tabular-nums">
+                                  <span>#{idx + 1}</span>
+                                  <span className="font-semibold text-[#143d33]">{item.totalRentedCount || 0}x</span>
+                                </div>
+                                <div className="text-[11px] font-semibold text-[#171717] line-clamp-1">
+                                  {item.name}
+                                </div>
+                                <div className="h-1.5 w-full rounded-full bg-[#f0f0ec] overflow-hidden">
+                                  <div
+                                    className={idx === 0 ? 'bg-[#143d33] h-full rounded-full' : 'bg-[#78756e]/55 h-full rounded-full'}
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Tabel Master Data Stok per Kategori (Live dari detailedStocks) */}
-                  <div className="space-y-2">
-                    <span className="text-[12px] font-semibold text-[#171717]">
-                      Master Data Produk (Klik item untuk kelola kondisi &amp; total aset):
-                    </span>
-                    <div className="glass-card rounded-[14px] overflow-hidden overflow-x-auto">
+                  <div className="space-y-2.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span className="text-[12px] font-semibold text-[#171717]">
+                        Master Data Produk ({filteredOverviewStocks.length} dari {detailedStocks.length} Alat — Klik untuk kelola):
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <div className="relative">
+                          <Search className="w-3.5 h-3.5 text-[#78756e] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="text"
+                            value={overviewSearchQuery}
+                            onChange={(e) => setOverviewSearchQuery(e.target.value)}
+                            placeholder="Cari alat / merek..."
+                            aria-label="Cari Master Data Produk"
+                            className="pl-8 pr-3 py-1.5 rounded-[8px] glass-input text-[11px] text-[#171717] placeholder-[#78756e] focus:outline-none focus:border-[#143d33] w-44"
+                          />
+                        </div>
+                        <select
+                          value={overviewCategory}
+                          onChange={(e) => setOverviewCategory(e.target.value)}
+                          aria-label="Filter Kategori Master Data"
+                          className="px-2.5 py-1.5 rounded-[8px] glass-input text-[11px] font-medium text-[#171717] focus:outline-none focus:border-[#143d33]"
+                        >
+                          <option value="Semua">Semua Kategori</option>
+                          {Array.from(new Set(detailedStocks.map((s) => s.category))).map((cat) => (
+                            <option key={cat} value={cat}>
+                              {cat}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="glass-card rounded-[14px] overflow-hidden overflow-x-auto max-h-[360px] overflow-y-auto">
                       <table className="w-full text-left text-[12px] border-collapse">
-                        <thead>
+                        <thead className="sticky top-0 z-10">
                           <tr className="bg-[#f6f6f3] border-b border-[#e5e5e0] text-[#737373] font-medium text-[11px]">
                             <th className="py-2.5 px-3">Nama Alat</th>
                             <th className="py-2.5 px-3 text-center">Total</th>
@@ -2434,7 +2556,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#143d33]/8">
-                          {detailedStocks.map((item) => (
+                          {filteredOverviewStocks.map((item) => (
                             <tr
                               key={item.id}
                               onClick={() => setSelectedStockItemId(item.id)}
@@ -2447,7 +2569,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                               <td className="py-2.5 px-3">
                                 <div className="text-[#171717]">{item.name}</div>
                                 <div className="text-[10px] text-[#78756e] font-normal">
-                                  {item.brand} &bull; {item.category}
+                                  {item.brand} &bull; {item.category} &bull; {formatRupiah(item.rentalPricePerDay)}/hr
                                 </div>
                               </td>
                               <td className="py-2.5 px-3 text-center font-semibold text-[#171717] tabular-nums">
@@ -2497,13 +2619,26 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     </div>
 
                     {/* Selected Item Card */}
-                    <div className="p-3.5 rounded-[14px] glass-card space-y-1">
-                      <div className="text-[14px] font-semibold text-[#171717]">{selectedStockItem.name}</div>
-                      <div className="text-[12px] text-[#78756e]">
-                        {selectedStockItem.brand} &bull; {selectedStockItem.category}
-                      </div>
-                      <div className="text-[12px] font-semibold text-[#143d33] pt-1 tabular-nums">
-                        {formatRupiah(selectedStockItem.rentalPricePerDay)}/hari
+                    <div className="p-3.5 rounded-[14px] glass-card flex items-center gap-3">
+                      <img
+                        src={selectedStockItem.imageUrl || '/assets/products/tenda_catalog.jpg'}
+                        alt={selectedStockItem.name}
+                        className="w-16 h-16 rounded-[10px] object-cover bg-[#f4f4f1] border border-[#ece9e2] shrink-0"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                        }}
+                      />
+                      <div className="space-y-0.5 min-w-0">
+                        <div className="text-[14px] font-semibold text-[#171717] leading-snug line-clamp-2">
+                          {selectedStockItem.name}
+                        </div>
+                        <div className="text-[11px] text-[#78756e] truncate">
+                          {selectedStockItem.brand} &bull; {selectedStockItem.category}
+                        </div>
+                        <div className="text-[12px] font-semibold text-[#143d33] pt-0.5 tabular-nums">
+                          {formatRupiah(selectedStockItem.rentalPricePerDay)}/hari
+                          {selectedStockItem.price3Day ? ` · Paket 3hr ${formatRupiah(selectedStockItem.price3Day)}` : ''}
+                        </div>
                       </div>
                     </div>
 
@@ -2719,8 +2854,29 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
             <p className="text-[12px] text-[#78756e]">
               Pilih peralatan outdoor dan varian (jika ada) berdasarkan stok Ready saat ini:
             </p>
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[#78756e] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={manualAddSearchQuery}
+                onChange={(e) => setManualAddSearchQuery(e.target.value)}
+                placeholder="Cari nama alat, kategori, atau merek..."
+                aria-label="Cari alat di modal pilih peralatan"
+                className="w-full pl-9 pr-3 py-2 rounded-[10px] glass-input text-[12px] text-[#171717] placeholder-[#78756e] focus:outline-none focus:border-[#143d33]"
+              />
+            </div>
             <div className="space-y-2.5 pt-1">
-              {detailedStocks.map((stockItem) => {
+              {detailedStocks
+                .filter((stockItem) => {
+                  const q = manualAddSearchQuery.trim().toLowerCase();
+                  if (!q) return true;
+                  return (
+                    stockItem.name.toLowerCase().includes(q) ||
+                    stockItem.category.toLowerCase().includes(q) ||
+                    stockItem.brand.toLowerCase().includes(q)
+                  );
+                })
+                .map((stockItem) => {
                 const activeVar =
                   stockItem.variants && stockItem.variants.length > 0
                     ? manualSelectedVariants[stockItem.id] || stockItem.variants[0]
