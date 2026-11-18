@@ -1,6 +1,10 @@
 import { apiClient } from './client';
 import { isMockInventory } from './env';
-import { mockInventoryApi, mockItemPresentation } from '../mocks/mockInventory';
+import {
+  mockInventoryApi,
+  mockItemPresentation,
+  SABANA_DB_CODE_TO_EQ_ID,
+} from '../mocks/mockInventory';
 import { toDetailedStockItem, toStockConditionItems, toStockSummary } from './mappers';
 import type {
   ItemConditionDTO,
@@ -75,10 +79,59 @@ function resolvePresentation(item: ItemDTO): Partial<DetailedStockItem> | undefi
   if (mockItemPresentation[item.item_id]) {
     return mockItemPresentation[item.item_id];
   }
+  const mappedId = SABANA_DB_CODE_TO_EQ_ID[item.item_id.trim().toUpperCase()];
+  if (mappedId && mockItemPresentation[mappedId]) {
+    return mockItemPresentation[mappedId];
+  }
   const targetName = item.name.trim().toLowerCase();
-  return Object.values(mockItemPresentation).find(
+  const exactMatch = Object.values(mockItemPresentation).find(
     (entry) => entry.name?.trim().toLowerCase() === targetName
   );
+  if (exactMatch) return exactMatch;
+
+  // Keyword fallback for newly added database items
+  if (targetName.includes('kursi') && (targetName.includes('mini') || targetName.includes('kecil'))) return mockItemPresentation['eq-45'];
+  if (targetName.includes('kursi')) return mockItemPresentation['eq-15'];
+  if (targetName.includes('meja') && targetName.includes('besi')) return mockItemPresentation['eq-47'];
+  if (targetName.includes('meja')) return mockItemPresentation['eq-46'];
+  if (targetName.includes('flysheet') && targetName.includes('4x6')) return mockItemPresentation['eq-41'];
+  if (targetName.includes('flysheet') && targetName.includes('3x4')) return mockItemPresentation['eq-42'];
+  if (targetName.includes('flysheet')) return mockItemPresentation['eq-13'];
+  if (targetName.includes('tiang')) return mockItemPresentation['eq-43'];
+  if (targetName.includes('hammock')) return mockItemPresentation['eq-14'];
+  if (targetName.includes('gaiter')) return mockItemPresentation['eq-27'];
+  if (targetName.includes('sepatu')) return mockItemPresentation['eq-12'];
+  if (targetName.includes('celana')) return mockItemPresentation['eq-26'];
+  if (targetName.includes('sarung tangan')) return mockItemPresentation['eq-29'];
+  if (targetName.includes('topi')) return mockItemPresentation['eq-30'];
+  if (targetName.includes('jaket') && (targetName.includes('anak') || targetName.includes('wanita') || targetName.includes('scuba'))) return mockItemPresentation['eq-28'];
+  if (targetName.includes('jaket')) return mockItemPresentation['eq-11'];
+  if (targetName.includes('raincover')) return mockItemPresentation['eq-25'];
+  if (targetName.includes('daypack') || targetName.includes('hydropack')) return mockItemPresentation['eq-24'];
+  if (targetName.includes('carrier') && (targetName.includes('70') || targetName.includes('80') || targetName.includes('85'))) return mockItemPresentation['eq-23'];
+  if (targetName.includes('carrier')) return mockItemPresentation['eq-02'];
+  if (targetName.includes('sleeping') && targetName.includes('standar')) return mockItemPresentation['eq-22'];
+  if (targetName.includes('sleeping')) return mockItemPresentation['eq-04'];
+  if (targetName.includes('matras')) return mockItemPresentation['eq-05'];
+  if (targetName.includes('paket grill')) return mockItemPresentation['eq-38'];
+  if (targetName.includes('grill')) return mockItemPresentation['eq-36'];
+  if (targetName.includes('refill') && targetName.includes('gas')) return mockItemPresentation['eq-39'];
+  if (targetName.includes('gas')) return mockItemPresentation['eq-35'];
+  if (targetName.includes('kompor') && (targetName.includes('sedang') || targetName.includes('kotak'))) return mockItemPresentation['eq-37'];
+  if (targetName.includes('kompor')) return mockItemPresentation['eq-03'];
+  if (targetName.includes('kukus')) return mockItemPresentation['eq-31'];
+  if (targetName.includes('makan') || targetName.includes('sendok')) return mockItemPresentation['eq-32'];
+  if (targetName.includes('200')) return mockItemPresentation['eq-33'];
+  if (targetName.includes('300')) return mockItemPresentation['eq-34'];
+  if (targetName.includes('nesting') || targetName.includes('cooking')) return mockItemPresentation['eq-10'];
+  if (targetName.includes('headlamp') || targetName.includes('senter')) return mockItemPresentation['eq-07'];
+  if (targetName.includes('powerbank')) return mockItemPresentation['eq-40'];
+  if (targetName.includes('lampu') || targetName.includes('lentera')) return mockItemPresentation['eq-06'];
+  if (targetName.includes('sekop')) return mockItemPresentation['eq-48'];
+  if (targetName.includes('kompas')) return mockItemPresentation['eq-44'];
+  if (targetName.includes('trekking')) return mockItemPresentation['eq-08'];
+  if (targetName.includes('kacamata')) return mockItemPresentation['eq-09'];
+  return undefined;
 }
 
 function toEquipment(item: ItemDTO, presentation?: Partial<DetailedStockItem>): Equipment {

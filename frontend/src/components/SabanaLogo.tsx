@@ -27,7 +27,7 @@ export const SabanaLogo: React.FC<SabanaLogoProps> = ({
       }
     >
       <img
-        src="/sabana.svg"
+        src="/sabana-logo.svg"
         alt=""
         aria-hidden="true"
         className={`${isStacked ? 'w-11 h-11 rounded-[10px]' : 'w-9 h-9 rounded-[8px]'} shrink-0`}
@@ -35,9 +35,8 @@ export const SabanaLogo: React.FC<SabanaLogoProps> = ({
 
       <div className={`flex flex-col leading-tight ${isStacked ? 'items-center' : ''}`}>
         <span
-          className={`${
-            isStacked ? 'text-[20px]' : 'text-[18px]'
-          } font-semibold tracking-[-0.02em] ${isLight ? 'text-white' : 'text-[#171717]'}`}
+          className={`${isStacked ? 'text-[20px]' : 'text-[18px]'
+            } font-semibold tracking-[-0.02em] ${isLight ? 'text-white' : 'text-[#171717]'}`}
         >
           {title ?? (
             <>
