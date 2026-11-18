@@ -71,6 +71,16 @@ function toEquipmentCategory(category: string): EquipmentCategory {
   return 'Furnitur & Aksesori';
 }
 
+function resolvePresentation(item: ItemDTO): Partial<DetailedStockItem> | undefined {
+  if (mockItemPresentation[item.item_id]) {
+    return mockItemPresentation[item.item_id];
+  }
+  const targetName = item.name.trim().toLowerCase();
+  return Object.values(mockItemPresentation).find(
+    (entry) => entry.name?.trim().toLowerCase() === targetName
+  );
+}
+
 function toEquipment(item: ItemDTO, presentation?: Partial<DetailedStockItem>): Equipment {
   return {
     id: item.item_id,
@@ -116,10 +126,7 @@ export const inventoryApi = {
   async getEquipment(params?: EquipmentFilterParams): Promise<Equipment[]> {
     const items = await loadItems();
     const mapped = items.map((item) =>
-      toEquipment(
-        item,
-        isMockInventory() ? mockItemPresentation[item.item_id] : undefined
-      )
+      toEquipment(item, resolvePresentation(item))
     );
 
     if (params?.activeOnly) {
@@ -143,21 +150,17 @@ export const inventoryApi = {
     if (isMockInventory()) {
       const item = await mockInventoryApi.getItemById(id);
       return item
-        ? toEquipment(item, mockItemPresentation[item.item_id])
+        ? toEquipment(item, resolvePresentation(item))
         : null;
     }
     const res = await apiClient.get<{ data: ItemDTO }>(`/items/${id}`);
-    return toEquipment(res.data.data);
+    return toEquipment(res.data.data, resolvePresentation(res.data.data));
   },
 
   async getDetailedStocks(): Promise<DetailedStockItem[]> {
     const [items, conditions] = await Promise.all([loadItems(), loadConditions()]);
     return items.map((item) =>
-      toDetailedStockItem(
-        item,
-        conditions,
-        isMockInventory() ? mockItemPresentation[item.item_id] : undefined
-      )
+      toDetailedStockItem(item, conditions, resolvePresentation(item))
     );
   },
 

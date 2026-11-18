@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { User, Lock, Eye, EyeOff, ArrowRight, KeyRound, Check, AlertCircle } from 'lucide-react';
 import { SabanaLogo } from './SabanaLogo';
 import { validateLoginForm, type LoginFormErrors } from '../utils/rentalAuth';
-import { authApi, isMockMode } from '../api';
+import { authApi } from '../api';
 import type { StaffUser } from '../types/auth';
 import { Button } from './common/Button';
 import { Input } from './common/Input';
@@ -26,7 +26,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [errors, setErrors] = useState<LoginFormErrors>({});
   const [apiError, setApiError] = useState<string | null>(null);
   const [demoApplied, setDemoApplied] = useState(false);
-  const showDemoAccount = isMockMode();
+  const showDemoAccount = true;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,7 +57,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   };
 
   const handleFillDemo = () => {
-    setUsername('pegawai1');
+    setUsername('admin1');
     setPassword('sabana2026!');
     setDemoApplied(true);
     setErrors({});
@@ -85,7 +85,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <span className="flex items-center gap-2 text-[#525252]">
               <KeyRound className="w-3.5 h-3.5 stroke-[1.5] text-[#185c47] shrink-0" />
               <span>
-                Demo: <strong className="font-mono font-medium text-[#171717]">pegawai1</strong>
+                Demo: <strong className="font-mono font-medium text-[#171717]">admin1</strong>
               </span>
             </span>
             <span className="font-medium text-[#185c47] flex items-center gap-1">
