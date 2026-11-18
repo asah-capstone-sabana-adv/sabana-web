@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Tent,
   Compass,
@@ -545,7 +545,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </section>
 
                   {/* 3. KARTU HIGHLIGHT EKSTRAKSI CHAT WA */}
-                  <div className="bg-white border border-[#ece9e2] rounded-[20px] p-4 space-y-2.5">
+                  <div className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="px-2.5 py-1 rounded-full bg-[#e9f2ed] text-[#143d33] text-[11px] font-semibold inline-flex items-center gap-1.5">
                         <MessageSquarePlus className="w-3.5 h-3.5" />
@@ -592,7 +592,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </div>
 
                   {/* 4. KOMPOSISI STOK GUDANG (Mockup Style + Live Data) */}
-                  <div className="bg-white border border-[#ece9e2] rounded-[20px] p-4 space-y-3">
+                  <div className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="text-[13px] font-semibold text-[#171717]">
                         Komposisi stok gudang
@@ -716,7 +716,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       (a, b) => (b.totalRentedCount || 0) - (a.totalRentedCount || 0)
                     )[0];
                     return (
-                      <div className="bg-white border border-[#ece9e2] rounded-[20px] p-4 space-y-3">
+                      <div className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="text-[13px] font-semibold text-[#171717] flex items-center gap-1.5">
                             <TrendingUp className="w-4 h-4 text-[#143d33]" />
@@ -857,14 +857,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 {/* Daftar Jadwal Operasional */}
                 <div className="space-y-3">
                   {filteredRecapOrders.length === 0 ? (
-                    <div className="bg-white border border-[#ece9e2] rounded-[18px] p-6 text-center text-[#78756e] text-[13px]">
+                    <div className="bg-white border border-[#ece9e2] rounded-[16px] p-6 text-center text-[#78756e] text-[13px]">
                       Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
                     </div>
                   ) : (
                     filteredRecapOrders.map((ord) => (
                       <div
                         key={ord.id}
-                        className="bg-white border border-[#ece9e2] rounded-[18px] p-4 space-y-3"
+                        className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -916,7 +916,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </span>
                           <button
                             type="button"
-                            onClick={() => setActiveTab('pesanan')}
+                            onClick={() => {
+                              setSearchQuery(ord.receiptCode);
+                              setOrderFilter('Semua');
+                              setActiveTab('pesanan');
+                            }}
                             className="min-h-[38px] px-4 py-1.5 rounded-full bg-transparent border border-[#143d33] text-[#143d33] text-[12px] font-medium flex items-center gap-1 cursor-pointer"
                           >
                             <span>Kelola Pesanan</span>
@@ -929,7 +933,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </div>
 
                 {/* Pengingat Singkat Gudang */}
-                <div className="bg-white border border-[#ece9e2] rounded-[18px] p-4 text-[12px] text-[#525252] space-y-1">
+                <div className="bg-white border border-[#ece9e2] rounded-[16px] p-4 text-[12px] text-[#525252] space-y-1">
                   <div className="font-semibold text-[#171717] flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4 text-[#a16207]" />
                     <span>Checklist Serah Terima Gudang</span>
@@ -987,12 +991,44 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               ))}
             </div>
 
+            {/* Indikator Pencarian / Filter Aktif di Pesanan */}
+            {(searchQuery.trim() || orderFilter !== 'Semua') && (
+              <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-[12px] bg-[#f3f1ec] text-[12px] text-[#525252]">
+                <span className="truncate">
+                  Menampilkan <strong className="font-semibold text-[#171717] tabular-nums">{filteredOrders.length}</strong> pesanan
+                  {searchQuery.trim() ? ` untuk "${searchQuery.trim()}"` : ''}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setOrderFilter('Semua');
+                  }}
+                  className="text-[#143d33] font-semibold shrink-0 cursor-pointer hover:underline"
+                >
+                  Reset
+                </button>
+              </div>
+            )}
+
             {/* Orders List */}
             <div className="space-y-3">
               {filteredOrders.length === 0 ? (
-                <div className="bg-white border border-[#ece9e2] rounded-[18px] p-6 text-center text-[#78756e]">
-                  <Package className="w-7 h-7 mx-auto mb-2 opacity-50" />
-                  <p className="text-[13px] font-medium">Tidak ada pesanan pada status ini.</p>
+                <div className="bg-white border border-[#ece9e2] rounded-[16px] p-6 text-center text-[#78756e] space-y-2.5">
+                  <Package className="w-7 h-7 mx-auto opacity-50" />
+                  <p className="text-[13px] font-medium">Tidak ada pesanan yang cocok.</p>
+                  {(searchQuery.trim() || orderFilter !== 'Semua') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setOrderFilter('Semua');
+                      }}
+                      className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#143d33] text-[12px] font-semibold cursor-pointer"
+                    >
+                      Reset Filter
+                    </button>
+                  )}
                 </div>
               ) : (
                 filteredOrders.map((ord) => {
@@ -1014,7 +1050,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   return (
                     <div
                       key={ord.id}
-                      className="bg-white border border-[#ece9e2] rounded-[18px] p-4 space-y-3"
+                      className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -1180,14 +1216,56 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               )}
             </div>
 
+            {/* Indikator Pencarian / Filter Aktif di Stok */}
+            {(searchQuery.trim() || selectedCategory !== null || hasActiveFilter) && (
+              <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-[12px] bg-[#f3f1ec] text-[12px] text-[#525252]">
+                <span className="truncate">
+                  Menampilkan <strong className="font-semibold text-[#171717] tabular-nums">{filteredEquipment.length}</strong> alat
+                  {searchQuery.trim() ? ` untuk "${searchQuery.trim()}"` : ''}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedCategory(null);
+                    setStockStatusFilter('all');
+                    setStockSortBy('default');
+                  }}
+                  className="text-[#143d33] font-semibold shrink-0 cursor-pointer hover:underline"
+                >
+                  Reset
+                </button>
+              </div>
+            )}
+
             {/* Equipment Cards */}
             <div className="space-y-3">
-              {filteredEquipment.map((eq) => {
+              {filteredEquipment.length === 0 ? (
+                <div className="bg-white border border-[#ece9e2] rounded-[16px] p-6 text-center text-[#78756e] space-y-2.5">
+                  <Search className="w-7 h-7 mx-auto opacity-45" />
+                  <p className="text-[13px] font-medium">
+                    Tidak ada alat yang cocok dengan pencarian atau filter ini.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setSelectedCategory(null);
+                      setStockStatusFilter('all');
+                      setStockSortBy('default');
+                    }}
+                    className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#143d33] text-[12px] font-semibold cursor-pointer"
+                  >
+                    Reset Filter
+                  </button>
+                </div>
+              ) : (
+                filteredEquipment.map((eq) => {
                 const isExpanded = expandedStockId === eq.id;
                 return (
                   <div
                     key={eq.id}
-                    className="bg-white border border-[#ece9e2] rounded-[20px] p-4 space-y-3"
+                    className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-16 h-16 rounded-[14px] overflow-hidden bg-[#f3f1ec] border border-[#ece9e2] shrink-0">
@@ -1449,7 +1527,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     )}
                   </div>
                 );
-              })}
+                })
+              )}
             </div>
           </div>
         )}
