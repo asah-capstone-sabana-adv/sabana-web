@@ -1,24 +1,24 @@
 # Progres Proyek Sabana Adventure
 
-Snapshot: **18 November 2026**
-Branch: `main` (merged `fs-02-contract-foundation` + PR #3 `backend-express`)
-Status: UI Desktop & Mobile selaras `Diagram sistem.pdf`, Unslop polish, Hybrid Mock Mode per-modul, dan perapian direktori (`docs/`) selesai; Backend `backend/` sudah memiliki modul Auth Login (`POST /api/v1/auth/login`, `/me`, `/logout`), sedangkan modul Produk & Pesanan Minggu 1 sedang dalam pengerjaan di lokal tim BE.
+Snapshot: **19 November 2026**
+Branch: `main` (merged PR #4 `backend/`, PR #5–#10 `frontend/`)
+Status: Integrasi Full-Stack (`Frontend ↔ Backend Express ↔ TiDB Cloud sabana_db`), sinkronisasi 48 item & 8 kategori resmi, 48 aset foto katalog studio unik (`#f3efe6`), penyelarasan UI/UX Desktop & Mobile, tipografi brand `SABANA ADVENTURE`, *full-width* search bar ala WhatsApp, dan halaman penuh Tambah Pesanan Mobile telah selesai dan lolos build/test (`76/76`).
 
 ## Ringkasan Minggu 1
 
-**Kesiapan target Minggu 1: 38%**
+**Kesiapan target Minggu 1: 72%**
 
-Angka ini adalah estimasi berbobot terhadap output Minggu 1 (20-27 November 2026). Frontend sudah siap untuk integrasi bertahap melalui Hybrid Mock Mode; Backend sudah memiliki fondasi Express + Auth JWT, sementara endpoint Produk, Pesanan, database seed, deployment, dan layanan AI masih dalam progres.
+Frontend Minggu 1 telah lengkap secara UI/UX, kontrak API, katalog foto studio, serta teruji terhadap backend Express + TiDB Cloud `sabana_db`. Backend `backend/` sudah memiliki 11 modul route (PR #4) dengan 4 catatan perbaikan kompatibilitas TiDB/response envelope untuk tim BE, sementara layanan FastAPI `sabana-ai` dan pipeline `sabana-data` masih menunggu implementasi lanjutan.
 
 | Area | Bobot | Capaian | Kontribusi | Bukti |
 | --- | ---: | ---: | ---: | --- |
-| Frontend Minggu 1 | 25% | 90% | 22,50% | Desktop & Mobile selaras `Diagram sistem.pdf`, Hybrid Mock Mode per-modul (`env.ts`), Unslop polish, 75/75 unit test lulus |
-| Backend API Minggu 1 | 30% | 20% | 6,00% | `backend/` (PR #3) tersedia untuk `health` & `auth` (`/api/v1/auth/*`); modul produk & pesanan on progress di lokal BE |
-| Database, migrasi, seed | 10% | 0% | 0,00% | Skema SQL, migrasi, dan seed belum masuk repo |
-| Persiapan AI dan data | 15% | 5% | 0,75% | Baru ada dokumen desain; belum ada data berlabel/preprocessing |
-| Kontrak dan repo | 10% | 85% | 8,50% | `openapi.app.yaml` 21 path, repo dirapikan (`docs/`), `src/` duplikat root dibersihkan |
-| Integrasi, CI, deployment, QA | 10% | 5% | 0,50% | Belum ada compose/CI/deploy; 75 test lulus + Vite build bersih |
-| **Total** | **100%** |  | **38,25% -> 38%** |  |
+| Frontend Minggu 1 | 25% | 98% | 24,50% | Desktop & Mobile penuh, 48 foto studio unik, font brand, WA search bar, 76/76 test lulus |
+| Backend API Minggu 1 | 30% | 75% | 22,50% | `backend/` (PR #4) memiliki 11 route module; 4 bug TiDB/response envelope dicatat untuk tim BE |
+| Database, migrasi, seed | 10% | 90% | 9,00% | TiDB Cloud `sabana_db` aktif dengan 48 item, 8 kategori, dan 6 akun staf terverifikasi |
+| Persiapan AI dan data | 15% | 20% | 3,00% | `sabana-data` berisi 750 synthetic WA orders; `sabana-ai` masih berupa dokumen desain |
+| Kontrak dan repo | 10% | 95% | 9,50% | `openapi.app.yaml` & `openapi.ai-service.yaml` sinkron, direktori rapi, PR #5–#10 merged |
+| Integrasi, CI, deployment, QA | 10% | 35% | 3,50% | Live Full-Stack smoke & Vite build lulus; CI/CD & deployment produksi belum dikonfigurasi |
+| **Total** | **100%** |  | **72,00% -> 72%** |  |
 
 Persentase belum dinaikkan ke 32% karena manual UI smoke dan integrasi backend nyata belum dijalankan.
 
@@ -140,9 +140,14 @@ Perbaikan P0/P1 frontend terhadap `openapi.app.yaml`:
 6. Selesaikan keputusan katalog AI sebelum membuat kontrak `openapi.ai-service.yaml`.
 7. Siapkan deployment awal frontend dan backend agar target “login dan pesanan online” dapat diuji.
 
-## Catatan Status (18 November 2026)
+## Catatan Status (19 November 2026)
 
-- Branch `main` telah menggabungkan `fs-02-contract-foundation` dan PR #3 `backend-express`.
-- Folder sisa `src/` & `dist/` di root sudah dibersihkan; dokumen referensi dirapikan ke `docs/`.
-- Hybrid Mock Mode per-modul siap dipakai (`VITE_USE_MOCK=true` + `VITE_USE_MOCK_AUTH=false` untuk menguji Auth real ke `backend/` sementara Produk & Pesanan memakai mock).
-- Catatan koordinasi BE: `backend/src/services/auth.service.js` dan `backend/src/middlewares/auth.middleware.js` masih merujuk `env.jwtSecret` alih-alih `env.jwt.secret` dari `backend/src/config/env.js`.
+- Branch `main` telah menggabungkan PR #4 (`backend/` Express 11 route modules), PR #5 (Integrasi Full-Stack Frontend ↔ Backend Express ↔ TiDB Cloud `sabana_db` + sinkronisasi 48 item & 8 kategori), PR #6 (Perbaikan UI/UX & workflow Desktop setara Mobile + 3 foto studio), PR #7 (32 foto produk studio unik `#f3efe6`, pemetaan `SABANA_DB_CODE_TO_EQ_ID`, & logo resmi `sabana-logo.svg`), PR #8 (Tipografi brand `Nasalization`/`Audiowide` + `Montserrat` & header dinamis per halaman), PR #9 (*Full-width* search bar ala WhatsApp pada **Kelola Pesanan** & **Kelola Stock**), dan PR #10 (Halaman penuh **Tambah Pesanan** di Mobile).
+- **Verifikasi Terbaru**:
+  - `npm run lint --prefix frontend` (`tsc --noEmit`): **0 error**.
+  - `npm test --prefix frontend`: **76/76 unit & contract tests lulus**.
+  - `npm run build --prefix frontend`: **Sukses** (`vite build`).
+- **Perapian Direktori**:
+  - Menghapus 7 file gambar uji coba/duplikat yang sudah tidak terpakai di `frontend/public/assets/products/` (`tenda_test.png`, `sleeping_bag_test.png`, `tenda.png`, `sleeping_bag.png`, `carrier.png`, `matras.png`, `kompor.jpg`), menyisakan tepat 48 file aset foto katalog studio `.jpg` yang aktif.
+- **Catatan Koordinasi BE (`backend/` milik Faris)**:
+  - Ditemukan 4 bug kompatibilitas TiDB / response envelope pada `backend/src/` saat uji live (`validate.middleware.js` export, `auth.controller.js` posisi argumen `success()`, `item.service.js` `SELECT DISTINCT ... ORDER BY`, dan `order.service.js` / `operational.service.js` `ONLY_FULL_GROUP_BY` + `dateStrings: ['DATE']`) yang sudah didokumentasikan untuk diperbaiki di sisi `backend/`.
