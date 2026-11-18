@@ -5,12 +5,22 @@ import type { LoginPayload } from '../types/auth';
 export const MOCK_DEMO_USERNAME = 'pegawai1';
 export const MOCK_DEMO_PASSWORD = 'sabana2026!';
 
-const MOCK_STAFF: ContractUser = {
-  id: 1,
-  username: MOCK_DEMO_USERNAME,
-  name: 'Pegawai Toko Jombor',
-  role: 'STAFF',
+export const MOCK_STAFF_ACCOUNTS: Record<string, ContractUser> = {
+  admin1: { id: 1, username: 'admin1', name: 'Admin Toko 1 (Kasir)', role: 'STAFF' },
+  admin2: { id: 2, username: 'admin2', name: 'Admin Toko 2 (Kasir)', role: 'STAFF' },
+  admin3: { id: 3, username: 'admin3', name: 'Admin Toko 3 (Gudang)', role: 'STAFF' },
+  admin4: { id: 4, username: 'admin4', name: 'Admin Toko 4 (Gudang)', role: 'STAFF' },
+  admin5: { id: 5, username: 'admin5', name: 'Admin Toko 5 (Pencucian)', role: 'STAFF' },
+  admin6: { id: 6, username: 'admin6', name: 'Admin Toko 6 (Servis)', role: 'STAFF' },
+  pegawai1: { id: 1, username: 'pegawai1', name: 'Pegawai Toko Jombor', role: 'STAFF' },
+  pegawai2: { id: 2, username: 'pegawai2', name: 'Pegawai Toko 2 (Kasir)', role: 'STAFF' },
+  pegawai3: { id: 3, username: 'pegawai3', name: 'Pegawai Toko 3 (Gudang)', role: 'STAFF' },
+  pegawai4: { id: 4, username: 'pegawai4', name: 'Pegawai Toko 4 (Gudang)', role: 'STAFF' },
+  pegawai5: { id: 5, username: 'pegawai5', name: 'Pegawai Toko 5 (Pencucian)', role: 'STAFF' },
+  pegawai6: { id: 6, username: 'pegawai6', name: 'Pegawai Toko 6 (Servis)', role: 'STAFF' },
 };
+
+const MOCK_STAFF: ContractUser = MOCK_STAFF_ACCOUNTS.pegawai1;
 
 const SIMULATED_DELAY = 150;
 
@@ -22,15 +32,14 @@ export const mockAuthApi = {
   async login(payload: LoginPayload): Promise<AuthData> {
     await sleep(SIMULATED_DELAY);
     const { username, password } = payload;
+    const normalized = username.trim().toLowerCase().split('@')[0];
+    const matchedUser = MOCK_STAFF_ACCOUNTS[normalized];
 
-    if (
-      username.trim().toLowerCase() === MOCK_DEMO_USERNAME &&
-      password === MOCK_DEMO_PASSWORD
-    ) {
+    if (matchedUser && password === MOCK_DEMO_PASSWORD) {
       return {
-        token: 'mock-jwt-token-staff-jombor-2026',
+        token: `mock-jwt-token-${matchedUser.username}-2026`,
         expires_in: 28800,
-        user: MOCK_STAFF,
+        user: matchedUser,
       };
     }
 

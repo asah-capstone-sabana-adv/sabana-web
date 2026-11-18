@@ -46,20 +46,27 @@ async function loadOrderDetails(
       .map(toOrderRecord);
   }
 
-  const details = await Promise.all(
-    summaries.map(async (summary) => {
-      try {
-        const res = await apiClient.get<{ data: OrderDTO }>(
-          `/orders/${summary.id}`
-        );
-        return res.data.data;
-      } catch {
-        return null;
-      }
-    })
-  );
+  const results: Array<OrderDTO | null> = [];
+  const targets = summaries.slice(0, 20);
+  const batchSize = 5;
+  for (let i = 0; i < targets.length; i += batchSize) {
+    const batch = targets.slice(i, i + batchSize);
+    const batchDetails = await Promise.all(
+      batch.map(async (summary) => {
+        try {
+          const res = await apiClient.get<{ data: OrderDTO }>(
+            `/orders/${summary.id}`
+          );
+          return res.data.data;
+        } catch {
+          return null;
+        }
+      })
+    );
+    results.push(...batchDetails);
+  }
 
-  return details
+  return results
     .filter((order): order is OrderDTO => Boolean(order))
     .map(toOrderRecord);
 }

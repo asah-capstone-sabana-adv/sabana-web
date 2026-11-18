@@ -159,7 +159,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   // Mobile Profile Login State (when logged out)
   const [loginUsername, setLoginUsername] = useState(
-    currentUser?.username || currentUser?.email || 'pegawai1'
+    currentUser?.username || currentUser?.email || 'admin1'
   );
   const [loginPassword, setLoginPassword] = useState('sabana2026!');
   const [showPassword, setShowPassword] = useState(false);

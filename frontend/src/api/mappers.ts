@@ -207,8 +207,56 @@ export function toOrderItem(
   };
 }
 
+const SHORT_MONTHS: Record<string, string> = {
+  jan: '01',
+  feb: '02',
+  mar: '03',
+  apr: '04',
+  may: '05',
+  jun: '06',
+  jul: '07',
+  aug: '08',
+  sep: '09',
+  oct: '10',
+  nov: '11',
+  dec: '12',
+};
+
+function normalizeOrderDate(raw: string, orderId: string, createdAt?: string): string {
+  if (!raw) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+    return raw.slice(0, 10);
+  }
+  // Handle "Sat Dec 12" from String(Date).slice(0, 10)
+  const m = raw.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})$/);
+  if (m) {
+    const month = SHORT_MONTHS[m[1].toLowerCase()];
+    const day = m[2].padStart(2, '0');
+    const idYearMatch = orderId.match(/ORD-(\d{4})/);
+    const year =
+      idYearMatch?.[1] ||
+      (createdAt && /^\d{4}/.test(createdAt) ? createdAt.slice(0, 4) : '2026');
+    if (month) return `${year}-${month}-${day}`;
+  }
+  return raw;
+}
+
+function computeRentalDaysFallback(pickupDate: string, returnDate: string): number {
+  const start = new Date(`${pickupDate}T00:00:00Z`).getTime();
+  const end = new Date(`${returnDate}T00:00:00Z`).getTime();
+  if (Number.isNaN(start) || Number.isNaN(end)) return 1;
+  const diff = Math.round((end - start) / (1000 * 60 * 60 * 24));
+  return Math.max(1, diff + 1);
+}
+
 export function toOrderRecord(dto: OrderDTO): OrderRecord {
-  const items = dto.items.map((item) => toOrderItem(item, dto.rental_days, dto.id));
+  const pickupDate = normalizeOrderDate(dto.pickup_date, dto.id, dto.created_at);
+  const returnDate = normalizeOrderDate(dto.return_date, dto.id, dto.created_at);
+  const rentalDays =
+    typeof dto.rental_days === 'number' && dto.rental_days > 0
+      ? dto.rental_days
+      : computeRentalDaysFallback(pickupDate, returnDate);
+  const items = dto.items.map((item) => toOrderItem(item, rentalDays, dto.id));
   const returned = dto.status === 'DIKEMBALIKAN';
 
   return {
@@ -218,9 +266,9 @@ export function toOrderRecord(dto: OrderDTO): OrderRecord {
     customerName: dto.customer_name,
     customerPhone: dto.customer_phone,
     customerOrigin: dto.customer_origin === 'JOGJA' ? 'Jogja' : 'Luar Jogja',
-    pickupDate: dto.pickup_date,
-    returnDate: dto.return_date,
-    rentalDays: dto.rental_days,
+    pickupDate,
+    returnDate,
+    rentalDays,
     paymentMethod: toPaymentMethod(dto.payment_method),
     items,
     totalAmount: dto.total_cost,
