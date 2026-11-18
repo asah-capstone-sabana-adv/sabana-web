@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import { isMockMode } from './env';
+import { isMockPublic } from './env';
 import { mockInventoryApi } from '../mocks/mockInventory';
 import { mockOrdersApi } from '../mocks/mockOrders';
 import { toPublicItemDTO } from './mappers';
@@ -13,7 +13,7 @@ import type {
 
 export const publicApi = {
   async getItems(): Promise<PublicItemDTO[]> {
-    if (isMockMode()) {
+    if (isMockPublic()) {
       const items = await mockInventoryApi.getItems({ activeOnly: true });
       return items.map(toPublicItemDTO);
     }
@@ -26,7 +26,7 @@ export const publicApi = {
   async createOrder(
     input: PublicOrderCreateInput
   ): Promise<PublicOrderCreatedDTO> {
-    if (isMockMode()) {
+    if (isMockPublic()) {
       const order = await mockOrdersApi.createOrder({
         ...input,
         source: 'KATALOG_ONLINE',

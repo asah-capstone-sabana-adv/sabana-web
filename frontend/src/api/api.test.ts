@@ -6,6 +6,13 @@ import { ordersApi } from './orders';
 import { chatApi } from './chat';
 import { publicApi } from './public';
 import { mockOrdersApi } from '../mocks/mockOrders';
+import {
+  isMockAuth,
+  isMockChat,
+  isMockInventory,
+  isMockOrders,
+  isMockPublic,
+} from './env';
 
 test('authApi.login succeeds with valid staff credentials', async () => {
   const result = await authApi.login({
@@ -199,4 +206,31 @@ test('publicApi.createOrder accepts payment_method from the catalog checkout', a
   const order = await mockOrdersApi.getOrderById(created.id);
   assert.equal(order?.payment_method, 'QRIS');
   assert.equal(order?.source, 'KATALOG_ONLINE');
+});
+
+test('hybrid mock flags allow real auth while keeping items, orders, chat, and public in mock mode', () => {
+  const prevGlobal = process.env.VITE_USE_MOCK;
+  const prevAuth = process.env.VITE_USE_MOCK_AUTH;
+  const prevItems = process.env.VITE_USE_MOCK_ITEMS;
+
+  try {
+    process.env.VITE_USE_MOCK = 'true';
+    process.env.VITE_USE_MOCK_AUTH = 'false';
+    delete process.env.VITE_USE_MOCK_ITEMS;
+
+    assert.equal(isMockAuth(), false);
+    assert.equal(isMockInventory(), true);
+    assert.equal(isMockOrders(), true);
+    assert.equal(isMockChat(), true);
+    assert.equal(isMockPublic(), true);
+  } finally {
+    if (prevGlobal === undefined) delete process.env.VITE_USE_MOCK;
+    else process.env.VITE_USE_MOCK = prevGlobal;
+
+    if (prevAuth === undefined) delete process.env.VITE_USE_MOCK_AUTH;
+    else process.env.VITE_USE_MOCK_AUTH = prevAuth;
+
+    if (prevItems === undefined) delete process.env.VITE_USE_MOCK_ITEMS;
+    else process.env.VITE_USE_MOCK_ITEMS = prevItems;
+  }
 });

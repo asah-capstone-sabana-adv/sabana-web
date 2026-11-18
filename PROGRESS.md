@@ -1,24 +1,24 @@
 # Progres Proyek Sabana Adventure
 
-Snapshot: **17 November 2026**
-Branch: `fs-02-contract-foundation` (PR #2)
-Status: sinkronisasi P0/P1, contract smoke HTTP lokal, branding `sabana.svg`, dan hardening alur pesanan P0 selesai; backend, database, deployment, dan kesiapan AI/data belum tersedia.
+Snapshot: **18 November 2026**
+Branch: `main` (merged `fs-02-contract-foundation` + PR #3 `backend-express`)
+Status: UI Desktop & Mobile selaras `Diagram sistem.pdf`, Unslop polish, Hybrid Mock Mode per-modul, dan perapian direktori (`docs/`) selesai; Backend `backend/` sudah memiliki modul Auth Login (`POST /api/v1/auth/login`, `/me`, `/logout`), sedangkan modul Produk & Pesanan Minggu 1 sedang dalam pengerjaan di lokal tim BE.
 
 ## Ringkasan Minggu 1
 
-**Kesiapan target Minggu 1: 31%**
+**Kesiapan target Minggu 1: 38%**
 
-Angka ini adalah estimasi berbobot terhadap output Minggu 1 (20-27 November 2026), bukan persentase jam kerja. Frontend lokal sudah cukup maju, tetapi backend, database/seed, deployment, serta kesiapan AI/data belum tersedia.
+Angka ini adalah estimasi berbobot terhadap output Minggu 1 (20-27 November 2026). Frontend sudah siap untuk integrasi bertahap melalui Hybrid Mock Mode; Backend sudah memiliki fondasi Express + Auth JWT, sementara endpoint Produk, Pesanan, database seed, deployment, dan layanan AI masih dalam progres.
 
 | Area | Bobot | Capaian | Kontribusi | Bukti |
 | --- | ---: | ---: | ---: | --- |
-| Frontend Minggu 1 | 25% | 80% | 20,00% | Login, daftar/detail/update status pesanan, form walk-in, katalog publik, dan API client tersedia; diuji mock + contract smoke HTTP lokal |
-| Backend API Minggu 1 | 30% | 5% | 1,50% | Kontrak tersedia, tetapi belum ada kode backend |
-| Database, migrasi, seed | 10% | 0% | 0,00% | Belum ada skema SQL, migrasi, atau seed |
+| Frontend Minggu 1 | 25% | 90% | 22,50% | Desktop & Mobile selaras `Diagram sistem.pdf`, Hybrid Mock Mode per-modul (`env.ts`), Unslop polish, 75/75 unit test lulus |
+| Backend API Minggu 1 | 30% | 20% | 6,00% | `backend/` (PR #3) tersedia untuk `health` & `auth` (`/api/v1/auth/*`); modul produk & pesanan on progress di lokal BE |
+| Database, migrasi, seed | 10% | 0% | 0,00% | Skema SQL, migrasi, dan seed belum masuk repo |
 | Persiapan AI dan data | 15% | 5% | 0,75% | Baru ada dokumen desain; belum ada data berlabel/preprocessing |
-| Kontrak dan repo | 10% | 80% | 8,00% | `openapi.app.yaml` 21 path dan repo tersedia; kontrak AI dan aturan branch belum lengkap |
-| Integrasi, CI, deployment, QA | 10% | 5% | 0,50% | Belum ada compose/CI/deploy; 74 test lulus, termasuk 9 contract smoke HTTP lokal |
-| **Total** | **100%** |  | **30,75% -> 31%** |  |
+| Kontrak dan repo | 10% | 85% | 8,50% | `openapi.app.yaml` 21 path, repo dirapikan (`docs/`), `src/` duplikat root dibersihkan |
+| Integrasi, CI, deployment, QA | 10% | 5% | 0,50% | Belum ada compose/CI/deploy; 75 test lulus + Vite build bersih |
+| **Total** | **100%** |  | **38,25% -> 38%** |  |
 
 Persentase belum dinaikkan ke 32% karena manual UI smoke dan integrasi backend nyata belum dijalankan.
 
@@ -140,9 +140,9 @@ Perbaikan P0/P1 frontend terhadap `openapi.app.yaml`:
 6. Selesaikan keputusan katalog AI sebelum membuat kontrak `openapi.ai-service.yaml`.
 7. Siapkan deployment awal frontend dan backend agar target “login dan pesanan online” dapat diuji.
 
-## Catatan Status
+## Catatan Status (18 November 2026)
 
-- Branch `fs-02-contract-foundation` dan PR #2 sudah ada; PR #2 terbuka tanpa review/CI.
-- Commit lanjutan mencakup contract smoke, fix 401 login, favicon/logo SVG, dan dedupe tombol mobile.
-- Folder liar `src/` di root belum termasuk perubahan dan jangan di-commit tanpa keputusan.
-- Manual UI smoke dan integrasi backend nyata masih menjadi pekerjaan berikutnya.
+- Branch `main` telah menggabungkan `fs-02-contract-foundation` dan PR #3 `backend-express`.
+- Folder sisa `src/` & `dist/` di root sudah dibersihkan; dokumen referensi dirapikan ke `docs/`.
+- Hybrid Mock Mode per-modul siap dipakai (`VITE_USE_MOCK=true` + `VITE_USE_MOCK_AUTH=false` untuk menguji Auth real ke `backend/` sementara Produk & Pesanan memakai mock).
+- Catatan koordinasi BE: `backend/src/services/auth.service.js` dan `backend/src/middlewares/auth.middleware.js` masih merujuk `env.jwtSecret` alih-alih `env.jwt.secret` dari `backend/src/config/env.js`.

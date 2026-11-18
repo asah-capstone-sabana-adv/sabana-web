@@ -26,3 +26,16 @@ export const isMockMode = (): boolean => {
   const val = getEnv('VITE_USE_MOCK', 'true');
   return val === 'true';
 };
+
+const parseModuleMock = (key: string): boolean => {
+  const val = getEnv(key, '');
+  if (val === 'true') return true;
+  if (val === 'false') return false;
+  return isMockMode();
+};
+
+export const isMockAuth = (): boolean => parseModuleMock('VITE_USE_MOCK_AUTH');
+export const isMockInventory = (): boolean => parseModuleMock('VITE_USE_MOCK_ITEMS');
+export const isMockOrders = (): boolean => parseModuleMock('VITE_USE_MOCK_ORDERS');
+export const isMockChat = (): boolean => parseModuleMock('VITE_USE_MOCK_CHAT');
+export const isMockPublic = (): boolean => parseModuleMock('VITE_USE_MOCK_PUBLIC');

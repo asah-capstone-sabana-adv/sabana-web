@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import { isMockMode } from './env';
+import { isMockAuth } from './env';
 import { mockAuthApi } from '../mocks/mockAuth';
 import { clearSession, persistSession } from '../utils/authSession';
 import { toLoginResult, toStaffUser } from './mappers';
@@ -11,7 +11,7 @@ export const authApi = {
     const { rememberMe = true, ...credentials } = payload;
 
     let data: AuthData;
-    if (isMockMode()) {
+    if (isMockAuth()) {
       data = await mockAuthApi.login(credentials);
     } else {
       const res = await apiClient.post<LoginResponse>('/auth/login', credentials);
@@ -24,7 +24,7 @@ export const authApi = {
   },
 
   async getProfile(): Promise<StaffUser> {
-    if (isMockMode()) {
+    if (isMockAuth()) {
       return toStaffUser(await mockAuthApi.getProfile());
     }
     const res = await apiClient.get<MeResponse>('/auth/me');
@@ -32,7 +32,7 @@ export const authApi = {
   },
 
   async logout(): Promise<void> {
-    if (isMockMode()) {
+    if (isMockAuth()) {
       return mockAuthApi.logout();
     }
     try {

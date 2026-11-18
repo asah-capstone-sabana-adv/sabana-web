@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import { isMockMode } from './env';
+import { isMockInventory } from './env';
 import { mockInventoryApi, mockItemPresentation } from '../mocks/mockInventory';
 import { toDetailedStockItem, toStockConditionItems, toStockSummary } from './mappers';
 import type {
@@ -88,7 +88,7 @@ function toEquipment(item: ItemDTO, presentation?: Partial<DetailedStockItem>): 
 }
 
 async function loadItems(): Promise<ItemDTO[]> {
-  if (isMockMode()) {
+  if (isMockInventory()) {
     return mockInventoryApi.getItems();
   }
   const [active, inactive] = await Promise.all([
@@ -103,7 +103,7 @@ async function loadItems(): Promise<ItemDTO[]> {
 }
 
 async function loadConditions(): Promise<StockConditionItemDTO[]> {
-  if (isMockMode()) {
+  if (isMockInventory()) {
     return mockInventoryApi.getStockConditions();
   }
   const res = await apiClient.get<{ data: StockConditionItemDTO[] }>(
@@ -118,7 +118,7 @@ export const inventoryApi = {
     const mapped = items.map((item) =>
       toEquipment(
         item,
-        isMockMode() ? mockItemPresentation[item.item_id] : undefined
+        isMockInventory() ? mockItemPresentation[item.item_id] : undefined
       )
     );
 
@@ -140,7 +140,7 @@ export const inventoryApi = {
   },
 
   async getEquipmentById(id: string): Promise<Equipment | null> {
-    if (isMockMode()) {
+    if (isMockInventory()) {
       const item = await mockInventoryApi.getItemById(id);
       return item
         ? toEquipment(item, mockItemPresentation[item.item_id])
@@ -156,7 +156,7 @@ export const inventoryApi = {
       toDetailedStockItem(
         item,
         conditions,
-        isMockMode() ? mockItemPresentation[item.item_id] : undefined
+        isMockInventory() ? mockItemPresentation[item.item_id] : undefined
       )
     );
   },
@@ -177,7 +177,7 @@ export const inventoryApi = {
       total_stock: Math.max(0, payload.totalStock),
       price_per_day: Math.max(0, payload.pricePerDay),
     };
-    if (isMockMode()) {
+    if (isMockInventory()) {
       const item = await mockInventoryApi.createItem(input);
       return toEquipment(item);
     }
@@ -186,7 +186,7 @@ export const inventoryApi = {
   },
 
   async createItem(payload: ItemCreateInput): Promise<ItemDTO> {
-    if (isMockMode()) {
+    if (isMockInventory()) {
       return mockInventoryApi.createItem(payload);
     }
     const res = await apiClient.post<ItemResponse>('/items', payload);
@@ -205,7 +205,7 @@ export const inventoryApi = {
       price_per_day: payload.pricePerDay,
       is_active: payload.isActive,
     };
-    if (isMockMode()) {
+    if (isMockInventory()) {
       const item = await mockInventoryApi.updateItem(id, input);
       return toEquipment(item, mockItemPresentation[item.item_id]);
     }
@@ -214,7 +214,7 @@ export const inventoryApi = {
   },
 
   async updateItem(id: string, payload: ItemUpdateInput): Promise<ItemDTO> {
-    if (isMockMode()) {
+    if (isMockInventory()) {
       return mockInventoryApi.updateItem(id, payload);
     }
     const res = await apiClient.patch<ItemResponse>(`/items/${id}`, payload);
@@ -222,7 +222,7 @@ export const inventoryApi = {
   },
 
   async toggleActive(id: string): Promise<Equipment> {
-    if (isMockMode()) {
+    if (isMockInventory()) {
       const item = await mockInventoryApi.toggleActive(id);
       return toEquipment(item, mockItemPresentation[item.item_id]);
     }
@@ -234,7 +234,7 @@ export const inventoryApi = {
   async transitionStockCondition(
     input: StockTransitionInput
   ): Promise<StockTransitionDataDTO> {
-    if (isMockMode()) {
+    if (isMockInventory()) {
       return mockInventoryApi.transitionStockCondition(input);
     }
     const res = await apiClient.post<{ data: StockTransitionDataDTO }>(
@@ -245,7 +245,7 @@ export const inventoryApi = {
   },
 
   async getStockSummary() {
-    if (isMockMode()) {
+    if (isMockInventory()) {
       const summary = await (await import('../mocks/mockOrders')).mockOrdersApi.getStockOverview();
       return toStockSummary(summary);
     }

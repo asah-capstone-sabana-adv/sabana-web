@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import { isMockMode } from './env';
+import { isMockOrders } from './env';
 import { mockOrdersApi } from '../mocks/mockOrders';
 import {
   toConditionRecords,
@@ -37,7 +37,7 @@ function toDTOStatus(status: OrderFilterParams['status']): OrderStatusDTO | unde
 async function loadOrderDetails(
   summaries: OrderSummaryDTO[]
 ): Promise<OrderRecord[]> {
-  if (isMockMode()) {
+  if (isMockOrders()) {
     const details = await Promise.all(
       summaries.map((summary) => mockOrdersApi.getOrderById(summary.id))
     );
@@ -77,7 +77,7 @@ export const ordersApi = {
       limit: 100,
     };
 
-    if (isMockMode()) {
+    if (isMockOrders()) {
       const summaries = await mockOrdersApi.getOrders(requestParams);
       return loadOrderDetails(summaries);
     }
@@ -89,7 +89,7 @@ export const ordersApi = {
   },
 
   async getOrderById(id: string): Promise<OrderRecord | null> {
-    if (isMockMode()) {
+    if (isMockOrders()) {
       const order = await mockOrdersApi.getOrderById(id);
       return order ? toOrderRecord(order) : null;
     }
@@ -99,7 +99,7 @@ export const ordersApi = {
 
   async createOrder(payload: CreateOrderPayload): Promise<OrderRecord> {
     const input = toOrderCreateInput(payload);
-    if (isMockMode()) {
+    if (isMockOrders()) {
       const order = await mockOrdersApi.createOrder(input);
       return toOrderRecord(order);
     }
@@ -124,7 +124,7 @@ export const ordersApi = {
         : undefined,
     };
 
-    if (isMockMode()) {
+    if (isMockOrders()) {
       const order = await mockOrdersApi.updateOrderStatus(id, input);
       return toOrderRecord(order);
     }
@@ -143,7 +143,7 @@ export const ordersApi = {
     if (records.length === 0) return;
     const input: OrderConditionRecordsInput = { records };
 
-    if (isMockMode()) {
+    if (isMockOrders()) {
       await mockOrdersApi.addConditionRecords(id, input);
       return;
     }
@@ -151,7 +151,7 @@ export const ordersApi = {
   },
 
   async getDailyRecap(targetDate: string): Promise<DailyRecapSummary> {
-    if (isMockMode()) {
+    if (isMockOrders()) {
       const recap = await mockOrdersApi.getDailyRecap(targetDate);
       return {
         date: recap.date,
@@ -174,7 +174,7 @@ export const ordersApi = {
   },
 
   async getDailyRecapData(targetDate: string): Promise<DailyRecapDataDTO> {
-    if (isMockMode()) {
+    if (isMockOrders()) {
       return mockOrdersApi.getDailyRecap(targetDate);
     }
     const res = await apiClient.get<{ data: DailyRecapDataDTO }>('/recaps/daily', {
@@ -184,7 +184,7 @@ export const ordersApi = {
   },
 
   async getStockOverview(): Promise<StockOverviewMetrics> {
-    if (isMockMode()) {
+    if (isMockOrders()) {
       const overview = await mockOrdersApi.getStockOverview();
       return {
         totalAsset: overview.total_assets,
