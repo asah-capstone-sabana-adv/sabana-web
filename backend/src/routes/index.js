@@ -8,6 +8,7 @@ const orderRoutes = require('./order.routes');
 const recapRoutes = require('./recap.routes');
 const overviewRoutes = require('./overview.routes');
 const stockRoutes = require('./stock.routes');
+const chatRoutes = require('./chat.routes');
 
 // Pasang rute dasar
 router.use('/', healthRoutes);
@@ -19,5 +20,6 @@ router.use('/orders', orderRoutes);
 router.use('/recaps', recapRoutes);
 router.use('/overview', overviewRoutes);
 router.use('/stock-conditions', stockRoutes);
+router.use('/chat-extractions', chatRoutes);
 
 module.exports = router;
