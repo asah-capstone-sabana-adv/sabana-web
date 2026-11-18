@@ -14,6 +14,7 @@ import type {
   StockTransitionDataDTO,
   StockTransitionInput,
 } from './contracts';
+import { EQUIPMENT_CATEGORIES } from '../types/inventory';
 import type {
   CreateEquipmentPayload,
   DetailedStockItem,
@@ -25,12 +26,49 @@ import type {
 } from '../types/inventory';
 
 function toEquipmentCategory(category: string): EquipmentCategory {
-  if (category.includes('Tenda')) return 'Tenda';
-  if (category.includes('Carrier')) return 'Carrier & Tas';
-  if (category.includes('Sleeping')) return 'Sleeping Gear';
-  if (category.includes('Masak') || category.includes('Kompor')) return 'Masak & Logistik';
-  if (category.includes('Penerangan') || category.includes('Lighting')) return 'Penerangan';
-  return 'Aksesoris';
+  const canonical = EQUIPMENT_CATEGORIES.find(
+    (entry) => entry.toLowerCase() === category.toLowerCase()
+  );
+  if (canonical) return canonical;
+
+  const normalized = category.toLowerCase();
+  if (normalized.includes('tenda')) return 'Tenda';
+  if (
+    normalized.includes('tidur') ||
+    normalized.includes('sleeping') ||
+    normalized.includes('matras')
+  ) {
+    return 'Alat Tidur';
+  }
+  if (normalized.includes('carrier') || normalized.includes('tas')) {
+    return 'Carrier & Tas';
+  }
+  if (
+    normalized.includes('sepatu') ||
+    normalized.includes('pakaian') ||
+    normalized.includes('apparel')
+  ) {
+    return 'Sepatu & Pakaian';
+  }
+  if (
+    normalized.includes('masak') ||
+    normalized.includes('makan') ||
+    normalized.includes('kompor') ||
+    normalized.includes('logistik')
+  ) {
+    return 'Masak & Makan';
+  }
+  if (normalized.includes('penerangan') || normalized.includes('lighting')) {
+    return 'Penerangan';
+  }
+  if (
+    normalized.includes('shelter') ||
+    normalized.includes('camp') ||
+    normalized.includes('hammock')
+  ) {
+    return 'Shelter & Camp';
+  }
+  return 'Furnitur & Aksesori';
 }
 
 function toEquipment(item: ItemDTO, presentation?: Partial<DetailedStockItem>): Equipment {

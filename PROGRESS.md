@@ -2,7 +2,7 @@
 
 Snapshot: **17 November 2026**
 Branch: `fs-02-contract-foundation` (PR #2)
-Status: sinkronisasi P0/P1, contract smoke HTTP lokal, dan branding `sabana.svg` selesai; backend, database, deployment, dan kesiapan AI/data belum tersedia.
+Status: sinkronisasi P0/P1, contract smoke HTTP lokal, branding `sabana.svg`, dan hardening alur pesanan P0 selesai; backend, database, deployment, dan kesiapan AI/data belum tersedia.
 
 ## Ringkasan Minggu 1
 
@@ -17,7 +17,7 @@ Angka ini adalah estimasi berbobot terhadap output Minggu 1 (20-27 November 2026
 | Database, migrasi, seed | 10% | 0% | 0,00% | Belum ada skema SQL, migrasi, atau seed |
 | Persiapan AI dan data | 15% | 5% | 0,75% | Baru ada dokumen desain; belum ada data berlabel/preprocessing |
 | Kontrak dan repo | 10% | 80% | 8,00% | `openapi.app.yaml` 21 path dan repo tersedia; kontrak AI dan aturan branch belum lengkap |
-| Integrasi, CI, deployment, QA | 10% | 5% | 0,50% | Belum ada compose/CI/deploy; 60 test lulus, termasuk 10 contract smoke HTTP lokal |
+| Integrasi, CI, deployment, QA | 10% | 5% | 0,50% | Belum ada compose/CI/deploy; 74 test lulus, termasuk 9 contract smoke HTTP lokal |
 | **Total** | **100%** |  | **30,75% -> 31%** |  |
 
 Persentase belum dinaikkan ke 32% karena manual UI smoke dan integrasi backend nyata belum dijalankan.
@@ -41,11 +41,36 @@ Perbaikan P0/P1 frontend terhadap `openapi.app.yaml`:
 - `PublicItemDTO` tidak mengekspos `total_stock` atau `is_active`.
 - Pagination memakai `total_items` sesuai kontrak.
 - Referensi README ke `openapi.yaml` dan default `/api` diperbaiki menjadi `openapi.app.yaml` dan `/api/v1`.
+- Sinkronisasi penuh dengan `openapi.app.yaml` terbaru (`CONTRACT_SHA: 12d09fdceb28dc339101fc0c575fd3d975e2f061`):
+  - Status siklus hidup pesanan disesuaikan menjadi 5 status kanonis: `Diajukan` (`DIAJUKAN`), `Disiapkan` (`DISIAPKAN`), `Diambil` (`DIAMBIL`), `Dikembalikan` (`DIKEMBALIKAN`), dan `Batal` (`BATAL`).
+  - Kanal sumber pesanan distandarkan menjadi `offline-walkin` (`OFFLINE_WALKIN`), `chat-ai` (`CHAT_AI`), dan `katalog-online` (`KATALOG_ONLINE`) beserta label Bahasa Indonesia di `frontend/src/utils/contractLabels.ts`.
+  - Jenis jaminan disamakan menjadi 4 opsi kontrak: `KTP`, `SIM`, `KTM`, dan `Kartu Pelajar` (`KARTU_PELAJAR`).
+  - Kategori peralatan diselaraskan ke 8 kategori kanonis Bahasa Indonesia: `Tenda`, `Alat Tidur`, `Carrier & Tas`, `Sepatu & Pakaian`, `Masak & Makan`, `Penerangan`, `Shelter & Camp`, dan `Furnitur & Aksesori`.
+
+## Hardening Alur Pesanan P0
+
+- Validasi order dipusatkan di `frontend/src/utils/orderValidation.ts`: nama/telepon/asal/pembayaran/tanggal wajib valid, minimal satu item, equipment harus cocok persis dengan stok, dan qty agregat tidak boleh melebihi stok Ready.
+- Default senyap dihapus dari form desktop, mobile, katalog, dan parser chat: tidak ada lagi nama `Pelanggan Walk-in/WA`, telepon placeholder, asal `Kota Yogyakarta`, pembayaran `Tunai`, guarantee `KTP`, atau tanggal hardcoded.
+- Item hasil ekstraksi AI hanya memakai `equipmentId` exact atau satu kandidat unik; item yang belum cocok ditandai dan harus dikoreksi/dihapus sebelum booking.
+- `CollateralHandoverModal` bersama mewajibkan pemilihan jenis jaminan sebelum status berubah menjadi `Diambil`; catatan jaminan ikut dikirim ke API.
+- Serah terima desktop dan mobile memakai modal yang sama; walk-in langsung membuat Booking terlebih dahulu, lalu mencatat collateral. Jika langkah kedua gagal, UI menyimpan `createdOrderId` agar retry tidak membuat order baru.
+- Pengembalian barang tidak lagi menutup modal sebelum request selesai; status dicatat lebih dulu, lalu condition records dicoba ulang tanpa membuat status ganda. `returnConditions` tidak lagi difabrikasi dari semua unit baik.
+- Return modal memakai key `orderItemId` (fallback `equipmentId`), mencegah double submit, dan menjaga input saat retry.
+- Transisi stok hanya memakai API; tidak ada mutasi lokal sebagai fallback. `markDirtyToWash` = READY→KOTOR dan `markDamagedToRepair` = READY→RUSAK, keduanya memeriksa stok Ready.
+- Tombol afkir kotor/rusak dinonaktifkan di desktop dan mobile sampai endpoint backend tersedia.
+- Tanggal rekap dan katalog memakai tanggal hari ini, bukan tanggal demo.
+
+## Perbaikan Filter Inventaris
+
+- Filter `Semua`, `Tersedia`, `Disewa`, dan `Perawatan` memakai helper `matchesQuickTab` yang sama untuk daftar dan angka tab.
+- Pagination kembali ke halaman 1 saat filter berubah dan halaman aktif dibatasi agar tidak melebihi total halaman.
+- Seed inventaris mock dibuat bervariasi agar tab Tersedia, Disewa, dan Perawatan menghasilkan set alat yang berbeda.
+- Jumlah hasil filter ditampilkan langsung di bawah tab.
 
 ## Contract Smoke HTTP Lokal
 
 - Test `frontend/src/api/contractSmoke.test.ts` menjalankan `apiClient` nyata terhadap server `node:http` lokal, bukan memanggil mock module.
-- Cakupan 10 test: login gagal tanpa clear session, login sukses + Bearer token, 401 pada endpoint terproteksi, item aktif/nonaktif + `capacity`, stock conditions, create item tanpa `is_active`, filter orders + collateral/status history, create walk-in, transisi status + condition records, dan transisi status invalid.
+- Cakupan 9 test: login gagal tanpa clear session, login sukses + Bearer token, 401 pada endpoint terproteksi, item aktif/nonaktif + `capacity`, stock conditions, create item tanpa `is_active`, filter orders + collateral/status history, create walk-in, dan transisi status + condition records + transisi status invalid.
 - Request dan response memakai field kontrak `item_id`, `customer_origin`, `payment_method`, `collateral`, `status_history`, `order_item_id`, dan envelope error `{ code, message, details }`.
 - Bug yang diperbaiki: respons 401 dari `POST /auth/login` tidak lagi mengosongkan sesi valid atau memicu event `sabana:unauthorized`.
 - Server kontrak ini hanya alat test; bukan pengganti backend dan tidak dipakai di build produksi.
@@ -61,11 +86,11 @@ Perbaikan P0/P1 frontend terhadap `openapi.app.yaml`:
 ## Verifikasi
 
 - `npm run lint`: lulus tanpa error.
-- `npm run test:contract`: **10/10 test lulus**.
-- `npm test`: **60/60 test lulus** (50 test mock + 10 contract smoke).
+- `npm run test:contract`: **10/10 test lulus** (9 skenario + parent).
+- `npm test`: **74/74 test lulus** (65 top-level + 9 skenario contract smoke).
 - `npm run build`: berhasil.
 - Peringatan build yang tersisa: ukuran bundle >500 kB dan dynamic import mock yang juga diimpor statis.
-- Manual UI smoke login/items/orders/walk-in belum dijalankan; belum ada uji integrasi ke backend nyata.
+- Manual UI smoke login/items/orders/walk-in dan uji perangkat mobile belum dijalankan; belum ada uji integrasi ke backend nyata.
 
 ## Sisa Pekerjaan Kontrak
 
@@ -102,11 +127,13 @@ Perbaikan P0/P1 frontend terhadap `openapi.app.yaml`:
 6. **Repo private GitHub Free belum bisa memakai branch protection.** Perlu upgrade, repo publik, atau kontrol manual.
 7. **Belum ada CI/review.** PR #2 belum memiliki status check atau review.
 8. **Frontend belum diuji ke backend nyata.** Contract smoke memakai server lokal; manual UI smoke dan integrasi nyata belum dijalankan.
+9. **Pengembalian belum atomik.** FE mencatat status `Dikembalikan` lalu condition records secara terpisah; kegagalan sebagian hanya bisa di-retry dan belum dijamin konsisten oleh server.
+10. **Belum ada endpoint riwayat kondisi, discard/afkir, atau transisi stok di `contractServer.ts`.** Tombol afkir dinonaktifkan dan smoke transisi stok belum bisa diperluas.
 
 ## Prioritas 3 Hari Berikutnya
 
-1. Commit dan push contract smoke, fix 401, branding SVG, dan dedupe tombol mobile ke PR #2.
-2. Jalankan manual UI smoke login, items, orders, dan walk-in; catat perbedaan perilaku nyata versus contract smoke.
+1. Commit dan push contract smoke, fix 401, branding SVG, dedupe tombol mobile, dan hardening alur pesanan P0 ke PR #2.
+2. Jalankan manual UI smoke login, items, orders, walk-in, serah terima, dan pengembalian; catat perbedaan perilaku nyata versus contract smoke.
 3. Siapkan skeleton backend: login/sesi, `GET /items`, `GET /orders`, detail pesanan, dan update status.
 4. Siapkan skema database, migrasi, dan seed master katalog.
 5. Tambahkan CI minimal (lint, test, build) dan sepakati cara proteksi branch di GitHub Free.

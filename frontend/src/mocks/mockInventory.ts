@@ -22,7 +22,7 @@ function nowIso() {
 export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = {
   'eq-01': {
     name: 'Tenda Borneo 4 Person',
-    category: 'Tenda Domes',
+    category: 'Tenda',
     brand: 'Consina',
     variants: ['Hijau Forest - 4P', 'Oranye Ekspedisi - 4P'],
     badge: 'Populer',
@@ -57,7 +57,7 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
   },
   'eq-03': {
     name: 'Kompor Ultralight Windproof',
-    category: 'Alat Masak & Kompor',
+    category: 'Masak & Makan',
     brand: 'Naturehike',
     badge: 'Populer',
     rating: 4.7,
@@ -72,10 +72,10 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
   },
   'eq-04': {
     name: 'Sleeping Bag Dacron Polar Bulu',
-    category: 'Sleeping Bag & Matras',
+    category: 'Alat Tidur',
     brand: 'Eiger',
     variants: ['Size M - Hijau', 'Size L - Abu-abu'],
-    badge: 'Ready',
+    badge: 'Siap',
     rating: 4.8,
     totalRentedCount: 510,
     specifications: {
@@ -88,10 +88,10 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
   },
   'eq-05': {
     name: 'Matras Camping Alumunium Foil & Foam',
-    category: 'Sleeping Bag & Matras',
+    category: 'Alat Tidur',
     brand: 'Naturehike',
     variants: ['180x60cm', '200x100cm'],
-    badge: 'Ready',
+    badge: 'Siap',
     rating: 4.6,
     totalRentedCount: 390,
     specifications: {
@@ -104,7 +104,7 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
   },
   'eq-06': {
     name: 'Lampu Tenda Camping Retro LED',
-    category: 'Penerangan / Lighting',
+    category: 'Penerangan',
     brand: 'Naturehike',
     variants: ['Olive Green', 'Warm Bronze'],
     badge: 'Favorit',
@@ -120,7 +120,7 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
   },
   'eq-07': {
     name: 'Headlamp LED Waterproof 400 Lumens',
-    category: 'Penerangan / Lighting',
+    category: 'Penerangan',
     brand: 'Naturehike',
     variants: ['Hitam - 400 Lumens', 'Olive - 400 Lumens'],
     badge: 'Populer',
@@ -136,7 +136,7 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
   },
   'eq-08': {
     name: 'Trekking Pole Carbon Ultralight (Sepasang)',
-    category: 'Aksesoris Pendakian',
+    category: 'Furnitur & Aksesori',
     brand: 'Eiger',
     variants: ['110-135cm - Hitam', '110-135cm - Olive'],
     badge: 'Favorit',
@@ -152,10 +152,10 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
   },
   'eq-09': {
     name: 'Kacamata Gunung UV400 Polarized',
-    category: 'Aksesoris Pendakian',
+    category: 'Furnitur & Aksesori',
     brand: 'Consina',
     variants: ['Matte Olive - Smoke', 'Matte Black - Amber'],
-    badge: 'Ready',
+    badge: 'Siap',
     rating: 4.7,
     totalRentedCount: 165,
     specifications: {
@@ -168,7 +168,7 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
   },
   'eq-10': {
     name: 'Nesting Cooking Set Aluminum 3-in-1',
-    category: 'Alat Masak & Kompor',
+    category: 'Masak & Makan',
     brand: 'Consina',
     variants: ['Set 2-3 Orang', 'Set 4-5 Orang'],
     badge: 'Populer',
@@ -185,10 +185,10 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
   },
   'eq-11': {
     name: 'Jaket Gunung Waterproof Shell 3L',
-    category: 'Aksesoris Pendakian',
+    category: 'Sepatu & Pakaian',
     brand: 'Arei',
     variants: ['Size M - Olive', 'Size L - Olive', 'Size XL - Olive'],
-    badge: 'Ready',
+    badge: 'Siap',
     rating: 4.9,
     totalRentedCount: 195,
     specifications: {
@@ -204,15 +204,15 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
 
 const seed = [
   { id: 'eq-01', total: 10, ready: 7, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 45000, price3: 65000 },
-  { id: 'eq-02', total: 8, ready: 4, dirty: 1, washing: 0, damaged: 1, repair: 0, inUse: 2, price: 50000, price3: 72000 },
-  { id: 'eq-03', total: 15, ready: 11, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 15000, price3: 21000 },
-  { id: 'eq-04', total: 20, ready: 14, dirty: 1, washing: 1, damaged: 0, repair: 0, inUse: 3, price: 20000, price3: 28000 },
+  { id: 'eq-02', total: 8, ready: 0, dirty: 1, washing: 0, damaged: 1, repair: 1, inUse: 5, price: 50000, price3: 72000 },
+  { id: 'eq-03', total: 15, ready: 13, dirty: 2, washing: 0, damaged: 0, repair: 0, inUse: 0, price: 15000, price3: 21000 },
+  { id: 'eq-04', total: 20, ready: 18, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 20000, price3: 28000 },
   { id: 'eq-05', total: 25, ready: 18, dirty: 2, washing: 0, damaged: 0, repair: 0, inUse: 5, price: 10000, price3: 14000 },
-  { id: 'eq-06', total: 12, ready: 9, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 18000, price3: 25000 },
+  { id: 'eq-06', total: 12, ready: 0, dirty: 12, washing: 0, damaged: 0, repair: 0, inUse: 0, price: 18000, price3: 25000 },
   { id: 'eq-07', total: 16, ready: 13, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 15000, price3: 21000 },
   { id: 'eq-08', total: 14, ready: 11, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 20000, price3: 28000 },
-  { id: 'eq-09', total: 12, ready: 10, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 12000, price3: 17000 },
-  { id: 'eq-10', total: 14, ready: 10, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 20000, price3: 28000 },
+  { id: 'eq-09', total: 12, ready: 12, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 0, price: 12000, price3: 17000 },
+  { id: 'eq-10', total: 14, ready: 12, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 20000, price3: 28000 },
   { id: 'eq-11', total: 10, ready: 7, dirty: 0, washing: 1, damaged: 0, repair: 0, inUse: 2, price: 35000, price3: 49000 },
 ];
 
@@ -221,7 +221,7 @@ let mockItems: ItemDTO[] = seed.map((row) => {
   return {
     item_id: row.id,
     name: presentation?.name || row.id,
-    category: presentation?.category || 'Aksesoris Pendakian',
+    category: presentation?.category || 'Furnitur & Aksesori',
     capacity: presentation?.specifications?.capacity,
     total_stock: row.total,
     available_stock: row.ready + row.inUse,

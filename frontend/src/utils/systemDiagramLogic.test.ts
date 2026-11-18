@@ -20,7 +20,7 @@ const mockStock: DetailedStockItem[] = [
   {
     id: 'eq-1',
     name: 'Tenda Borneo 4 Person',
-    category: 'Tenda Domes',
+    category: 'Tenda',
     brand: 'Consina',
     rentalPricePerDay: 45000,
     totalStock: 10,
@@ -71,8 +71,8 @@ function makeOrder(overrides: Partial<OrderRecord> = {}): OrderRecord {
         pricePerDay: 45000,
       },
     ],
-    status: 'Booking',
-    source: 'whatsapp-ai',
+    status: 'Diajukan',
+    source: 'chat-ai',
     totalAmount: 180000,
     paymentRecorded: false,
     createdAt: '2026-11-12T08:00:00Z',
@@ -96,17 +96,20 @@ test('checkEquipmentAvailability checks current ready stock', () => {
 });
 
 test('canTransitionOrderStatus enforces the 5-status contract lifecycle', () => {
-  assert.equal(canTransitionOrderStatus('Booking', 'Diambil'), true);
-  assert.equal(canTransitionOrderStatus('Booking', 'Batal'), true);
-  assert.equal(canTransitionOrderStatus('Booking', 'Dikembalikan'), false);
-  assert.equal(canTransitionOrderStatus('Booking', 'Selesai'), false);
+  assert.equal(canTransitionOrderStatus('Diajukan', 'Disiapkan'), true);
+  assert.equal(canTransitionOrderStatus('Diajukan', 'Diambil'), true);
+  assert.equal(canTransitionOrderStatus('Diajukan', 'Batal'), true);
+  assert.equal(canTransitionOrderStatus('Diajukan', 'Dikembalikan'), false);
+
+  assert.equal(canTransitionOrderStatus('Disiapkan', 'Diambil'), true);
+  assert.equal(canTransitionOrderStatus('Disiapkan', 'Batal'), true);
+  assert.equal(canTransitionOrderStatus('Disiapkan', 'Dikembalikan'), false);
 
   assert.equal(canTransitionOrderStatus('Diambil', 'Dikembalikan'), true);
   assert.equal(canTransitionOrderStatus('Diambil', 'Batal'), false);
 
-  assert.equal(canTransitionOrderStatus('Dikembalikan', 'Selesai'), true);
-  assert.equal(canTransitionOrderStatus('Selesai', 'Dikembalikan'), false);
-  assert.equal(canTransitionOrderStatus('Batal', 'Booking'), false);
+  assert.equal(canTransitionOrderStatus('Dikembalikan', 'Diajukan'), false);
+  assert.equal(canTransitionOrderStatus('Batal', 'Diajukan'), false);
 });
 
 test('executeOrderTransition Booking -> Diambil deducts Ready and records collateral', () => {
@@ -181,7 +184,7 @@ test('executeOrderTransition Diambil -> Dikembalikan splits good, dirty, and dam
 });
 
 test('executeOrderTransition rejects invalid jumps and insufficient stock', () => {
-  const invalid = executeOrderTransition(makeOrder(), 'Selesai', mockStock);
+  const invalid = executeOrderTransition(makeOrder(), 'Dikembalikan', mockStock);
   assert.equal(invalid.success, false);
 
   const insufficient = executeOrderTransition(
@@ -226,12 +229,12 @@ test('createWalkInDirectOrder creates a Booking without touching stock', () => {
   );
 
   assert.equal(result.success, true);
-  assert.equal(result.order?.status, 'Booking');
+  assert.equal(result.order?.status, 'Diajukan');
   assert.equal(result.order?.paymentRecorded, false);
   assert.deepEqual(result.stockItems, mockStock);
 });
 
-test('createCustomerCatalogOrder creates a Booking from the catalog source', () => {
+test('createCustomerCatalogOrder creates a Diajukan from the catalog source', () => {
   const catalogOrder = createCustomerCatalogOrder({
     customerName: 'Anisa Sleman',
     customerPhone: '0813998877',
@@ -243,8 +246,8 @@ test('createCustomerCatalogOrder creates a Booking from the catalog source', () 
     totalAmount: 90000,
   });
 
-  assert.equal(catalogOrder.status, 'Booking');
-  assert.equal(catalogOrder.source, 'katalog');
+  assert.equal(catalogOrder.status, 'Diajukan');
+  assert.equal(catalogOrder.source, 'katalog-online');
   assert.equal(catalogOrder.rentalDays, 1);
 });
 
@@ -305,7 +308,7 @@ test('computeDailyRecap and computeInventoryOverview calculate live counts', () 
     makeOrder({
       id: 'o-1',
       receiptCode: 'o-1',
-      status: 'Booking',
+      status: 'Diajukan',
       pickupDate: '2026-11-12',
       items: [],
       totalAmount: 100000,

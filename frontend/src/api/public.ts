@@ -29,7 +29,7 @@ export const publicApi = {
     if (isMockMode()) {
       const order = await mockOrdersApi.createOrder({
         ...input,
-        source: 'CATALOG',
+        source: 'KATALOG_ONLINE',
       });
       return { id: order.id, status: order.status };
     }

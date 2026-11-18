@@ -101,13 +101,13 @@ let mockOrdersStorage: OrderDTO[] = [
       orderItem(102, 'eq-05', 2, '200x100cm', 28000),
     ],
     total_cost: 95500,
-    status: 'BOOKING',
-    source: 'WHATSAPP',
+    status: 'DIAJUKAN',
+    source: 'CHAT_AI',
     notes: 'Jemput sore jam 16.00 WIB untuk trip ke Merbabu via Suwanting.',
     is_overdue: false,
     status_history: [
       {
-        status: 'BOOKING',
+        status: 'DIAJUKAN',
         changed_at: '2026-11-15T10:00:00Z',
         changed_by: 'sistem',
       },
@@ -136,12 +136,12 @@ let mockOrdersStorage: OrderDTO[] = [
     ],
     total_cost: 105000,
     status: 'DIAMBIL',
-    source: 'WALK_IN',
+    source: 'OFFLINE_WALKIN',
     notes: 'Jaminan KTP dititipkan di brankas toko.',
     is_overdue: false,
     status_history: [
       {
-        status: 'BOOKING',
+        status: 'DIAJUKAN',
         changed_at: '2026-11-15T09:30:00Z',
         changed_by: 'sistem',
       },
@@ -176,12 +176,12 @@ let mockOrdersStorage: OrderDTO[] = [
     ],
     total_cost: 52500,
     status: 'DIKEMBALIKAN',
-    source: 'WALK_IN',
+    source: 'OFFLINE_WALKIN',
     notes: 'Sudah dicek fisik di meja resepsionis.',
     is_overdue: false,
     status_history: [
       {
-        status: 'BOOKING',
+        status: 'DIAJUKAN',
         changed_at: '2026-11-13T11:00:00Z',
         changed_by: 'sistem',
       },
@@ -205,44 +205,31 @@ let mockOrdersStorage: OrderDTO[] = [
     customer_name: 'Bagus Pratama',
     customer_phone: '082133445566',
     customer_origin: 'LUAR_JOGJA',
-    pickup_date: '2026-11-10',
-    return_date: '2026-11-11',
+    pickup_date: '2026-11-16',
+    return_date: '2026-11-17',
     rental_days: 2,
     payment_method: 'TRANSFER',
-    collateral: {
-      type: 'KTM',
-      status: 'DIKEMBALIKAN',
-    },
     items: [orderItem(401, 'eq-01', 1, 'Hijau Forest - 4P', 90000)],
     total_cost: 90000,
-    status: 'SELESAI',
-    source: 'WHATSAPP',
-    notes: 'Transaksi tuntas tanpa kendala.',
+    status: 'DISIAPKAN',
+    source: 'CHAT_AI',
+    notes: 'Alat sudah dicek dan siap di rak pengambilan.',
     is_overdue: false,
     status_history: [
       {
-        status: 'BOOKING',
-        changed_at: '2026-11-10T08:00:00Z',
+        status: 'DIAJUKAN',
+        changed_at: '2026-11-15T08:00:00Z',
         changed_by: 'sistem',
       },
       {
-        status: 'DIAMBIL',
-        changed_at: '2026-11-10T09:00:00Z',
+        status: 'DISIAPKAN',
+        changed_at: '2026-11-15T17:00:00Z',
         changed_by: 'pegawai1',
-      },
-      {
-        status: 'DIKEMBALIKAN',
-        changed_at: '2026-11-11T16:00:00Z',
-        changed_by: 'pegawai1',
-      },
-      {
-        status: 'SELESAI',
-        changed_at: '2026-11-12T17:00:00Z',
-        changed_by: 'pegawai1',
+        note: 'Barang sudah disiapkan staf.',
       },
     ],
-    created_at: '2026-11-10T08:00:00Z',
-    updated_at: '2026-11-12T17:00:00Z',
+    created_at: '2026-11-15T08:00:00Z',
+    updated_at: '2026-11-15T17:00:00Z',
   },
   {
     id: 'ord-105',
@@ -257,12 +244,12 @@ let mockOrdersStorage: OrderDTO[] = [
     items: [orderItem(501, 'eq-02', 1, '60+10L - Hitam', 100000)],
     total_cost: 100000,
     status: 'BATAL',
-    source: 'WHATSAPP',
+    source: 'CHAT_AI',
     notes: 'Dibatalkan oleh pelanggan via WA karena cuaca buruk di gunung.',
     is_overdue: false,
     status_history: [
       {
-        status: 'BOOKING',
+        status: 'DIAJUKAN',
         changed_at: '2026-11-13T14:00:00Z',
         changed_by: 'sistem',
       },
@@ -286,9 +273,13 @@ function findOrder(id: string): OrderDTO {
 
 function canTransition(current: OrderStatusDTO, next: OrderStatusDTO): boolean {
   if (current === next) return true;
-  if (current === 'BOOKING') return next === 'DIAMBIL' || next === 'BATAL';
+  if (current === 'DIAJUKAN') {
+    return next === 'DISIAPKAN' || next === 'DIAMBIL' || next === 'BATAL';
+  }
+  if (current === 'DISIAPKAN') {
+    return next === 'DIAMBIL' || next === 'BATAL';
+  }
   if (current === 'DIAMBIL') return next === 'DIKEMBALIKAN';
-  if (current === 'DIKEMBALIKAN') return next === 'SELESAI';
   return false;
 }
 
@@ -410,16 +401,19 @@ export const mockOrdersApi = {
       payment_method: payload.payment_method,
       items,
       total_cost: totalCost,
-      status: 'BOOKING',
-      source: payload.source || 'WALK_IN',
+      status: 'DIAJUKAN',
+      source: payload.source || 'OFFLINE_WALKIN',
       notes: payload.notes?.trim() || undefined,
       is_overdue: false,
       status_history: [
         {
-          status: 'BOOKING',
+          status: 'DIAJUKAN',
           changed_at: now,
           changed_by: 'sistem',
-          note: payload.source === 'CATALOG' ? 'Pesanan dibuat dari katalog publik.' : undefined,
+          note:
+            payload.source === 'KATALOG_ONLINE'
+              ? 'Pesanan dibuat dari katalog publik.'
+              : undefined,
         },
       ],
       created_at: now,
@@ -436,18 +430,39 @@ export const mockOrdersApi = {
   ): Promise<OrderDTO> {
     await sleep(SIMULATED_DELAY);
     const order = findOrder(id);
+    if (
+      payload.status === 'BATAL' &&
+      order.status !== 'DIAJUKAN' &&
+      order.status !== 'DISIAPKAN'
+    ) {
+      throw new Error(
+        `Pesanan tidak dapat dibatalkan karena sudah berstatus "${order.status}". Pembatalan hanya diperbolehkan dari status "Diajukan" atau "Disiapkan".`
+      );
+    }
+
     if (!canTransition(order.status, payload.status)) {
       throw new Error(
         `Transisi status ${order.status} ke ${payload.status} tidak valid.`
       );
     }
 
-    if (order.status === 'BOOKING' && payload.status === 'BATAL') {
+    if (
+      (order.status === 'DIAJUKAN' || order.status === 'DISIAPKAN') &&
+      payload.status === 'BATAL'
+    ) {
       pushStatusHistory(order, 'BATAL', payload.note);
       return structuredClone(order);
     }
 
-    if (order.status === 'BOOKING' && payload.status === 'DIAMBIL') {
+    if (order.status === 'DIAJUKAN' && payload.status === 'DISIAPKAN') {
+      pushStatusHistory(order, 'DISIAPKAN', payload.note);
+      return structuredClone(order);
+    }
+
+    if (
+      (order.status === 'DIAJUKAN' || order.status === 'DISIAPKAN') &&
+      payload.status === 'DIAMBIL'
+    ) {
       if (!payload.collateral?.type) {
         throw new Error('Jenis jaminan wajib dicatat saat status pesanan Diambil.');
       }
@@ -471,11 +486,6 @@ export const mockOrdersApi = {
         order.collateral.status = 'DIKEMBALIKAN';
       }
       pushStatusHistory(order, 'DIKEMBALIKAN', payload.note);
-      return structuredClone(order);
-    }
-
-    if (order.status === 'DIKEMBALIKAN' && payload.status === 'SELESAI') {
-      pushStatusHistory(order, 'SELESAI', payload.note);
       return structuredClone(order);
     }
 
@@ -517,14 +527,18 @@ export const mockOrdersApi = {
   async getDailyRecap(targetDate: string): Promise<DailyRecapDataDTO> {
     await sleep(SIMULATED_DELAY);
     const disiapkan = mockOrdersStorage.filter(
-      (order) => order.status === 'BOOKING' && order.pickup_date <= targetDate
+      (order) =>
+        (order.status === 'DIAJUKAN' || order.status === 'DISIAPKAN') &&
+        order.pickup_date <= targetDate
     );
     const diambil = mockOrdersStorage.filter(
-      (order) => order.status === 'DIAMBIL' && order.pickup_date === targetDate
+      (order) =>
+        (order.status === 'DIAMBIL' || order.status === 'DIKEMBALIKAN') &&
+        order.pickup_date === targetDate
     );
     const dikembalikan = mockOrdersStorage.filter(
       (order) =>
-        (order.status === 'DIKEMBALIKAN' || order.status === 'SELESAI') &&
+        (order.status === 'DIAMBIL' || order.status === 'DIKEMBALIKAN') &&
         order.return_date === targetDate
     );
     const terlambat = mockOrdersStorage.filter(

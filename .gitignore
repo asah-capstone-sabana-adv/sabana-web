@@ -14,5 +14,5 @@ coverage/
 .DS_Store
 
 # Dokumen referensi lokal (tidak di-commit)
-Project Plan.pdf
-Workflow Guide.pdf
+docs/Project Plan.pdf
+docs/Workflow Guide.pdf

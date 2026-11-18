@@ -6,13 +6,18 @@
  * translate them through `api/mappers.ts`.
  */
 
-export type OrderStatus = 'Booking' | 'Diambil' | 'Dikembalikan' | 'Selesai' | 'Batal';
+export type OrderStatus =
+  | 'Diajukan'
+  | 'Disiapkan'
+  | 'Diambil'
+  | 'Dikembalikan'
+  | 'Batal';
 
 export type PaymentMethod = 'Tunai' | 'Transfer' | 'QRIS';
 
-export type GuaranteeType = 'KTP' | 'SIM' | 'KTM' | 'Paspor' | 'Lainnya';
+export type GuaranteeType = 'KTP' | 'SIM' | 'KTM' | 'Kartu Pelajar';
 
-export type OrderSource = 'walk-in' | 'whatsapp-ai' | 'katalog' | 'instagram' | 'lainnya';
+export type OrderSource = 'offline-walkin' | 'chat-ai' | 'katalog-online';
 
 export interface OrderItem {
   id: string;
@@ -97,6 +102,7 @@ export interface UpdateOrderStatusPayload {
   guaranteeType?: GuaranteeType;
   collateralType?: string;
   collateralStatus?: string;
+  note?: string;
 }
 
 export interface OrderFilterParams {
@@ -114,7 +120,7 @@ export interface DailyRecapSummary {
   disiapkanCount: number;
   diambilCount: number;
   dikembalikanCount: number;
-  selesaiCount: number;
+  terlambatCount: number;
 }
 
 export interface StockOverviewMetrics {

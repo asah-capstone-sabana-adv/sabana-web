@@ -119,7 +119,9 @@ export const ordersApi = {
 
     const input: OrderStatusUpdateInput = {
       status: toOrderStatusDTO(payload.status),
-      collateral: collateralType ? { type: collateralType } : undefined,
+      collateral: collateralType
+        ? { type: collateralType, note: payload.note?.trim() || undefined }
+        : undefined,
     };
 
     if (isMockMode()) {
@@ -156,7 +158,7 @@ export const ordersApi = {
         disiapkanCount: recap.summary.total_disiapkan,
         diambilCount: recap.summary.total_diambil,
         dikembalikanCount: recap.summary.total_dikembalikan,
-        selesaiCount: 0,
+        terlambatCount: recap.summary.total_terlambat,
       };
     }
     const res = await apiClient.get<{ data: DailyRecapDataDTO }>('/recaps/daily', {
@@ -167,7 +169,7 @@ export const ordersApi = {
       disiapkanCount: res.data.data.summary.total_disiapkan,
       diambilCount: res.data.data.summary.total_diambil,
       dikembalikanCount: res.data.data.summary.total_dikembalikan,
-      selesaiCount: 0,
+      terlambatCount: res.data.data.summary.total_terlambat,
     };
   },
 

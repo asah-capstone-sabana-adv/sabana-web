@@ -33,11 +33,9 @@ export function validateLoginForm(
 }
 
 export function formatRupiah(amount: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(amount);
+  const safe = Math.round(amount);
+  const sign = safe < 0 ? '-' : '';
+  return `${sign}Rp${Math.abs(safe).toLocaleString('id-ID')}`;
 }
 
 export interface WAChatExtractionResult {

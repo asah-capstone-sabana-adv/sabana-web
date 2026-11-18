@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+﻿import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   MessageSquarePlus,
   Trash2,
@@ -120,16 +120,16 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
 
   return (
     <div className="hidden md:block fixed bottom-5 right-5 z-40">
-      {/* POPUP WIDGET 2-TAB (DESIGN.md: #185c47 header, #f8fafc body, #ffffff surfaces, #e9ebed borders) */}
+      {/* POPUP WIDGET 2-TAB (DESIGN.md: #143d33 header, #f8fafc body, #ffffff surfaces, #ece9e2 borders) */}
       {isOpen && (
         <section
           role="dialog"
           aria-modal="false"
           aria-label="Widget Tambah Pesanan"
-          className="mb-3 w-[400px] max-w-[calc(100vw-2.5rem)] h-[min(600px,calc(100vh-112px))] glass-modal rounded-[24px] flex flex-col overflow-hidden transition-all duration-200"
+          className="mb-3 w-[400px] max-w-[calc(100vw-2.5rem)] h-[min(600px,calc(100vh-112px))] glass-modal rounded-[16px] flex flex-col overflow-hidden transition-colors duration-200"
         >
           {/* Header Hijau Hutan Sabana + Tab Switcher */}
-          <div className="glass-hero text-white shrink-0 border-x-0 border-t-0 rounded-t-[24px]">
+          <div className="glass-hero text-white shrink-0 border-x-0 border-t-0 rounded-t-[16px]">
             <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-9 h-9 rounded-full bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
@@ -181,7 +181,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
               <div
                 role="tablist"
                 aria-label="Metode Tambah Pesanan"
-                className="grid grid-cols-2 gap-1 p-1 rounded-full bg-black/15"
+                className="grid grid-cols-2 gap-1 p-1 rounded-[8px] bg-black/15"
               >
                 <button
                   type="button"
@@ -191,9 +191,9 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                     onChangeTab('ai-extract');
                     setIsPickerOpen(false);
                   }}
-                  className={`py-1.5 px-2.5 rounded-full text-[12px] font-semibold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  className={`py-1.5 px-2.5 rounded-[6px] text-[12px] font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                     activeTab === 'ai-extract'
-                      ? 'bg-white text-[#185c47]'
+                      ? 'bg-white text-[#143d33]'
                       : 'text-white/80 hover:text-white'
                   }`}
                 >
@@ -206,9 +206,9 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                   role="tab"
                   aria-selected={activeTab === 'manual-walkin'}
                   onClick={() => onChangeTab('manual-walkin')}
-                  className={`py-1.5 px-2.5 rounded-full text-[12px] font-semibold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  className={`py-1.5 px-2.5 rounded-[6px] text-[12px] font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                     activeTab === 'manual-walkin'
-                      ? 'bg-white text-[#185c47]'
+                      ? 'bg-white text-[#143d33]'
                       : 'text-white/80 hover:text-white'
                   }`}
                 >
@@ -216,10 +216,10 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                   <span>Kasir Walk-in</span>
                   {manualDraft.items.length > 0 && (
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums leading-none ${
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums leading-none ${
                         activeTab === 'manual-walkin'
-                          ? 'bg-[#e9f2ed] text-[#185c47]'
-                          : 'bg-white text-[#185c47]'
+                          ? 'bg-[#e9f2ed] text-[#143d33]'
+                          : 'bg-white text-[#143d33]'
                       }`}
                     >
                       {manualDraft.items.length}
@@ -236,13 +236,12 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
           {activeTab === 'ai-extract' && (
             <>
               <div className="flex-1 sabana-glass-bg overflow-y-auto p-3.5 space-y-3">
-                <div className="text-center text-[11px] font-medium text-[#8a9099]">Hari ini</div>
+                <div className="text-center text-[11px] font-medium text-[#78756e]">Hari ini</div>
 
                 {/* Bubble Sambutan Panduan (tampil sebelum ekstraksi agar area hasil langsung lega) */}
                 {!hasAiExtracted && (
-                  <div className="glass-card rounded-[16px] p-3.5 text-[12px] text-[#27272a] leading-[1.5]">
-                    Halo Admin Sabana! Tempel pesan WhatsApp dari pelanggan di kotak bawah atau pilih
-                    salah satu contoh chat cepat untuk mengekstrak draf pesanan secara otomatis.
+                  <div className="glass-card rounded-[16px] p-3.5 text-[12px] text-[#171717] leading-[1.5]">
+                    Tempel pesan WhatsApp pelanggan di kotak bawah atau pilih contoh chat untuk mengekstrak draf pesanan.
                   </div>
                 )}
 
@@ -250,7 +249,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                 {hasAiExtracted && (
                   <div className="space-y-3">
                     {rawChatInput.trim() && (
-                      <div className="ml-auto max-w-[90%] glass-emerald-tint text-[#185c47] rounded-[16px] px-3.5 py-2.5 text-[11px] leading-[1.45] whitespace-pre-line">
+                      <div className="ml-auto max-w-[90%] glass-emerald-tint text-[#143d33] rounded-[16px] px-3.5 py-2.5 text-[11px] leading-[1.45] whitespace-pre-line">
                         {rawChatInput.trim().length > 140
                           ? `${rawChatInput.trim().slice(0, 140)}...`
                           : rawChatInput.trim()}
@@ -262,12 +261,12 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                       ref={extractedCardRef}
                       className="glass-card rounded-[16px] p-3.5 space-y-3"
                     >
-                      <div className="flex items-center justify-between pb-2 border-b border-[#185c47]/10">
-                        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#185c47]">
+                      <div className="flex items-center justify-between pb-2 border-b border-[#143d33]/10">
+                        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#143d33]">
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#3d8967]" />
                           <span>Hasil Ekstraksi Pesanan</span>
                         </div>
-                        <span className="text-[11px] text-[#8a9099] tabular-nums">
+                        <span className="text-[11px] text-[#78756e] tabular-nums">
                           {rentalDays} Hari
                         </span>
                       </div>
@@ -288,7 +287,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                 customerName: e.target.value,
                               })
                             }
-                            className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] text-[12px] font-medium text-[#27272a]"
+                            className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[12px] font-medium text-[#171717]"
                           />
                         </div>
                         <div>
@@ -305,7 +304,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                 customerPhone: e.target.value,
                               })
                             }
-                            className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums"
+                            className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717] tabular-nums"
                           />
                         </div>
                         <div>
@@ -322,7 +321,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                 pickupDate: e.target.value,
                               })
                             }
-                            className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] text-[11px] text-[#27272a] tabular-nums"
+                            className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[11px] text-[#171717] tabular-nums"
                           />
                         </div>
                         <div>
@@ -339,21 +338,60 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                 returnDate: e.target.value,
                               })
                             }
-                            className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] text-[11px] text-[#27272a] tabular-nums"
+                            className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[11px] text-[#171717] tabular-nums"
                           />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-semibold text-[#525866] mb-1">
+                            Asal Kota <span className="text-[#b44646]">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            aria-label="Asal Kota WA"
+                            value={bookingDraft.customerOrigin || ''}
+                            onChange={(e) =>
+                              onChangeBookingDraft({
+                                ...bookingDraft,
+                                customerOrigin: e.target.value,
+                              })
+                            }
+                            placeholder="Contoh: Sleman"
+                            className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-semibold text-[#525866] mb-1">
+                            Pembayaran <span className="text-[#b44646]">*</span>
+                          </label>
+                          <select
+                            aria-label="Metode Pembayaran WA"
+                            value={bookingDraft.paymentMethod || ''}
+                            onChange={(e) =>
+                              onChangeBookingDraft({
+                                ...bookingDraft,
+                                paymentMethod: (e.target.value || undefined) as BookingDraft['paymentMethod'],
+                              })
+                            }
+                            className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[11px] text-[#171717]"
+                          >
+                            <option value="">Pilih...</option>
+                            <option value="Tunai">Tunai</option>
+                            <option value="Transfer">Transfer</option>
+                            <option value="QRIS">QRIS</option>
+                          </select>
                         </div>
                       </div>
 
                       {/* Daftar Alat Terdeteksi */}
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold text-[#27272a]">
+                          <span className="text-[11px] font-semibold text-[#171717]">
                             Alat Disewa ({bookingDraft.items.length})
                           </span>
                           <button
                             type="button"
                             onClick={() => setIsPickerOpen((prev) => !prev)}
-                            className="text-[11px] font-semibold text-[#185c47] hover:underline flex items-center gap-1 cursor-pointer"
+                            className="text-[11px] font-semibold text-[#143d33] hover:underline flex items-center gap-1 cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
                             <span>{isPickerOpen ? 'Tutup Daftar' : 'Tambah Alat'}</span>
@@ -370,14 +408,14 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                               return (
                                 <div
                                   key={stock.id}
-                                  className="p-2 rounded-[7px] bg-white border border-[#e9ebed] space-y-1.5"
+                                  className="p-2 rounded-[7px] bg-white border border-[#ece9e2] space-y-1.5"
                                 >
                                   <div className="flex items-center justify-between gap-2">
                                     <div className="min-w-0">
-                                      <div className="text-[11px] font-semibold text-[#27272a] truncate">
+                                      <div className="text-[11px] font-semibold text-[#171717] truncate">
                                         {stock.name}
                                       </div>
-                                      <div className="text-[10px] text-[#8a9099] tabular-nums">
+                                      <div className="text-[10px] text-[#78756e] tabular-nums">
                                         {formatRupiah(stock.rentalPricePerDay)}/hr &middot; Ready{' '}
                                         {stock.stockReady}
                                       </div>
@@ -386,7 +424,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                       type="button"
                                       disabled={stock.stockReady === 0}
                                       onClick={() => onAddItem(stock, activeVar)}
-                                      className="px-2 py-1 rounded-[6px] bg-[#185c47] hover:bg-[#134938] disabled:bg-[#e9ebed] disabled:text-[#a0a5ac] text-white text-[10px] font-semibold shrink-0 cursor-pointer"
+                                      className="px-2 py-1 rounded-[6px] bg-[#143d33] hover:bg-[#0f3129] disabled:bg-[#ece9e2] disabled:text-[#a0a5ac] text-white text-[10px] font-semibold shrink-0 cursor-pointer"
                                     >
                                       + Tambah
                                     </button>
@@ -405,8 +443,8 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                           }
                                           className={`px-1.5 py-0.5 rounded-[5px] text-[9px] font-semibold border cursor-pointer ${
                                             activeVar === v
-                                              ? 'bg-[#e9f2ed] text-[#185c47] border-[#185c47]'
-                                              : 'bg-[#f8fafc] text-[#525866] border-[#e9ebed]'
+                                              ? 'bg-[#e9f2ed] text-[#143d33] border-[#143d33]'
+                                              : 'bg-[#f8fafc] text-[#525866] border-[#ece9e2]'
                                           }`}
                                         >
                                           {v}
@@ -421,21 +459,21 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                         )}
 
                         {bookingDraft.items.length === 0 ? (
-                          <div className="p-2.5 rounded-[8px] border border-dashed border-[#e9ebed] text-[11px] text-[#8a9099] text-center">
+                          <div className="p-2.5 rounded-[8px] border border-dashed border-[#ece9e2] text-[11px] text-[#78756e] text-center">
                             Belum ada item alat. Klik "+ Tambah Alat".
                           </div>
                         ) : (
-                          <div className="divide-y divide-[#e9ebed] border border-[#e9ebed] rounded-[8px] bg-[#f8fafc]">
+                          <div className="divide-y divide-[#ece9e2] border border-[#ece9e2] rounded-[8px] bg-[#f8fafc]">
                             {bookingDraft.items.map((it) => (
                               <div
                                 key={it.id}
                                 className="px-2.5 py-2 flex items-center justify-between gap-2"
                               >
                                 <div className="min-w-0">
-                                  <div className="text-[11px] font-semibold text-[#27272a] truncate">
+                                  <div className="text-[11px] font-semibold text-[#171717] truncate">
                                     {it.name}
                                   </div>
-                                  <div className="text-[10px] text-[#8a9099] tabular-nums">
+                                  <div className="text-[10px] text-[#78756e] tabular-nums">
                                     {formatRupiah(it.pricePerDay)}/hari
                                     {it.variant ? ` · ${it.variant}` : ''}
                                   </div>
@@ -445,18 +483,18 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                     type="button"
                                     aria-label={`Kurangi ${it.name}`}
                                     onClick={() => onUpdateItemQty(it.id, -1)}
-                                    className="w-5 h-5 rounded-[5px] bg-white border border-[#e9ebed] hover:bg-[#e9f2ed] flex items-center justify-center text-[#525866] cursor-pointer"
+                                    className="w-5 h-5 rounded-[5px] bg-white border border-[#ece9e2] hover:bg-[#e9f2ed] flex items-center justify-center text-[#525866] cursor-pointer"
                                   >
                                     <Minus className="w-2.5 h-2.5" />
                                   </button>
-                                  <span className="w-5 text-center text-[11px] font-bold text-[#27272a] tabular-nums">
+                                  <span className="w-5 text-center text-[11px] font-semibold text-[#171717] tabular-nums">
                                     {it.qty}
                                   </span>
                                   <button
                                     type="button"
                                     aria-label={`Tambah ${it.name}`}
                                     onClick={() => onUpdateItemQty(it.id, 1)}
-                                    className="w-5 h-5 rounded-[5px] bg-white border border-[#e9ebed] hover:bg-[#e9f2ed] flex items-center justify-center text-[#525866] cursor-pointer"
+                                    className="w-5 h-5 rounded-[5px] bg-white border border-[#ece9e2] hover:bg-[#e9f2ed] flex items-center justify-center text-[#525866] cursor-pointer"
                                   >
                                     <Plus className="w-2.5 h-2.5" />
                                   </button>
@@ -464,7 +502,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                     type="button"
                                     aria-label={`Hapus ${it.name}`}
                                     onClick={() => onRemoveItem(it.id)}
-                                    className="p-1 text-[#8a9099] hover:text-[#b44646] cursor-pointer"
+                                    className="p-1 text-[#78756e] hover:text-[#b44646] cursor-pointer"
                                   >
                                     <Trash2 className="w-3 h-3" />
                                   </button>
@@ -477,10 +515,10 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
 
                       {/* Ringkasan Biaya & Tombol Aksi */}
                       <div className="px-3.5 py-2.5 rounded-[12px] glass-emerald-tint flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-[#185c47]">
+                        <span className="text-[11px] font-semibold text-[#143d33]">
                           Total ({rentalDays} Hari)
                         </span>
-                        <span className="font-display text-[14px] font-bold text-[#185c47] tabular-nums">
+                        <span className="font-display text-[14px] font-semibold text-[#143d33] tabular-nums">
                           {formatRupiah(costs.total)}
                         </span>
                       </div>
@@ -489,7 +527,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                         <button
                           type="button"
                           onClick={onSaveBookingDraft}
-                          className="min-h-[38px] px-3 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                          className="min-h-[38px] px-3 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] text-white border border-white/20 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                         >
                           <span>Simpan Booking</span>
                           <ArrowRight className="w-3 h-3" />
@@ -497,9 +535,9 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                         <button
                           type="button"
                           onClick={onConfirmDirectWalkIn}
-                          className="min-h-[38px] px-3 rounded-full glass-card hover:bg-white/90 text-[#27272a] text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                          className="min-h-[38px] px-3 rounded-[8px] glass-card hover:bg-white/90 text-[#171717] text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                         >
-                          <Zap className="w-3 h-3 text-[#185c47]" />
+                          <Zap className="w-3 h-3 text-[#143d33]" />
                           <span>Langsung Diambil</span>
                         </button>
                       </div>
@@ -519,21 +557,21 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                         onChangeRawChatInput(sample.text);
                         onShowToast('success', `Contoh chat "${sample.label}" dimuat.`);
                       }}
-                      className="px-3 py-1 rounded-full glass-card hover:bg-[#e9f2ed]/85 text-[11px] font-medium text-[#525866] hover:text-[#185c47] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                      className="px-3 py-1 rounded-[8px] glass-card hover:bg-[#e9f2ed]/85 text-[11px] font-medium text-[#525866] hover:text-[#143d33] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                     >
                       {sample.label}
                     </button>
                   ))}
                 </div>
 
-                <div className="flex items-end gap-2 glass-input focus-within:border-[#185c47] focus-within:bg-white/95 rounded-[18px] px-3 py-1.5 transition-colors">
+                <div className="flex items-end gap-2 glass-input focus-within:border-[#143d33] focus-within:bg-white/95 rounded-[10px] px-3 py-1.5 transition-colors">
                   <textarea
                     rows={2}
                     aria-label="Tempel percakapan WhatsApp pelanggan"
                     value={rawChatInput}
                     onChange={(e) => onChangeRawChatInput(e.target.value)}
                     placeholder="Tempel chat WhatsApp pelanggan..."
-                    className="flex-1 bg-transparent text-[12px] text-[#27272a] placeholder-[#8a9099] resize-none focus:outline-none leading-[1.4] py-0.5"
+                    className="flex-1 bg-transparent text-[12px] text-[#171717] placeholder-[#78756e] resize-none focus:outline-none leading-[1.4] py-0.5"
                   />
                   <button
                     type="button"
@@ -541,7 +579,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                     onClick={onRunAiExtract}
                     aria-label="Ekstrak chat WhatsApp"
                     title="Ekstrak Chat WhatsApp"
-                    className="w-9 h-9 rounded-full bg-[#185c47]/92 hover:bg-[#134938] disabled:opacity-50 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                    className="w-9 h-9 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] disabled:opacity-50 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                   >
                     {isAiProcessing ? (
                       <Loader2 className="w-4 h-4 animate-spin text-white" />
@@ -562,12 +600,12 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
               <div className="flex-1 sabana-glass-bg overflow-y-auto p-3.5 space-y-3">
                 {/* Form Data Penyewa Walk-in */}
                 <div className="glass-card rounded-[16px] p-3.5 space-y-2.5">
-                  <div className="flex items-center justify-between pb-1.5 border-b border-[#185c47]/10">
-                    <span className="text-[12px] font-semibold text-[#27272a] flex items-center gap-1.5">
-                      <User className="w-3.5 h-3.5 text-[#185c47]" />
+                  <div className="flex items-center justify-between pb-1.5 border-b border-[#143d33]/10">
+                    <span className="text-[12px] font-semibold text-[#171717] flex items-center gap-1.5">
+                      <User className="w-3.5 h-3.5 text-[#143d33]" />
                       <span>Data Pelanggan Walk-in</span>
                     </span>
-                    <span className="text-[10px] text-[#8a9099]">Wajib diisi</span>
+                    <span className="text-[10px] text-[#78756e]">Wajib diisi</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-[11px]">
@@ -586,7 +624,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                           })
                         }
                         placeholder="Nama penyewa..."
-                        className="w-full px-2.5 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a]"
+                        className="w-full px-2.5 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717]"
                       />
                     </div>
                     <div>
@@ -604,7 +642,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                           })
                         }
                         placeholder="0812-xxxx-xxxx"
-                        className="w-full px-2.5 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums"
+                        className="w-full px-2.5 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717] tabular-nums"
                       />
                     </div>
                     <div>
@@ -621,7 +659,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                             pickupDate: e.target.value,
                           })
                         }
-                        className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] text-[11px] text-[#27272a] tabular-nums"
+                        className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[11px] text-[#171717] tabular-nums"
                       />
                     </div>
                     <div>
@@ -638,7 +676,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                             returnDate: e.target.value,
                           })
                         }
-                        className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] text-[11px] text-[#27272a] tabular-nums"
+                        className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[11px] text-[#171717] tabular-nums"
                       />
                     </div>
                   </div>
@@ -646,23 +684,63 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                   <div className="grid grid-cols-2 gap-2 text-[11px]">
                     <div>
                       <label className="block text-[10px] font-semibold text-[#525866] mb-1">
-                        Jaminan Fisik
+                        Asal Kota <span className="text-[#b44646]">*</span>
                       </label>
-                      <select
-                        aria-label="Jaminan Fisik Walk-in"
-                        value={manualDraft.guaranteeType}
+                      <input
+                        type="text"
+                        aria-label="Asal Kota Walk-in"
+                        value={manualDraft.customerOrigin || ''}
                         onChange={(e) =>
                           onChangeManualDraft({
                             ...manualDraft,
-                            guaranteeType: e.target.value as BookingDraft['guaranteeType'],
+                            customerOrigin: e.target.value,
                           })
                         }
-                        className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] text-[11px] text-[#27272a]"
+                        placeholder="Contoh: Sleman"
+                        className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#525866] mb-1">
+                        Pembayaran <span className="text-[#b44646]">*</span>
+                      </label>
+                      <select
+                        aria-label="Metode Pembayaran Walk-in"
+                        value={manualDraft.paymentMethod || ''}
+                        onChange={(e) =>
+                          onChangeManualDraft({
+                            ...manualDraft,
+                            paymentMethod: (e.target.value || undefined) as BookingDraft['paymentMethod'],
+                          })
+                        }
+                        className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[11px] text-[#171717]"
                       >
+                        <option value="">Pilih...</option>
+                        <option value="Tunai">Tunai</option>
+                        <option value="Transfer">Transfer</option>
+                        <option value="QRIS">QRIS</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#525866] mb-1">
+                        Jaminan Fisik (opsional)
+                      </label>
+                      <select
+                        aria-label="Jaminan Fisik Walk-in"
+                        value={manualDraft.guaranteeType || ''}
+                        onChange={(e) =>
+                          onChangeManualDraft({
+                            ...manualDraft,
+                            guaranteeType: (e.target.value || undefined) as BookingDraft['guaranteeType'],
+                          })
+                        }
+                        className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[11px] text-[#171717]"
+                      >
+                        <option value="">Pilih saat serah terima...</option>
                         <option value="KTP">KTP Asli</option>
                         <option value="SIM">SIM A / C</option>
                         <option value="KTM">KTM</option>
-                        <option value="Paspor">Paspor</option>
+                        <option value="Kartu Pelajar">Kartu Pelajar</option>
                       </select>
                     </div>
                     <div>
@@ -680,7 +758,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                           })
                         }
                         placeholder="Opsional..."
-                        className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#185c47] text-[11px] text-[#27272a]"
+                        className="w-full px-2 py-1.5 rounded-[8px] glass-input focus:bg-white/95 focus:outline-none focus:border-[#143d33] text-[11px] text-[#171717]"
                       />
                     </div>
                   </div>
@@ -689,14 +767,14 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                 {/* Daftar & Pemilih Alat Inline */}
                 <div className="glass-card rounded-[16px] p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-semibold text-[#27272a] flex items-center gap-1.5">
-                      <Package className="w-3.5 h-3.5 text-[#185c47]" />
+                    <span className="text-[12px] font-semibold text-[#171717] flex items-center gap-1.5">
+                      <Package className="w-3.5 h-3.5 text-[#143d33]" />
                       <span>Peralatan Sewa ({currentItems.length})</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => setIsPickerOpen((prev) => !prev)}
-                      className="px-3 py-1 rounded-full glass-emerald-tint hover:brightness-95 text-[#185c47] text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer"
+                      className="px-3 py-1 rounded-[6px] glass-emerald-tint hover:brightness-95 text-[#143d33] text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Pilih Alat</span>
@@ -711,21 +789,21 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                   {/* Pemilih Alat Inline (tanpa modal bertumpuk) */}
                   {isPickerOpen && (
                     <div className="p-2.5 rounded-[9px] bg-[#f8fafc] border border-[#cde0d6] space-y-2">
-                      <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] bg-white border border-[#e9ebed]">
-                        <Search className="w-3.5 h-3.5 text-[#8a9099] shrink-0" />
+                      <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] bg-white border border-[#ece9e2]">
+                        <Search className="w-3.5 h-3.5 text-[#78756e] shrink-0" />
                         <input
                           type="text"
                           aria-label="Cari alat gudang"
                           value={pickerQuery}
                           onChange={(e) => setPickerQuery(e.target.value)}
                           placeholder="Cari tenda, carrier, headlamp..."
-                          className="w-full text-[11px] text-[#27272a] placeholder-[#8a9099] focus:outline-none"
+                          className="w-full text-[11px] text-[#171717] placeholder-[#78756e] focus:outline-none"
                         />
                       </div>
 
                       <div className="max-h-44 overflow-y-auto space-y-1.5 pr-0.5">
                         {filteredPickerStocks.length === 0 ? (
-                          <div className="text-[11px] text-[#8a9099] text-center py-3">
+                          <div className="text-[11px] text-[#78756e] text-center py-3">
                             Alat tidak ditemukan.
                           </div>
                         ) : (
@@ -737,18 +815,18 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                             return (
                               <div
                                 key={stock.id}
-                                className="p-2 rounded-[7px] bg-white border border-[#e9ebed] space-y-1.5"
+                                className="p-2 rounded-[7px] bg-white border border-[#ece9e2] space-y-1.5"
                               >
                                 <div className="flex items-center justify-between gap-2">
                                   <div className="min-w-0">
-                                    <div className="text-[11px] font-semibold text-[#27272a] truncate">
+                                    <div className="text-[11px] font-semibold text-[#171717] truncate">
                                       {stock.name}
                                     </div>
-                                    <div className="text-[10px] text-[#8a9099] tabular-nums">
+                                    <div className="text-[10px] text-[#78756e] tabular-nums">
                                       {formatRupiah(stock.rentalPricePerDay)}/hari &middot; Ready:{' '}
                                       <strong
                                         className={
-                                          stock.stockReady > 0 ? 'text-[#185c47]' : 'text-[#b44646]'
+                                          stock.stockReady > 0 ? 'text-[#143d33]' : 'text-[#b44646]'
                                         }
                                       >
                                         {stock.stockReady} unit
@@ -759,7 +837,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                     type="button"
                                     disabled={stock.stockReady === 0}
                                     onClick={() => onAddItem(stock, activeVar)}
-                                    className="px-2.5 py-1 rounded-[6px] bg-[#185c47] hover:bg-[#134938] disabled:bg-[#e9ebed] disabled:text-[#a0a5ac] text-white text-[10px] font-semibold shrink-0 cursor-pointer"
+                                    className="px-2.5 py-1 rounded-[6px] bg-[#143d33] hover:bg-[#0f3129] disabled:bg-[#ece9e2] disabled:text-[#a0a5ac] text-white text-[10px] font-semibold shrink-0 cursor-pointer"
                                   >
                                     {stock.stockReady > 0 ? '+ Pilih' : 'Habis'}
                                   </button>
@@ -778,8 +856,8 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                         }
                                         className={`px-1.5 py-0.5 rounded-[5px] text-[9px] font-semibold border cursor-pointer ${
                                           activeVar === v
-                                            ? 'bg-[#e9f2ed] text-[#185c47] border-[#185c47]'
-                                            : 'bg-[#f8fafc] text-[#525866] border-[#e9ebed]'
+                                            ? 'bg-[#e9f2ed] text-[#143d33] border-[#143d33]'
+                                            : 'bg-[#f8fafc] text-[#525866] border-[#ece9e2]'
                                         }`}
                                       >
                                         {v}
@@ -797,21 +875,21 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
 
                   {/* Daftar Item Dipilih */}
                   {manualDraft.items.length === 0 ? (
-                    <div className="p-4 rounded-[8px] border border-dashed border-[#e9ebed] bg-[#f8fafc] text-center text-[11px] text-[#8a9099]">
+                    <div className="p-4 rounded-[8px] border border-dashed border-[#ece9e2] bg-[#f8fafc] text-center text-[11px] text-[#78756e]">
                       Belum ada peralatan dipilih. Klik <strong>"+ Pilih Alat"</strong> di atas.
                     </div>
                   ) : (
-                    <div className="divide-y divide-[#e9ebed] border border-[#e9ebed] rounded-[8px] bg-[#f8fafc]">
+                    <div className="divide-y divide-[#ece9e2] border border-[#ece9e2] rounded-[8px] bg-[#f8fafc]">
                       {manualDraft.items.map((it) => (
                         <div
                           key={it.id}
                           className="px-2.5 py-2 flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <div className="text-[11px] font-semibold text-[#27272a] truncate">
+                            <div className="text-[11px] font-semibold text-[#171717] truncate">
                               {it.name}
                             </div>
-                            <div className="text-[10px] text-[#8a9099] tabular-nums">
+                            <div className="text-[10px] text-[#78756e] tabular-nums">
                               {formatRupiah(it.pricePerDay)}/hari
                               {it.variant ? ` · ${it.variant}` : ''}
                             </div>
@@ -821,18 +899,18 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                               type="button"
                               aria-label={`Kurangi ${it.name}`}
                               onClick={() => onUpdateItemQty(it.id, -1)}
-                              className="w-5 h-5 rounded-[5px] bg-white border border-[#e9ebed] hover:bg-[#e9f2ed] flex items-center justify-center text-[#525866] cursor-pointer"
+                              className="w-5 h-5 rounded-[5px] bg-white border border-[#ece9e2] hover:bg-[#e9f2ed] flex items-center justify-center text-[#525866] cursor-pointer"
                             >
                               <Minus className="w-2.5 h-2.5" />
                             </button>
-                            <span className="w-5 text-center text-[11px] font-bold text-[#27272a] tabular-nums">
+                            <span className="w-5 text-center text-[11px] font-semibold text-[#171717] tabular-nums">
                               {it.qty}
                             </span>
                             <button
                               type="button"
                               aria-label={`Tambah ${it.name}`}
                               onClick={() => onUpdateItemQty(it.id, 1)}
-                              className="w-5 h-5 rounded-[5px] bg-white border border-[#e9ebed] hover:bg-[#e9f2ed] flex items-center justify-center text-[#525866] cursor-pointer"
+                              className="w-5 h-5 rounded-[5px] bg-white border border-[#ece9e2] hover:bg-[#e9f2ed] flex items-center justify-center text-[#525866] cursor-pointer"
                             >
                               <Plus className="w-2.5 h-2.5" />
                             </button>
@@ -840,7 +918,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                               type="button"
                               aria-label={`Hapus ${it.name}`}
                               onClick={() => onRemoveItem(it.id)}
-                              className="p-1 text-[#8a9099] hover:text-[#b44646] cursor-pointer"
+                              className="p-1 text-[#78756e] hover:text-[#b44646] cursor-pointer"
                             >
                               <Trash2 className="w-3 h-3" />
                             </button>
@@ -858,7 +936,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                   <span className="text-[#525866] font-medium tabular-nums">
                     Total Sewa ({rentalDays} Hari)
                   </span>
-                  <span className="font-display text-[16px] font-bold text-[#185c47] tabular-nums">
+                  <span className="font-display text-[16px] font-semibold text-[#143d33] tabular-nums">
                     {formatRupiah(costs.total)}
                   </span>
                 </div>
@@ -867,7 +945,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                   <button
                     type="button"
                     onClick={onConfirmDirectWalkIn}
-                    className="min-h-[40px] px-3 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                    className="min-h-[40px] px-3 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] text-white border border-white/20 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                   >
                     <Zap className="w-3.5 h-3.5 text-white" />
                     <span>Konfirmasi Walk-in</span>
@@ -875,10 +953,10 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                   <button
                     type="button"
                     onClick={onSaveBookingDraft}
-                    className="min-h-[40px] px-3 rounded-full glass-card hover:bg-white/90 text-[#27272a] text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                    className="min-h-[40px] px-3 rounded-[8px] glass-card hover:bg-white/90 text-[#171717] text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                   >
                     <span>Simpan Booking</span>
-                    <ArrowRight className="w-3 h-3 text-[#8a9099]" />
+                    <ArrowRight className="w-3 h-3 text-[#78756e]" />
                   </button>
                 </div>
               </div>
@@ -895,7 +973,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
           aria-expanded={isOpen}
           aria-label={isOpen ? 'Tutup widget Tambah Pesanan' : 'Tambah Pesanan'}
           title="Tambah Pesanan"
-          className="w-14 h-14 rounded-full bg-[#185c47]/92 hover:bg-[#134938] backdrop-blur-xl border border-white/25 text-white shadow-[0_12px_32px_rgba(24,92,71,0.34)] flex items-center justify-center transition-transform duration-150 active:scale-95 cursor-pointer relative"
+          className="w-14 h-14 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] border border-white/25 text-white shadow-[0_12px_32px_rgba(24,92,71,0.34)] flex items-center justify-center transition-transform duration-150 active:scale-95 cursor-pointer relative"
         >
           {isOpen ? (
             <X className="w-6 h-6 text-white" />
@@ -903,7 +981,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
             <MessageSquarePlus className="w-6 h-6 text-white" />
           )}
           {!isOpen && activeDraftBadgeCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#b48a38] text-white text-[10px] font-bold flex items-center justify-center tabular-nums border-2 border-white">
+            <span className="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#b48a38] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums border-2 border-white">
               {activeDraftBadgeCount}
             </span>
           )}

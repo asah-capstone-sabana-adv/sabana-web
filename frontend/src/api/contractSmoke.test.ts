@@ -245,9 +245,9 @@ test('contract smoke: login, session, items, orders, and walk-in', async (t) => 
     contract.resetRequests();
 
     const result = await ordersApi.getOrders({
-      status: 'Booking',
+      status: 'Diajukan',
       search: 'Budi',
-      source: 'walk-in',
+      source: 'offline-walkin',
       startDate: '2026-11-01',
       endDate: '2026-11-30',
       isOverdue: false,
@@ -255,9 +255,9 @@ test('contract smoke: login, session, items, orders, and walk-in', async (t) => 
 
     const listRequest = requestsTo('/orders').find((request) => request.method === 'GET');
     assert.ok(listRequest);
-    assert.equal(listRequest.query.status, 'BOOKING');
+    assert.equal(listRequest.query.status, 'DIAJUKAN');
     assert.equal(listRequest.query.q, 'Budi');
-    assert.equal(listRequest.query.source, 'WALK_IN');
+    assert.equal(listRequest.query.source, 'OFFLINE_WALKIN');
     assert.equal(listRequest.query.start_date, '2026-11-01');
     assert.equal(listRequest.query.end_date, '2026-11-30');
     assert.equal(listRequest.query.is_overdue, 'false');
@@ -265,7 +265,7 @@ test('contract smoke: login, session, items, orders, and walk-in', async (t) => 
 
     assert.equal(result.length, 1);
     assert.equal(result[0].customerId, 'CUST-001');
-    assert.equal(result[0].statusHistory?.[0].status, 'Booking');
+    assert.equal(result[0].statusHistory?.[0].status, 'Diajukan');
     assert.equal(result[0].statusHistory?.[0].changedBy, 'pegawai1');
   });
 
@@ -281,10 +281,10 @@ test('contract smoke: login, session, items, orders, and walk-in', async (t) => 
       paymentMethod: 'Tunai',
       items: [{ equipmentId: 'TND-01', qty: 2, size: 'ALL', note: 'Tenda utama' }],
       notes: 'Transaksi walk-in',
-      source: 'walk-in',
+      source: 'offline-walkin',
     });
 
-    assert.equal(created.status, 'Booking');
+    assert.equal(created.status, 'Diajukan');
     assert.equal(created.paymentMethod, 'Tunai');
     assert.equal(created.rentalDays, 3);
     assert.equal(created.totalAmount, 200000);
@@ -307,7 +307,7 @@ test('contract smoke: login, session, items, orders, and walk-in', async (t) => 
         },
       ],
       notes: 'Transaksi walk-in',
-      source: 'WALK_IN',
+      source: 'OFFLINE_WALKIN',
     });
   });
 
@@ -320,7 +320,7 @@ test('contract smoke: login, session, items, orders, and walk-in', async (t) => 
       returnDate: '2026-11-22',
       paymentMethod: 'Tunai',
       items: [{ equipmentId: 'TND-01', qty: 1 }],
-      source: 'walk-in',
+      source: 'offline-walkin',
     });
 
     contract.resetRequests();
@@ -384,7 +384,7 @@ test('contract smoke: login, session, items, orders, and walk-in', async (t) => 
       returnDate: '2026-11-22',
       paymentMethod: 'Tunai',
       items: [{ equipmentId: 'TND-01', qty: 1 }],
-      source: 'walk-in',
+      source: 'offline-walkin',
     });
 
     await assert.rejects(

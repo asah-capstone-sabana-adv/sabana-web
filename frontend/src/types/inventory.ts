@@ -1,12 +1,17 @@
 import type { OutdoorEquipment } from '../utils/inventoryLogic';
 
-export type EquipmentCategory =
-  | 'Tenda'
-  | 'Carrier & Tas'
-  | 'Sleeping Gear'
-  | 'Masak & Logistik'
-  | 'Penerangan'
-  | 'Aksesoris';
+export const EQUIPMENT_CATEGORIES = [
+  'Tenda',
+  'Alat Tidur',
+  'Carrier & Tas',
+  'Sepatu & Pakaian',
+  'Masak & Makan',
+  'Penerangan',
+  'Shelter & Camp',
+  'Furnitur & Aksesori',
+] as const;
+
+export type EquipmentCategory = (typeof EQUIPMENT_CATEGORIES)[number];
 
 export interface Equipment {
   id: string;

@@ -62,14 +62,18 @@ export function canTransitionOrderStatus(
   targetStatus: OrderStatus
 ): boolean {
   if (currentStatus === targetStatus) return true;
-  if (currentStatus === 'Booking') {
+  if (currentStatus === 'Diajukan') {
+    return (
+      targetStatus === 'Disiapkan' ||
+      targetStatus === 'Diambil' ||
+      targetStatus === 'Batal'
+    );
+  }
+  if (currentStatus === 'Disiapkan') {
     return targetStatus === 'Diambil' || targetStatus === 'Batal';
   }
   if (currentStatus === 'Diambil') {
     return targetStatus === 'Dikembalikan';
-  }
-  if (currentStatus === 'Dikembalikan') {
-    return targetStatus === 'Selesai';
   }
   return false;
 }
@@ -105,7 +109,10 @@ export function executeOrderTransition(
     updatedAt: new Date().toISOString(),
   };
 
-  if (order.status === 'Booking' && targetStatus === 'Diambil') {
+  if (
+    (order.status === 'Diajukan' || order.status === 'Disiapkan') &&
+    targetStatus === 'Diambil'
+  ) {
     for (const ordItem of order.items) {
       const stock = updatedStocks.find((entry) => entry.id === ordItem.equipmentId);
       if (!stock) {
@@ -121,7 +128,7 @@ export function executeOrderTransition(
           success: false,
           order,
           stockItems,
-          error: `Stok Ready ${stock.name} tidak mencukupi (Sisa: ${stock.stockReady}, Diperlukan: ${ordItem.qty}).`,
+          error: `Stok siap sewa ${stock.name} tidak mencukupi (Sisa: ${stock.stockReady}, Diperlukan: ${ordItem.qty}).`,
         };
       }
     }
@@ -135,7 +142,10 @@ export function executeOrderTransition(
     updatedOrder.collateralStatus = 'DITAHAN';
   }
 
-  if (order.status === 'Booking' && targetStatus === 'Batal') {
+  if (
+    (order.status === 'Diajukan' || order.status === 'Disiapkan') &&
+    targetStatus === 'Batal'
+  ) {
     updatedOrder.collateralStatus = 'DIKEMBALIKAN';
   }
 
@@ -232,8 +242,8 @@ export function createWalkInDirectOrder(
         (sum, item) => sum + item.pricePerDay * item.qty,
         0
       ),
-    status: 'Booking',
-    source: 'walk-in',
+    status: 'Diajukan',
+    source: 'offline-walkin',
     guaranteeType: newOrder.guaranteeType,
     notes: newOrder.notes,
     originalAiDraftText: newOrder.originalAiDraftText,
@@ -273,8 +283,8 @@ export function createCustomerCatalogOrder(data: {
     paymentMethod: 'Tunai',
     items: data.items,
     totalAmount: data.totalAmount,
-    status: 'Booking',
-    source: 'katalog',
+    status: 'Diajukan',
+    source: 'katalog-online',
     guaranteeType: data.guaranteeType,
     notes: data.notes,
     paymentRecorded: false,
@@ -360,7 +370,7 @@ export function adjustTotalStockAsset(
     return {
       success: false,
       item,
-      error: `Tidak dapat mengurangi ${reduction} unit karena stok Ready hanya tersisa ${item.stockReady} unit.`,
+      error: `Tidak dapat mengurangi ${reduction} unit karena stok siap sewa hanya tersisa ${item.stockReady} unit.`,
     };
   }
 
@@ -374,17 +384,34 @@ export function adjustTotalStockAsset(
   };
 }
 
+function normalizeOutdoorCategory(raw: string): OutdoorEquipment['category'] {
+  const validCategories: OutdoorEquipment['category'][] = [
+    'Tenda',
+    'Alat Tidur',
+    'Carrier & Tas',
+    'Sepatu & Pakaian',
+    'Masak & Makan',
+    'Penerangan',
+    'Shelter & Camp',
+    'Furnitur & Aksesori',
+  ];
+  if (validCategories.includes(raw as OutdoorEquipment['category'])) {
+    return raw as OutdoorEquipment['category'];
+  }
+  const lower = raw.toLowerCase();
+  if (lower.includes('tenda')) return 'Tenda';
+  if (lower.includes('tidur') || lower.includes('sleeping') || lower.includes('matras')) return 'Alat Tidur';
+  if (lower.includes('carrier') || lower.includes('tas')) return 'Carrier & Tas';
+  if (lower.includes('sepatu') || lower.includes('pakaian') || lower.includes('jaket')) return 'Sepatu & Pakaian';
+  if (lower.includes('masak') || lower.includes('makan') || lower.includes('kompor')) return 'Masak & Makan';
+  if (lower.includes('penerangan') || lower.includes('lighting') || lower.includes('lampu')) return 'Penerangan';
+  if (lower.includes('shelter') || lower.includes('camp') || lower.includes('hammock')) return 'Shelter & Camp';
+  return 'Furnitur & Aksesori';
+}
+
 export function toOutdoorEquipmentList(
   stocks: DetailedStockItem[]
 ): OutdoorEquipment[] {
-  const validCategories: OutdoorEquipment['category'][] = [
-    'Tenda Domes',
-    'Carrier & Tas',
-    'Alat Masak & Kompor',
-    'Sleeping Bag & Matras',
-    'Penerangan / Lighting',
-    'Aksesoris Pendakian',
-  ];
   const validBrands: OutdoorEquipment['brand'][] = [
     'Naturehike',
     'Deuter',
@@ -396,9 +423,7 @@ export function toOutdoorEquipmentList(
   return stocks.map((stock) => ({
     id: stock.id,
     name: stock.name,
-    category: (validCategories.includes(stock.category as OutdoorEquipment['category'])
-      ? stock.category
-      : 'Tenda Domes') as OutdoorEquipment['category'],
+    category: normalizeOutdoorCategory(stock.category),
     brand: (validBrands.includes(stock.brand as OutdoorEquipment['brand'])
       ? stock.brand
       : 'Naturehike') as OutdoorEquipment['brand'],
@@ -413,7 +438,7 @@ export function toOutdoorEquipmentList(
     stockRepairing: stock.stockRepairing,
     stockDiscarded: stock.stockDiscarded,
     variants: stock.variants,
-    badge: stock.badge || 'Ready',
+    badge: stock.badge || 'Siap',
     imageUrl: stock.imageUrl || '/assets/products/tenda_catalog.jpg',
     rating: stock.rating ?? 4.8,
     totalRentedCount: stock.totalRentedCount ?? 0,
@@ -445,13 +470,22 @@ export function computeDailyRecap(
   referenceDate: string
 ): DailyRecapSummary {
   const disiapkan = orders.filter(
-    (order) => order.status === 'Booking' && order.pickupDate <= referenceDate
+    (order) =>
+      (order.status === 'Diajukan' || order.status === 'Disiapkan') &&
+      order.pickupDate <= referenceDate
   );
   const ambil = orders.filter(
-    (order) => order.status === 'Booking' && order.pickupDate <= referenceDate
+    (order) =>
+      (order.status === 'Diajukan' ||
+        order.status === 'Disiapkan' ||
+        order.status === 'Diambil' ||
+        order.status === 'Dikembalikan') &&
+      order.pickupDate <= referenceDate
   );
   const kembali = orders.filter(
-    (order) => order.status === 'Diambil' && order.returnDate === referenceDate
+    (order) =>
+      (order.status === 'Diambil' || order.status === 'Dikembalikan') &&
+      order.returnDate === referenceDate
   );
   const terlambat = orders.filter(
     (order) => order.status === 'Diambil' && order.returnDate < referenceDate

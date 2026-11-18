@@ -1,7 +1,7 @@
 import type { ApiResponse, PaginatedResponse } from '../types/api';
 
 export const CONTRACT_VERSION = '0.1.0';
-export const CONTRACT_SHA = 'e945d2e79832b2398cad55d3af384fd6b2e59f1f';
+export const CONTRACT_SHA = '12d09fdceb28dc339101fc0c575fd3d975e2f061';
 export const CONTRACT_BASE_PATH = '/api/v1';
 
 export interface ContractUser {
@@ -25,12 +25,17 @@ export interface AuthData {
 export type LoginResponse = ApiResponse<AuthData>;
 export type MeResponse = ApiResponse<ContractUser>;
 
-export type OrderStatusDTO = 'BOOKING' | 'DIAMBIL' | 'DIKEMBALIKAN' | 'SELESAI' | 'BATAL';
-export type OrderSourceDTO = 'WHATSAPP' | 'INSTAGRAM' | 'WALK_IN' | 'LAINNYA' | 'CATALOG';
+export type OrderStatusDTO =
+  | 'DIAJUKAN'
+  | 'DISIAPKAN'
+  | 'DIAMBIL'
+  | 'DIKEMBALIKAN'
+  | 'BATAL';
+export type OrderSourceDTO = 'OFFLINE_WALKIN' | 'CHAT_AI' | 'KATALOG_ONLINE';
 export type PaymentMethodDTO = 'TUNAI' | 'TRANSFER' | 'QRIS';
 export type CustomerOriginDTO = 'JOGJA' | 'LUAR_JOGJA';
 export type ItemConditionDTO = 'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI';
-export type CollateralTypeDTO = 'KTP' | 'SIM' | 'KTM' | 'LAINNYA';
+export type CollateralTypeDTO = 'KTP' | 'SIM' | 'KTM' | 'KARTU_PELAJAR';
 export type CollateralStatusDTO = 'DITAHAN' | 'DIKEMBALIKAN';
 
 export interface ItemDTO {

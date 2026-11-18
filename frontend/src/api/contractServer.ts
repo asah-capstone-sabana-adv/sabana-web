@@ -109,13 +109,13 @@ let orders: OrderDTO[] = [
       },
     ],
     total_cost: 300000,
-    status: 'BOOKING',
-    source: 'WALK_IN',
+    status: 'DIAJUKAN',
+    source: 'OFFLINE_WALKIN',
     notes: 'Pesanan walk-in awal',
     is_overdue: false,
     status_history: [
       {
-        status: 'BOOKING',
+        status: 'DIAJUKAN',
         changed_at: '2026-11-17T08:00:00Z',
         changed_by: 'pegawai1',
         note: 'Pesanan dibuat',
@@ -230,13 +230,13 @@ function createOrder(input: OrderCreateInput): OrderDTO {
     collateral: null,
     items,
     total_cost: totalCost,
-    status: 'BOOKING',
-    source: input.source || 'WALK_IN',
+    status: 'DIAJUKAN',
+    source: input.source || 'OFFLINE_WALKIN',
     notes: input.notes || null,
     is_overdue: false,
     status_history: [
       {
-        status: 'BOOKING',
+        status: 'DIAJUKAN',
         changed_at: now,
         changed_by: AUTH_USER.username,
         note: 'Pesanan dibuat',
@@ -253,10 +253,10 @@ function updateOrderStatus(
   res: ServerResponse
 ): void {
   const allowed: Record<OrderDTO['status'], OrderDTO['status'][]> = {
-    BOOKING: ['DIAMBIL', 'BATAL'],
+    DIAJUKAN: ['DISIAPKAN', 'DIAMBIL', 'BATAL'],
+    DISIAPKAN: ['DIAMBIL', 'BATAL'],
     DIAMBIL: ['DIKEMBALIKAN'],
-    DIKEMBALIKAN: ['SELESAI'],
-    SELESAI: [],
+    DIKEMBALIKAN: [],
     BATAL: [],
   };
 

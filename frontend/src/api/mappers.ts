@@ -32,35 +32,31 @@ import type {
 } from '../types/order';
 
 const STATUS_TO_DTO: Record<OrderStatus, OrderStatusDTO> = {
-  Booking: 'BOOKING',
+  Diajukan: 'DIAJUKAN',
+  Disiapkan: 'DISIAPKAN',
   Diambil: 'DIAMBIL',
   Dikembalikan: 'DIKEMBALIKAN',
-  Selesai: 'SELESAI',
   Batal: 'BATAL',
 };
 
 const STATUS_FROM_DTO: Record<OrderStatusDTO, OrderStatus> = {
-  BOOKING: 'Booking',
+  DIAJUKAN: 'Diajukan',
+  DISIAPKAN: 'Disiapkan',
   DIAMBIL: 'Diambil',
   DIKEMBALIKAN: 'Dikembalikan',
-  SELESAI: 'Selesai',
   BATAL: 'Batal',
 };
 
 const SOURCE_TO_DTO: Record<OrderSource, OrderSourceDTO> = {
-  'walk-in': 'WALK_IN',
-  'whatsapp-ai': 'WHATSAPP',
-  instagram: 'INSTAGRAM',
-  katalog: 'CATALOG',
-  lainnya: 'LAINNYA',
+  'offline-walkin': 'OFFLINE_WALKIN',
+  'chat-ai': 'CHAT_AI',
+  'katalog-online': 'KATALOG_ONLINE',
 };
 
 const SOURCE_FROM_DTO: Record<OrderSourceDTO, OrderSource> = {
-  WALK_IN: 'walk-in',
-  WHATSAPP: 'whatsapp-ai',
-  INSTAGRAM: 'instagram',
-  CATALOG: 'katalog',
-  LAINNYA: 'lainnya',
+  OFFLINE_WALKIN: 'offline-walkin',
+  CHAT_AI: 'chat-ai',
+  KATALOG_ONLINE: 'katalog-online',
 };
 
 const PAYMENT_TO_DTO: Record<PaymentMethod, PaymentMethodDTO> = {
@@ -79,8 +75,7 @@ const GUARANTEE_TO_COLLATERAL: Record<GuaranteeType, CollateralTypeDTO> = {
   KTP: 'KTP',
   SIM: 'SIM',
   KTM: 'KTM',
-  Paspor: 'LAINNYA',
-  Lainnya: 'LAINNYA',
+  'Kartu Pelajar': 'KARTU_PELAJAR',
 };
 
 export class PresentationMap {
@@ -97,8 +92,8 @@ export class PresentationMap {
     return {
       name: fallbackName,
       brand: 'Naturehike',
-      category: 'Aksesoris Pendakian',
-      badge: 'Ready',
+      category: 'Furnitur & Aksesori',
+      badge: 'Siap',
       rating: 4.8,
       totalRentedCount: 0,
       specifications: {
@@ -137,11 +132,11 @@ export function toOrderStatus(status: OrderStatusDTO): OrderStatus {
 }
 
 export function toOrderSourceDTO(source: OrderSource): OrderSourceDTO {
-  return SOURCE_TO_DTO[source] || 'LAINNYA';
+  return SOURCE_TO_DTO[source];
 }
 
 export function toOrderSource(source: OrderSourceDTO): OrderSource {
-  return SOURCE_FROM_DTO[source] || 'lainnya';
+  return SOURCE_FROM_DTO[source];
 }
 
 export function toPaymentMethodDTO(method: PaymentMethod): PaymentMethodDTO {
@@ -172,9 +167,9 @@ export function toGuaranteeType(value?: string | null): GuaranteeType | undefine
   const normalized = value.toUpperCase();
   if (normalized.includes('KTP')) return 'KTP';
   if (normalized.includes('SIM')) return 'SIM';
-  if (normalized.includes('KTM') || normalized.includes('MAHASISWA')) return 'KTM';
-  if (normalized.includes('PASPOR')) return 'Paspor';
-  return 'Lainnya';
+  if (normalized.includes('KTM')) return 'KTM';
+  if (normalized.includes('PELAJAR')) return 'Kartu Pelajar';
+  return undefined;
 }
 
 export function toCollateralType(value?: GuaranteeType): CollateralTypeDTO | undefined {
@@ -206,7 +201,7 @@ export function toOrderItem(
 
 export function toOrderRecord(dto: OrderDTO): OrderRecord {
   const items = dto.items.map((item) => toOrderItem(item, dto.rental_days, dto.id));
-  const returned = dto.status === 'DIKEMBALIKAN' || dto.status === 'SELESAI';
+  const returned = dto.status === 'DIKEMBALIKAN';
 
   return {
     id: dto.id,
@@ -229,17 +224,7 @@ export function toOrderRecord(dto: OrderDTO): OrderRecord {
     notes: dto.notes || undefined,
     paymentRecorded:
       dto.status === 'DIAMBIL' || returned || Boolean(dto.collateral),
-    returnConditions: returned
-      ? items.map((item) => ({
-          equipmentId: item.equipmentId,
-          orderItemId: item.orderItemId,
-          name: item.name,
-          totalQty: item.qty,
-          goodQty: item.qty,
-          dirtyQty: 0,
-          damagedQty: 0,
-        }))
-      : undefined,
+    returnConditions: undefined,
     isOverdue: dto.is_overdue,
     statusHistory: dto.status_history.map((entry) => ({
       status: toOrderStatus(entry.status),
@@ -267,7 +252,7 @@ export function toOrderCreateInput(payload: CreateOrderPayload) {
       note: item.note,
     })),
     notes: payload.notes?.trim() || undefined,
-    source: toOrderSourceDTO(payload.source || 'walk-in'),
+    source: toOrderSourceDTO(payload.source || 'offline-walkin'),
   };
 }
 
@@ -350,7 +335,7 @@ export function toDetailedStockItem(
   return {
     id: item.item_id,
     name: item.name,
-    category: presentation?.category || item.category || 'Aksesoris Pendakian',
+    category: presentation?.category || item.category || 'Furnitur & Aksesori',
     brand: presentation?.brand || 'Naturehike',
     rentalPricePerDay: item.price_per_day,
     price3Day: item.price_3day ?? undefined,
@@ -364,7 +349,7 @@ export function toDetailedStockItem(
     stockRepairing,
     stockDiscarded: presentation?.stockDiscarded || 0,
     variants: presentation?.variants,
-    badge: presentation?.badge || 'Ready',
+    badge: presentation?.badge || 'Siap',
     rating: presentation?.rating ?? 4.8,
     totalRentedCount: presentation?.totalRentedCount ?? 0,
     specifications,

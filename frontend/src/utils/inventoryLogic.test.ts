@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   filterEquipmentList,
+  getMaintenanceTotal,
+  matchesQuickTab,
   transitionStockCondition,
   type OutdoorEquipment,
   type InventoryFilterState,
@@ -11,7 +13,7 @@ const mockItems: OutdoorEquipment[] = [
   {
     id: 't-1',
     name: 'Tenda Borneo 4 Person',
-    category: 'Tenda Domes',
+    category: 'Tenda',
     brand: 'Consina',
     rentalPricePerDay: 45000,
     totalStock: 10,
@@ -46,9 +48,105 @@ const mockItems: OutdoorEquipment[] = [
   },
 ];
 
+const quickTabItems: OutdoorEquipment[] = [
+  {
+    ...mockItems[0],
+    id: 'ready-only',
+    name: 'Tenda Ready Only',
+    stockReady: 5,
+    stockInUse: 0,
+    stockDirty: 0,
+    stockWashing: 0,
+    stockDamaged: 0,
+    stockRepairing: 0,
+  },
+  {
+    ...mockItems[1],
+    id: 'rented-only',
+    name: 'Carrier Rented Only',
+    stockReady: 0,
+    stockInUse: 3,
+    stockDirty: 0,
+    stockWashing: 0,
+    stockDamaged: 0,
+    stockRepairing: 0,
+  },
+  {
+    ...mockItems[0],
+    id: 'maintenance-only',
+    name: 'Tenda Maintenance Only',
+    stockReady: 0,
+    stockInUse: 0,
+    stockDirty: 2,
+    stockWashing: 1,
+    stockDamaged: 0,
+    stockRepairing: 0,
+  },
+  {
+    ...mockItems[0],
+    id: 'mixed',
+    name: 'Tenda Mixed Stock',
+    stockReady: 2,
+    stockInUse: 1,
+    stockDirty: 1,
+    stockWashing: 0,
+    stockDamaged: 0,
+    stockRepairing: 0,
+  },
+];
+
+const baseQuickTabFilters: Omit<InventoryFilterState, 'quickTab'> = {
+  categories: [],
+  conditions: [],
+  priceRange: [10000, 100000],
+  brands: [],
+  searchQuery: '',
+};
+
+test('filterEquipmentList applies every quick tab', () => {
+  const idsFor = (quickTab: InventoryFilterState['quickTab']) =>
+    filterEquipmentList(quickTabItems, { ...baseQuickTabFilters, quickTab }).map(
+      (item) => item.id
+    );
+
+  assert.deepEqual(idsFor('all'), [
+    'ready-only',
+    'rented-only',
+    'maintenance-only',
+    'mixed',
+  ]);
+  assert.deepEqual(idsFor('ready'), ['ready-only', 'mixed']);
+  assert.deepEqual(idsFor('inUse'), ['rented-only', 'mixed']);
+  assert.deepEqual(idsFor('maintenance'), ['maintenance-only', 'mixed']);
+});
+
+test('matchesQuickTab keeps mixed stock items in every relevant tab', () => {
+  const mixed = quickTabItems[3];
+
+  assert.equal(matchesQuickTab(mixed, 'all'), true);
+  assert.equal(matchesQuickTab(mixed, 'ready'), true);
+  assert.equal(matchesQuickTab(mixed, 'inUse'), true);
+  assert.equal(matchesQuickTab(mixed, 'maintenance'), true);
+  assert.equal(getMaintenanceTotal(mixed), 1);
+});
+
+test('filterEquipmentList combines quick tab with search and category', () => {
+  const filtered = filterEquipmentList(quickTabItems, {
+    ...baseQuickTabFilters,
+    quickTab: 'maintenance',
+    searchQuery: 'mixed',
+    categories: ['Tenda'],
+  });
+
+  assert.deepEqual(
+    filtered.map((item) => item.id),
+    ['mixed']
+  );
+});
+
 test('filterEquipmentList filters by category', () => {
   const filters: InventoryFilterState = {
-    categories: ['Tenda Domes'],
+    categories: ['Tenda'],
     conditions: [],
     priceRange: [10000, 100000],
     brands: [],

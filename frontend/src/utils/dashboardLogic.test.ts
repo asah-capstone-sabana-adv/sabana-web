@@ -4,6 +4,7 @@ import {
   calculateRentalDays,
   calculateRentalCosts,
   calculateItemRentalCost,
+  getDefaultRentalDates,
   parseWhatsAppChatAI,
   type RentItem,
 } from './dashboardLogic';
@@ -42,12 +43,27 @@ test('calculateRentalCosts returns subtotal without a legacy discount', () => {
   assert.equal(cost.rentalDays, 3);
 });
 
-test('parseWhatsAppChatAI extracts customer details and warning flag', () => {
+test('getDefaultRentalDates starts today and returns the next day', () => {
+  const dates = getDefaultRentalDates(new Date(2026, 10, 17, 15, 30));
+  assert.deepEqual(dates, {
+    pickupDate: '2026-11-17',
+    returnDate: '2026-11-18',
+  });
+});
+
+test('parseWhatsAppChatAI extracts customer details without silent defaults', () => {
   const chat = 'Halo Sabana, mau sewa tenda an Rizky no hp 081234567890';
   const parsed = parseWhatsAppChatAI(chat);
   assert.equal(parsed.customerName, 'Rizky');
   assert.equal(parsed.customerPhone, '081234567890');
   assert.ok(parsed.items.length > 0);
-  const matras = parsed.items.find((item) => item.name.includes('Matras'));
-  assert.ok(matras?.warning?.includes('Stok Matras Menipis'));
+  assert.equal(parsed.paymentMethod, undefined);
+  assert.equal(parsed.customerOrigin, undefined);
+});
+
+test('parseWhatsAppChatAI leaves missing identity fields empty', () => {
+  const parsed = parseWhatsAppChatAI('Mau sewa 2 tenda untuk akhir pekan.');
+  assert.equal(parsed.customerName, '');
+  assert.equal(parsed.customerPhone, '');
+  assert.equal(parsed.guaranteeType, undefined);
 });

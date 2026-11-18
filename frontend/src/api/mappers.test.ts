@@ -68,7 +68,7 @@ test('toOrderRecord reads nested collateral and status history from the contract
     ],
     total_cost: 50000,
     status: 'DIAMBIL',
-    source: 'WALK_IN',
+    source: 'OFFLINE_WALKIN',
     is_overdue: false,
     status_history: [
       {

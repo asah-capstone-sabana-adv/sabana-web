@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+﻿import React, { useState, useMemo, useEffect } from 'react';
 import {
   Package,
   MessageSquarePlus,
@@ -9,7 +9,6 @@ import {
   Headphones,
   LogOut,
   Tent,
-  Sparkles,
   CheckCircle2,
   AlertTriangle,
   Clock,
@@ -49,14 +48,16 @@ import { CustomerCatalogModal } from '../catalog/CustomerCatalogModal';
 import { OrderManagementModule } from './OrderManagementModule';
 import { ReturnConditionModal } from './ReturnConditionModal';
 import { MobileAppView } from '../mobile/MobileAppView';
-import type { MobileWalkInPayload } from '../mobile/MobileQuickOrderSheet';
 import { QuickOrderWidget } from './QuickOrderWidget';
+import {
+  CollateralHandoverModal,
+  type CollateralHandoverPayload,
+} from '../common/CollateralHandoverModal';
 import {
   type DetailedStockItem,
   type OrderRecord,
   type OrderStatus,
   type ReturnConditionBreakdown,
-  transitionEquipmentCondition,
   adjustTotalStockAsset,
   toOutdoorEquipmentList,
   computeDailyRecap,
@@ -70,10 +71,17 @@ import {
 import {
   calculateRentalDays,
   calculateRentalCosts,
-  parseWhatsAppChatAI,
+  getDefaultRentalDates,
   type RentItem,
   type BookingDraft,
 } from '../../utils/dashboardLogic';
+import {
+  createEmptyBookingDraft,
+  resolveChatItemStock,
+  toCreateOrderPayload,
+  validateOrderDraft,
+  type ValidatedBookingDraft,
+} from '../../utils/orderValidation';
 import { formatRupiah } from '../../utils/rentalAuth';
 import { ordersApi } from '../../api/orders';
 import { inventoryApi } from '../../api/inventory';
@@ -116,6 +124,21 @@ Sewa 1 Tenda Dome + 2 Sleeping Bag dacron untuk 2 hari. Jaminan SIM A.`,
   },
 ];
 
+type PendingHandover =
+  | {
+      kind: 'order';
+      order: OrderRecord;
+      channel: 'desktop' | 'mobile';
+    }
+  | {
+      kind: 'direct';
+      draft: ValidatedBookingDraft;
+      tab: 'ai-extract' | 'manual-walkin';
+      channel: 'desktop' | 'mobile';
+      createdOrderId?: string;
+      resolve?: (success: boolean) => void;
+    };
+
 export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = ({
   onSwitchToLogin,
   currentUser,
@@ -131,6 +154,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
   // Mobile Return Inspection Modal State
   const [mobileInspectingOrder, setMobileInspectingOrder] = useState<OrderRecord | null>(null);
+
+  // Shared collateral handover modal for order pickup and direct walk-in
+  const [pendingHandover, setPendingHandover] = useState<PendingHandover | null>(null);
 
   // System Diagram Core States (Shared across orders, stock, recap, and overview)
   const [allOrders, setAllOrders] = useState<OrderRecord[]>([]);
@@ -241,12 +267,35 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     const current = detailedStocks.find((s) => s.id === targetId);
     if (!current) return;
 
+    if (action === 'afkirKotor' || action === 'afkirRusak') {
+      showToast(
+        'error',
+        'Aksi afkir belum tersedia sampai endpoint backend tersedia.'
+      );
+      return;
+    }
+
+    if (action === 'markDirtyToWash' && current.stockReady <= 0) {
+      showToast('error', `Stok Ready ${current.name} kosong.`);
+      return;
+    }
+
+    if (action === 'markDamagedToRepair' && current.stockReady <= 0) {
+      showToast(
+        'error',
+        `Unit Ready ${current.name} kosong. Pindahkan ke Kotor atau perbaiki stok terlebih dahulu.`
+      );
+      return;
+    }
+
     const apiTransitions: Partial<
       Record<
         UnifiedConditionAction,
         { from: 'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI'; to: 'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI' }
       >
     > = {
+      markDirtyToWash: { from: 'READY', to: 'KOTOR' },
+      markDamagedToRepair: { from: 'READY', to: 'RUSAK' },
       kotorToCuci: { from: 'KOTOR', to: 'DICUCI' },
       cuciToReady: { from: 'DICUCI', to: 'READY' },
       rusakToPerbaiki: { from: 'RUSAK', to: 'DIPERBAIKI' },
@@ -319,35 +368,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           error instanceof Error ? error.message : 'Gagal memindahkan kondisi stok.'
         );
       }
-      return;
     }
-
-    let updated: DetailedStockItem = { ...current };
-    if (action === 'markDirtyToWash') {
-      if (updated.stockReady > 0) {
-        updated.stockReady -= 1;
-        updated.stockDirty += 1;
-      } else {
-        showToast('error', `Stok Ready ${updated.name} kosong.`);
-        return;
-      }
-    } else if (action === 'markDamagedToRepair') {
-      if (updated.stockReady > 0) {
-        updated.stockReady -= 1;
-        updated.stockDamaged += 1;
-      } else if (updated.stockDirty > 0) {
-        updated.stockDirty -= 1;
-        updated.stockDamaged += 1;
-      } else {
-        showToast('error', `Tidak ada unit Ready/Kotor pada ${updated.name}.`);
-        return;
-      }
-    } else {
-      updated = transitionEquipmentCondition(updated, action);
-    }
-
-    setDetailedStocks((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
-    showToast('success', `Status kondisi ${updated.name} diperbarui & tersinkron ke seluruh modul.`);
   };
 
   const handleUpdateCondition = (action: UnifiedConditionAction) => {
@@ -381,7 +402,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   };
 
   const handleSaveInventoryChanges = () => {
-    showToast('success', 'Perubahan stok tersinkronisasi di seluruh modul Sabana!');
+    showToast('success', 'Perubahan stok tersinkronisasi di seluruh modul Sabana');
   };
 
   const handleAddNewItem = async (newItem: DetailedStockItem) => {
@@ -421,21 +442,15 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   const [isManualAddOpen, setIsManualAddOpen] = useState(false);
   const [manualSelectedVariants, setManualSelectedVariants] = useState<Record<string, string>>({});
 
-  // Pre-filled AI Draft state
+  // AI draft state starts empty; fields are filled only from a real extraction.
   const [bookingDraft, setBookingDraft] = useState<BookingDraft>(() =>
-    parseWhatsAppChatAI(SAMPLE_CHATS[0].text)
+    createEmptyBookingDraft()
   );
 
   // Blank Form state for Walk-in manual input
-  const [manualDraft, setManualDraft] = useState<BookingDraft>({
-    customerName: '',
-    customerPhone: '',
-    pickupDate: '2026-11-12',
-    returnDate: '2026-11-14',
-    guaranteeType: 'KTP',
-    items: [],
-    notes: '',
-  });
+  const [manualDraft, setManualDraft] = useState<BookingDraft>(() =>
+    createEmptyBookingDraft()
+  );
 
   // Current active draft based on activeTab
   const currentDraft = activeTab === 'ai-extract' ? bookingDraft : manualDraft;
@@ -459,43 +474,42 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
     try {
       const parsed = await chatApi.extractChat(rawChatInput);
+      const defaultDates = getDefaultRentalDates();
       const syncedItems: RentItem[] = parsed.items.map((item, index) => {
-        const realStock =
-          detailedStocks.find((stock) => stock.id === item.equipmentId) ||
-          detailedStocks.find((stock) =>
-            stock.name.toLowerCase().includes(item.rawName.toLowerCase().split(' ')[0])
-          );
+        const realStock = resolveChatItemStock(item, detailedStocks);
 
         return {
           id: `ai-${Date.now()}-${index}`,
-          equipmentId: realStock?.id || item.equipmentId,
+          equipmentId: realStock?.id,
           variant: item.size,
           name: realStock?.name || item.matchedName || item.rawName,
           qty: Math.max(1, item.qty),
           pricePerDay: realStock?.rentalPricePerDay || 0,
           availableStock: realStock?.stockReady || 0,
-          warning:
-            item.needsReview ||
-            parsed.confidence === 'low' ||
-            (item.confidence !== undefined && item.confidence < 0.5)
+          warning: realStock
+            ? item.needsReview ||
+              parsed.confidence === 'low' ||
+              (item.confidence !== undefined && item.confidence < 0.5)
               ? `Perlu dicek: ${item.rawName}`
-              : undefined,
+              : undefined
+            : `Belum cocok dengan stok: ${item.rawName}. Pilih ulang atau hapus item ini.`,
         };
       });
 
       setBookingDraft({
         customerName: parsed.customerName || '',
         customerPhone: parsed.customerPhone || '',
-        customerOrigin: parsed.customerOrigin,
-        pickupDate: parsed.pickupDate || '2026-11-12',
-        returnDate: parsed.returnDate || '2026-11-14',
-        guaranteeType: 'KTP',
+        customerOrigin: parsed.customerOrigin || '',
+        pickupDate: parsed.pickupDate || defaultDates.pickupDate,
+        returnDate: parsed.returnDate || defaultDates.returnDate,
+        paymentMethod: undefined,
+        guaranteeType: undefined,
         items: syncedItems,
         notes: parsed.notes || '',
       });
       setOriginalAiChatText(rawChatInput);
       setHasAiExtracted(true);
-      showToast('success', 'Ekstraksi Chat WA berhasil! Periksa & koreksi draf sebelum disimpan.');
+      showToast('success', 'Ekstraksi Chat WA berhasil. Periksa draf sebelum disimpan');
     } catch (error) {
       showToast(
         'error',
@@ -570,65 +584,46 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     showToast('success', `Item "${stockItem.name}${variant ? ` (${variant})` : ''}" ditambahkan ke draf.`);
   };
 
-  const resolveEquipmentId = (it: RentItem): string => {
-    if (it.equipmentId && detailedStocks.some((s) => s.id === it.equipmentId)) {
-      return it.equipmentId;
-    }
-    const matched = detailedStocks.find((s) =>
-      s.name.toLowerCase().includes(it.name.toLowerCase().split(' ')[0])
+  const showValidationErrors = (errors: string[]) => {
+    showToast(
+      'error',
+      errors.length > 0
+        ? errors.slice(0, 2).join(' ')
+        : 'Data pesanan belum lengkap.'
     );
-    return matched ? matched.id : detailedStocks[0]?.id || 'eq-1';
   };
 
   const handleSaveDraftBooking = async () => {
-    if (currentDraft.items.length === 0) {
-      showToast('error', 'Pilih minimal 1 item alat rental terlebih dahulu.');
+    const validation = validateOrderDraft(currentDraft, detailedStocks);
+    if (!validation.valid || !validation.data) {
+      showValidationErrors(validation.errors);
       return;
     }
 
-    const name =
-      currentDraft.customerName.trim() ||
-      (activeTab === 'manual-walkin' ? 'Pelanggan Walk-in' : 'Pelanggan WA');
+    const source: 'chat-ai' | 'offline-walkin' =
+      activeTab === 'ai-extract' ? 'chat-ai' : 'offline-walkin';
 
     try {
-      const savedOrder = await ordersApi.createOrder({
-        customerName: name,
-        customerPhone: currentDraft.customerPhone.trim() || '0812-9876-5432',
-        customerOrigin: currentDraft.customerOrigin || 'Kota Yogyakarta',
-        pickupDate: currentDraft.pickupDate,
-        returnDate: currentDraft.returnDate,
-        paymentMethod: currentDraft.paymentMethod || 'Tunai',
-        items: currentDraft.items.map((item) => ({
-          equipmentId: resolveEquipmentId(item),
-          qty: item.qty,
-          variant: item.variant,
-        })),
-        notes:
-          currentDraft.notes ||
-          (activeTab === 'ai-extract'
-            ? 'Draf hasil ekstraksi chat WhatsApp.'
-            : 'Booking walk-in dari kasir.'),
-        source: activeTab === 'ai-extract' ? 'whatsapp-ai' : 'walk-in',
-      });
+      const savedOrder = await ordersApi.createOrder(
+        toCreateOrderPayload(validation.data, {
+          source,
+          fallbackNotes:
+            activeTab === 'ai-extract'
+              ? 'Draf hasil ekstraksi chat WhatsApp.'
+              : 'Booking walk-in dari kasir.',
+        })
+      );
 
       setAllOrders((prev) => [savedOrder, ...prev]);
       await refreshDashboardData({ silent: true });
 
       if (activeTab === 'manual-walkin') {
-        setManualDraft({
-          customerName: '',
-          customerPhone: '',
-          pickupDate: '2026-11-12',
-          returnDate: '2026-11-14',
-          guaranteeType: 'KTP',
-          items: [],
-          notes: '',
-        });
+        setManualDraft(createEmptyBookingDraft());
       }
       setIsQuickOrderWidgetOpen(false);
       showToast(
         'success',
-        `Pesanan #${savedOrder.receiptCode} atas nama ${name} disimpan sebagai 'Booking' (Stok aman).`
+        `Pesanan #${savedOrder.receiptCode} atas nama ${validation.data.customerName} disimpan sebagai 'Diajukan' (Stok aman)`
       );
     } catch (error) {
       showToast(
@@ -638,97 +633,139 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     }
   };
 
-  const handleConfirmDirect = async () => {
-    if (activeTab === 'manual-walkin' && !manualDraft.customerName.trim()) {
-      showToast('error', 'Masukkan nama pelanggan walk-in terlebih dahulu.');
-      return;
-    }
-    if (currentDraft.items.length === 0) {
-      showToast('error', 'Pilih minimal 1 item alat rental.');
+  const handleConfirmDirect = () => {
+    const validation = validateOrderDraft(currentDraft, detailedStocks);
+    if (!validation.valid || !validation.data) {
+      showValidationErrors(validation.errors);
       return;
     }
 
-    try {
-      const created = await ordersApi.createOrder({
-        customerName: currentDraft.customerName.trim() || 'Pelanggan Walk-in',
-        customerPhone: currentDraft.customerPhone.trim() || '0812-9876-5432',
-        customerOrigin: currentDraft.customerOrigin || 'Kota Yogyakarta',
-        pickupDate: currentDraft.pickupDate,
-        returnDate: currentDraft.returnDate,
-        paymentMethod: currentDraft.paymentMethod || 'Tunai',
-        items: currentDraft.items.map((item) => ({
-          equipmentId: resolveEquipmentId(item),
-          qty: item.qty,
-          variant: item.variant,
-        })),
-        notes: currentDraft.notes || 'Transaksi walk-in langsung di kasir toko.',
-        source: 'walk-in',
-      });
-
-      await ordersApi.updateOrderStatus(created.id, {
-        status: 'Diambil',
-        guaranteeType: currentDraft.guaranteeType,
-      });
-      await refreshDashboardData({ silent: true });
-
-      if (activeTab === 'manual-walkin') {
-        setManualDraft({
-          customerName: '',
-          customerPhone: '',
-          pickupDate: '2026-11-12',
-          returnDate: '2026-11-14',
-          guaranteeType: 'KTP',
-          items: [],
-          notes: '',
-        });
-      }
-      setIsQuickOrderWidgetOpen(false);
-
-      showToast(
-        'success',
-        `Transaksi Walk-in berhasil. Resi #${created.receiptCode} berstatus 'Diambil'.`
-      );
-    } catch (error) {
-      await refreshDashboardData({ silent: true });
-      showToast(
-        'error',
-        error instanceof Error ? error.message : 'Gagal memproses Walk-in langsung.'
-      );
-    }
+    setPendingHandover({
+      kind: 'direct',
+      draft: validation.data,
+      tab: activeTab,
+      channel: 'desktop',
+    });
   };
 
   const handleResetActiveTabDraft = () => {
     if (activeTab === 'ai-extract') {
       setRawChatInput('');
       setHasAiExtracted(false);
-      setBookingDraft({
-        customerName: '',
-        customerPhone: '',
-        pickupDate: '2026-11-12',
-        returnDate: '2026-11-14',
-        guaranteeType: 'KTP',
-        items: [],
-        notes: '',
-      });
+      setBookingDraft(createEmptyBookingDraft());
       showToast('success', 'Draf Ekstraksi WA AI dikosongkan.');
     } else {
-      setManualDraft({
-        customerName: '',
-        customerPhone: '',
-        pickupDate: '2026-11-12',
-        returnDate: '2026-11-14',
-        guaranteeType: 'KTP',
-        items: [],
-        notes: '',
-      });
+      setManualDraft(createEmptyBookingDraft());
       showToast('success', 'Form Kasir Walk-in direset.');
+    }
+  };
+
+  const closeHandoverModal = () => {
+    if (pendingHandover?.kind === 'direct') {
+      pendingHandover.resolve?.(false);
+    }
+    setPendingHandover(null);
+  };
+
+  const handleConfirmHandover = async (
+    payload: CollateralHandoverPayload
+  ): Promise<boolean> => {
+    const pending = pendingHandover;
+    if (!pending) return false;
+
+    if (pending.kind === 'order') {
+      try {
+        const updated = await ordersApi.updateOrderStatus(pending.order.id, {
+          status: 'Diambil',
+          guaranteeType: payload.guaranteeType,
+          note: payload.note,
+        });
+        setAllOrders((prev) =>
+          prev.map((order) => (order.id === updated.id ? updated : order))
+        );
+        await refreshDashboardData({ silent: true });
+        setPendingHandover(null);
+        showToast(
+          'success',
+          `Serah terima ${pending.order.receiptCode} selesai. Jaminan ${payload.guaranteeType} dicatat.`
+        );
+        return true;
+      } catch (error) {
+        showToast(
+          'error',
+          error instanceof Error
+            ? error.message
+            : 'Gagal mencatat serah terima.'
+        );
+        return false;
+      }
+    }
+
+    let orderId = pending.createdOrderId;
+
+    try {
+      if (!orderId) {
+        const orderPayload = toCreateOrderPayload(pending.draft, {
+          source: pending.tab === 'ai-extract' ? 'chat-ai' : 'offline-walkin',
+          fallbackNotes:
+            pending.channel === 'mobile'
+              ? 'Transaksi langsung via kasir mobile.'
+              : 'Transaksi langsung di kasir toko.',
+        });
+        const created = await ordersApi.createOrder(orderPayload);
+        orderId = created.id;
+        setPendingHandover({ ...pending, createdOrderId: orderId });
+      }
+
+      try {
+        await ordersApi.updateOrderStatus(orderId, {
+          status: 'Diambil',
+          guaranteeType: payload.guaranteeType,
+          note: payload.note,
+        });
+      } catch (error) {
+        await refreshDashboardData({ silent: true });
+        showToast(
+          'error',
+          `Booking ${orderId} tersimpan, tetapi serah terima gagal: ${
+            error instanceof Error ? error.message : 'jaminan belum dicatat.'
+          } Ulangi konfirmasi jaminan.`
+        );
+        return false;
+      }
+
+      await refreshDashboardData({ silent: true });
+      if (pending.channel === 'desktop') {
+        if (pending.tab === 'manual-walkin') {
+          setManualDraft(createEmptyBookingDraft());
+        }
+        setIsQuickOrderWidgetOpen(false);
+      }
+      setPendingHandover(null);
+      pending.resolve?.(true);
+      showToast(
+        'success',
+        `Transaksi Walk-in ${orderId} atas nama ${pending.draft.customerName} berhasil (Booking ➔ Diambil).`
+      );
+      return true;
+    } catch (error) {
+      await refreshDashboardData({ silent: true });
+      showToast(
+        'error',
+        error instanceof Error
+          ? error.message
+          : 'Gagal memproses transaksi Walk-in.'
+      );
+      return false;
     }
   };
 
   // =========================================================================
   // STATE: MODUL B (Rekap Harian Operasional Toko - Dinamis dari Orders & Stok)
   // =========================================================================
-  const [selectedRecapDate, setSelectedRecapDate] = useState('2026-11-12');
+  const [selectedRecapDate, setSelectedRecapDate] = useState(
+    () => getDefaultRentalDates().pickupDate
+  );
   const [recapTab, setRecapTab] = useState<'disiapkan' | 'ambil' | 'kembali' | 'terlambat'>('disiapkan');
 
   const dailyRecap = useMemo(
@@ -773,11 +810,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       return;
     }
 
+    if (targetStatus === 'Diambil') {
+      setPendingHandover({ kind: 'order', order, channel: 'mobile' });
+      return;
+    }
+
     try {
       await ordersApi.updateOrderStatus(orderId, {
         status: targetStatus,
-        guaranteeType:
-          targetStatus === 'Diambil' ? order.guaranteeType || 'KTP' : undefined,
       });
       await refreshDashboardData({ silent: true });
       showToast(
@@ -795,25 +835,46 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   const handleMobileConfirmReturnBreakdown = async (
     orderId: string,
     breakdown: ReturnConditionBreakdown[]
-  ) => {
+  ): Promise<boolean> => {
     const targetOrder = allOrders.find((o) => o.id === orderId);
-    if (!targetOrder) return;
+    if (!targetOrder) return false;
+
+    let statusRecorded = targetOrder.status === 'Dikembalikan';
 
     try {
-      await ordersApi.updateOrderStatus(orderId, { status: 'Dikembalikan' });
+      if (!statusRecorded) {
+        const returned = await ordersApi.updateOrderStatus(orderId, {
+          status: 'Dikembalikan',
+        });
+        statusRecorded = true;
+        setAllOrders((prev) =>
+          prev.map((order) => (order.id === returned.id ? returned : order))
+        );
+      }
+
       await ordersApi.addConditionRecords(orderId, breakdown);
       await refreshDashboardData({ silent: true });
+      setAllOrders((prev) =>
+        prev.map((order) =>
+          order.id === orderId ? { ...order, returnConditions: breakdown } : order
+        )
+      );
       showToast(
         'success',
-        `Pengembalian ${targetOrder.receiptCode} selesai! Stok diperbarui.`
+        `Pengembalian ${targetOrder.receiptCode} selesai. Stok diperbarui`
       );
+      return true;
     } catch (error) {
+      await refreshDashboardData({ silent: true });
       showToast(
         'error',
-        error instanceof Error
+        statusRecorded
+          ? `Status ${targetOrder.receiptCode} sudah Dikembalikan, tetapi rincian kondisi gagal disimpan. Ulangi penyimpanan kondisi.`
+          : error instanceof Error
           ? error.message
           : 'Gagal memproses pengembalian barang.'
       );
+      return false;
     }
   };
 
@@ -824,63 +885,33 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     applyUnifiedConditionUpdate(item.id, action);
   };
 
-  const handleMobileConfirmDirectWalkIn = async (
-    payload: MobileWalkInPayload
+  const handleMobileConfirmDirectWalkIn = (
+    draft: ValidatedBookingDraft,
+    tab: 'ai-extract' | 'manual-walkin' = 'manual-walkin'
   ): Promise<boolean> => {
-    try {
-      const created = await ordersApi.createOrder({
-        customerName: payload.customerName,
-        customerPhone: payload.customerPhone,
-        customerOrigin: 'Kota Yogyakarta',
-        pickupDate: payload.pickupDate,
-        returnDate: payload.returnDate,
-        paymentMethod: 'Tunai',
-        items: payload.items.map((item) => ({
-          equipmentId: item.equipmentId,
-          qty: item.qty,
-          variant: item.variant,
-        })),
-        notes: payload.notes || 'Transaksi walk-in langsung via kasir mobile.',
-        source: 'walk-in',
-      });
-
-      try {
-        await ordersApi.updateOrderStatus(created.id, {
-          status: 'Diambil',
-          guaranteeType: payload.guaranteeType,
-        });
-      } catch (error) {
-        await refreshDashboardData({ silent: true });
-        showToast(
-          'error',
-          `Booking ${created.receiptCode} tersimpan, tetapi serah terima gagal: ${
-            error instanceof Error ? error.message : 'jaminan belum dicatat.'
-          }`
-        );
-        return false;
-      }
-
-      await refreshDashboardData({ silent: true });
-      showToast(
-        'success',
-        `Transaksi Walk-in #${created.receiptCode} atas nama ${created.customerName} berhasil (Booking ➔ Diambil).`
-      );
-      return true;
-    } catch (error) {
-      showToast(
-        'error',
-        error instanceof Error ? error.message : 'Gagal memproses transaksi Walk-in.'
-      );
-      return false;
+    const validation = validateOrderDraft(draft, detailedStocks);
+    if (!validation.valid || !validation.data) {
+      showValidationErrors(validation.errors);
+      return Promise.resolve(false);
     }
+
+    return new Promise<boolean>((resolve) => {
+      setPendingHandover({
+        kind: 'direct',
+        draft: validation.data as ValidatedBookingDraft,
+        tab,
+        channel: 'mobile',
+        resolve,
+      });
+    });
   };
 
   return (
     <>
       {isLoadingData && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[#163827]/25 backdrop-blur-sm">
-          <div className="glass-modal rounded-[20px] px-6 py-5 flex items-center gap-3 text-sm font-semibold text-[#27272a]">
-            <Loader2 className="w-5 h-5 text-[#185c47] animate-spin" />
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/25">
+          <div className="glass-modal rounded-[20px] px-6 py-5 flex items-center gap-3 text-sm font-semibold text-[#171717]">
+            <Loader2 className="w-5 h-5 text-[#143d33] animate-spin" />
             Memuat data pesanan dan stok...
           </div>
         </div>
@@ -921,7 +952,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
             setAllOrders((prev) => [newOrder, ...prev]);
             showToast(
               'success',
-              `Pesanan #${newOrder.receiptCode} atas nama ${newOrder.customerName} disimpan sebagai Booking.`
+              `Pesanan #${newOrder.receiptCode} atas nama ${newOrder.customerName} disimpan sebagai Diajukan`
             );
           }}
           onConfirmDirectWalkIn={handleMobileConfirmDirectWalkIn}
@@ -935,7 +966,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       {/* ===================================================================== */}
       {/* DESKTOP VIEW (>= md): 3-Column Store Inventory Dashboard              */}
       {/* ===================================================================== */}
-      <div className="hidden md:flex h-screen w-full sabana-glass-bg flex-col overflow-hidden antialiased text-[#27272a] selection:bg-[#e9f2ed] selection:text-[#185c47]">
+      <div className="hidden md:flex h-screen w-full sabana-glass-bg flex-col overflow-hidden antialiased text-[#171717] selection:bg-[#e9f2ed] selection:text-[#143d33]">
       
       {/* ===================================================================== */}
       {/* 1. HEADER ATAS (Design System Sabana Minimalist)                      */}
@@ -946,14 +977,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
             showSubtitle={false}
             title={
               <>
-                Sabana <span className="text-[#185c47]">Adventure</span>
+                Sabana <span className="text-[#143d33]">Adventure</span>
               </>
             }
           />
-          <div className="hidden lg:flex items-center gap-2 pl-4 border-l border-[#185c47]/12 text-[12px] text-[#8a9099]">
-            <span className="text-[11px] font-medium text-[#8a9099]">Workspace</span>
+          <div className="hidden lg:flex items-center gap-2 pl-4 border-l border-[#143d33]/12 text-[12px] text-[#78756e]">
+            <span className="text-[11px] font-medium text-[#78756e]">Workspace</span>
             <span>/</span>
-            <span className="font-semibold text-[#27272a]">
+            <span className="font-semibold text-[#171717]">
               {activeModule === 'orders'
                 ? 'Manajemen Pesanan'
                 : activeModule === 'inventory'
@@ -971,16 +1002,16 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         {toast && (
           <div
             role="status"
-            className={`flex items-center gap-2 px-4 py-1.5 rounded-full border backdrop-blur-xl text-[12px] font-semibold shadow-[0_10px_28px_rgba(24,92,71,0.16)] ${
+            className={`flex items-center gap-2 px-4 py-1.5 rounded-full border text-[12px] font-semibold ${
               toast.type === 'loading'
-                ? 'bg-[#27272a]/90 text-white border-white/15'
+                ? 'bg-[#171717]/90 text-white border-white/15'
                 : toast.type === 'success'
-                ? 'bg-[#e9f2ed]/92 text-[#185c47] border-[#cde0d6]'
+                ? 'bg-[#e9f2ed]/92 text-[#143d33] border-[#cde0d6]'
                 : 'bg-[#fdf2f2]/92 text-[#b44646] border-[#f2cfcf]'
             }`}
           >
             {toast.type === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />}
-            {toast.type === 'success' && <CheckCircle2 className="w-3.5 h-3.5 text-[#185c47]" />}
+            {toast.type === 'success' && <CheckCircle2 className="w-3.5 h-3.5 text-[#143d33]" />}
             {toast.type === 'error' && <XCircle className="w-3.5 h-3.5 text-[#b44646]" />}
             <span>{toast.message}</span>
           </div>
@@ -990,7 +1021,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           {/* Button Buka Katalog Pelanggan & Cek Resi */}
           <button
             onClick={() => setIsCustomerCatalogOpen(true)}
-            className="px-4 min-h-[38px] rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 text-[12px] font-semibold flex items-center gap-1.5 transition-colors shadow-[0_8px_18px_rgba(24,92,71,0.24)] cursor-pointer"
+            className="px-4 min-h-[38px] rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] text-white border border-white/20 text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5 text-white" />
             <span className="hidden sm:inline">Katalog Pelanggan & Cek Resi</span>
@@ -1000,14 +1031,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           {onSwitchToLogin && (
             <button
               onClick={onSwitchToLogin}
-              className="px-4 min-h-[38px] rounded-full glass-card hover:bg-white/85 text-[12px] font-semibold text-[#27272a] flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-4 min-h-[38px] rounded-[8px] glass-card hover:bg-white/85 text-[12px] font-semibold text-[#171717] flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <LogIn className="w-3.5 h-3.5 text-[#185c47]" />
+              <LogIn className="w-3.5 h-3.5 text-[#143d33]" />
               <span>Login Screen</span>
             </button>
           )}
 
-          <div className="hidden sm:flex items-center pl-3 border-l border-[#185c47]/12">
+          <div className="hidden sm:flex items-center pl-3 border-l border-[#143d33]/12">
             <span className="text-[12px] font-medium text-[#525866]">Gudang Siap Operasional</span>
           </div>
         </div>
@@ -1031,14 +1062,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 }}
                 aria-label="Overview & Insight Stok"
                 title="Overview & Insight Stok"
-                className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all group cursor-pointer ${
+                className={`relative w-10 h-10 rounded-[10px] flex items-center justify-center transition-colors group cursor-pointer ${
                   activeModule === 'module-c'
-                    ? 'glass-emerald-tint text-[#185c47] font-semibold'
-                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-white/65'
+                    ? 'glass-emerald-tint text-[#143d33] font-semibold'
+                    : 'text-[#78756e] hover:text-[#171717] hover:bg-white/65'
                 }`}
               >
-                <BarChart3 className={`w-[18px] h-[18px] ${activeModule === 'module-c' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
-                <span className="absolute left-14 px-3 py-1.5 bg-[#27272a]/90 backdrop-blur-md border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                <BarChart3 className={`w-[18px] h-[18px] ${activeModule === 'module-c' ? 'text-[#143d33] stroke-[2.2]' : ''}`} />
+                <span className="absolute left-14 px-3 py-1.5 bg-[#171717]/90 border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                   Overview & Insight Stok
                 </span>
               </button>
@@ -1051,14 +1082,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 }}
                 aria-label="Rekap Harian Operasional Toko"
                 title="Rekap Harian Operasional Toko"
-                className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all group cursor-pointer ${
+                className={`relative w-10 h-10 rounded-[10px] flex items-center justify-center transition-colors group cursor-pointer ${
                   activeModule === 'module-b'
-                    ? 'glass-emerald-tint text-[#185c47] font-semibold'
-                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-white/65'
+                    ? 'glass-emerald-tint text-[#143d33] font-semibold'
+                    : 'text-[#78756e] hover:text-[#171717] hover:bg-white/65'
                 }`}
               >
-                <Calendar className={`w-[18px] h-[18px] ${activeModule === 'module-b' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
-                <span className="absolute left-14 px-3 py-1.5 bg-[#27272a]/90 backdrop-blur-md border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                <Calendar className={`w-[18px] h-[18px] ${activeModule === 'module-b' ? 'text-[#143d33] stroke-[2.2]' : ''}`} />
+                <span className="absolute left-14 px-3 py-1.5 bg-[#171717]/90 border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                   Rekap Harian Toko
                 </span>
               </button>
@@ -1071,19 +1102,19 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 }}
                 aria-label="Manajemen Pesanan & Status Transaksi"
                 title="Manajemen Pesanan & Status Transaksi"
-                className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all group cursor-pointer ${
+                className={`relative w-10 h-10 rounded-[10px] flex items-center justify-center transition-colors group cursor-pointer ${
                   activeModule === 'orders'
-                    ? 'glass-emerald-tint text-[#185c47] font-semibold'
-                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-white/65'
+                    ? 'glass-emerald-tint text-[#143d33] font-semibold'
+                    : 'text-[#78756e] hover:text-[#171717] hover:bg-white/65'
                 }`}
               >
-                <Package className={`w-[18px] h-[18px] ${activeModule === 'orders' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
-                {allOrders.filter((o) => o.status === 'Booking').length > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 px-1.5 py-0.5 text-[9px] font-bold bg-[#b48a38] text-white rounded-full tabular-nums leading-none">
-                    {allOrders.filter((o) => o.status === 'Booking').length}
+                <Package className={`w-[18px] h-[18px] ${activeModule === 'orders' ? 'text-[#143d33] stroke-[2.2]' : ''}`} />
+                {allOrders.filter((o) => o.status === 'Diajukan' || o.status === 'Disiapkan').length > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 px-1.5 py-0.5 text-[9px] font-semibold bg-[#b48a38] text-white rounded-full tabular-nums leading-none">
+                    {allOrders.filter((o) => o.status === 'Diajukan' || o.status === 'Disiapkan').length}
                   </span>
                 )}
-                <span className="absolute left-14 px-3 py-1.5 bg-[#27272a]/90 backdrop-blur-md border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                <span className="absolute left-14 px-3 py-1.5 bg-[#171717]/90 border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                   Manajemen Pesanan
                 </span>
               </button>
@@ -1097,14 +1128,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 }}
                 aria-label="Tambah Pesanan"
                 title="Tambah Pesanan"
-                className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all group cursor-pointer ${
+                className={`relative w-10 h-10 rounded-[10px] flex items-center justify-center transition-colors group cursor-pointer ${
                   activeModule === 'module-a'
-                    ? 'glass-emerald-tint text-[#185c47] font-semibold'
-                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-white/65'
+                    ? 'glass-emerald-tint text-[#143d33] font-semibold'
+                    : 'text-[#78756e] hover:text-[#171717] hover:bg-white/65'
                 }`}
               >
-                <MessageSquarePlus className={`w-[18px] h-[18px] ${activeModule === 'module-a' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
-                <span className="absolute left-14 px-3 py-1.5 bg-[#27272a]/90 backdrop-blur-md border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                <MessageSquarePlus className={`w-[18px] h-[18px] ${activeModule === 'module-a' ? 'text-[#143d33] stroke-[2.2]' : ''}`} />
+                <span className="absolute left-14 px-3 py-1.5 bg-[#171717]/90 border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                   Tambah Pesanan
                 </span>
               </button>
@@ -1117,14 +1148,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 }}
                 aria-label="Manajemen Stok Alat & Inventory Toko"
                 title="Manajemen Stok Alat & Inventory Toko"
-                className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all group cursor-pointer ${
+                className={`relative w-10 h-10 rounded-[10px] flex items-center justify-center transition-colors group cursor-pointer ${
                   activeModule === 'inventory'
-                    ? 'glass-emerald-tint text-[#185c47] font-semibold'
-                    : 'text-[#8a9099] hover:text-[#27272a] hover:bg-white/65'
+                    ? 'glass-emerald-tint text-[#143d33] font-semibold'
+                    : 'text-[#78756e] hover:text-[#171717] hover:bg-white/65'
                 }`}
               >
-                <Layers className={`w-[18px] h-[18px] ${activeModule === 'inventory' ? 'text-[#185c47] stroke-[2.2]' : ''}`} />
-                <span className="absolute left-14 px-3 py-1.5 bg-[#27272a]/90 backdrop-blur-md border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                <Layers className={`w-[18px] h-[18px] ${activeModule === 'inventory' ? 'text-[#143d33] stroke-[2.2]' : ''}`} />
+                <span className="absolute left-14 px-3 py-1.5 bg-[#171717]/90 border border-white/15 text-white text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                   Manajemen Stok Alat
                 </span>
               </button>
@@ -1136,14 +1167,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               onClick={() => showToast('success', 'Hotline Support Sabana: +62 812-3456-7890')}
               aria-label="Bantuan Operasional"
               title="Bantuan Operasional"
-              className="w-9 h-9 rounded-full text-[#8a9099] hover:text-[#27272a] hover:bg-white/65 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full text-[#78756e] hover:text-[#171717] hover:bg-white/65 flex items-center justify-center transition-colors cursor-pointer"
             >
               <Headphones className="w-4 h-4" />
             </button>
-            <div className="pt-2 border-t border-[#185c47]/12 flex flex-col items-center">
+            <div className="pt-2 border-t border-[#143d33]/12 flex flex-col items-center">
               <div
                 title="Admin Toko"
-                className="w-8 h-8 rounded-full glass-emerald-tint text-[#185c47] font-bold text-[11px] flex items-center justify-center"
+                className="w-8 h-8 rounded-full glass-emerald-tint text-[#143d33] font-semibold text-[11px] flex items-center justify-center"
               >
                 SA
               </div>
@@ -1221,16 +1252,16 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           {activeModule === 'module-a' && (
             <>
               {/* Kolom Tengah (Form Input & AI Perantara) */}
-              <section className="flex-1 glass-panel rounded-[22px] p-6 overflow-y-auto flex flex-col justify-between">
+              <section className="flex-1 glass-panel rounded-[16px] p-6 overflow-y-auto flex flex-col justify-between">
                 <div className="space-y-4">
                   
                   {/* Top Bar Modul A */}
-                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3.5 border-b border-[#185c47]/10">
+                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3.5 border-b border-[#143d33]/10">
                     <div>
-                      <h1 className="font-display text-[22px] font-semibold text-[#27272a] tracking-[-0.02em]">
+                      <h1 className="font-display text-[22px] font-semibold text-[#171717] tracking-[-0.02em]">
                         Tambah Pesanan — Chat WA AI &amp; Walk-in
                       </h1>
-                      <p className="text-[12px] text-[#8a9099] mt-0.5">
+                      <p className="text-[12px] text-[#78756e] mt-0.5">
                         Pilih metode pemrosesan pesanan: otomatis dari chat WhatsApp pelanggan atau input langsung kasir walk-in.
                       </p>
                     </div>
@@ -1244,7 +1275,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                               setRawChatInput(sc.text);
                               showToast('success', `Contoh percakapan "${sc.label}" dimuat.`);
                             }}
-                            className="px-3 py-1.5 text-[11px] rounded-full glass-card hover:bg-[#e9f2ed]/85 hover:text-[#185c47] text-[#525866] font-medium transition-colors cursor-pointer whitespace-nowrap"
+                            className="px-3 py-1.5 text-[11px] rounded-[8px] glass-card hover:bg-[#e9f2ed]/85 hover:text-[#143d33] text-[#525866] font-medium transition-colors cursor-pointer whitespace-nowrap"
                           >
                             {sc.label}
                           </button>
@@ -1254,15 +1285,15 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
 
                   {/* 2-TAB SWITCHER MODERN (Tab 1: AI Chat vs Tab 2: Manual Walk-in) */}
-                  <div role="tablist" className="inline-flex p-1 rounded-full glass-segmented gap-1">
+                  <div role="tablist" className="inline-flex p-1 rounded-[8px] glass-segmented gap-1">
                     <button
                       role="tab"
                       aria-selected={activeTab === 'ai-extract'}
                       onClick={() => setActiveTab('ai-extract')}
-                      className={`px-4 py-2 text-[12px] font-semibold rounded-full flex items-center gap-2 transition-all cursor-pointer ${
+                      className={`px-4 py-2 text-[12px] font-semibold rounded-full flex items-center gap-2 transition-colors cursor-pointer ${
                         activeTab === 'ai-extract'
-                          ? 'bg-white/95 text-[#185c47] shadow-[0_2px_10px_rgba(24,92,71,0.08)]'
-                          : 'text-[#8a9099] hover:text-[#27272a]'
+                          ? 'bg-white/95 text-[#143d33]'
+                          : 'text-[#78756e] hover:text-[#171717]'
                       }`}
                     >
                       <MessageSquarePlus className="w-3.5 h-3.5" />
@@ -1273,16 +1304,16 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       role="tab"
                       aria-selected={activeTab === 'manual-walkin'}
                       onClick={() => setActiveTab('manual-walkin')}
-                      className={`px-4 py-2 text-[12px] font-semibold rounded-full flex items-center gap-2 transition-all cursor-pointer ${
+                      className={`px-4 py-2 text-[12px] font-semibold rounded-full flex items-center gap-2 transition-colors cursor-pointer ${
                         activeTab === 'manual-walkin'
-                          ? 'bg-white/95 text-[#185c47] shadow-[0_2px_10px_rgba(24,92,71,0.08)]'
-                          : 'text-[#8a9099] hover:text-[#27272a]'
+                          ? 'bg-white/95 text-[#143d33]'
+                          : 'text-[#78756e] hover:text-[#171717]'
                       }`}
                     >
                       <PenLine className="w-3.5 h-3.5" />
                       <span>Input Manual (Walk-in)</span>
                       {manualDraft.items.length > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#e9f2ed] text-[#185c47] text-[10px] font-semibold tabular-nums">
+                        <span className="px-2 py-0.5 rounded-full bg-[#e9f2ed] text-[#143d33] text-[10px] font-semibold tabular-nums">
                           {manualDraft.items.length} item
                         </span>
                       )}
@@ -1298,13 +1329,13 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       <div className="space-y-2">
                         <label
                           htmlFor="wa-chat-input"
-                          className="text-[12px] font-semibold text-[#27272a] flex items-center justify-between"
+                          className="text-[12px] font-semibold text-[#171717] flex items-center justify-between"
                         >
                           <span className="flex items-center gap-1.5">
-                            <MessageSquarePlus className="w-3.5 h-3.5 text-[#185c47]" />
+                            <MessageSquarePlus className="w-3.5 h-3.5 text-[#143d33]" />
                             <span>Tempel Percakapan WhatsApp Pelanggan</span>
                           </span>
-                          <span className="text-[11px] text-[#8a9099] font-normal">
+                          <span className="text-[11px] text-[#78756e] font-normal">
                             Format chat santai & teks bebas didukung
                           </span>
                         </label>
@@ -1314,13 +1345,13 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           value={rawChatInput}
                           onChange={(e) => setRawChatInput(e.target.value)}
                           placeholder="Tempel pesan WhatsApp dari pelanggan di sini (misal: 'Halo kak, mau sewa 1 tenda dome 4p dan 2 carrier atas nama Budi tgl 15-18 Nov...')"
-                          className="w-full text-[13px] p-4 rounded-[14px] glass-input focus:outline-none focus:border-[#185c47] text-[#27272a] leading-[1.5] focus:bg-white/95 transition-colors"
+                          className="w-full text-[13px] p-4 rounded-[14px] glass-input focus:outline-none focus:border-[#143d33] text-[#171717] leading-[1.5] focus:bg-white/95 transition-colors"
                         />
                         <div className="flex justify-end">
                           <button
                             onClick={handleRunAiExtract}
                             disabled={isAiProcessing}
-                            className="px-5 min-h-[40px] bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 rounded-full text-[13px] font-semibold flex items-center gap-2 transition-colors shadow-[0_8px_18px_rgba(24,92,71,0.22)] cursor-pointer disabled:opacity-50"
+                            className="px-5 min-h-[40px] bg-[#143d33] hover:bg-[#0f3129] text-white border border-white/20 rounded-full text-[13px] font-semibold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                           >
                             {isAiProcessing ? (
                               <>
@@ -1329,7 +1360,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                               </>
                             ) : (
                               <>
-                                <Sparkles className="w-4 h-4 text-white" />
+                                <MessageSquarePlus className="w-4 h-4 stroke-[1.5] text-white" />
                                 <span>Ekstrak Chat dengan AI</span>
                               </>
                             )}
@@ -1341,13 +1372,13 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       {hasAiExtracted ? (
                         <div className="space-y-4 pt-1">
                           {/* Form Draf Hasil Ekstraksi AI (Pre-filled) */}
-                          <div className="p-4 rounded-[14px] bg-[#f8fafc] border border-[#e9ebed] space-y-3">
-                            <div className="flex items-center justify-between border-b border-[#e9ebed] pb-2">
-                              <span className="text-[13px] font-semibold text-[#27272a] flex items-center gap-1.5">
-                                <FileText className="w-3.5 h-3.5 text-[#185c47]" />
+                          <div className="p-4 rounded-[14px] bg-[#f8fafc] border border-[#ece9e2] space-y-3">
+                            <div className="flex items-center justify-between border-b border-[#ece9e2] pb-2">
+                              <span className="text-[13px] font-semibold text-[#171717] flex items-center gap-1.5">
+                                <FileText className="w-3.5 h-3.5 text-[#143d33]" />
                                 <span>Draf Hasil Ekstraksi</span>
                               </span>
-                              <span className="text-[11px] font-semibold text-[#185c47] bg-[#e9f2ed] px-2.5 py-0.5 rounded-full border border-[#cde0d6]">
+                              <span className="text-[11px] font-semibold text-[#143d33] bg-[#e9f2ed] px-2.5 py-0.5 rounded-full border border-[#cde0d6]">
                                 Terisi Otomatis
                               </span>
                             </div>
@@ -1363,7 +1394,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                   onChange={(e) =>
                                     setBookingDraft({ ...bookingDraft, customerName: e.target.value })
                                   }
-                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] font-medium text-[#27272a]"
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] font-medium text-[#171717]"
                                 />
                               </div>
 
@@ -1377,7 +1408,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                   onChange={(e) =>
                                     setBookingDraft({ ...bookingDraft, customerPhone: e.target.value })
                                   }
-                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums"
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717] tabular-nums"
                                 />
                               </div>
 
@@ -1391,7 +1422,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                   onChange={(e) =>
                                     setBookingDraft({ ...bookingDraft, pickupDate: e.target.value })
                                   }
-                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums"
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717] tabular-nums"
                                 />
                               </div>
 
@@ -1405,7 +1436,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                   onChange={(e) =>
                                     setBookingDraft({ ...bookingDraft, returnDate: e.target.value })
                                   }
-                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums"
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717] tabular-nums"
                                 />
                               </div>
                             </div>
@@ -1413,22 +1444,62 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                               <div>
                                 <label className="block text-[11px] font-semibold text-[#525866] mb-1">
-                                  Jenis Jaminan Identitas
+                                  Asal Kota / Wilayah <span className="text-[#b44646]">*</span>
                                 </label>
-                                <select
-                                  value={bookingDraft.guaranteeType}
+                                <input
+                                  type="text"
+                                  value={bookingDraft.customerOrigin || ''}
                                   onChange={(e) =>
                                     setBookingDraft({
                                       ...bookingDraft,
-                                      guaranteeType: e.target.value as any,
+                                      customerOrigin: e.target.value,
                                     })
                                   }
-                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a]"
+                                  placeholder="Contoh: Sleman, Bantul, luar Jogja..."
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717]"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                                  Metode Pembayaran <span className="text-[#b44646]">*</span>
+                                </label>
+                                <select
+                                  value={bookingDraft.paymentMethod || ''}
+                                  onChange={(e) =>
+                                    setBookingDraft({
+                                      ...bookingDraft,
+                                      paymentMethod: (e.target.value || undefined) as BookingDraft['paymentMethod'],
+                                    })
+                                  }
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717]"
                                 >
-                                  <option value="KTP">KTP Asli (Wajib Ditahan)</option>
+                                  <option value="">Pilih metode pembayaran...</option>
+                                  <option value="Tunai">Tunai</option>
+                                  <option value="Transfer">Transfer</option>
+                                  <option value="QRIS">QRIS</option>
+                                </select>
+                              </div>
+
+                              <div>
+                                <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                                  Jenis Jaminan Identitas
+                                </label>
+                                <select
+                                  value={bookingDraft.guaranteeType || ''}
+                                  onChange={(e) =>
+                                    setBookingDraft({
+                                      ...bookingDraft,
+                                      guaranteeType: (e.target.value || undefined) as BookingDraft['guaranteeType'],
+                                    })
+                                  }
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717]"
+                                >
+                                  <option value="">Pilih saat serah terima...</option>
+                                  <option value="KTP">KTP Asli</option>
                                   <option value="SIM">SIM A/C Asli</option>
                                   <option value="KTM">Kartu Mahasiswa (KTM)</option>
-                                  <option value="Paspor">Paspor WNA/Wisatawan</option>
+                                  <option value="Kartu Pelajar">Kartu Pelajar</option>
                                 </select>
                               </div>
 
@@ -1443,7 +1514,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                     setBookingDraft({ ...bookingDraft, notes: e.target.value })
                                   }
                                   placeholder="Contoh: Pasak cadangan + gas canister tambahan"
-                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a]"
+                                  className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717]"
                                 />
                               </div>
                             </div>
@@ -1452,22 +1523,22 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           {/* Tabel Item Rental Terdeteksi */}
                           <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-[12px] font-semibold text-[#27272a]">
+                              <span className="text-[12px] font-semibold text-[#171717]">
                                 Item Rental Terdeteksi ({bookingDraft.items.length} Barang)
                               </span>
                               <button
                                 onClick={() => setIsManualAddOpen(true)}
-                                className="px-3 py-1 rounded-full bg-[#e9f2ed] border border-[#cde0d6] text-[11px] font-semibold text-[#185c47] hover:bg-[#dcebe3] flex items-center gap-1 cursor-pointer transition-colors"
+                                className="px-3 py-1 rounded-full bg-[#e9f2ed] border border-[#cde0d6] text-[11px] font-semibold text-[#143d33] hover:bg-[#dcebe3] flex items-center gap-1 cursor-pointer transition-colors"
                               >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>Tambah Barang Manual</span>
                               </button>
                             </div>
 
-                            <div className="border border-[#e9ebed] rounded-[14px] overflow-hidden">
+                            <div className="border border-[#ece9e2] rounded-[14px] overflow-hidden">
                               <table className="w-full text-left text-[12px] border-collapse">
                                 <thead>
-                                  <tr className="bg-[#f8fafc] border-b border-[#e9ebed] text-[#8a9099] font-semibold text-[11px]">
+                                  <tr className="bg-[#f8fafc] border-b border-[#ece9e2] text-[#78756e] font-semibold text-[11px]">
                                     <th className="py-2.5 px-3">Nama Alat</th>
                                     <th className="py-2.5 px-3">Tarif / Hari</th>
                                     <th className="py-2.5 px-3 text-center">Jumlah</th>
@@ -1475,14 +1546,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                     <th className="py-2.5 px-3 text-center">Aksi</th>
                                   </tr>
                                 </thead>
-                                <tbody className="divide-y divide-[#e9ebed]">
+                                <tbody className="divide-y divide-[#ece9e2]">
                                   {bookingDraft.items.map((it) => (
                                     <tr key={it.id} className="hover:bg-[#f8fafc]">
                                       <td className="py-2.5 px-3">
-                                        <div className="font-semibold text-[#27272a]">
+                                        <div className="font-semibold text-[#171717]">
                                           {it.name}
                                           {it.variant && (
-                                            <span className="ml-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#e9f2ed] text-[#185c47]">
+                                            <span className="ml-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#e9f2ed] text-[#143d33]">
                                               {it.variant}
                                             </span>
                                           )}
@@ -1497,34 +1568,34 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                         {formatRupiah(it.pricePerDay)}
                                       </td>
                                       <td className="py-2.5 px-3 text-center">
-                                        <div className="inline-flex items-center gap-1.5 border border-[#e9ebed] rounded-full p-0.5 bg-white">
+                                        <div className="inline-flex items-center gap-1.5 border border-[#ece9e2] rounded-full p-0.5 bg-white">
                                           <button
                                             onClick={() => handleUpdateItemQty(it.id, -1)}
                                             aria-label={`Kurangi jumlah ${it.name}`}
-                                            className="w-5 h-5 rounded-full hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
+                                            className="w-5 h-5 rounded-full hover:bg-[#f8fafc] flex items-center justify-center font-semibold text-[#525866] cursor-pointer"
                                           >
                                             -
                                           </button>
-                                          <span className="w-6 text-center font-bold text-[#27272a] tabular-nums">
+                                          <span className="w-6 text-center font-semibold text-[#171717] tabular-nums">
                                             {it.qty}
                                           </span>
                                           <button
                                             onClick={() => handleUpdateItemQty(it.id, 1)}
                                             aria-label={`Tambah jumlah ${it.name}`}
-                                            className="w-5 h-5 rounded-full hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
+                                            className="w-5 h-5 rounded-full hover:bg-[#f8fafc] flex items-center justify-center font-semibold text-[#525866] cursor-pointer"
                                           >
                                             +
                                           </button>
                                         </div>
                                       </td>
-                                      <td className="py-2.5 px-3 text-right font-semibold text-[#27272a] tabular-nums">
+                                      <td className="py-2.5 px-3 text-right font-semibold text-[#171717] tabular-nums">
                                         {formatRupiah(it.qty * it.pricePerDay * rentalDays)}
                                       </td>
                                       <td className="py-2.5 px-3 text-center">
                                         <button
                                           onClick={() => handleRemoveItem(it.id)}
                                           aria-label={`Hapus ${it.name}`}
-                                          className="p-1.5 rounded-full text-[#8a9099] hover:text-[#b44646] hover:bg-[#fdf2f2] transition-colors cursor-pointer"
+                                          className="p-1.5 rounded-full text-[#78756e] hover:text-[#b44646] hover:bg-[#fdf2f2] transition-colors cursor-pointer"
                                           title="Hapus Item"
                                         >
                                           <Trash2 className="w-3.5 h-3.5" />
@@ -1539,14 +1610,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         </div>
                       ) : (
                         /* Placeholder panduan sebelum tombol ekstrak ditekan */
-                        <div className="p-6 rounded-[14px] border border-dashed border-[#e9ebed] bg-[#f8fafc] text-center space-y-2">
-                          <div className="w-10 h-10 rounded-full bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] flex items-center justify-center mx-auto">
+                        <div className="p-6 rounded-[14px] border border-dashed border-[#ece9e2] bg-[#f8fafc] text-center space-y-2">
+                          <div className="w-10 h-10 rounded-full bg-[#e9f2ed] text-[#143d33] border border-[#cde0d6] flex items-center justify-center mx-auto">
                             <MessageSquarePlus className="w-4 h-4" />
                           </div>
-                          <div className="text-[13px] font-semibold text-[#27272a]">
+                          <div className="text-[13px] font-semibold text-[#171717]">
                             Siap Mengekstrak Percakapan WhatsApp
                           </div>
-                          <p className="text-[12px] text-[#8a9099] max-w-md mx-auto">
+                          <p className="text-[12px] text-[#78756e] max-w-md mx-auto">
                             Klik tombol <strong>"Ekstrak Chat dengan AI"</strong> di atas untuk mengidentifikasi nama pemesan, kontak, tanggal rental, serta peralatan outdoor yang diminta.
                           </p>
                         </div>
@@ -1560,26 +1631,26 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   {activeTab === 'manual-walkin' && (
                     <div className="space-y-4">
                       {/* Banner Instruksi Cepat Walk-in */}
-                      <div className="p-3.5 bg-[#f8fafc] rounded-[14px] border border-[#e9ebed] flex items-center justify-between text-[12px] text-[#525866]">
+                      <div className="p-3.5 bg-[#f8fafc] rounded-[14px] border border-[#ece9e2] flex items-center justify-between text-[12px] text-[#525866]">
                         <div className="flex items-center gap-2">
-                          <PenLine className="w-4 h-4 text-[#185c47] shrink-0" />
+                          <PenLine className="w-4 h-4 text-[#143d33] shrink-0" />
                           <span className="font-medium">
                             Form Kasir Walk-in: Ketik langsung data pelanggan yang datang ke toko tanpa perantara chat.
                           </span>
                         </div>
-                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#e9f2ed] text-[#185c47] border border-[#cde0d6] shrink-0">
+                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#e9f2ed] text-[#143d33] border border-[#cde0d6] shrink-0">
                           Blank Form
                         </span>
                       </div>
 
                       {/* Form Blank Pesanan Walk-in */}
-                      <div className="p-4 rounded-[14px] bg-[#f8fafc] border border-[#e9ebed] space-y-3">
-                        <div className="flex items-center justify-between border-b border-[#e9ebed] pb-2">
-                          <span className="text-[13px] font-semibold text-[#27272a] flex items-center gap-1.5">
-                            <User className="w-3.5 h-3.5 text-[#185c47]" />
+                      <div className="p-4 rounded-[14px] bg-[#f8fafc] border border-[#ece9e2] space-y-3">
+                        <div className="flex items-center justify-between border-b border-[#ece9e2] pb-2">
+                          <span className="text-[13px] font-semibold text-[#171717] flex items-center gap-1.5">
+                            <User className="w-3.5 h-3.5 text-[#143d33]" />
                             <span>Data Pelanggan Walk-in</span>
                           </span>
-                          <span className="text-[11px] text-[#8a9099]">
+                          <span className="text-[11px] text-[#78756e]">
                             Wajib isi nama & nomor kontak
                           </span>
                         </div>
@@ -1596,7 +1667,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                 setManualDraft({ ...manualDraft, customerName: e.target.value })
                               }
                               placeholder="Ketik nama lengkap..."
-                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] font-medium text-[#27272a] placeholder-[#a0a5ac]"
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] font-medium text-[#171717] placeholder-[#a0a5ac]"
                             />
                           </div>
 
@@ -1611,7 +1682,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                 setManualDraft({ ...manualDraft, customerPhone: e.target.value })
                               }
                               placeholder="0812-xxxx-xxxx"
-                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums placeholder-[#a0a5ac]"
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717] tabular-nums placeholder-[#a0a5ac]"
                             />
                           </div>
 
@@ -1625,7 +1696,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                               onChange={(e) =>
                                 setManualDraft({ ...manualDraft, pickupDate: e.target.value })
                               }
-                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums"
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717] tabular-nums"
                             />
                           </div>
 
@@ -1639,7 +1710,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                               onChange={(e) =>
                                 setManualDraft({ ...manualDraft, returnDate: e.target.value })
                               }
-                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] tabular-nums"
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717] tabular-nums"
                             />
                           </div>
                         </div>
@@ -1647,22 +1718,62 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                           <div>
                             <label className="block text-[11px] font-semibold text-[#525866] mb-1">
-                              Jaminan Fisik Ditahan
+                              Asal Kota / Wilayah <span className="text-[#b44646]">*</span>
                             </label>
-                            <select
-                              value={manualDraft.guaranteeType}
+                            <input
+                              type="text"
+                              value={manualDraft.customerOrigin || ''}
                               onChange={(e) =>
                                 setManualDraft({
                                   ...manualDraft,
-                                  guaranteeType: e.target.value as any,
+                                  customerOrigin: e.target.value,
                                 })
                               }
-                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a]"
+                              placeholder="Contoh: Sleman, Bantul, luar Jogja..."
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717] placeholder-[#a0a5ac]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                              Metode Pembayaran <span className="text-[#b44646]">*</span>
+                            </label>
+                            <select
+                              value={manualDraft.paymentMethod || ''}
+                              onChange={(e) =>
+                                setManualDraft({
+                                  ...manualDraft,
+                                  paymentMethod: (e.target.value || undefined) as BookingDraft['paymentMethod'],
+                                })
+                              }
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717]"
                             >
-                              <option value="KTP">KTP Asli (Sangat Disarankan)</option>
+                              <option value="">Pilih metode pembayaran...</option>
+                              <option value="Tunai">Tunai</option>
+                              <option value="Transfer">Transfer</option>
+                              <option value="QRIS">QRIS</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#525866] mb-1">
+                              Jaminan Fisik Ditahan
+                            </label>
+                            <select
+                              value={manualDraft.guaranteeType || ''}
+                              onChange={(e) =>
+                                setManualDraft({
+                                  ...manualDraft,
+                                  guaranteeType: (e.target.value || undefined) as BookingDraft['guaranteeType'],
+                                })
+                              }
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717]"
+                            >
+                              <option value="">Pilih saat serah terima...</option>
+                              <option value="KTP">KTP Asli</option>
                               <option value="SIM">SIM A / C Asli</option>
                               <option value="KTM">Kartu Tanda Mahasiswa (KTM)</option>
-                              <option value="Paspor">Paspor Asli</option>
+                              <option value="Kartu Pelajar">Kartu Pelajar</option>
                             </select>
                           </div>
 
@@ -1677,7 +1788,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                 setManualDraft({ ...manualDraft, notes: e.target.value })
                               }
                               placeholder="Kondisi alat saat diserahkan, perlengkapan tambahan, dll."
-                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#e9ebed] bg-white focus:outline-none focus:border-[#185c47] text-[12px] text-[#27272a] placeholder-[#a0a5ac]"
+                              className="w-full px-2.5 py-1.5 rounded-[8px] border border-[#ece9e2] bg-white focus:outline-none focus:border-[#143d33] text-[12px] text-[#171717] placeholder-[#a0a5ac]"
                             />
                           </div>
                         </div>
@@ -1686,12 +1797,12 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       {/* Tabel Item Rental Walk-in */}
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[12px] font-semibold text-[#27272a]">
+                          <span className="text-[12px] font-semibold text-[#171717]">
                             Daftar Peralatan Sewa ({manualDraft.items.length} Barang)
                           </span>
                           <button
                             onClick={() => setIsManualAddOpen(true)}
-                            className="px-4 py-1.5 rounded-full bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-[12px] flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="px-4 py-1.5 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] text-white font-semibold text-[12px] flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Tambah Barang Manual</span>
@@ -1699,22 +1810,22 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         </div>
 
                         {manualDraft.items.length === 0 ? (
-                          <div className="p-8 rounded-[14px] border border-dashed border-[#e9ebed] bg-[#f8fafc] text-center space-y-2">
-                            <div className="w-10 h-10 rounded-full bg-white border border-[#e9ebed] text-[#8a9099] flex items-center justify-center mx-auto">
+                          <div className="p-8 rounded-[14px] border border-dashed border-[#ece9e2] bg-[#f8fafc] text-center space-y-2">
+                            <div className="w-10 h-10 rounded-full bg-white border border-[#ece9e2] text-[#78756e] flex items-center justify-center mx-auto">
                               <Package className="w-4 h-4" />
                             </div>
-                            <div className="text-[13px] font-semibold text-[#27272a]">
+                            <div className="text-[13px] font-semibold text-[#171717]">
                               Belum ada item rental dipilih
                             </div>
-                            <p className="text-[12px] text-[#8a9099]">
+                            <p className="text-[12px] text-[#78756e]">
                               Klik tombol <strong>"Tambah Barang Manual"</strong> di atas untuk memilih tenda, carrier, atau alat masak dari inventaris toko.
                             </p>
                           </div>
                         ) : (
-                          <div className="border border-[#e9ebed] rounded-[14px] overflow-hidden">
+                          <div className="border border-[#ece9e2] rounded-[14px] overflow-hidden">
                             <table className="w-full text-left text-[12px] border-collapse">
                               <thead>
-                                <tr className="bg-[#f8fafc] border-b border-[#e9ebed] text-[#8a9099] font-semibold text-[11px]">
+                                <tr className="bg-[#f8fafc] border-b border-[#ece9e2] text-[#78756e] font-semibold text-[11px]">
                                   <th className="py-2.5 px-3">Nama Alat</th>
                                   <th className="py-2.5 px-3">Tarif / Hari</th>
                                   <th className="py-2.5 px-3 text-center">Jumlah</th>
@@ -1722,14 +1833,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                   <th className="py-2.5 px-3 text-center">Aksi</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-[#e9ebed]">
+                              <tbody className="divide-y divide-[#ece9e2]">
                                 {manualDraft.items.map((it) => (
                                   <tr key={it.id} className="hover:bg-[#f8fafc]">
                                     <td className="py-2.5 px-3">
-                                      <div className="font-semibold text-[#27272a]">
+                                      <div className="font-semibold text-[#171717]">
                                         {it.name}
                                         {it.variant && (
-                                          <span className="ml-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#e9f2ed] text-[#185c47]">
+                                          <span className="ml-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#e9f2ed] text-[#143d33]">
                                             {it.variant}
                                           </span>
                                         )}
@@ -1739,34 +1850,34 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                       {formatRupiah(it.pricePerDay)}
                                     </td>
                                     <td className="py-2.5 px-3 text-center">
-                                      <div className="inline-flex items-center gap-1.5 border border-[#e9ebed] rounded-full p-0.5 bg-white">
+                                      <div className="inline-flex items-center gap-1.5 border border-[#ece9e2] rounded-full p-0.5 bg-white">
                                         <button
                                           onClick={() => handleUpdateItemQty(it.id, -1)}
                                           aria-label={`Kurangi jumlah ${it.name}`}
-                                          className="w-5 h-5 rounded-full hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
+                                          className="w-5 h-5 rounded-full hover:bg-[#f8fafc] flex items-center justify-center font-semibold text-[#525866] cursor-pointer"
                                         >
                                           -
                                         </button>
-                                        <span className="w-6 text-center font-bold text-[#27272a] tabular-nums">
+                                        <span className="w-6 text-center font-semibold text-[#171717] tabular-nums">
                                           {it.qty}
                                         </span>
                                         <button
                                           onClick={() => handleUpdateItemQty(it.id, 1)}
                                           aria-label={`Tambah jumlah ${it.name}`}
-                                          className="w-5 h-5 rounded-full hover:bg-[#f8fafc] flex items-center justify-center font-bold text-[#525866] cursor-pointer"
+                                          className="w-5 h-5 rounded-full hover:bg-[#f8fafc] flex items-center justify-center font-semibold text-[#525866] cursor-pointer"
                                         >
                                           +
                                         </button>
                                       </div>
                                     </td>
-                                    <td className="py-2.5 px-3 text-right font-semibold text-[#27272a] tabular-nums">
+                                    <td className="py-2.5 px-3 text-right font-semibold text-[#171717] tabular-nums">
                                       {formatRupiah(it.qty * it.pricePerDay * rentalDays)}
                                     </td>
                                     <td className="py-2.5 px-3 text-center">
                                       <button
                                         onClick={() => handleRemoveItem(it.id)}
                                         aria-label={`Hapus ${it.name}`}
-                                        className="p-1.5 rounded-full text-[#8a9099] hover:text-[#b44646] hover:bg-[#fdf2f2] transition-colors cursor-pointer"
+                                        className="p-1.5 rounded-full text-[#78756e] hover:text-[#b44646] hover:bg-[#fdf2f2] transition-colors cursor-pointer"
                                         title="Hapus Item"
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
@@ -1784,39 +1895,41 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
                 </div>
 
-                <div className="pt-3 border-t border-[#e9ebed] text-[11px] text-[#8a9099] flex items-center justify-between">
+                <div className="pt-3 border-t border-[#ece9e2] text-[11px] text-[#78756e] flex items-center justify-between">
                   <span>Modul Input Terintegrasi Sabana Adventure</span>
                   <span>Otomatis Sinkron ke Ringkasan Biaya</span>
                 </div>
               </section>
 
               {/* Kolom Kanan (Ringkasan Draf & Kalkulasi Otomatis) */}
-              <aside className="w-full lg:w-80 xl:w-96 glass-panel rounded-[22px] p-6 flex flex-col justify-between overflow-y-auto">
+              <aside className="w-full lg:w-80 xl:w-96 glass-panel rounded-[16px] p-6 flex flex-col justify-between overflow-y-auto">
                 <div className="space-y-4">
-                  <div className="pb-2.5 border-b border-[#185c47]/10">
-                    <h2 className="font-display text-[16px] font-semibold text-[#27272a] tracking-[-0.015em]">
+                  <div className="pb-2.5 border-b border-[#143d33]/10">
+                    <h2 className="font-display text-[16px] font-semibold text-[#171717] tracking-[-0.015em]">
                       Ringkasan Biaya & Konfirmasi
                     </h2>
-                    <p className="text-[11px] text-[#8a9099]">Kalkulasi otomatis berdasarkan hari kalender sewa</p>
+                    <p className="text-[11px] text-[#78756e]">Kalkulasi otomatis berdasarkan hari kalender sewa</p>
                   </div>
 
                   {/* Customer Preview Card */}
                   <div className="p-3.5 rounded-[14px] glass-card space-y-2 text-[12px]">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-[#27272a]">
+                      <span className="font-semibold text-[#171717]">
                         {currentDraft.customerName.trim() || (activeTab === 'manual-walkin' ? 'Pelanggan Walk-in (Belum Diisi)' : 'Menunggu Ekstraksi Chat')}
                       </span>
-                      <span className="text-[11px] text-[#8a9099] tabular-nums">
+                      <span className="text-[11px] text-[#78756e] tabular-nums">
                         {currentDraft.customerPhone || '-'}
                       </span>
                     </div>
                     <div className="flex justify-between text-[#525866] text-[11px]">
                       <span>Durasi Sewa:</span>
-                      <span className="font-semibold text-[#185c47] tabular-nums">{rentalDays} Hari Kalender</span>
+                      <span className="font-semibold text-[#143d33] tabular-nums">{rentalDays} Hari Kalender</span>
                     </div>
                     <div className="flex justify-between text-[#525866] text-[11px]">
                       <span>Jaminan:</span>
-                      <span className="font-semibold text-[#27272a]">{currentDraft.guaranteeType} (Wajib)</span>
+                      <span className="font-semibold text-[#171717]">
+                        {currentDraft.guaranteeType || 'Dipilih saat serah terima'}
+                      </span>
                     </div>
                   </div>
 
@@ -1824,11 +1937,11 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   <div className="p-4 rounded-[14px] glass-emerald-tint space-y-2.5 text-[12px]">
                     <div className="flex justify-between text-[#525866]">
                       <span>Subtotal Sewa ({rentalDays} Hari):</span>
-                      <span className="font-semibold text-[#27272a] tabular-nums">{formatRupiah(costs.subtotal)}</span>
+                      <span className="font-semibold text-[#171717] tabular-nums">{formatRupiah(costs.subtotal)}</span>
                     </div>
 
                     {costs.discount > 0 && (
-                      <div className="flex justify-between text-[#185c47]">
+                      <div className="flex justify-between text-[#143d33]">
                         <span>Diskon Trip Panjang (&ge; 3 Hari):</span>
                         <span className="font-semibold tabular-nums">-{formatRupiah(costs.discount)}</span>
                       </div>
@@ -1836,12 +1949,12 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
                     <div className="flex justify-between text-[#525866] text-[11px]">
                       <span>Biaya Deposit Kebersihan:</span>
-                      <span className="tabular-nums">Rp 0 (Bebas Biaya)</span>
+                      <span className="tabular-nums">Rp0 (Bebas Biaya)</span>
                     </div>
 
                     <div className="pt-2 border-t border-[#cde0d6] flex justify-between items-center">
-                      <span className="text-[13px] font-bold text-[#27272a]">Total Biaya Sewa:</span>
-                      <span className="font-display font-bold text-[#185c47] text-[18px] tabular-nums">
+                      <span className="text-[13px] font-semibold text-[#171717]">Total Biaya Sewa:</span>
+                      <span className="font-display font-semibold text-[#143d33] text-[18px] tabular-nums">
                         {formatRupiah(costs.total)}
                       </span>
                     </div>
@@ -1854,16 +1967,16 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       <span>Aturan Stok Sabana Adventure:</span>
                     </div>
                     <p>
-                      Stok alat belum berkurang pada status <strong>Booking</strong>. Stok baru resmi terpotong saat dialihkan ke <strong>Disiapkan</strong> atau <strong>Diambil</strong>.
+                      Stok alat belum berkurang pada status <strong>Diajukan</strong>. Stok baru resmi terpotong saat dialihkan ke <strong>Disiapkan</strong> atau <strong>Diambil</strong>.
                     </p>
                   </div>
                 </div>
 
                 {/* Tombol Aksi Utama */}
-                <div className="pt-4 border-t border-[#185c47]/10 space-y-2">
+                <div className="pt-4 border-t border-[#143d33]/10 space-y-2">
                   <button
                     onClick={handleConfirmDirect}
-                    className="w-full min-h-[42px] px-4 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors shadow-[0_8px_20px_rgba(24,92,71,0.24)] cursor-pointer"
+                    className="w-full min-h-[42px] px-4 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] text-white border border-white/20 font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <Zap className="w-4 h-4 text-white" />
                     <span>Konfirmasi Booking Direct (Walk-in)</span>
@@ -1871,10 +1984,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
                   <button
                     onClick={handleSaveDraftBooking}
-                    className="w-full min-h-[42px] px-4 rounded-full glass-card hover:bg-white/85 text-[#27272a] font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full min-h-[42px] px-4 rounded-[8px] glass-card hover:bg-white/85 text-[#171717] font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <span>Simpan Draf Booking</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#8a9099]" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#78756e]" />
                   </button>
                 </div>
               </aside>
@@ -1887,35 +2000,35 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           {activeModule === 'module-b' && (
             <>
               {/* Kolom Tengah (Tabel Jadwal Operasional & Filter Tab) */}
-              <section className="flex-1 glass-panel rounded-[22px] p-6 overflow-y-auto flex flex-col justify-between">
+              <section className="flex-1 glass-panel rounded-[16px] p-6 overflow-y-auto flex flex-col justify-between">
                 <div className="space-y-4">
                   {/* Header Modul B */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#185c47]/10">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#143d33]/10">
                     <div>
-                      <h1 className="font-display text-[22px] font-semibold text-[#27272a] tracking-[-0.02em]">
+                      <h1 className="font-display text-[22px] font-semibold text-[#171717] tracking-[-0.02em]">
                         Rekap Harian Operasional Toko
                       </h1>
-                      <p className="text-[12px] text-[#8a9099]">
+                      <p className="text-[12px] text-[#78756e]">
                         Dihitung otomatis dari pesanan &amp; kondisi stok gudang per tanggal terpilih.
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-card text-[12px] font-semibold text-[#27272a]">
-                        <Calendar className="w-3.5 h-3.5 text-[#8a9099]" />
+                      <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-[8px] glass-card text-[12px] font-semibold text-[#171717]">
+                        <Calendar className="w-3.5 h-3.5 text-[#78756e]" />
                         <input
                           type="date"
                           aria-label="Tanggal Rekap Harian"
                           value={selectedRecapDate}
                           onChange={(e) => setSelectedRecapDate(e.target.value)}
-                          className="bg-transparent text-[12px] font-semibold text-[#27272a] focus:outline-none cursor-pointer tabular-nums"
+                          className="bg-transparent text-[12px] font-semibold text-[#171717] focus:outline-none cursor-pointer tabular-nums"
                         />
                       </div>
 
                       <button
                         onClick={() => window.print()}
                         title="Cetak Jadwal Operasional"
-                        className="px-4 py-1.5 rounded-full glass-card text-[#27272a] hover:bg-white/85 text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="px-4 py-1.5 rounded-[8px] glass-card text-[#171717] hover:bg-white/85 text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Printer className="w-3.5 h-3.5" />
                         <span>Cetak</span>
@@ -1924,15 +2037,15 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
 
                   {/* Tab Kategori: Perlu Disiapkan, Pengambilan, Pengembalian, Terlambat */}
-                  <div role="tablist" className="inline-flex p-1 rounded-full glass-segmented gap-1 overflow-x-auto text-[12px]">
+                  <div role="tablist" className="inline-flex p-1 rounded-[8px] glass-segmented gap-1 overflow-x-auto text-[12px]">
                     <button
                       role="tab"
                       aria-selected={recapTab === 'disiapkan'}
                       onClick={() => setRecapTab('disiapkan')}
-                      className={`px-3.5 py-1.5 rounded-full font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         recapTab === 'disiapkan'
-                          ? 'bg-white/95 text-[#185c47] shadow-[0_2px_10px_rgba(24,92,71,0.08)]'
-                          : 'text-[#8a9099] hover:text-[#27272a]'
+                          ? 'bg-white/95 text-[#143d33]'
+                          : 'text-[#78756e] hover:text-[#171717]'
                       }`}
                     >
                       <Package className="w-3.5 h-3.5" />
@@ -1943,10 +2056,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       role="tab"
                       aria-selected={recapTab === 'ambil'}
                       onClick={() => setRecapTab('ambil')}
-                      className={`px-3.5 py-1.5 rounded-full font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         recapTab === 'ambil'
-                          ? 'bg-white/95 text-[#185c47] shadow-[0_2px_10px_rgba(24,92,71,0.08)]'
-                          : 'text-[#8a9099] hover:text-[#27272a]'
+                          ? 'bg-white/95 text-[#143d33]'
+                          : 'text-[#78756e] hover:text-[#171717]'
                       }`}
                     >
                       <User className="w-3.5 h-3.5" />
@@ -1959,8 +2072,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       onClick={() => setRecapTab('kembali')}
                       className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         recapTab === 'kembali'
-                          ? 'bg-white text-[#185c47]'
-                          : 'text-[#8a9099] hover:text-[#27272a]'
+                          ? 'bg-white text-[#143d33]'
+                          : 'text-[#78756e] hover:text-[#171717]'
                       }`}
                     >
                       <RotateCw className="w-3.5 h-3.5" />
@@ -1974,7 +2087,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                         recapTab === 'terlambat'
                           ? 'bg-white text-[#b44646]'
-                          : 'text-[#8a9099] hover:text-[#b44646]'
+                          : 'text-[#78756e] hover:text-[#b44646]'
                       }`}
                     >
                       <AlertTriangle className="w-3.5 h-3.5" />
@@ -1985,7 +2098,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   {/* List Pesanan Sesuai Tab Terpilih (Live dari allOrders) */}
                   <div className="space-y-3">
                     {filteredRecapList.length === 0 ? (
-                      <div className="p-8 text-center rounded-[16px] border border-dashed border-[#185c47]/15 glass-card text-xs text-[#8a9099]">
+                      <div className="p-8 text-center rounded-[16px] border border-dashed border-[#143d33]/15 glass-card text-xs text-[#78756e]">
                         Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
                       </div>
                     ) : (
@@ -1996,19 +2109,20 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         >
                           <div className="flex items-center justify-between flex-wrap gap-2">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono font-semibold text-[#185c47] text-[12px] tabular-nums">
-                                {ord.receiptCode}
+                              <span className="sabana-tag">
+                                <span className="w-1.5 h-1.5 rounded-[8px] bg-[#143d33]" />
+                                <span>{ord.receiptCode}</span>
                               </span>
-                              <span className="font-semibold text-[#27272a] text-[14px]">
+                              <span className="font-semibold text-[#171717] text-[14px]">
                                 {ord.customerName}
                               </span>
-                              <span className="text-[11px] text-[#8a9099] tabular-nums">
+                              <span className="text-[11px] text-[#78756e] tabular-nums">
                                 ({ord.customerPhone})
                               </span>
                             </div>
 
                             <div className="flex items-center gap-2">
-                              <span className="text-[11px] font-semibold text-[#185c47] glass-emerald-tint px-2.5 py-0.5 rounded-full">
+                              <span className="text-[11px] font-semibold text-[#143d33] glass-emerald-tint px-2.5 py-0.5 rounded-full">
                                 {ord.status}
                               </span>
                               <span className="text-[11px] font-semibold text-[#525866] bg-white/75 px-2.5 py-0.5 rounded-full border border-white/85 tabular-nums">
@@ -2019,8 +2133,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
                           {/* Items Checklist for Warehouse staff */}
                           <div className="p-3 bg-white/55 rounded-[10px] border border-white/80 text-[12px] space-y-1.5">
-                            <div className="text-[10px] uppercase tracking-[1.4px] font-semibold text-[#8a9099]">
-                              Peralatan yang Harus Dicek Pegawai Gudang:
+                            <div className="text-[11px] font-medium text-[#737373]">
+                              Peralatan yang harus dicek pegawai gudang
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                               {ord.items.map((item) => {
@@ -2031,10 +2145,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                     key={item.id}
                                     className="flex items-center justify-between gap-2 text-[#525866] bg-white/65 px-2.5 py-1.5 rounded-[8px] border border-white/85"
                                   >
-                                    <span className="font-medium text-[#27272a]">
+                                    <span className="font-medium text-[#171717]">
                                       {item.qty}x {item.name}{item.variant ? ` (${item.variant})` : ''}
                                     </span>
-                                    <span className="text-[10px] font-semibold text-[#185c47] tabular-nums">
+                                    <span className="text-[10px] font-semibold text-[#143d33] tabular-nums">
                                       Ready: {readyNow}
                                     </span>
                                   </div>
@@ -2044,18 +2158,18 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           </div>
 
                           <div className="flex items-center justify-between text-[12px] pt-1">
-                            <div className="text-[#8a9099] text-[11px]">
-                              Jaminan: <strong className="text-[#27272a]">{ord.guaranteeType}</strong>
+                            <div className="text-[#78756e] text-[11px]">
+                              Jaminan: <strong className="text-[#171717]">{ord.guaranteeType}</strong>
                               {ord.notes ? ` • ${ord.notes}` : ''}
                             </div>
                             <div className="flex items-center gap-3">
-                              <span className="font-bold text-[#27272a] tabular-nums">
+                              <span className="font-semibold text-[#171717] tabular-nums">
                                 {formatRupiah(ord.totalAmount)}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => setActiveModule('orders')}
-                                className="text-[11px] font-semibold text-[#185c47] hover:underline cursor-pointer"
+                                className="text-[11px] font-semibold text-[#143d33] hover:underline cursor-pointer"
                               >
                                 Kelola di Pesanan &rarr;
                               </button>
@@ -2067,31 +2181,31 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#185c47]/10 text-[11px] text-[#8a9099] flex items-center justify-between">
+                <div className="pt-3 border-t border-[#143d33]/10 text-[11px] text-[#78756e] flex items-center justify-between">
                   <span>Rekap dihitung otomatis dari Manajemen Pesanan &amp; Stok Gudang</span>
                   <span>Petugas shift: {currentUser?.name || 'Budi Santoso'}</span>
                 </div>
               </section>
 
               {/* Kolom Kanan (Metrik Ringkasan Harian Live) */}
-              <aside className="w-full lg:w-80 xl:w-96 glass-panel rounded-[22px] p-6 pb-20 flex flex-col justify-between overflow-y-auto">
+              <aside className="w-full lg:w-80 xl:w-96 glass-panel rounded-[16px] p-6 pb-20 flex flex-col justify-between overflow-y-auto">
                 <div className="space-y-4">
-                  <div className="pb-2.5 border-b border-[#185c47]/10">
-                    <h2 className="font-display text-[16px] font-semibold text-[#27272a] tracking-[-0.015em]">
+                  <div className="pb-2.5 border-b border-[#143d33]/10">
+                    <h2 className="font-display text-[16px] font-semibold text-[#171717] tracking-[-0.015em]">
                       Metrik Ringkasan Harian
                     </h2>
-                    <p className="text-[11px] text-[#8a9099]">Statistik operasional real-time</p>
+                    <p className="text-[11px] text-[#78756e]">Statistik operasional real-time</p>
                   </div>
 
                   {/* 3 Kartu Statistik Ringkasan Live */}
                   <div className="space-y-3">
                     <div className="p-4 rounded-[14px] glass-card">
-                      <div className="text-[11px] font-semibold text-[#8a9099]">
+                      <div className="text-[11px] font-semibold text-[#78756e]">
                         Pesanan Perlu Disiapkan / Ambil
                       </div>
-                      <div className="font-display text-[26px] font-bold text-[#27272a] mt-1 tabular-nums">
+                      <div className="font-display text-[26px] font-semibold text-[#171717] mt-1 tabular-nums">
                         {dailyRecap.totalPreparedOrders}{' '}
-                        <span className="text-[12px] font-normal text-[#8a9099]">Pesanan</span>
+                        <span className="text-[12px] font-normal text-[#78756e]">Pesanan</span>
                       </div>
                       <div className="text-[11px] text-[#525866] mt-0.5 tabular-nums">
                         {dailyRecap.ambil.length} jadwal ambil &bull; {dailyRecap.terlambat.length} terlambat
@@ -2099,14 +2213,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     </div>
 
                     <div className="p-4 rounded-[14px] glass-emerald-tint">
-                      <div className="text-[11px] font-semibold text-[#185c47]">
+                      <div className="text-[11px] font-semibold text-[#143d33]">
                         Total Unit di Luar (Diambil)
                       </div>
-                      <div className="font-display text-[26px] font-bold text-[#185c47] mt-1 tabular-nums">
+                      <div className="font-display text-[26px] font-semibold text-[#143d33] mt-1 tabular-nums">
                         {dailyRecap.totalUnitsOut}{' '}
                         <span className="text-[12px] font-normal text-[#3d8967]">Unit Alat</span>
                       </div>
-                      <div className="text-[11px] text-[#185c47] mt-0.5 tabular-nums">
+                      <div className="text-[11px] text-[#143d33] mt-0.5 tabular-nums">
                         {dailyRecap.kembali.length} transaksi aktif kembali &ge; {selectedRecapDate}
                       </div>
                     </div>
@@ -2115,7 +2229,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       <div className="text-[11px] font-semibold text-[#b48a38]">
                         Unit Perlu Cuci / Servis
                       </div>
-                      <div className="font-display text-[26px] font-bold text-[#b48a38] mt-1 tabular-nums">
+                      <div className="font-display text-[26px] font-semibold text-[#b48a38] mt-1 tabular-nums">
                         {dailyRecap.totalMaintenanceUnits}{' '}
                         <span className="text-[12px] font-normal">Unit</span>
                       </div>
@@ -2126,8 +2240,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
 
                   {/* Checklist Instruksi Pegawai */}
-                  <div className="p-4 rounded-[14px] bg-[#f8fafc] border border-[#e9ebed] text-[12px] space-y-2">
-                    <div className="font-semibold text-[#27272a]">Instruksi Tim Gudang:</div>
+                  <div className="p-4 rounded-[14px] bg-[#f8fafc] border border-[#ece9e2] text-[12px] space-y-2">
+                    <div className="font-semibold text-[#171717]">Instruksi Tim Gudang:</div>
                     <ul className="space-y-1.5 text-[11px] text-[#525866] list-disc list-inside leading-[1.5]">
                       <li>Pastikan semua flysheet tenda diangin-anginkan sebelum dilipat.</li>
                       <li>Tes nyala kompor dan kelengkapan seal karet tabung gas.</li>
@@ -2136,10 +2250,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#e9ebed]">
+                <div className="pt-3 border-t border-[#ece9e2]">
                   <button
                     onClick={() => setActiveModule('orders')}
-                    className="w-full min-h-[42px] px-4 rounded-full bg-[#185c47] hover:bg-[#134938] text-white font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full min-h-[42px] px-4 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] text-white font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
                     <span>Buka Antrean Pesanan</span>
@@ -2155,20 +2269,20 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           {activeModule === 'module-c' && (
             <>
               {/* Kolom Tengah (Master Data Produk & Insight Data Science) */}
-              <section className="flex-1 glass-panel rounded-[22px] p-6 overflow-y-auto flex flex-col justify-between">
+              <section className="flex-1 glass-panel rounded-[16px] p-6 overflow-y-auto flex flex-col justify-between">
                 <div className="space-y-5">
                   {/* Top Bar Modul C */}
-                  <div className="flex items-center justify-between pb-3.5 border-b border-[#185c47]/10">
+                  <div className="flex items-center justify-between pb-3.5 border-b border-[#143d33]/10">
                     <div>
-                      <h1 className="font-display text-[22px] font-semibold text-[#27272a] tracking-[-0.02em]">
+                      <h1 className="font-display text-[22px] font-semibold text-[#171717] tracking-[-0.02em]">
                         Overview Stok &amp; Business Insight
                       </h1>
-                      <p className="text-[12px] text-[#8a9099] mt-0.5">
+                      <p className="text-[12px] text-[#78756e] mt-0.5">
                         Master data produk real-time per kondisi dan ringkasan pendapatan serta forecasting sewa.
                       </p>
                     </div>
 
-                    <div className="text-[11px] text-[#8a9099] font-medium px-3 py-1 rounded-full glass-card">
+                    <div className="text-[11px] text-[#78756e] font-medium px-3 py-1 rounded-[8px] glass-card">
                       Inventory Analytics
                     </div>
                   </div>
@@ -2176,12 +2290,12 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   {/* 3 Metric Cards Ringkasan Stok Real-time (Live dari detailedStocks) */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="p-4 rounded-[16px] glass-card">
-                      <div className="text-[11px] font-semibold text-[#8a9099]">
+                      <div className="text-[11px] font-semibold text-[#78756e]">
                         Total Aset Keseluruhan
                       </div>
-                      <div className="font-display text-[26px] font-bold text-[#27272a] mt-1 tabular-nums">
+                      <div className="font-display text-[26px] font-semibold text-[#171717] mt-1 tabular-nums">
                         {overview.totalAsset}{' '}
-                        <span className="text-[12px] font-normal text-[#8a9099]">Unit</span>
+                        <span className="text-[12px] font-normal text-[#78756e]">Unit</span>
                       </div>
                       <div className="text-[11px] text-[#525866] mt-0.5 tabular-nums">
                         {detailedStocks.length} Produk Aktif &bull; {overview.totalDiscarded} Afkir
@@ -2189,14 +2303,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     </div>
 
                     <div className="p-4 rounded-[16px] glass-emerald-tint">
-                      <div className="text-[11px] font-semibold text-[#185c47]">
+                      <div className="text-[11px] font-semibold text-[#143d33]">
                         Ready Siap Disewa
                       </div>
-                      <div className="font-display text-[26px] font-bold text-[#185c47] mt-1 tabular-nums">
+                      <div className="font-display text-[26px] font-semibold text-[#143d33] mt-1 tabular-nums">
                         {overview.totalReady}{' '}
                         <span className="text-[12px] font-normal text-[#3d8967]">Unit</span>
                       </div>
-                      <div className="text-[11px] text-[#185c47] mt-0.5 tabular-nums">
+                      <div className="text-[11px] text-[#143d33] mt-0.5 tabular-nums">
                         Tingkat ketersediaan {overview.availabilityRate}% &bull; {overview.totalPrepared} Disiapkan
                       </div>
                     </div>
@@ -2205,7 +2319,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       <div className="text-[11px] font-semibold text-[#b48a38]">
                         Sedang Disewa (Diambil)
                       </div>
-                      <div className="font-display text-[26px] font-bold text-[#b48a38] mt-1 tabular-nums">
+                      <div className="font-display text-[26px] font-semibold text-[#b48a38] mt-1 tabular-nums">
                         {overview.totalInUse}{' '}
                         <span className="text-[12px] font-normal">Unit</span>
                       </div>
@@ -2220,17 +2334,17 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <TrendingUp className="w-4 h-4 text-[#185c47]" />
-                          <h2 className="font-display text-[15px] font-semibold text-[#27272a]">
+                          <TrendingUp className="w-4 h-4 text-[#143d33]" />
+                          <h2 className="font-display text-[15px] font-semibold text-[#171717]">
                             Business Insight: Forecasting Sewa, Pendapatan &amp; Pengeluaran
                           </h2>
                         </div>
-                        <p className="text-[11px] text-[#8a9099] mt-0.5">
+                        <p className="text-[11px] text-[#78756e] mt-0.5">
                           Ringkasan pendapatan pesanan aktif dan proyeksi lonjakan sewa akhir pekan.
                         </p>
                       </div>
 
-                      <span className="text-[11px] font-semibold px-3 py-1 rounded-full glass-emerald-tint text-[#185c47]">
+                      <span className="text-[11px] font-semibold px-3 py-1 rounded-full glass-emerald-tint text-[#143d33]">
                         Analitik Data Science
                       </span>
                     </div>
@@ -2238,10 +2352,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     {/* Pendapatan vs Pengeluaran (Diagram Hal. 3 & 5: sumber data pengeluaran belum ada) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="p-3.5 rounded-[14px] bg-white/75 border border-white/90">
-                        <div className="text-[11px] font-semibold text-[#8a9099]">
+                        <div className="text-[11px] font-semibold text-[#78756e]">
                           Pendapatan Sewa ({overview.activeOrderCount} Pesanan Aktif)
                         </div>
-                        <div className="font-display text-[20px] font-bold text-[#185c47] mt-0.5 tabular-nums">
+                        <div className="font-display text-[20px] font-semibold text-[#143d33] mt-0.5 tabular-nums">
                           {formatRupiah(overview.totalActiveRevenue)}
                         </div>
                         <div className="text-[11px] text-[#525866] mt-0.5 tabular-nums">
@@ -2249,69 +2363,67 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-[14px] bg-white/55 border border-dashed border-[#185c47]/20">
-                        <div className="text-[11px] font-semibold text-[#8a9099]">
+                      <div className="p-3.5 rounded-[14px] bg-white/55 border border-dashed border-[#143d33]/20">
+                        <div className="text-[11px] font-semibold text-[#78756e]">
                           Pengeluaran Operasional
                         </div>
                         <div className="text-[14px] font-semibold text-[#b48a38] mt-1">
                           Belum Tersedia
                         </div>
-                        <div className="text-[11px] text-[#8a9099] mt-0.5">
+                        <div className="text-[11px] text-[#78756e] mt-0.5">
                           {overview.expenseNote} (menunggu integrasi modul biaya / DS)
                         </div>
                       </div>
                     </div>
 
-                    {/* Visual Bar Chart */}
-                    <div className="grid grid-cols-6 gap-2.5 pt-2 items-end h-28 border-b border-[#e9ebed] pb-2">
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-full bg-[#cde0d6] rounded-t-[6px] h-14 flex items-end justify-center text-[10px] pb-1 font-semibold text-[#185c47] tabular-nums">
-                          65%
-                        </div>
-                        <span className="text-[10px] text-[#8a9099]">Sen-Rab</span>
+                    {/* Distribusi Kondisi Aset Gudang (Live dari detailedStocks) */}
+                    <div className="pt-2 space-y-2.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-[#525252]">Komposisi kondisi seluruh unit gudang</span>
+                        <span className="font-mono text-[11px] font-medium text-[#143d33] tabular-nums">
+                          {overview.availabilityRate}% siap sewa ({overview.totalReady}/{overview.totalAsset} unit)
+                        </span>
                       </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-full bg-[#cde0d6] rounded-t-[6px] h-12 flex items-end justify-center text-[10px] pb-1 font-semibold text-[#185c47] tabular-nums">
-                          58%
-                        </div>
-                        <span className="text-[10px] text-[#8a9099]">Kamis</span>
+                      <div className="h-3 w-full rounded-full bg-[#f0f0ec] overflow-hidden flex">
+                        <div
+                          className="bg-[#143d33] h-full"
+                          style={{ width: `${Math.round((overview.totalReady / Math.max(1, overview.totalAsset)) * 100)}%` }}
+                        />
+                        <div
+                          className="bg-[#a16207] h-full"
+                          style={{ width: `${Math.round(((overview.totalPrepared + overview.totalInUse) / Math.max(1, overview.totalAsset)) * 100)}%` }}
+                        />
+                        <div
+                          className="bg-[#b91c1c] h-full"
+                          style={{ width: `${Math.round((overview.totalMaintenance / Math.max(1, overview.totalAsset)) * 100)}%` }}
+                        />
                       </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-full bg-[#185c47] rounded-t-[6px] h-20 flex items-end justify-center text-[10px] pb-1 font-bold text-white tabular-nums">
-                          96%
+                      <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] text-[#525252] tabular-nums">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-[8px] bg-[#143d33] shrink-0" />
+                          <span>Siap sewa: <strong className="text-[#171717]">{overview.totalReady} unit</strong></span>
                         </div>
-                        <span className="text-[10px] text-[#185c47] font-semibold">Jumat</span>
-                      </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-full bg-[#185c47] rounded-t-[6px] h-24 flex items-end justify-center text-[10px] pb-1 font-bold text-white tabular-nums">
-                          100%
+                        <div className="flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#a16207] shrink-0" />
+                          <span>Disiapkan / disewa: <strong className="text-[#171717]">{overview.totalPrepared + overview.totalInUse} unit</strong></span>
                         </div>
-                        <span className="text-[10px] text-[#185c47] font-semibold">Sabtu</span>
-                      </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-full bg-[#8bb69c] rounded-t-[6px] h-16 flex items-end justify-center text-[10px] pb-1 font-semibold text-white tabular-nums">
-                          74%
+                        <div className="flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#b91c1c] shrink-0" />
+                          <span>Cuci / servis: <strong className="text-[#171717]">{overview.totalMaintenance} unit</strong></span>
                         </div>
-                        <span className="text-[10px] text-[#8a9099]">Minggu</span>
-                      </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-full bg-[#8bb69c] rounded-t-[6px] h-15 flex items-end justify-center text-[10px] pb-1 font-semibold text-white tabular-nums">
-                          70%
-                        </div>
-                        <span className="text-[10px] text-[#8a9099]">Proyeksi</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Tabel Master Data Stok per Kategori (Live dari detailedStocks) */}
                   <div className="space-y-2">
-                    <span className="text-[12px] font-semibold text-[#27272a]">
+                    <span className="text-[12px] font-semibold text-[#171717]">
                       Master Data Produk (Klik item untuk kelola kondisi &amp; total aset):
                     </span>
                     <div className="glass-card rounded-[14px] overflow-hidden overflow-x-auto">
                       <table className="w-full text-left text-[12px] border-collapse">
                         <thead>
-                          <tr className="bg-white/60 border-b border-[#185c47]/10 text-[#8a9099] font-semibold uppercase text-[10px] tracking-[1.2px]">
+                          <tr className="bg-[#f6f6f3] border-b border-[#e5e5e0] text-[#737373] font-medium text-[11px]">
                             <th className="py-2.5 px-3">Nama Alat</th>
                             <th className="py-2.5 px-3 text-center">Total</th>
                             <th className="py-2.5 px-3 text-center">Ready</th>
@@ -2321,7 +2433,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                             <th className="py-2.5 px-3 text-right">Aksi</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#185c47]/8">
+                        <tbody className="divide-y divide-[#143d33]/8">
                           {detailedStocks.map((item) => (
                             <tr
                               key={item.id}
@@ -2333,28 +2445,28 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                               }`}
                             >
                               <td className="py-2.5 px-3">
-                                <div className="text-[#27272a]">{item.name}</div>
-                                <div className="text-[10px] text-[#8a9099] font-normal">
+                                <div className="text-[#171717]">{item.name}</div>
+                                <div className="text-[10px] text-[#78756e] font-normal">
                                   {item.brand} &bull; {item.category}
                                 </div>
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-[#27272a] tabular-nums">
+                              <td className="py-2.5 px-3 text-center font-semibold text-[#171717] tabular-nums">
                                 {item.totalStock}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-[#185c47] tabular-nums">
+                              <td className="py-2.5 px-3 text-center font-semibold text-[#143d33] tabular-nums">
                                 {item.stockReady}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-[#525866] tabular-nums">
+                              <td className="py-2.5 px-3 text-center font-semibold text-[#525866] tabular-nums">
                                 {item.stockPrepared + item.stockInUse}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-[#b48a38] tabular-nums">
+                              <td className="py-2.5 px-3 text-center font-semibold text-[#b48a38] tabular-nums">
                                 {item.stockDirty + item.stockWashing}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-[#b44646] tabular-nums">
+                              <td className="py-2.5 px-3 text-center font-semibold text-[#b44646] tabular-nums">
                                 {item.stockDamaged + item.stockRepairing}
                               </td>
                               <td className="py-2.5 px-3 text-right">
-                                <span className="text-[11px] text-[#185c47] font-semibold hover:underline">
+                                <span className="text-[11px] text-[#143d33] font-semibold hover:underline">
                                   Kelola &rarr;
                                 </span>
                               </td>
@@ -2366,49 +2478,49 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#185c47]/10 text-[11px] text-[#8a9099]">
+                <div className="pt-3 border-t border-[#143d33]/10 text-[11px] text-[#78756e]">
                   Data master stok terhubung langsung ke Katalog Pelanggan, Manajemen Pesanan, &amp; Inventaris.
                 </div>
               </section>
 
               {/* Kolom Kanan (Kondisi Barang per Item & Alur Perpindahan Kondisi) */}
               {selectedStockItem && (
-                <aside className="w-full lg:w-80 xl:w-96 glass-panel rounded-[22px] p-6 pb-20 flex flex-col justify-between overflow-y-auto">
+                <aside className="w-full lg:w-80 xl:w-96 glass-panel rounded-[16px] p-6 pb-20 flex flex-col justify-between overflow-y-auto">
                   <div className="space-y-4">
-                    <div className="pb-2.5 border-b border-[#185c47]/10">
-                      <h2 className="font-display text-[16px] font-semibold text-[#27272a] tracking-[-0.015em]">
+                    <div className="pb-2.5 border-b border-[#143d33]/10">
+                      <h2 className="font-display text-[16px] font-semibold text-[#171717] tracking-[-0.015em]">
                         Kondisi Barang &amp; Total Aset
                       </h2>
-                      <p className="text-[11px] text-[#8a9099]">
+                      <p className="text-[11px] text-[#78756e]">
                         Alur cuci, perbaikan, afkir, dan tambah/kurangi total aset
                       </p>
                     </div>
 
                     {/* Selected Item Card */}
                     <div className="p-3.5 rounded-[14px] glass-card space-y-1">
-                      <div className="text-[14px] font-bold text-[#27272a]">{selectedStockItem.name}</div>
-                      <div className="text-[12px] text-[#8a9099]">
+                      <div className="text-[14px] font-semibold text-[#171717]">{selectedStockItem.name}</div>
+                      <div className="text-[12px] text-[#78756e]">
                         {selectedStockItem.brand} &bull; {selectedStockItem.category}
                       </div>
-                      <div className="text-[12px] font-bold text-[#185c47] pt-1 tabular-nums">
+                      <div className="text-[12px] font-semibold text-[#143d33] pt-1 tabular-nums">
                         {formatRupiah(selectedStockItem.rentalPricePerDay)}/hari
                       </div>
                     </div>
 
                     {/* Metrik 8 Kondisi Alat + Update Total Aset */}
                     <div className="p-3.5 rounded-[14px] glass-card space-y-2.5">
-                      <div className="flex items-center justify-between text-[12px] font-semibold text-[#27272a]">
+                      <div className="flex items-center justify-between text-[12px] font-semibold text-[#171717]">
                         <span>Metrik Kondisi Alat:</span>
-                        <span className="text-[#185c47] tabular-nums">
+                        <span className="text-[#143d33] tabular-nums">
                           Total Aset: {selectedStockItem.totalStock} Unit
                         </span>
                       </div>
 
                       <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] tabular-nums">
-                        <div className="p-1.5 rounded-[10px] glass-emerald-tint text-[#185c47] font-semibold">
+                        <div className="p-1.5 rounded-[10px] glass-emerald-tint text-[#143d33] font-semibold">
                           Ready: {selectedStockItem.stockReady}
                         </div>
-                        <div className="p-1.5 rounded-[10px] bg-white/75 text-[#27272a] font-semibold border border-white/85">
+                        <div className="p-1.5 rounded-[10px] bg-white/75 text-[#171717] font-semibold border border-white/85">
                           Siap: {selectedStockItem.stockPrepared}
                         </div>
                         <div className="p-1.5 rounded-[10px] bg-white/75 text-[#3d8967] font-semibold border border-white/85">
@@ -2426,12 +2538,12 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         <div className="p-1.5 rounded-[10px] glass-amber-tint text-[#b48a38] font-semibold">
                           Servis: {selectedStockItem.stockRepairing}
                         </div>
-                        <div className="p-1.5 rounded-[10px] bg-[#f4f5f6]/75 text-[#8a9099] font-semibold border border-white/80">
+                        <div className="p-1.5 rounded-[10px] bg-[#f4f5f6]/75 text-[#78756e] font-semibold border border-white/80">
                           Afkir: {selectedStockItem.stockDiscarded || 0}
                         </div>
                       </div>
 
-                      <div className="pt-2 border-t border-[#e9ebed] flex items-center justify-between">
+                      <div className="pt-2 border-t border-[#ece9e2] flex items-center justify-between">
                         <span className="text-[11px] font-medium text-[#525866]">
                           Tambah / Kurangi Total Aset
                         </span>
@@ -2440,14 +2552,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                             type="button"
                             onClick={() => handleAdjustTotalAsset(selectedStockItem.id, -1)}
                             disabled={selectedStockItem.stockReady === 0}
-                            className="px-3 py-1 rounded-full border border-[#e9ebed] bg-white hover:bg-[#fdf2f2] hover:text-[#b44646] text-xs font-bold disabled:opacity-40 cursor-pointer transition-colors"
+                            className="px-3 py-1 rounded-full border border-[#ece9e2] bg-white hover:bg-[#fdf2f2] hover:text-[#b44646] text-xs font-semibold disabled:opacity-40 cursor-pointer transition-colors"
                           >
                             -1 Unit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleAdjustTotalAsset(selectedStockItem.id, 1)}
-                            className="px-3 py-1 rounded-full border border-[#cde0d6] bg-[#e9f2ed] hover:brightness-95 text-[#185c47] text-xs font-bold cursor-pointer transition-all"
+                            className="px-3 py-1 rounded-full border border-[#cde0d6] bg-[#e9f2ed] hover:brightness-95 text-[#143d33] text-xs font-semibold cursor-pointer transition-colors"
                           >
                             +1 Unit
                           </button>
@@ -2457,9 +2569,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
                     {/* Panel Kontrol Perpindahan Kondisi oleh Pegawai */}
                     <div className="space-y-2.5">
-                      <div className="text-[12px] font-semibold text-[#27272a] flex items-center justify-between">
+                      <div className="text-[12px] font-semibold text-[#171717] flex items-center justify-between">
                         <span>Alur Penanganan Cuci &amp; Servis:</span>
-                        <span className="text-[11px] text-[#8a9099] font-medium">Gudang</span>
+                        <span className="text-[11px] text-[#78756e] font-medium">Gudang</span>
                       </div>
 
                       {/* Alur 1: Cuci */}
@@ -2479,7 +2591,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           <button
                             onClick={() => handleStockFlowTransition('cuciToReady')}
                             disabled={selectedStockItem.stockWashing === 0}
-                            className="py-1.5 px-2.5 bg-[#185c47]/92 hover:bg-[#134938] text-white text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
+                            className="py-1.5 px-2.5 bg-[#143d33] hover:bg-[#0f3129] text-white text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
                           >
                             Dicuci &rarr; Ready
                           </button>
@@ -2503,7 +2615,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           <button
                             onClick={() => handleStockFlowTransition('perbaikiToReady')}
                             disabled={selectedStockItem.stockRepairing === 0}
-                            className="py-1.5 px-2.5 bg-[#185c47]/92 hover:bg-[#134938] text-white text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
+                            className="py-1.5 px-2.5 bg-[#143d33] hover:bg-[#0f3129] text-white text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
                           >
                             Diperbaiki &rarr; Ready
                           </button>
@@ -2513,21 +2625,23 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       {/* Alur 3: Afkir */}
                       <div className="p-3 rounded-[14px] glass-card space-y-2">
                         <div className="text-[11px] font-semibold text-[#525866] flex items-center gap-1.5">
-                          <Trash2 className="w-3.5 h-3.5 text-[#8a9099]" />
+                          <Trash2 className="w-3.5 h-3.5 text-[#78756e]" />
                           <span>Alur Afkir (Total Aset Berkurang)</span>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <button
-                            onClick={() => handleStockFlowTransition('afkirKotor')}
-                            disabled={selectedStockItem.stockDirty === 0}
-                            className="py-1.5 px-2.5 bg-white/80 hover:bg-white text-[#525866] border border-white/90 text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
+                            type="button"
+                            disabled
+                            title="Menunggu endpoint afkir backend"
+                            className="py-1.5 px-2.5 bg-white/80 text-[#525866] border border-white/90 text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-not-allowed"
                           >
                             Afkir Kotor
                           </button>
                           <button
-                            onClick={() => handleStockFlowTransition('afkirRusak')}
-                            disabled={selectedStockItem.stockDamaged === 0}
-                            className="py-1.5 px-2.5 bg-white/80 hover:bg-white text-[#525866] border border-white/90 text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
+                            type="button"
+                            disabled
+                            title="Menunggu endpoint afkir backend"
+                            className="py-1.5 px-2.5 bg-white/80 text-[#525866] border border-white/90 text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-not-allowed"
                           >
                             Afkir Rusak
                           </button>
@@ -2536,10 +2650,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#185c47]/10">
+                  <div className="pt-3 border-t border-[#143d33]/10">
                     <button
                       onClick={() => showToast('success', `Status kondisi ${selectedStockItem.name} tersinkronisasi di seluruh modul.`)}
-                      className="w-full min-h-[42px] px-4 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors shadow-[0_8px_20px_rgba(24,92,71,0.24)] cursor-pointer"
+                      className="w-full min-h-[42px] px-4 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] text-white border border-white/20 font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <CheckCircle2 className="w-4 h-4 text-white" />
                       <span>Sinkronkan Status Aset</span>
@@ -2596,13 +2710,13 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           role="dialog"
           aria-modal="true"
           aria-labelledby="manual-add-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#163827]/35 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35"
         >
-          <div className="glass-modal rounded-[24px] max-w-md w-full p-6 space-y-3 max-h-[85vh] overflow-y-auto">
-            <h3 id="manual-add-title" className="font-display text-[17px] font-semibold text-[#27272a]">
+          <div className="glass-modal rounded-[16px] max-w-md w-full p-6 space-y-3 max-h-[85vh] overflow-y-auto">
+            <h3 id="manual-add-title" className="font-display text-[17px] font-semibold text-[#171717]">
               Pilih Peralatan dari Stok Gudang
             </h3>
-            <p className="text-[12px] text-[#8a9099]">
+            <p className="text-[12px] text-[#78756e]">
               Pilih peralatan outdoor dan varian (jika ada) berdasarkan stok Ready saat ini:
             </p>
             <div className="space-y-2.5 pt-1">
@@ -2618,10 +2732,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="font-semibold text-xs text-[#27272a]">{stockItem.name}</div>
-                        <div className="text-[11px] text-[#8a9099] tabular-nums">
+                        <div className="font-semibold text-xs text-[#171717]">{stockItem.name}</div>
+                        <div className="text-[11px] text-[#78756e] tabular-nums">
                           {formatRupiah(stockItem.rentalPricePerDay)}/hari &bull; Ready:{' '}
-                          <strong className={stockItem.stockReady > 0 ? 'text-[#185c47]' : 'text-[#b44646]'}>
+                          <strong className={stockItem.stockReady > 0 ? 'text-[#143d33]' : 'text-[#b44646]'}>
                             {stockItem.stockReady} unit
                           </strong>
                         </div>
@@ -2630,7 +2744,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         type="button"
                         disabled={stockItem.stockReady === 0}
                         onClick={() => handleAddManualItem(stockItem, activeVar)}
-                        className="px-3.5 py-1.5 rounded-full bg-[#185c47]/92 hover:bg-[#134938] disabled:bg-[#e9ebed] disabled:text-[#a0a5ac] text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] disabled:bg-[#ece9e2] disabled:text-[#a0a5ac] text-white text-[11px] font-semibold shrink-0 cursor-pointer"
                       >
                         {stockItem.stockReady > 0 ? '+ Pilih' : 'Habis'}
                       </button>
@@ -2649,7 +2763,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                             }
                             className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border cursor-pointer ${
                               activeVar === v
-                                ? 'bg-[#e9f2ed] text-[#185c47] border-[#185c47]'
+                                ? 'bg-[#e9f2ed] text-[#143d33] border-[#143d33]'
                                 : 'bg-white/70 text-[#525866] border-white/85'
                             }`}
                           >
@@ -2665,7 +2779,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
             <div className="pt-2 flex justify-end">
               <button
                 onClick={() => setIsManualAddOpen(false)}
-                className="px-4 py-2 text-[12px] font-semibold text-[#27272a] glass-card hover:bg-white/85 rounded-full cursor-pointer"
+                className="px-4 py-2 text-[12px] font-semibold text-[#171717] glass-card hover:bg-white/85 rounded-full cursor-pointer"
               >
                 Tutup
               </button>
@@ -2690,7 +2804,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         onAddNewOrder={(newOrder) => {
           setAllOrders((prev) => [newOrder, ...prev]);
           void refreshDashboardData({ silent: true });
-          showToast('success', `Booking #${newOrder.receiptCode} berhasil dibuat dan masuk ke Manajemen Pesanan!`);
+          showToast('success', `Pesanan #${newOrder.receiptCode} berhasil dibuat dan masuk ke Manajemen Pesanan`);
         }}
       />
 
@@ -2701,6 +2815,30 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           onClose={() => setMobileInspectingOrder(null)}
           order={mobileInspectingOrder}
           onConfirmReturn={handleMobileConfirmReturnBreakdown}
+        />
+      )}
+
+      {/* Shared Collateral Handover Modal */}
+      {pendingHandover && (
+        <CollateralHandoverModal
+          isOpen
+          orderCode={
+            pendingHandover.kind === 'direct'
+              ? pendingHandover.createdOrderId
+              : pendingHandover.order.receiptCode
+          }
+          customerName={
+            pendingHandover.kind === 'direct'
+              ? pendingHandover.draft.customerName
+              : pendingHandover.order.customerName
+          }
+          initialGuarantee={
+            pendingHandover.kind === 'direct'
+              ? pendingHandover.draft.guaranteeType
+              : pendingHandover.order.guaranteeType
+          }
+          onClose={closeHandoverModal}
+          onConfirm={handleConfirmHandover}
         />
       )}
     </>

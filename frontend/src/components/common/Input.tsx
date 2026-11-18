@@ -17,25 +17,25 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-[13px] font-medium text-[#27272a]"
+            className="block text-[13px] font-medium text-[#171717]"
           >
             {label}
-            {props.required && <span className="text-[#b44646] ml-1">*</span>}
+            {props.required && <span className="text-[#b91c1c] ml-1">*</span>}
           </label>
         )}
         <div className="relative flex items-center">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#525866]">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#737373]">
               {leftIcon}
             </div>
           )}
           <input
             id={inputId}
             ref={ref}
-            className={`w-full min-h-[44px] text-[14px] px-3.5 py-2.5 rounded-[10px] bg-white border border-[#e9ebed] text-[#27272a] placeholder:text-[#8a9099] transition-all focus:outline-none focus:border-[#185c47] focus:ring-2 focus:ring-[#185c47]/15 disabled:bg-[#f8fafc] disabled:cursor-not-allowed ${
+            className={`w-full min-h-[42px] text-[14px] px-3.5 py-2 rounded-[8px] bg-white border border-[#e5e5e0] text-[#171717] placeholder:text-[#737373] transition-[border-color,background-color] duration-150 focus:outline-none focus:border-[#185c47] disabled:bg-[#f6f6f3] disabled:cursor-not-allowed ${
               leftIcon ? 'pl-10' : ''
             } ${rightIcon ? 'pr-11' : ''} ${
-              error ? 'border-[#b44646] bg-[#fdf2f2]/60 focus:border-[#b44646] focus:ring-[#b44646]/15' : ''
+              error ? 'border-[#b91c1c] bg-[#fef2f2]/60 focus:border-[#b91c1c]' : ''
             } ${className}`}
             {...props}
           />
@@ -46,10 +46,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
         </div>
         {error && (
-          <p className="text-xs text-[#b44646] font-medium mt-1 pl-0.5">{error}</p>
+          <p className="text-xs text-[#b91c1c] font-medium mt-1 pl-0.5">{error}</p>
         )}
         {helperText && !error && (
-          <p className="text-xs text-[#525866] mt-1 pl-0.5">{helperText}</p>
+          <p className="text-xs text-[#525252] mt-1 pl-0.5">{helperText}</p>
         )}
       </div>
     );
