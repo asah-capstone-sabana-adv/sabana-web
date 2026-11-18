@@ -271,12 +271,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     setIsQuickOrderOpen(true);
   };
 
-  const isBerandaHero = activeTab === 'beranda';
+  const isBerandaHero = activeTab === 'beranda' && !isQuickOrderOpen;
+  const isBrandHeader = !isQuickOrderOpen && (activeTab === 'beranda' || activeTab === 'profil');
 
   return (
     <div className="relative w-full min-h-screen bg-[#faf9f6] flex flex-col text-[#171717] text-[14px] leading-[1.45]">
       {/* ================================================================= */}
-      {/* 1. TOP BAR (Transparent over hero on Beranda, sticky on tabs)     */}
+      {/* 1. TOP BAR (Brand Header only on Beranda & Profil; Page Title on others) */}
       {/* ================================================================= */}
       <header
         className={`z-30 h-[56px] px-4 flex items-center justify-between gap-2 ${isBerandaHero
@@ -284,85 +285,166 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           : 'sticky top-0 bg-[#faf9f6]/95 border-b border-[#ece9e2]'
           }`}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <img
-            src="/sabana-logo.svg"
-            alt=""
-            aria-hidden="true"
-            className={`w-8 h-8 rounded-[10px] shrink-0 ${isBerandaHero ? 'ring-1 ring-white/25' : ''
-              }`}
-          />
-          <div className="flex flex-col leading-tight min-w-0">
-            <span
-              className={`font-display text-[17px] font-semibold whitespace-nowrap truncate ${isBerandaHero ? 'text-white' : 'text-[#171717]'
-                }`}
-            >
-              Sabana{' '}
-              <span className={isBerandaHero ? 'text-white/80 font-medium' : 'text-[#143d33]'}>
-                Adventure
-              </span>
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          {currentUser ? (
-            <button
-              type="button"
-              onClick={() => setActiveTab('profil')}
-              aria-label={`Profil aktif: ${currentUser.name || currentUser.username}`}
-              title={currentUser.name || currentUser.username}
-              className={`relative w-9 h-9 rounded-full text-[12px] font-semibold flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isBerandaHero
-                ? 'bg-white/95 hover:bg-white text-[#143d33] shadow-sm'
-                : 'bg-[#143d33] hover:bg-[#0f3129] text-white'
-                }`}
-            >
-              {(currentUser.name || currentUser.username || 'A')
-                .trim()
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((w) => w[0]?.toUpperCase() || '')
-                .join('') || 'A'}
-              <span
-                className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#2d7a58] border-2 ${isBerandaHero ? 'border-[#1a2420]' : 'border-[#faf9f6]'
+        {isBrandHeader ? (
+          <>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src="/sabana-logo.svg"
+                alt=""
+                aria-hidden="true"
+                className={`w-8 h-8 rounded-full shrink-0 ${isBerandaHero ? 'ring-1 ring-white/25' : ''
                   }`}
               />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                if (onSwitchToLogin) {
-                  onSwitchToLogin();
-                } else {
-                  setActiveTab('profil');
-                }
-              }}
-              aria-label="Login Admin"
-              className={`min-h-[36px] px-4 py-1 rounded-full flex items-center gap-1.5 text-[12px] font-medium transition-colors cursor-pointer ${isBerandaHero
-                ? 'bg-white/95 hover:bg-white text-[#143d33]'
-                : 'bg-[#143d33] hover:bg-[#0f3129] text-white'
-                }`}
-            >
-              <LogIn className="w-3.5 h-3.5 shrink-0" />
-              <span className="whitespace-nowrap">Login</span>
-            </button>
-          )}
+              <div className="flex items-baseline gap-1.5 min-w-0 uppercase truncate">
+                <span
+                  className={`font-sabana-brand text-[16px] font-normal whitespace-nowrap ${isBerandaHero ? 'text-[#f3efe6]' : 'text-[#171717]'
+                    }`}
+                >
+                  SABANA
+                </span>
+                <span
+                  className={`font-sabana-subtitle text-[15px] font-bold whitespace-nowrap ${isBerandaHero ? 'text-[#c9b08e]' : 'text-[#8b6f47]'
+                    }`}
+                >
+                  ADVENTURE
+                </span>
+              </div>
+            </div>
 
-          {onSwitchToDesktop && (
+            <div className="flex items-center gap-2 shrink-0">
+              {currentUser ? (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('profil')}
+                  aria-label={`Profil aktif: ${currentUser.name || currentUser.username}`}
+                  title={currentUser.name || currentUser.username}
+                  className={`relative w-9 h-9 rounded-full text-[12px] font-semibold flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isBerandaHero
+                    ? 'bg-white/95 hover:bg-white text-[#143d33] shadow-sm'
+                    : 'bg-[#143d33] hover:bg-[#0f3129] text-white'
+                    }`}
+                >
+                  {(currentUser.name || currentUser.username || 'A')
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((w) => w[0]?.toUpperCase() || '')
+                    .join('') || 'A'}
+                  <span
+                    className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#2d7a58] border-2 ${isBerandaHero ? 'border-[#1a2420]' : 'border-[#faf9f6]'
+                      }`}
+                  />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onSwitchToLogin) {
+                      onSwitchToLogin();
+                    } else {
+                      setActiveTab('profil');
+                    }
+                  }}
+                  aria-label="Login Admin"
+                  className={`min-h-[36px] px-4 py-1 rounded-full flex items-center gap-1.5 text-[12px] font-medium transition-colors cursor-pointer ${isBerandaHero
+                    ? 'bg-white/95 hover:bg-white text-[#143d33]'
+                    : 'bg-[#143d33] hover:bg-[#0f3129] text-white'
+                    }`}
+                >
+                  <LogIn className="w-3.5 h-3.5 shrink-0" />
+                  <span className="whitespace-nowrap">Login</span>
+                </button>
+              )}
+
+              {onSwitchToDesktop && (
+                <button
+                  type="button"
+                  onClick={onSwitchToDesktop}
+                  aria-label="Tampilan Desktop"
+                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${isBerandaHero
+                    ? 'bg-white/90 hover:bg-white text-[#171717]'
+                    : 'bg-white border border-[#ece9e2] text-[#78756e] hover:text-[#171717]'
+                    }`}
+                >
+                  <Monitor className="w-4 h-4 stroke-[1.6]" />
+                </button>
+              )}
+            </div>
+          </>
+        ) : isQuickOrderOpen ? (
+          <>
+            <div className="flex items-center gap-2 min-w-0">
+              <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[#171717] truncate">
+                Tambah Pesanan
+              </h1>
+            </div>
             <button
               type="button"
-              onClick={onSwitchToDesktop}
-              aria-label="Tampilan Desktop"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${isBerandaHero
-                ? 'bg-white/90 hover:bg-white text-[#171717]'
-                : 'bg-white border border-[#ece9e2] text-[#78756e] hover:text-[#171717]'
+              onClick={() => setIsQuickOrderOpen(false)}
+              aria-label="Tutup Tambah Pesanan"
+              className="w-9 h-9 rounded-full bg-white border border-[#ece9e2] text-[#525252] hover:text-[#171717] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4 stroke-[1.6]" />
+            </button>
+          </>
+        ) : activeTab === 'pesanan' ? (
+          <>
+            <div className="flex items-center gap-2 min-w-0">
+              <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[#171717] truncate">
+                Kelola Pesanan
+              </h1>
+              <span className="px-2 py-0.5 rounded-[6px] bg-[#f3f1ec] text-[11px] font-medium text-[#78756e] tabular-nums shrink-0">
+                {filteredOrders.length}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsOrderSearchOpen((v) => !v)}
+              aria-label="Cari pesanan"
+              aria-expanded={isOrderSearchOpen || Boolean(orderSearchQuery.trim())}
+              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isOrderSearchOpen || orderSearchQuery.trim()
+                ? 'bg-[#143d33] text-white'
+                : 'bg-white border border-[#ece9e2] text-[#525252] hover:text-[#171717]'
                 }`}
             >
-              <Monitor className="w-4 h-4 stroke-[1.6]" />
+              <Search className="w-4 h-4 stroke-[1.6]" />
             </button>
-          )}
-        </div>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center gap-2 min-w-0">
+              <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[#171717] truncate">
+                Kelola Stock
+              </h1>
+              <span className="px-2 py-0.5 rounded-[6px] bg-[#f3f1ec] text-[11px] font-medium text-[#78756e] tabular-nums shrink-0">
+                {filteredEquipment.length}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsStockSearchOpen((v) => !v)}
+                aria-label="Cari stok alat"
+                aria-expanded={isStockSearchOpen || Boolean(stockSearchQuery.trim())}
+                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${isStockSearchOpen || stockSearchQuery.trim()
+                  ? 'bg-[#143d33] text-white'
+                  : 'bg-white border border-[#ece9e2] text-[#525252] hover:text-[#171717]'
+                  }`}
+              >
+                <Search className="w-4 h-4 stroke-[1.6]" />
+              </button>
+              {onOpenAddModal && (
+                <button
+                  type="button"
+                  onClick={onOpenAddModal}
+                  className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white text-[12px] font-medium flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Tambah</span>
+                </button>
+              )}
+            </div>
+          </>
+        )}
       </header>
 
       {/* Mobile Floating Toast Notification */}
@@ -1168,29 +1250,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         {/* =============================================================== */}
         {activeTab === 'pesanan' && (
           <div className="space-y-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <h2 className="font-display text-[22px] font-semibold tracking-[-0.015em] text-[#171717] truncate">
-                  Kelola Pesanan
-                </h2>
-                <span className="px-2 py-0.5 rounded-[6px] bg-[#f3f1ec] text-[11px] font-medium text-[#78756e] tabular-nums shrink-0">
-                  {filteredOrders.length}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsOrderSearchOpen((v) => !v)}
-                aria-label="Cari pesanan"
-                aria-expanded={isOrderSearchOpen || Boolean(orderSearchQuery.trim())}
-                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isOrderSearchOpen || orderSearchQuery.trim()
-                  ? 'bg-[#143d33] text-white'
-                  : 'bg-white border border-[#ece9e2] text-[#525252] hover:text-[#171717]'
-                  }`}
-              >
-                <Search className="w-4 h-4 stroke-[1.6]" />
-              </button>
-            </div>
-
             {(isOrderSearchOpen || orderSearchQuery.trim()) && (
               <div className="relative">
                 <Search className="w-4 h-4 stroke-[1.6] absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
@@ -1517,41 +1576,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         {/* =============================================================== */}
         {activeTab === 'stok' && (
           <div className="space-y-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <h2 className="font-display text-[22px] font-semibold tracking-[-0.015em] text-[#171717] truncate">
-                  Kelola Stok
-                </h2>
-                <span className="px-2 py-0.5 rounded-[6px] bg-[#f3f1ec] text-[11px] font-medium text-[#78756e] tabular-nums shrink-0">
-                  {filteredEquipment.length}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIsStockSearchOpen((v) => !v)}
-                  aria-label="Cari stok alat"
-                  aria-expanded={isStockSearchOpen || Boolean(stockSearchQuery.trim())}
-                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${isStockSearchOpen || stockSearchQuery.trim()
-                    ? 'bg-[#143d33] text-white'
-                    : 'bg-white border border-[#ece9e2] text-[#525252] hover:text-[#171717]'
-                    }`}
-                >
-                  <Search className="w-4 h-4 stroke-[1.6]" />
-                </button>
-                {onOpenAddModal && (
-                  <button
-                    type="button"
-                    onClick={onOpenAddModal}
-                    className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white text-[12px] font-medium flex items-center gap-1 transition-colors cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Tambah</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
             {(isStockSearchOpen || stockSearchQuery.trim()) && (
               <div className="relative">
                 <Search className="w-4 h-4 stroke-[1.6] absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
