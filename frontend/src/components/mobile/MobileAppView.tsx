@@ -499,8 +499,181 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 { label: 'Tidur', category: 'Alat Tidur', icon: Moon },
               ] as const;
 
+              const activeTrackingOrder =
+                orders.find((o) => o.status === 'Diambil' || o.status === 'Disiapkan' || o.status === 'Diajukan') ||
+                orders[0] ||
+                null;
+              const trackingSteps = ['Diajukan', 'Disiapkan', 'Diambil', 'Dikembalikan'] as const;
+              const activeStepIdx = activeTrackingOrder
+                ? trackingSteps.indexOf(activeTrackingOrder.status as typeof trackingSteps[number])
+                : -1;
+              const topEquipment = [...equipmentList].sort(
+                (a, b) => (b.totalRentedCount || 0) - (a.totalRentedCount || 0)
+              )[0];
+
               return (
                 <div className="space-y-4">
+                  {/* 0. BUSINESS INSIGHT PINE CARD (Pendapatan, Forecasting, Pengeluaran + 2 Tombol Cepat) */}
+                  <div className="bg-[#143d33] text-white rounded-[20px] p-4 space-y-3.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-[11px] font-medium text-white/75 flex items-center gap-1.5">
+                          <TrendingUp className="w-3.5 h-3.5 text-[#86efac]" />
+                          <span>Business Insight &middot; {overview.activeOrderCount} Order</span>
+                        </div>
+                        <div className="font-display text-[26px] font-semibold tracking-[-0.02em] text-white tabular-nums mt-0.5 leading-tight">
+                          {formatRupiah(overview.totalActiveRevenue)}
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-medium text-white tabular-nums shrink-0">
+                        Lunas {formatRupiah(overview.recordedRevenue)}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/15 text-[11px]">
+                      <div className="bg-white/10 rounded-[12px] px-3 py-2 min-w-0">
+                        <div className="text-white/70">Forecasting Sewa</div>
+                        <div className="font-semibold text-white truncate mt-0.5">
+                          {topEquipment ? topEquipment.category : 'Tenda & Carrier'}
+                        </div>
+                        <div className="text-white/75 truncate">
+                          {topEquipment ? topEquipment.name : 'Menunggu data'}
+                        </div>
+                      </div>
+                      <div className="bg-white/10 rounded-[12px] px-3 py-2 min-w-0">
+                        <div className="text-white/70">Pengeluaran Toko</div>
+                        <div className="font-semibold text-white truncate mt-0.5">
+                          Belum Tersedia
+                        </div>
+                        <div className="text-white/75 truncate">
+                          Sumber data belum ada
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openQuickOrder('ai-extract')}
+                        className="min-h-[40px] px-3 py-2 rounded-full bg-white hover:bg-[#f3f1ec] text-[#143d33] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <MessageSquarePlus className="w-3.5 h-3.5" />
+                        <span>Pesanan Baru</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsReceiptCheckOpen(true)}
+                        className="min-h-[40px] px-3 py-2 rounded-full bg-white hover:bg-[#f3f1ec] text-[#143d33] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <ReceiptText className="w-3.5 h-3.5" />
+                        <span>Cek Resi</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 0B. PESANAN BERJALAN (Nested Card + 4-Titik Stepper Referensi UI) */}
+                  {activeTrackingOrder && (
+                    <section className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <h2 className="text-[13px] font-semibold text-[#171717]">
+                          Pesanan berjalan
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOrderFilter('Semua');
+                            setActiveTab('pesanan');
+                          }}
+                          className="text-[12px] font-semibold text-[#143d33] hover:underline cursor-pointer"
+                        >
+                          Lihat semua
+                        </button>
+                      </div>
+
+                      <div className="bg-[#f3f1ec] border border-[#ece9e2] rounded-[16px] p-2.5">
+                        <div className="bg-white rounded-[12px] p-3.5 space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="text-[11px] text-[#78756e]">Kode Resi</div>
+                              <div className="font-mono text-[13px] font-semibold text-[#171717] tabular-nums">
+                                {activeTrackingOrder.receiptCode}
+                              </div>
+                            </div>
+                            <span className="px-2.5 py-1 rounded-full bg-[#e9f2ed] text-[#143d33] text-[11px] font-semibold shrink-0">
+                              {activeTrackingOrder.status}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-[#f0eee8]">
+                            <div>
+                              <div className="text-[#78756e]">Penyewa</div>
+                              <div className="font-semibold text-[#171717] truncate">
+                                {activeTrackingOrder.customerName}
+                              </div>
+                            </div>
+                            <div className="text-right tabular-nums">
+                              <div className="text-[#78756e]">Periode Sewa</div>
+                              <div className="font-semibold text-[#171717]">
+                                {activeTrackingOrder.pickupDate} &ndash; {activeTrackingOrder.returnDate}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* 4-Dot Horizontal Progress Stepper */}
+                          <div className="pt-1">
+                            <div className="flex items-center justify-between gap-1">
+                              {trackingSteps.map((st, idx) => {
+                                const done = activeStepIdx >= idx;
+                                return (
+                                  <React.Fragment key={st}>
+                                    <div className="flex flex-col items-center gap-1 shrink-0">
+                                      <div
+                                        className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] border ${
+                                          done
+                                            ? 'bg-[#143d33] border-[#143d33] text-white'
+                                            : 'bg-[#f3f1ec] border-[#ece9e2] text-[#78756e]'
+                                        }`}
+                                      >
+                                        {done ? <CheckCircle2 className="w-3 h-3" /> : <span>{idx + 1}</span>}
+                                      </div>
+                                      <span
+                                        className={`text-[11px] ${
+                                          done ? 'font-semibold text-[#171717]' : 'text-[#78756e]'
+                                        }`}
+                                      >
+                                        {st}
+                                      </span>
+                                    </div>
+                                    {idx < trackingSteps.length - 1 && (
+                                      <div
+                                        className={`flex-1 h-[2px] mb-4 rounded-full ${
+                                          activeStepIdx > idx ? 'bg-[#143d33]' : 'bg-[#ece9e2]'
+                                        }`}
+                                      />
+                                    )}
+                                  </React.Fragment>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSearchQuery(activeTrackingOrder.receiptCode);
+                              setOrderFilter('Semua');
+                              setActiveTab('pesanan');
+                            }}
+                            className="w-full min-h-[38px] px-4 py-1.5 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <span>Kelola Pesanan Ini</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </section>
+                  )}
+
                   {/* 1. KATEGORI ALAT (4 Ikon Utama + Link 8 Kategori) */}
                   <section className="space-y-2.5">
                     <div className="flex items-center justify-between">
@@ -709,66 +882,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       <span>Inventaris Basecamp Jombor</span>
                     </button>
                   </div>
-
-                  {/* 5. BUSINESS INSIGHT: FORECASTING SEWA & PENDAPATAN/PENGELUARAN (Diagram Sistem) */}
-                  {(() => {
-                    const topEquipment = [...equipmentList].sort(
-                      (a, b) => (b.totalRentedCount || 0) - (a.totalRentedCount || 0)
-                    )[0];
-                    return (
-                      <div className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="text-[13px] font-semibold text-[#171717] flex items-center gap-1.5">
-                            <TrendingUp className="w-4 h-4 text-[#143d33]" />
-                            <span>Business Insight</span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setBerandaSection('rekap')}
-                            className="min-h-[32px] px-3 py-1 rounded-full bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#143d33] text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
-                          >
-                            <Calendar className="w-3.5 h-3.5" />
-                            <span>Jadwal Hari Ini</span>
-                          </button>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2.5">
-                          <div className="p-3 rounded-[14px] bg-[#faf9f6] border border-[#ece9e2]">
-                            <div className="text-[11px] text-[#78756e]">
-                              Pendapatan ({overview.activeOrderCount} Order)
-                            </div>
-                            <div className="font-display text-[16px] font-semibold text-[#143d33] tabular-nums mt-0.5">
-                              {formatRupiah(overview.totalActiveRevenue)}
-                            </div>
-                            <div className="text-[11px] text-[#78756e] tabular-nums mt-0.5">
-                              Lunas kasir: {formatRupiah(overview.recordedRevenue)}
-                            </div>
-                          </div>
-
-                          <div className="p-3 rounded-[14px] bg-[#faf9f6] border border-[#ece9e2]">
-                            <div className="text-[11px] text-[#78756e]">
-                              Forecasting Sewa
-                            </div>
-                            <div className="text-[12px] font-semibold text-[#171717] truncate mt-0.5">
-                              {topEquipment ? topEquipment.category : 'Tenda & Carrier'}
-                            </div>
-                            <div className="text-[11px] text-[#78756e] truncate mt-0.5">
-                              {topEquipment
-                                ? `Terlaris: ${topEquipment.name}`
-                                : 'Menunggu data sewa'}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="text-[11px] text-[#78756e] flex items-center justify-between pt-1 border-t border-[#f0eee8]">
-                          <span>Pengeluaran operasional</span>
-                          <span className="text-[#78756e]">
-                            Sumber data belum tersedia
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })()}
                 </div>
               );
             })()}
@@ -1073,23 +1186,29 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </span>
                       </div>
 
-                      <div className="text-[12px] text-[#78756e] space-y-1 pt-2.5 border-t border-[#ece9e2]">
+                      <div className="bg-[#faf9f6] border border-[#ece9e2] rounded-[12px] p-3 text-[12px] space-y-1.5">
                         <div className="flex items-center justify-between gap-2 tabular-nums">
-                          <span>
+                          <span className="text-[#78756e]">Periode</span>
+                          <span className="font-medium text-[#171717]">
                             {ord.pickupDate} &ndash; {ord.returnDate}
                           </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 tabular-nums">
+                          <span className="text-[#78756e]">Total &amp; Bayar</span>
                           <span className="font-semibold text-[#171717]">
-                            {formatRupiah(ord.totalAmount)}
+                            {formatRupiah(ord.totalAmount)} &middot;{' '}
+                            <span className={ord.paymentRecorded ? 'text-[#143d33]' : 'text-[#a16207]'}>
+                              {ord.paymentRecorded ? 'Lunas' : 'Belum Lunas'}
+                            </span>
                           </span>
                         </div>
-                        <div className="flex items-center justify-between">
-                          <span>
-                            Jaminan: {ord.guaranteeType || '-'} &middot;{' '}
-                            {ord.paymentRecorded ? 'Lunas' : 'Belum Lunas'}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[#78756e]">Jaminan &amp; WA</span>
+                          <span className="font-medium text-[#171717] tabular-nums">
+                            {ord.guaranteeType || '-'} &middot; {ord.customerPhone}
                           </span>
-                          <span className="tabular-nums">{ord.customerPhone}</span>
                         </div>
-                        <div className="text-[#171717] font-medium pt-0.5">
+                        <div className="pt-1.5 border-t border-[#ece9e2] text-[#171717] font-medium">
                           {ord.items
                             .map((i) => `${i.name}${i.variant ? ` [${i.variant}]` : ''} (${i.qty}x)`)
                             .join(', ')}
@@ -1720,7 +1839,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <nav
         aria-label="Navigasi Utama Mobile"
-        className="fixed bottom-0 left-0 right-0 z-40 h-[64px] bg-white border-t border-[#ece9e2] rounded-t-[22px] shadow-[0_-4px_20px_rgba(0,0,0,0.04)]"
+        className="fixed bottom-3 left-3 right-3 z-40 h-[62px] bg-white border border-[#ece9e2] rounded-full shadow-[0_8px_24px_rgba(23,23,23,0.08)]"
       >
         <div className="grid grid-cols-5 h-full px-1 max-w-[520px] mx-auto items-center">
           {[
