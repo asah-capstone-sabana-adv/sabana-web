@@ -89,6 +89,14 @@ export class PresentationMap {
   get(itemId: string, fallbackName = ''): Partial<DetailedStockItem> {
     const saved = this.entries.get(itemId);
     if (saved) return saved;
+    if (fallbackName) {
+      const normalized = fallbackName.trim().toLowerCase();
+      for (const entry of this.entries.values()) {
+        if (entry.name?.trim().toLowerCase() === normalized) {
+          return entry;
+        }
+      }
+    }
     return {
       name: fallbackName,
       brand: 'Naturehike',

@@ -16,13 +16,20 @@ export const mockChatApi = {
 
     const text = rawText.toLowerCase();
 
-    // 1. Ekstraksi Nama
+    // 1. Ekstraksi Nama (gunakan word boundary agar tidak menangkap potongan kata seperti "Sabana")
     let customerName: string | undefined;
-    const nameMatch = rawText.match(
-      /(?:nama|saya|atas nama|an|a\/n)\s*[:=\-]?\s*([A-Za-z\s]{3,30})/i
+    const explicitNameMatch = rawText.match(
+      /\b(?:nama|atas nama|a\.?\/?n)\s*[:=\-]\s*([A-Za-z][A-Za-z\s'.]{1,40}?)(?=\r|\n|,|\.|;|$)/i
     );
-    if (nameMatch && nameMatch[1]) {
-      customerName = nameMatch[1].trim();
+    if (explicitNameMatch?.[1]) {
+      customerName = explicitNameMatch[1].trim();
+    } else {
+      const introNameMatch = rawText.match(
+        /\b(?:nama\s+saya|saya)\s+(?!mau\b|ingin\b|pesan\b|sewa\b|booking\b|butuh\b|pinjam\b)([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3})/
+      );
+      if (introNameMatch?.[1]) {
+        customerName = introNameMatch[1].trim();
+      }
     }
 
     // 2. Ekstraksi Nomor HP / WhatsApp
@@ -35,7 +42,7 @@ export const mockChatApi = {
     // 3. Ekstraksi Asal Wilayah
     let customerOrigin: string | undefined;
     const originMatch = rawText.match(
-      /(?:asal|dari|domisili|wilayah|tinggal di)\s*[:=\-]?\s*([A-Za-z\s]{3,20})/i
+      /\b(?:asal|dari|domisili|wilayah|tinggal di)\s*[:=\-]?\s*([A-Za-z][A-Za-z \t]{1,20}?)(?=\r|\n|,|\.|;|$)/i
     );
     if (originMatch && originMatch[1]) {
       customerOrigin = originMatch[1].trim();
@@ -112,34 +119,39 @@ export const mockChatApi = {
     // 5. Ekstraksi Item & Jumlah
     const items: ChatExtractedItem[] = [];
     const itemCatalogMap: { keyword: string; id: string; name: string }[] = [
-      { keyword: 'tenda', id: 'eq-01', name: 'Tenda Borneo 4 Person' },
-      { keyword: 'carrier', id: 'eq-02', name: 'Carrier Deuter Aircontact 60+10L' },
-      { keyword: 'tas gunung', id: 'eq-02', name: 'Carrier Deuter Aircontact 60+10L' },
-      { keyword: 'sleeping bag', id: 'eq-04', name: 'Sleeping Bag Dacron Polar Bulu' },
-      { keyword: 'sb', id: 'eq-04', name: 'Sleeping Bag Dacron Polar Bulu' },
-      { keyword: 'kompor', id: 'eq-03', name: 'Kompor Ultralight Windproof' },
-      { keyword: 'nesting', id: 'eq-10', name: 'Nesting Cooking Set Aluminum 3-in-1' },
-      { keyword: 'headlamp', id: 'eq-07', name: 'Headlamp LED Waterproof 400 Lumens' },
-      { keyword: 'matras', id: 'eq-05', name: 'Matras Camping Alumunium Foil & Foam' },
-      { keyword: 'lampu', id: 'eq-06', name: 'Lampu Tenda Camping Retro LED' },
-      { keyword: 'trekking pole', id: 'eq-08', name: 'Trekking Pole Carbon Ultralight (Sepasang)' },
-      { keyword: 'kacamata', id: 'eq-09', name: 'Kacamata Gunung UV400 Polarized' },
+      { keyword: 'tenda', id: 'eq-01', name: 'Tenda Tendaki Borneo / Java 4' },
+      { keyword: 'carrier', id: 'eq-02', name: 'Carrier 60L (Consina Tarebi, Rei Admos, Cotrek)' },
+      { keyword: 'tas gunung', id: 'eq-02', name: 'Carrier 60L (Consina Tarebi, Rei Admos, Cotrek)' },
+      { keyword: 'sleeping bag', id: 'eq-04', name: 'Sleeping Bag Polar Bulu Tebal' },
+      { keyword: 'sb', id: 'eq-04', name: 'Sleeping Bag Polar Bulu Tebal' },
+      { keyword: 'kompor', id: 'eq-03', name: 'Kompor Mini Portable Gasmate / Kovar' },
+      { keyword: 'nesting', id: 'eq-10', name: 'Cooking Set Nesting DS-308' },
+      { keyword: 'headlamp', id: 'eq-07', name: 'Senter Kepala Headlamp (Exclude Baterai)' },
+      { keyword: 'matras', id: 'eq-05', name: 'Matras Spon / Foil Outdoor' },
+      { keyword: 'lampu', id: 'eq-06', name: 'Lampu Lentera Tenda LED (Exclude Baterai)' },
+      { keyword: 'trekking pole', id: 'eq-08', name: 'Trekking Pole Forclaz / Naturehike' },
+      { keyword: 'kacamata', id: 'eq-09', name: 'Kacamata Sepeda / Outdoor Gorpcore' },
+      { keyword: 'jaket', id: 'eq-11', name: 'Jaket Polar Waterproof / Puffer Midlayer' },
+      { keyword: 'sepatu', id: 'eq-12', name: 'Sepatu Hiking Gunung (Karrimor, Rei, Cotrek)' },
+      { keyword: 'flysheet', id: 'eq-13', name: 'Flysheet Tenda 3x3 Meter' },
+      { keyword: 'hammock', id: 'eq-14', name: 'Hammock Tempat Tidur Gantung' },
+      { keyword: 'kursi', id: 'eq-15', name: 'Kursi Lipat Sedang dengan Sandaran (M-XXL)' },
     ];
 
     for (const cat of itemCatalogMap) {
       if (text.includes(cat.keyword)) {
-        // Cari angka kuantitas di sekitar kata kunci (e.g., "tenda 2", "2 tenda", "carrier 1 pcs")
-        const regex1 = new RegExp(`${cat.keyword}\\s*[:=\\-]?\\s*(\\d+)(?:\\s*pcs|\\s*buah)?`, 'i');
-        const regex2 = new RegExp(`(\\d+)\\s*(?:pcs|buah)?\\s*${cat.keyword}`, 'i');
-        
-        let qty = 1;
-        const m1 = rawText.match(regex1);
-        const m2 = rawText.match(regex2);
+        // Cari angka kuantitas di sekitar kata kunci (e.g., "2x Carrier", "tenda 2", "2 tenda", "carrier 1 pcs")
+        const regex2 = new RegExp(`(\\d+)\\s*(?:x|×|pcs|buah|unit|set|pasang)?\\s*${cat.keyword}`, 'i');
+        const regex1 = new RegExp(`\\b${cat.keyword}\\s*[:=\\-]?\\s*(\\d+)(?:\\s*(?:x|×|pcs|buah|unit|set|pasang))?`, 'i');
 
-        if (m1 && m1[1]) {
-          qty = parseInt(m1[1], 10);
-        } else if (m2 && m2[1]) {
+        let qty = 1;
+        const m2 = rawText.match(regex2);
+        const m1 = rawText.match(regex1);
+
+        if (m2 && m2[1]) {
           qty = parseInt(m2[1], 10);
+        } else if (m1 && m1[1]) {
+          qty = parseInt(m1[1], 10);
         }
 
         // Hindari duplikasi jika sinonim cocok

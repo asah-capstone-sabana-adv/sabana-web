@@ -21,9 +21,9 @@ function nowIso() {
 
 export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = {
   'eq-01': {
-    name: 'Tenda Borneo 4 Person',
+    name: 'Tenda Tendaki Borneo / Java 4',
     category: 'Tenda',
-    brand: 'Consina',
+    brand: 'Tendaki',
     variants: ['Hijau Forest - 4P', 'Oranye Ekspedisi - 4P'],
     badge: 'Populer',
     rating: 4.8,
@@ -39,26 +39,26 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
     imageUrl: '/assets/products/tenda_catalog.jpg',
   },
   'eq-02': {
-    name: 'Carrier Deuter Aircontact 60+10L',
+    name: 'Carrier 60L (Consina Tarebi, Rei Admos, Cotrek)',
     category: 'Carrier & Tas',
-    brand: 'Deuter',
-    variants: ['60+10L - Navy', '60+10L - Hitam'],
+    brand: 'Consina / Rei',
+    variants: ['60L - Navy', '60L - Hitam'],
     badge: 'Diskon',
     rating: 4.9,
     totalRentedCount: 420,
     specifications: {
-      capacity: '60 + 10 Liter',
+      capacity: '60 Liter',
       weight: '2.1 kg',
       material: 'High-Tenacity Polytex 600D',
     },
     description:
-      'Ransel carrier ergonomis dengan sistem sirkulasi udara Aircontact untuk kenyamanan punggung saat mendaki jalur terjal.',
+      'Ransel carrier ergonomis dengan backsystem nyaman dan sirkulasi udara baik untuk pendakian multi-hari.',
     imageUrl: '/assets/products/carrier_catalog.jpg',
   },
   'eq-03': {
-    name: 'Kompor Ultralight Windproof',
+    name: 'Kompor Mini Portable Gasmate / Kovar',
     category: 'Masak & Makan',
-    brand: 'Naturehike',
+    brand: 'Gasmate / Kovar',
     badge: 'Populer',
     rating: 4.7,
     totalRentedCount: 280,
@@ -67,13 +67,13 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
       material: 'Stainless Steel & Copper Alloy',
     },
     description:
-      'Kompor gas mini lipat dengan windshield lotus tahan terpaan angin gunung. Efisien dan hemat bahan bakar tabung kaleng.',
+      'Kompor gas mini lipat dengan windshield tahan terpaan angin gunung. Efisien dan hemat bahan bakar tabung kaleng.',
     imageUrl: '/assets/products/kompor_catalog.jpg',
   },
   'eq-04': {
-    name: 'Sleeping Bag Dacron Polar Bulu',
+    name: 'Sleeping Bag Polar Bulu Tebal',
     category: 'Alat Tidur',
-    brand: 'Eiger',
+    brand: 'Sabana Gear',
     variants: ['Size M - Hijau', 'Size L - Abu-abu'],
     badge: 'Siap',
     rating: 4.8,
@@ -83,14 +83,14 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
       material: 'Outer Ripstop, Inner Polar Fleece',
     },
     description:
-      'Kantong tidur hangat dengan lapisan polar fleece halus yang menjaga suhu tubuh tetap nyaman pada suhu 5-15 derajat Celcius.',
+      'Kantong tidur hangat dengan lapisan polar bulu tebal yang menjaga suhu tubuh tetap nyaman di suhu dingin pegunungan.',
     imageUrl: '/assets/products/sleeping_bag_catalog.jpg',
   },
   'eq-05': {
-    name: 'Matras Camping Alumunium Foil & Foam',
+    name: 'Matras Spon / Foil Outdoor',
     category: 'Alat Tidur',
-    brand: 'Naturehike',
-    variants: ['180x60cm', '200x100cm'],
+    brand: 'Sabana Gear',
+    variants: ['Spon Gulung', 'Alumunium Foil'],
     badge: 'Siap',
     rating: 4.6,
     totalRentedCount: 390,
@@ -103,9 +103,9 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
     imageUrl: '/assets/products/matras_catalog.jpg',
   },
   'eq-06': {
-    name: 'Lampu Tenda Camping Retro LED',
+    name: 'Lampu Lentera Tenda LED (Exclude Baterai)',
     category: 'Penerangan',
-    brand: 'Naturehike',
+    brand: 'Sabana Gear',
     variants: ['Olive Green', 'Warm Bronze'],
     badge: 'Favorit',
     rating: 4.8,
@@ -115,14 +115,14 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
       material: 'ABS Plastic & Iron Cage',
     },
     description:
-      'Lentera gantung retro vintage dengan baterai rechargeable Type-C, pencahayaan warm white 360 derajat yang estetik.',
+      'Lentera gantung tenda LED pencahayaan 360 derajat yang hemat daya untuk penerangan di dalam maupun teras tenda.',
     imageUrl: '/assets/products/lampu.jpg',
   },
   'eq-07': {
-    name: 'Headlamp LED Waterproof 400 Lumens',
+    name: 'Senter Kepala Headlamp (Exclude Baterai)',
     category: 'Penerangan',
-    brand: 'Naturehike',
-    variants: ['Hitam - 400 Lumens', 'Olive - 400 Lumens'],
+    brand: 'Sabana Gear',
+    variants: ['Hitam', 'Olive'],
     badge: 'Populer',
     rating: 4.9,
     totalRentedCount: 315,
@@ -131,13 +131,13 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
       material: 'ABS Polycarbonate IPX6 + Elastic Strap',
     },
     description:
-      'Senter kepala tahan air IPX6 dengan 4 mode cahaya dan baterai rechargeable Type-C.',
+      'Senter kepala tahan percikan air dengan mode cahaya terang & redup untuk kebutuhan summit attack maupun camp.',
     imageUrl: '/assets/products/headlamp_outdoor.jpg',
   },
   'eq-08': {
-    name: 'Trekking Pole Carbon Ultralight (Sepasang)',
+    name: 'Trekking Pole Forclaz / Naturehike',
     category: 'Furnitur & Aksesori',
-    brand: 'Eiger',
+    brand: 'Forclaz / Naturehike',
     variants: ['110-135cm - Hitam', '110-135cm - Olive'],
     badge: 'Favorit',
     rating: 4.8,
@@ -147,73 +147,451 @@ export const mockItemPresentation: Record<string, Partial<DetailedStockItem>> = 
       material: 'Carbon Alloy 7075 + Cork EVA Grip',
     },
     description:
-      'Sepasang tongkat gunung lipat teleskopik quick-lock yang meringankan beban lutut saat jalur tanjakan dan turunan curam.',
+      'Tongkat gunung lipat teleskopik quick-lock yang meringankan beban lutut saat jalur tanjakan dan turunan curam.',
     imageUrl: '/assets/products/trekking_pole.jpg',
   },
   'eq-09': {
-    name: 'Kacamata Gunung UV400 Polarized',
+    name: 'Kacamata Sepeda / Outdoor Gorpcore',
     category: 'Furnitur & Aksesori',
-    brand: 'Consina',
+    brand: 'Gorpcore',
     variants: ['Matte Olive - Smoke', 'Matte Black - Amber'],
     badge: 'Siap',
     rating: 4.7,
     totalRentedCount: 165,
     specifications: {
       weight: '38 gram',
-      material: 'TR90 Frame + Polarized UV400 Side Shield',
+      material: 'TR90 Frame + Polarized UV400',
     },
     description:
-      'Kacamata summit dengan pelindung angin samping yang melindungi mata dari silau matahari puncak, debu vulkanik, dan angin kencang.',
+      'Kacamata outdoor & sepeda dengan perlindungan UV400 untuk melindungi mata dari silau matahari, debu, dan angin.',
     imageUrl: '/assets/products/kacamata_gunung.jpg',
   },
   'eq-10': {
-    name: 'Nesting Cooking Set Aluminum 3-in-1',
+    name: 'Cooking Set Nesting DS-308',
     category: 'Masak & Makan',
-    brand: 'Consina',
+    brand: 'DS Outdoor',
     variants: ['Set 2-3 Orang', 'Set 4-5 Orang'],
     badge: 'Populer',
     rating: 4.8,
     totalRentedCount: 345,
     specifications: {
-      capacity: '2 - 4 Orang',
+      capacity: '3 - 4 Orang',
       weight: '620 gram',
       material: 'Hard-Anodized Aluminum Alloy',
     },
     description:
-      'Set alat masak nesting ringkas berisi panci utama, wajan penggorengan, dan tutup anti lengket dengan gagang lipat tahan panas.',
+      'Set alat masak nesting DS-308 ringkas berisi panci utama, wajan penggorengan, dan teko dengan gagang lipat tahan panas.',
     imageUrl: '/assets/products/nesting_cookset.jpg',
   },
   'eq-11': {
-    name: 'Jaket Gunung Waterproof Shell 3L',
+    name: 'Jaket Polar Waterproof / Puffer Midlayer',
     category: 'Sepatu & Pakaian',
-    brand: 'Arei',
+    brand: 'Arei / Consina',
     variants: ['Size M - Olive', 'Size L - Olive', 'Size XL - Olive'],
     badge: 'Siap',
     rating: 4.9,
     totalRentedCount: 195,
     specifications: {
       weight: '520 gram',
-      material: '3-Layer Taslan Ripstop Seam-Sealed',
+      material: 'Taslan Waterproof + Inner Polar',
       waterproof: '10000 mm',
     },
     description:
-      'Jaket outdoor windproof dan waterproof dengan jahitan full seam-seal untuk menghadapi hujan deras dan angin dingin di ketinggian.',
+      'Jaket outdoor windproof dan waterproof dengan lapisan dalam hangat untuk menghadapi hujan dan udara dingin di ketinggian.',
     imageUrl: '/assets/products/jaket_gunung.jpg',
+  },
+  'eq-12': {
+    name: 'Sepatu Hiking Gunung (Karrimor, Rei, Cotrek)',
+    category: 'Sepatu & Pakaian',
+    brand: 'Karrimor / Rei / Cotrek',
+    variants: ['Uk 39', 'Uk 40', 'Uk 41', 'Uk 42', 'Uk 43'],
+    badge: 'Populer',
+    rating: 4.8,
+    totalRentedCount: 290,
+    specifications: {
+      weight: '850 gram / pasang',
+      material: 'Suede Waterproof + Vibram Grip Outsole',
+    },
+    description:
+      'Sepatu gunung ankle-support anti selip untuk jalur tanah basah, akar, dan bebatuan vulkanik.',
+    imageUrl: '/assets/products/sepatu_hiking.jpg',
+  },
+  'eq-13': {
+    name: 'Flysheet Tenda 3x3 Meter',
+    category: 'Shelter & Camp',
+    brand: 'Tendaki / Sabana',
+    variants: ['3x3m - Olive', '3x3m - Hitam'],
+    badge: 'Siap',
+    rating: 4.7,
+    totalRentedCount: 210,
+    specifications: {
+      capacity: '3 x 3 Meter',
+      weight: '650 gram',
+      material: '210T Polyester PU 3000mm (16 Loop)',
+    },
+    description:
+      'Terpal pelindung hujan dan panas tambahan untuk bivak darurat maupun kanopi teras tenda.',
+    imageUrl: '/assets/products/tenda_catalog.jpg',
+  },
+  'eq-14': {
+    name: 'Hammock Tempat Tidur Gantung',
+    category: 'Shelter & Camp',
+    brand: 'Sabana Gear',
+    variants: ['Single Webbing', 'Double Webbing'],
+    badge: 'Favorit',
+    rating: 4.7,
+    totalRentedCount: 175,
+    specifications: {
+      capacity: 'Beban maks 150 kg',
+      weight: '380 gram',
+      material: 'Parachute Nylon + Webbing Tubular',
+    },
+    description:
+      'Tempat tidur gantung bahan parasut kuat lengkap dengan tali webbing pohon untuk bersantai di area camp.',
+    imageUrl: '/assets/products/sleeping_bag_catalog.jpg',
+  },
+  'eq-15': {
+    name: 'Kursi Lipat Sedang dengan Sandaran (M-XXL)',
+    category: 'Furnitur & Aksesori',
+    brand: 'Sabana Gear',
+    variants: ['Size L - Hitam', 'Size XL - Khaki'],
+    badge: 'Populer',
+    rating: 4.8,
+    totalRentedCount: 225,
+    specifications: {
+      weight: '1.6 kg',
+      material: 'Oxford 600D + Rangka Baja Lipat',
+    },
+    description:
+      'Kursi lipat camping nyaman dengan sandaran punggung dan kantong samping untuk bersantai di depan tenda.',
+    imageUrl: '/assets/products/trekking_pole.jpg',
+  },
+  'eq-16': {
+    name: 'Tenda Double Layer Poluxx / Java 2 (Frame Alloy)',
+    category: 'Tenda',
+    brand: 'Tendaki / Poluxx',
+    specifications: { capacity: '2 Orang', weight: '2.2 kg', material: '210T Polyester + Alloy Frame' },
+    description: 'Tenda double layer kapasitas 2 orang dengan rangka aluminium alloy yang ringan dan kokoh menghadapi angin.',
+    imageUrl: '/assets/products/tenda_catalog.jpg',
+  },
+  'eq-17': {
+    name: 'Tenda Great Outdoor Java / Borneo 6',
+    category: 'Tenda',
+    brand: 'Great Outdoor',
+    specifications: { capacity: '6 Orang', weight: '4.8 kg', material: 'Polyester PU 3000mm' },
+    description: 'Tenda dome kapasitas 6 orang dengan ruang tengah lega untuk rombongan pendakian maupun family camp.',
+    imageUrl: '/assets/products/tenda_catalog.jpg',
+  },
+  'eq-18': {
+    name: 'Tenda Keluarga Malano 4.1 Hitam',
+    category: 'Tenda',
+    brand: 'Malano',
+    specifications: { capacity: '4 - 5 Orang', weight: '5.5 kg', material: 'Blackout Polyester PU 3000mm' },
+    description: 'Tenda kabin keluarga dengan ruang tidur gelap dan ruang teras berdiri untuk kenyamanan glamping.',
+    imageUrl: '/assets/products/tenda_catalog.jpg',
+  },
+  'eq-19': {
+    name: 'Tenda Molucas 6 Pro / Wild Shell Mandala 6',
+    category: 'Tenda',
+    brand: 'Wild Shell',
+    specifications: { capacity: '6 Orang', weight: '5.2 kg', material: 'Ripstop PU 3000mm' },
+    description: 'Tenda grup ekspedisi 6 orang dengan teras depan luas dan sirkulasi udara dua pintu.',
+    imageUrl: '/assets/products/tenda_catalog.jpg',
+  },
+  'eq-20': {
+    name: 'Tenda Prisma Pramuka',
+    category: 'Tenda',
+    brand: 'Sabana Gear',
+    specifications: { capacity: '8 - 10 Orang', weight: '6.5 kg', material: 'Parasut Tebal Waterproof' },
+    description: 'Tenda prisma kegiatan kemah sekolah dan pramuka berkapasitas besar.',
+    imageUrl: '/assets/products/tenda_catalog.jpg',
+  },
+  'eq-21': {
+    name: 'Tenda Single Layer GO Monodome 2',
+    category: 'Tenda',
+    brand: 'Great Outdoor',
+    specifications: { capacity: '2 Orang', weight: '1.6 kg', material: '190T Polyester Single Layer' },
+    description: 'Tenda ringkas 2 orang yang praktis dipasang untuk camping ringan dan cuaca cerah.',
+    imageUrl: '/assets/products/tenda_catalog.jpg',
+  },
+  'eq-22': {
+    name: 'Sleeping Bag Polar Standar',
+    category: 'Alat Tidur',
+    brand: 'Sabana Gear',
+    specifications: { weight: '750 gram', material: 'Outer Parasut + Inner Polar Standar' },
+    description: 'Kantong tidur model tikar dengan lapisan polar standar untuk kemah dataran menengah.',
+    imageUrl: '/assets/products/sleeping_bag_catalog.jpg',
+  },
+  'eq-23': {
+    name: 'Carrier Rei 70L - 85L',
+    category: 'Carrier & Tas',
+    brand: 'Rei / Arei',
+    specifications: { capacity: '70 - 85 Liter', weight: '2.4 kg', material: 'Cordura Nylon Waterproof' },
+    description: 'Carrier kapasitas ekstra besar untuk ekspedisi panjang dan logistik kelompok.',
+    imageUrl: '/assets/products/carrier_catalog.jpg',
+  },
+  'eq-24': {
+    name: 'Daypack 20-35L / Hydropack Running',
+    category: 'Carrier & Tas',
+    brand: 'Consina / Rei',
+    specifications: { capacity: '20 - 35 Liter', weight: '650 gram', material: 'Lightweight Ripstop Nylon' },
+    description: 'Tas punggung ringkas untuk summit attack, tek-tok pendakian sehari, maupun trail running.',
+    imageUrl: '/assets/products/carrier_catalog.jpg',
+  },
+  'eq-25': {
+    name: 'Raincover Tas Carrier',
+    category: 'Carrier & Tas',
+    brand: 'Sabana Gear',
+    specifications: { capacity: '60 - 80 Liter', weight: '110 gram', material: 'Taslan Balloon Waterproof' },
+    description: 'Sarung pelindung hujan elastis untuk menjaga tas carrier tetap kering saat hujan deras.',
+    imageUrl: '/assets/products/carrier_catalog.jpg',
+  },
+  'eq-26': {
+    name: 'Celana Gunung Quickdry / Outdoor',
+    category: 'Sepatu & Pakaian',
+    brand: 'Consina / Rei',
+    specifications: { weight: '320 gram', material: 'Despo Stretch Quickdry' },
+    description: 'Celana panjang pendakian bahan lentur dan cepat kering yang nyaman untuk bergerak aktif.',
+    imageUrl: '/assets/products/celana_gunung.jpg',
+  },
+  'eq-27': {
+    name: 'Gaiter Cover Pelindung Sepatu',
+    category: 'Sepatu & Pakaian',
+    brand: 'Sabana Gear',
+    specifications: { weight: '180 gram / pasang', material: 'Gore-Tex Taslan Waterproof' },
+    description: 'Pelindung mata kaki dan sepatu agar pasir vulkanik, kerikil, dan lumpur tidak masuk ke dalam sepatu.',
+    imageUrl: '/assets/products/sepatu_hiking.jpg',
+  },
+  'eq-28': {
+    name: 'Jaket Anak & Wanita Scuba / Windbreaker',
+    category: 'Sepatu & Pakaian',
+    brand: 'Sabana Gear',
+    specifications: { weight: '410 gram', material: 'Windbreaker Taslan / Scuba' },
+    description: 'Jaket penahan angin ukuran wanita dan anak untuk wisata alam serta kemah keluarga.',
+    imageUrl: '/assets/products/jaket_gunung.jpg',
+  },
+  'eq-29': {
+    name: 'Sarung Tangan Gunung Polar / Windproof',
+    category: 'Sepatu & Pakaian',
+    brand: 'Arei / Eiger',
+    specifications: { weight: '95 gram / pasang', material: 'Windproof Outer + Inner Polar' },
+    description: 'Sarung tangan hangat penahan angin untuk melindungi jari saat summit dini hari.',
+    imageUrl: '/assets/products/jaket_gunung.jpg',
+  },
+  'eq-30': {
+    name: 'Topi Rimba / Topi Lari Trail',
+    category: 'Sepatu & Pakaian',
+    brand: 'Consina / Rei',
+    specifications: { weight: '85 gram', material: 'Ripstop Cotton / Quickdry Mesh' },
+    description: 'Pelindung kepala dari terik matahari jalur terbuka maupun lari lintas alam.',
+    imageUrl: '/assets/products/jaket_gunung.jpg',
+  },
+  'eq-31': {
+    name: 'Alat Kukus Nasi Nesting Outdoor',
+    category: 'Masak & Makan',
+    brand: 'DS Outdoor',
+    specifications: { weight: '120 gram', material: 'Stainless Steel Steamer Plate' },
+    description: 'Saringan kukus tambahan untuk memasak atau menghangatkan nasi di dalam panci nesting.',
+    imageUrl: '/assets/products/nesting_cookset.jpg',
+  },
+  'eq-32': {
+    name: 'Alat Makan Set (Sendok, Garpu, Sumpit)',
+    category: 'Masak & Makan',
+    brand: 'Sabana Gear',
+    specifications: { weight: '90 gram', material: 'Stainless Steel Lipat + Pouch' },
+    description: 'Set sendok, garpu, dan sumpit stainless lipat higienis lengkap dengan kantong simpan.',
+    imageUrl: '/assets/products/nesting_cookset.jpg',
+  },
+  'eq-33': {
+    name: 'Cooking Set Nesting DS-200',
+    category: 'Masak & Makan',
+    brand: 'DS Outdoor',
+    specifications: { capacity: '1 - 2 Orang', weight: '330 gram', material: 'Anodized Aluminum' },
+    description: 'Set panci dan wajan masak personal ringkas untuk pendakian solo atau berdua.',
+    imageUrl: '/assets/products/nesting_cookset.jpg',
+  },
+  'eq-34': {
+    name: 'Cooking Set Nesting DS-300',
+    category: 'Masak & Makan',
+    brand: 'DS Outdoor',
+    specifications: { capacity: '2 - 3 Orang', weight: '480 gram', material: 'Anodized Aluminum' },
+    description: 'Set panci masak ukuran sedang tanpa teko yang praktis untuk 2-3 orang.',
+    imageUrl: '/assets/products/nesting_cookset.jpg',
+  },
+  'eq-35': {
+    name: 'Gas Kaleng Baru (Isi Penuh)',
+    category: 'Masak & Makan',
+    brand: 'Hi-Cook / Tokai',
+    specifications: { weight: '320 gram (230g Net)', material: 'Butane Gas Canister' },
+    description: 'Tabung gas kaleng butane baru tersegel penuh untuk kompor portable dan grill.',
+    imageUrl: '/assets/products/kompor_catalog.jpg',
+  },
+  'eq-36': {
+    name: 'Grill Pan Panggangan BBQ',
+    category: 'Masak & Makan',
+    brand: 'Sabana Gear',
+    specifications: { weight: '680 gram', material: 'Non-Stick Marble Coating Plate' },
+    description: 'Loyang panggangan anti lengket untuk bakar daging dan sosis di area camping.',
+    imageUrl: '/assets/products/kompor_catalog.jpg',
+  },
+  'eq-37': {
+    name: 'Kompor Sedang Kotak 25x25cm (Winngas, Miyako)',
+    category: 'Masak & Makan',
+    brand: 'Winngas / Miyako',
+    specifications: { weight: '1.4 kg', material: 'Steel Body + Koper Plastik' },
+    description: 'Kompor gas kaleng ukuran sedang yang stabil untuk memasak porsi besar maupun grill pan.',
+    imageUrl: '/assets/products/kompor_catalog.jpg',
+  },
+  'eq-38': {
+    name: 'Paket Grill Pan (Kompor + Pan + Gas)',
+    category: 'Masak & Makan',
+    brand: 'Sabana Paket',
+    specifications: { capacity: '3 - 5 Orang', weight: '2.4 kg', material: 'Kompor Kotak + Grill Pan + 1 Gas' },
+    description: 'Paket praktis alat panggang BBQ lengkap berisi kompor, grill pan anti lengket, dan tabung gas.',
+    imageUrl: '/assets/products/kompor_catalog.jpg',
+  },
+  'eq-39': {
+    name: 'Refill Gas Kaleng Portabel',
+    category: 'Masak & Makan',
+    brand: 'Sabana Gear',
+    specifications: { weight: '310 gram', material: 'Refill Butane Canister' },
+    description: 'Tabung gas kaleng isi ulang penuh yang hemat biaya untuk kebutuhan memasak selama kemah.',
+    imageUrl: '/assets/products/kompor_catalog.jpg',
+  },
+  'eq-40': {
+    name: 'Powerbank Outdoor 10.000 mAh',
+    category: 'Furnitur & Aksesori',
+    brand: 'Sabana Gear',
+    specifications: { capacity: '10.000 mAh', weight: '230 gram', material: 'Dual USB Output + LED Indicator' },
+    description: 'Penyimpan daya cadangan untuk pengisian baterai HP dan lampu tenda USB selama di gunung.',
+    imageUrl: '/assets/products/lampu.jpg',
+  },
+  'eq-41': {
+    name: 'Flysheet Hexagonal 4x6 Meter',
+    category: 'Shelter & Camp',
+    brand: 'Sabana Gear',
+    specifications: { capacity: '4 x 6 Meter', weight: '1.1 kg', material: '210T Polyester PU 3000mm' },
+    description: 'Flysheet potongan heksagonal ukuran ekstra lebar untuk shelter kumpul rombongan.',
+    imageUrl: '/assets/products/tenda_catalog.jpg',
+  },
+  'eq-42': {
+    name: 'Flysheet Tenda 3x4 Meter',
+    category: 'Shelter & Camp',
+    brand: 'Tendaki / Sabana',
+    specifications: { capacity: '3 x 4 Meter', weight: '820 gram', material: '210T Polyester PU 3000mm' },
+    description: 'Terpal pelindung hujan ukuran 3x4 meter serbaguna untuk kanopi tenda maupun dapur umum.',
+    imageUrl: '/assets/products/tenda_catalog.jpg',
+  },
+  'eq-43': {
+    name: 'Tiang Flysheet Set (Sepasang 2 Meter)',
+    category: 'Shelter & Camp',
+    brand: 'Sabana Gear',
+    specifications: { capacity: 'Tinggi 200 cm (2 Tiang)', weight: '950 gram', material: 'Galvanized Steel / Alloy Pipe' },
+    description: 'Sepasang tiang penyangga flysheet sistem sambung untuk mendirikan shelter tanpa pohon.',
+    imageUrl: '/assets/products/trekking_pole.jpg',
+  },
+  'eq-44': {
+    name: 'Kompas Bidik Orienteering',
+    category: 'Furnitur & Aksesori',
+    brand: 'Suunto / Sabana',
+    specifications: { weight: '110 gram', material: 'Metal Casing + Lensatic Sight' },
+    description: 'Kompas bidik navigasi darat untuk latihan orienteering dan penunjuk arah jalur.',
+    imageUrl: '/assets/products/kacamata_gunung.jpg',
+  },
+  'eq-45': {
+    name: 'Kursi Lipat Mini Portabel',
+    category: 'Furnitur & Aksesori',
+    brand: 'Sabana Gear',
+    specifications: { weight: '550 gram', material: 'Oxford 600D + Frame Lipat Ringkas' },
+    description: 'Kursi lipat saku tanpa sandaran yang ringan dibawa di dalam tas carrier.',
+    imageUrl: '/assets/products/trekking_pole.jpg',
+  },
+  'eq-46': {
+    name: 'Meja Lipat Aluminium Portabel',
+    category: 'Furnitur & Aksesori',
+    brand: 'Naturehike / Sabana',
+    specifications: { weight: '1.2 kg', material: 'Roll-Top Aluminum Alloy' },
+    description: 'Meja lipat gulung berbahan aluminium ringan dan tahan panas untuk menaruh kompor serta makanan.',
+    imageUrl: '/assets/products/trekking_pole.jpg',
+  },
+  'eq-47': {
+    name: 'Meja Lipat Rangka Besi (Kecil / Besar)',
+    category: 'Furnitur & Aksesori',
+    brand: 'Sabana Gear',
+    specifications: { weight: '2.1 kg', material: 'Steel Mesh / MDF + Rangka Besi' },
+    description: 'Meja lipat kokoh untuk kebutuhan basecamp, family camp, dan meja saji BBQ.',
+    imageUrl: '/assets/products/trekking_pole.jpg',
+  },
+  'eq-48': {
+    name: 'Sekop Lipat Mini Survival',
+    category: 'Furnitur & Aksesori',
+    brand: 'Sabana Gear',
+    specifications: { weight: '480 gram', material: 'High-Carbon Steel + Pouch' },
+    description: 'Sekop lipat serbaguna untuk membuat parit air di sekeliling tenda dan keperluan camp.',
+    imageUrl: '/assets/products/trekking_pole.jpg',
   },
 };
 
-const seed = [
-  { id: 'eq-01', total: 10, ready: 7, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 45000, price3: 65000 },
-  { id: 'eq-02', total: 8, ready: 0, dirty: 1, washing: 0, damaged: 1, repair: 1, inUse: 5, price: 50000, price3: 72000 },
-  { id: 'eq-03', total: 15, ready: 13, dirty: 2, washing: 0, damaged: 0, repair: 0, inUse: 0, price: 15000, price3: 21000 },
-  { id: 'eq-04', total: 20, ready: 18, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 20000, price3: 28000 },
-  { id: 'eq-05', total: 25, ready: 18, dirty: 2, washing: 0, damaged: 0, repair: 0, inUse: 5, price: 10000, price3: 14000 },
-  { id: 'eq-06', total: 12, ready: 0, dirty: 12, washing: 0, damaged: 0, repair: 0, inUse: 0, price: 18000, price3: 25000 },
-  { id: 'eq-07', total: 16, ready: 13, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 15000, price3: 21000 },
-  { id: 'eq-08', total: 14, ready: 11, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 20000, price3: 28000 },
-  { id: 'eq-09', total: 12, ready: 12, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 0, price: 12000, price3: 17000 },
-  { id: 'eq-10', total: 14, ready: 12, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 20000, price3: 28000 },
-  { id: 'eq-11', total: 10, ready: 7, dirty: 0, washing: 1, damaged: 0, repair: 0, inUse: 2, price: 35000, price3: 49000 },
+const seed: {
+  id: string;
+  total: number;
+  ready: number;
+  dirty: number;
+  washing: number;
+  damaged: number;
+  repair: number;
+  inUse: number;
+  price: number;
+  price3: number | null;
+}[] = [
+  { id: 'eq-01', total: 15, ready: 12, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 40000, price3: 60000 }, // TND-04
+  { id: 'eq-02', total: 18, ready: 0, dirty: 1, washing: 0, damaged: 1, repair: 1, inUse: 15, price: 18000, price3: 27000 }, // CAR-02
+  { id: 'eq-03', total: 20, ready: 18, dirty: 2, washing: 0, damaged: 0, repair: 0, inUse: 0, price: 8000, price3: 12000 }, // MSK-04
+  { id: 'eq-04', total: 25, ready: 23, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 7000, price3: 10500 }, // TDR-02
+  { id: 'eq-05', total: 40, ready: 33, dirty: 2, washing: 0, damaged: 0, repair: 0, inUse: 5, price: 3000, price3: 4500 }, // TDR-03
+  { id: 'eq-06', total: 20, ready: 0, dirty: 20, washing: 0, damaged: 0, repair: 0, inUse: 0, price: 3000, price3: 4500 }, // LMP-01
+  { id: 'eq-07', total: 25, ready: 22, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 3000, price3: 4500 }, // LMP-02
+  { id: 'eq-08', total: 16, ready: 13, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 12000, price3: 18000 }, // AKS-01
+  { id: 'eq-09', total: 12, ready: 12, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 0, price: 4000, price3: 6000 }, // AKS-04
+  { id: 'eq-10', total: 10, ready: 8, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 9000, price3: 13500 }, // MSK-03
+  { id: 'eq-11', total: 15, ready: 12, dirty: 0, washing: 1, damaged: 0, repair: 0, inUse: 2, price: 14000, price3: 21000 }, // PKN-01
+  { id: 'eq-12', total: 15, ready: 12, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 20000, price3: null }, // SPT-01
+  { id: 'eq-13', total: 15, ready: 13, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 6000, price3: 9000 }, // SLT-01
+  { id: 'eq-14', total: 15, ready: 14, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 6000, price3: 9000 }, // SLT-05
+  { id: 'eq-15', total: 12, ready: 10, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 12000, price3: 18000 }, // FNT-02
+  { id: 'eq-16', total: 12, ready: 10, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 32000, price3: 48000 }, // TND-06
+  { id: 'eq-17', total: 8, ready: 7, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 60000, price3: 90000 }, // TND-02
+  { id: 'eq-18', total: 5, ready: 4, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 72000, price3: 108000 }, // TND-03
+  { id: 'eq-19', total: 6, ready: 5, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 0, price: 72000, price3: 108000 }, // TND-01
+  { id: 'eq-20', total: 4, ready: 3, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 35000, price3: 52500 }, // TND-07
+  { id: 'eq-21', total: 10, ready: 9, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 20000, price3: 30000 }, // TND-05
+  { id: 'eq-22', total: 30, ready: 27, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 5000, price3: 7500 }, // TDR-01
+  { id: 'eq-23', total: 10, ready: 8, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 24000, price3: 36000 }, // CAR-01
+  { id: 'eq-24', total: 12, ready: 10, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 16000, price3: 24000 }, // CAR-03
+  { id: 'eq-25', total: 25, ready: 23, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 3000, price3: 4500 }, // CAR-04
+  { id: 'eq-26', total: 12, ready: 10, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 14000, price3: 21000 }, // PKN-03
+  { id: 'eq-27', total: 10, ready: 9, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 6000, price3: 9000 }, // PKN-04
+  { id: 'eq-28', total: 10, ready: 9, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 14000, price3: 18000 }, // PKN-02
+  { id: 'eq-29', total: 15, ready: 13, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 5000, price3: 7500 }, // PKN-05
+  { id: 'eq-30', total: 15, ready: 14, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 4000, price3: 6000 }, // PKN-06
+  { id: 'eq-31', total: 10, ready: 9, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 4000, price3: 6000 }, // MSK-08
+  { id: 'eq-32', total: 20, ready: 18, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 3000, price3: 4500 }, // MSK-09
+  { id: 'eq-33', total: 15, ready: 13, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 5000, price3: 7500 }, // MSK-01
+  { id: 'eq-34', total: 15, ready: 13, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 8000, price3: 12000 }, // MSK-02
+  { id: 'eq-35', total: 40, ready: 38, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 9000, price3: null }, // MSK-11
+  { id: 'eq-36', total: 10, ready: 8, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 10000, price3: 15000 }, // MSK-06
+  { id: 'eq-37', total: 8, ready: 6, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 16000, price3: 24000 }, // MSK-05
+  { id: 'eq-38', total: 6, ready: 5, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 35000, price3: null }, // MSK-07
+  { id: 'eq-39', total: 30, ready: 25, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 5, price: 7000, price3: null }, // MSK-10
+  { id: 'eq-40', total: 8, ready: 6, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 15000, price3: null }, // AKS-05
+  { id: 'eq-41', total: 8, ready: 7, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 16000, price3: 24000 }, // SLT-03
+  { id: 'eq-42', total: 15, ready: 13, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 8000, price3: 12000 }, // SLT-02
+  { id: 'eq-43', total: 12, ready: 10, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 5000, price3: 7500 }, // SLT-04
+  { id: 'eq-44', total: 10, ready: 9, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 5000, price3: 4500 }, // AKS-03
+  { id: 'eq-45', total: 15, ready: 13, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 2, price: 8000, price3: 12000 }, // FNT-01
+  { id: 'eq-46', total: 10, ready: 8, dirty: 1, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 12000, price3: 18000 }, // FNT-03
+  { id: 'eq-47', total: 8, ready: 7, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 16000, price3: 24000 }, // FNT-04
+  { id: 'eq-48', total: 10, ready: 9, dirty: 0, washing: 0, damaged: 0, repair: 0, inUse: 1, price: 5000, price3: 7500 }, // AKS-02
 ];
 
 let mockItems: ItemDTO[] = seed.map((row) => {

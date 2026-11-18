@@ -234,3 +234,18 @@ test('hybrid mock flags allow real auth while keeping items, orders, chat, and p
     else process.env.VITE_USE_MOCK_ITEMS = prevItems;
   }
 });
+
+test('chatApi.extractChat extracts customer name cleanly and supports 2x item quantities', async () => {
+  const result = await chatApi.extractChat(
+    'Halo admin Sabana Adventure, saya mau sewa untuk Trip Gunung Prau.\nNama: Fajar Pratama\nWA: 081298765432\nAsal: Sleman\nAmbil 2026-11-12 kembali 2026-11-14\nAlat: 1x Tenda, 2x Carrier, 2x Matras'
+  );
+
+  assert.equal(result.customerName, 'Fajar Pratama');
+  assert.equal(result.customerPhone, '081298765432');
+  assert.equal(result.customerOrigin, 'Sleman');
+
+  const carrier = result.items.find((item) => item.equipmentId === 'eq-02');
+  const matras = result.items.find((item) => item.equipmentId === 'eq-05');
+  assert.equal(carrier?.qty, 2);
+  assert.equal(matras?.qty, 2);
+});
