@@ -9,11 +9,9 @@ import {
   Wrench,
   AlertTriangle,
   CheckCircle2,
-  Sparkles,
   ChevronDown,
   ChevronUp,
   ArrowRight,
-  RefreshCw,
 } from 'lucide-react';
 import type { OutdoorEquipment } from '../../utils/inventoryLogic';
 import { formatRupiah } from '../../utils/rentalAuth';
@@ -47,11 +45,22 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
 
   if (!item) {
     return (
-      <aside className="w-full lg:w-80 xl:w-[340px] glass-panel rounded-[22px] p-6 flex flex-col items-center justify-center text-center shrink-0">
-        <p className="text-xs font-medium text-[#8a9099]">Pilih alat dari daftar untuk melihat detail</p>
+      <aside className="w-full lg:w-80 xl:w-[340px] glass-panel rounded-[16px] p-5 flex flex-col items-center justify-center text-center shrink-0">
+        <p className="text-xs font-medium text-[#737373]">Pilih alat dari daftar untuk melihat detail</p>
       </aside>
     );
   }
+
+  const totalUnits = Math.max(1, item.totalStock);
+  const readyPct = Math.round((item.stockReady / totalUnits) * 100);
+  const inUseCount = (item.stockPrepared || 0) + item.stockInUse;
+  const inUsePct = Math.round((inUseCount / totalUnits) * 100);
+  const maintenanceCount =
+    item.stockDirty +
+    (item.stockWashing || 0) +
+    item.stockDamaged +
+    (item.stockRepairing || 0);
+  const maintenancePct = Math.max(0, 100 - readyPct - inUsePct);
 
   const handleSave = () => {
     onSaveChanges();
@@ -60,42 +69,42 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
   };
 
   return (
-    <aside className="w-full lg:w-80 xl:w-[340px] glass-panel rounded-[22px] p-6 pb-20 flex flex-col justify-between h-full overflow-y-auto relative shrink-0">
+    <aside className="w-full lg:w-80 xl:w-[340px] glass-panel rounded-[16px] p-5 pb-20 flex flex-col justify-between h-full overflow-y-auto relative shrink-0">
       {saveToast && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-[#185c47]/92 backdrop-blur-xl border border-white/25 shadow-[0_8px_24px_rgba(24,92,71,0.28)] text-white text-xs px-4 py-1.5 rounded-full z-50 flex items-center gap-1.5 whitespace-nowrap">
-          <CheckCircle2 className="w-3.5 h-3.5" />
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-[#185c47] border border-[#134938] shadow-[0_8px_20px_rgba(0,0,0,0.12)] text-white text-xs px-3.5 py-1.5 rounded-[8px] z-50 flex items-center gap-1.5 whitespace-nowrap">
+          <CheckCircle2 className="w-3.5 h-3.5 stroke-[1.5]" />
           <span>Perubahan stok tersimpan</span>
         </div>
       )}
 
       <div className="space-y-4">
         {/* Top Header of Detail Panel */}
-        <div className="flex items-center justify-between pb-2.5 border-b border-[#185c47]/10">
-          <h2 className="font-display text-[16px] font-semibold text-[#27272a] tracking-[-0.015em]">
+        <div className="flex items-center justify-between pb-2.5 border-b border-[#e5e5e0]">
+          <h2 className="font-display text-[15px] font-semibold text-[#171717]">
             Detail Alat &amp; Kondisi
           </h2>
           <button
             title="Perbesar Tampilan"
             aria-label="Perbesar Tampilan"
-            className="p-1.5 rounded-full text-[#a0a5ac] hover:text-[#27272a] hover:bg-white/75 transition-colors cursor-pointer"
+            className="p-1.5 rounded-[6px] text-[#737373] hover:text-[#171717] hover:bg-[#f6f6f3] transition-colors cursor-pointer"
           >
-            <Maximize2 className="w-4 h-4" />
+            <Maximize2 className="w-4 h-4 stroke-[1.5]" />
           </button>
         </div>
 
         {/* Selected Product Title & Stock Badge */}
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-[15px] font-bold text-[#27272a] leading-snug">
+            <h3 className="text-[15px] font-semibold text-[#171717] leading-snug">
               {item.name}
             </h3>
-            <span className="text-xs text-[#8a9099]">{item.brand} &bull; {item.category}</span>
+            <span className="text-xs text-[#737373]">{item.brand} &bull; {item.category}</span>
             {item.variants && item.variants.length > 0 && (
               <div className="flex flex-wrap gap-1 mt-1.5">
                 {item.variants.map((v) => (
                   <span
                     key={v}
-                    className="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-white/75 border border-white/85 text-[#525866]"
+                    className="text-[10px] font-medium px-2 py-0.5 rounded-[5px] bg-[#f4f4f1] border border-[#e5e5e0] text-[#525252]"
                   >
                     {v}
                   </span>
@@ -103,13 +112,14 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
               </div>
             )}
           </div>
-          <span className="text-[11px] font-semibold text-[#185c47] glass-emerald-tint px-2.5 py-0.5 rounded-full shrink-0 tabular-nums">
-            Ready ({item.stockReady})
+          <span className="sabana-tag shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#185c47]" />
+            <span>Ready: {item.stockReady}</span>
           </span>
         </div>
 
         {/* Studio Photo Banner */}
-        <div className="w-full aspect-4/3 rounded-[16px] bg-white/60 border border-white/85 flex items-center justify-center relative overflow-hidden">
+        <div className="w-full aspect-4/3 rounded-[10px] bg-[#f4f4f1] border border-[#e5e5e0] flex items-center justify-center relative overflow-hidden">
           {item.imageUrl ? (
             <img
               src={item.imageUrl}
@@ -121,78 +131,91 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
               }}
             />
           ) : (
-            <div className="flex flex-col items-center justify-center text-[#a0a5ac]">
-              <span className="text-xs font-semibold">{item.name}</span>
+            <div className="flex flex-col items-center justify-center text-[#737373]">
+              <span className="text-xs font-medium">{item.name}</span>
             </div>
           )}
         </div>
 
         {/* Quick Stats Metrics Row */}
-        <div className="grid grid-cols-3 gap-2 py-2.5 px-1 rounded-[12px] glass-card text-center tabular-nums">
+        <div className="grid grid-cols-3 gap-2 py-2.5 px-1 rounded-[10px] bg-[#f6f6f3] border border-[#e5e5e0] text-center tabular-nums">
           <div className="flex flex-col items-center">
-            <div className="flex items-center gap-1 text-[#27272a] font-semibold text-xs">
-              <Star className="w-3.5 h-3.5 text-[#b48a38] fill-[#b48a38]" />
+            <div className="flex items-center gap-1 text-[#171717] font-semibold text-xs">
+              <Star className="w-3.5 h-3.5 text-[#a16207] fill-[#a16207]" />
               <span>{item.rating}</span>
             </div>
-            <span className="text-[10px] text-[#8a9099] mt-0.5">Rating</span>
+            <span className="text-[10px] text-[#737373] mt-0.5">Rating</span>
           </div>
 
-          <div className="flex flex-col items-center border-x border-[#185c47]/10">
-            <div className="flex items-center gap-1 text-[#27272a] font-semibold text-xs">
-              <Eye className="w-3.5 h-3.5 text-[#8a9099]" />
+          <div className="flex flex-col items-center border-x border-[#e5e5e0]">
+            <div className="flex items-center gap-1 text-[#171717] font-semibold text-xs">
+              <Eye className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" />
               <span>{formatRupiah(item.rentalPricePerDay)}</span>
             </div>
-            <span className="text-[10px] text-[#8a9099] mt-0.5">Tarif/Hari</span>
+            <span className="text-[10px] text-[#737373] mt-0.5">Tarif/hari</span>
           </div>
 
           <div className="flex flex-col items-center">
-            <div className="flex items-center gap-1 text-[#27272a] font-semibold text-xs">
-              <ShoppingBag className="w-3.5 h-3.5 text-[#185c47]" />
+            <div className="flex items-center gap-1 text-[#171717] font-semibold text-xs">
+              <ShoppingBag className="w-3.5 h-3.5 stroke-[1.5] text-[#185c47]" />
               <span>{item.totalRentedCount}</span>
             </div>
-            <span className="text-[10px] text-[#8a9099] mt-0.5">Disewa</span>
+            <span className="text-[10px] text-[#737373] mt-0.5">Total sewa</span>
           </div>
         </div>
 
-        {/* Metrik Kondisi Barang (8 Kondisi per Diagram Hal. 3 & 5) */}
-        <div className="p-3.5 rounded-[12px] glass-card space-y-2.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#27272a]">
-            <span>Stok Per Kondisi</span>
-            <span className="text-[#185c47] tabular-nums">Total Aset: {item.totalStock} Unit</span>
+        {/* Metrik Kondisi Barang (8 Kondisi) */}
+        <div className="p-3.5 rounded-[10px] glass-card space-y-2.5">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#171717]">
+            <span>Stok per kondisi</span>
+            <span className="text-[#185c47] font-mono text-[11px] tabular-nums">Total: {item.totalStock} unit</span>
+          </div>
+
+          {/* Stacked Bar */}
+          <div className="h-2 w-full rounded-full bg-[#f0f0ec] overflow-hidden flex">
+            {item.stockReady > 0 && (
+              <div className="bg-[#185c47] h-full" style={{ width: `${readyPct}%` }} />
+            )}
+            {inUseCount > 0 && (
+              <div className="bg-[#a16207] h-full" style={{ width: `${inUsePct}%` }} />
+            )}
+            {maintenanceCount > 0 && (
+              <div className="bg-[#b91c1c] h-full" style={{ width: `${maintenancePct}%` }} />
+            )}
           </div>
 
           <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] tabular-nums">
-            <div className="p-1.5 rounded-[8px] glass-emerald-tint text-[#185c47] font-semibold">
+            <div className="p-1.5 rounded-[6px] glass-emerald-tint text-[#185c47] font-medium">
               Ready: {item.stockReady}
             </div>
-            <div className="p-1.5 rounded-[8px] bg-white/75 border border-white/85 text-[#27272a] font-semibold">
+            <div className="p-1.5 rounded-[6px] bg-[#f6f6f3] border border-[#e5e5e0] text-[#171717] font-medium">
               Siap: {item.stockPrepared || 0}
             </div>
-            <div className="p-1.5 rounded-[8px] bg-white/75 border border-white/85 text-[#3d8967] font-semibold">
+            <div className="p-1.5 rounded-[6px] bg-[#f6f6f3] border border-[#e5e5e0] text-[#2d7a58] font-medium">
               Ambil: {item.stockInUse}
             </div>
-            <div className="p-1.5 rounded-[8px] glass-amber-tint text-[#b48a38] font-semibold">
+            <div className="p-1.5 rounded-[6px] glass-amber-tint text-[#a16207] font-medium">
               Kotor: {item.stockDirty}
             </div>
-            <div className="p-1.5 rounded-[8px] bg-white/75 border border-white/85 text-[#525866] font-semibold">
+            <div className="p-1.5 rounded-[6px] bg-[#f6f6f3] border border-[#e5e5e0] text-[#525252] font-medium">
               Cuci: {item.stockWashing || 0}
             </div>
-            <div className="p-1.5 rounded-[8px] glass-crimson-tint text-[#b44646] font-semibold">
+            <div className="p-1.5 rounded-[6px] glass-crimson-tint text-[#b91c1c] font-medium">
               Rusak: {item.stockDamaged}
             </div>
-            <div className="p-1.5 rounded-[8px] glass-amber-tint text-[#b48a38] font-semibold">
+            <div className="p-1.5 rounded-[6px] glass-amber-tint text-[#a16207] font-medium">
               Servis: {item.stockRepairing || 0}
             </div>
-            <div className="p-1.5 rounded-[8px] bg-white/65 border border-white/80 text-[#8a9099] font-semibold">
+            <div className="p-1.5 rounded-[6px] bg-[#f6f6f3] border border-[#e5e5e0] text-[#737373] font-medium">
               Afkir: {item.stockDiscarded || 0}
             </div>
           </div>
 
-          {/* Update Total Aset (Diagram Page 3 & 5: tambah atau kurangi total asset) */}
+          {/* Update Total Aset */}
           {onAdjustTotalAsset && (
-            <div className="pt-2 border-t border-[#185c47]/10 flex items-center justify-between">
-              <span className="text-[11px] font-medium text-[#525866]">
-                Update Total Aset (Stok Ready)
+            <div className="pt-2 border-t border-[#e5e5e0] flex items-center justify-between">
+              <span className="text-[11px] font-medium text-[#525252]">
+                Ubah total aset (Ready)
               </span>
               <div className="flex items-center gap-1">
                 <button
@@ -200,7 +223,7 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
                   onClick={() => onAdjustTotalAsset(-1)}
                   disabled={item.stockReady === 0}
                   aria-label="Kurangi Total Aset"
-                  className="px-2.5 py-1 rounded-full glass-card hover:bg-[#fdf2f2]/85 hover:text-[#b44646] text-xs font-bold disabled:opacity-40 cursor-pointer"
+                  className="px-2.5 py-1 rounded-[6px] glass-card hover:bg-[#fef2f2] hover:text-[#b91c1c] text-xs font-semibold disabled:opacity-40 cursor-pointer tabular-nums"
                 >
                   -1
                 </button>
@@ -208,7 +231,7 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
                   type="button"
                   onClick={() => onAdjustTotalAsset(1)}
                   aria-label="Tambah Total Aset"
-                  className="px-2.5 py-1 rounded-full glass-emerald-tint hover:bg-[#e9f2ed] text-[#185c47] text-xs font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded-[6px] glass-emerald-tint hover:bg-[#dfebe4] text-[#185c47] text-xs font-semibold cursor-pointer tabular-nums"
                 >
                   +1
                 </button>
@@ -217,11 +240,11 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
           )}
         </div>
 
-        {/* Aksi Petugas Gudang (Alur Kondisi Per Diagram Hal. 5) */}
+        {/* Aksi Petugas Gudang */}
         <div className="space-y-2 pt-1">
-          <div className="text-xs font-semibold text-[#27272a] flex items-center justify-between">
-            <span>Pindah Kondisi Barang</span>
-            <span className="text-[11px] text-[#8a9099] font-normal">Alur Gudang</span>
+          <div className="text-xs font-semibold text-[#171717] flex items-center justify-between">
+            <span>Pindah kondisi barang</span>
+            <span className="text-[11px] text-[#737373] font-normal">Alur gudang</span>
           </div>
 
           <div className="grid grid-cols-2 gap-1.5">
@@ -229,9 +252,9 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
               type="button"
               onClick={() => onUpdateCondition('markDirtyToWash')}
               disabled={item.stockReady === 0}
-              className="px-2.5 py-1.5 rounded-full text-[11px] font-semibold glass-amber-tint hover:bg-[#faf6eb] text-[#b48a38] flex items-center justify-center gap-1 transition-all disabled:opacity-40 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium glass-amber-tint hover:bg-[#f5ebd4] text-[#a16207] flex items-center justify-center gap-1 transition-colors disabled:opacity-40 cursor-pointer"
             >
-              <AlertTriangle className="w-3 h-3" />
+              <AlertTriangle className="w-3 h-3 stroke-[1.5]" />
               <span>Ready &rarr; Kotor</span>
             </button>
 
@@ -239,9 +262,9 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
               type="button"
               onClick={() => onUpdateCondition('markDamagedToRepair')}
               disabled={item.stockReady + item.stockDirty === 0}
-              className="px-2.5 py-1.5 rounded-full text-[11px] font-semibold glass-crimson-tint hover:bg-[#fdf2f2] text-[#b44646] flex items-center justify-center gap-1 transition-all disabled:opacity-40 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium glass-crimson-tint hover:bg-[#fee2e2] text-[#b91c1c] flex items-center justify-center gap-1 transition-colors disabled:opacity-40 cursor-pointer"
             >
-              <Wrench className="w-3 h-3" />
+              <Wrench className="w-3 h-3 stroke-[1.5]" />
               <span>Tandai Rusak</span>
             </button>
 
@@ -249,7 +272,7 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
               type="button"
               onClick={() => onUpdateCondition('kotorToCuci')}
               disabled={item.stockDirty === 0}
-              className="px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/75 hover:bg-[#faf6eb]/85 text-[#b48a38] border border-[#eadcb7]/80 transition-all disabled:opacity-40 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium bg-white hover:bg-[#faf5e8] text-[#a16207] border border-[#e5e5e0] transition-colors disabled:opacity-40 cursor-pointer"
             >
               Kotor &rarr; Dicuci
             </button>
@@ -258,7 +281,7 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
               type="button"
               onClick={() => onUpdateCondition('cuciToReady')}
               disabled={(item.stockWashing || 0) === 0}
-              className="px-2.5 py-1.5 rounded-full text-[11px] font-semibold glass-emerald-tint hover:bg-[#e9f2ed] text-[#185c47] transition-all disabled:opacity-40 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium glass-emerald-tint hover:bg-[#dfebe4] text-[#185c47] transition-colors disabled:opacity-40 cursor-pointer"
             >
               Dicuci &rarr; Ready
             </button>
@@ -267,7 +290,7 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
               type="button"
               onClick={() => onUpdateCondition('rusakToPerbaiki')}
               disabled={item.stockDamaged === 0}
-              className="px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/75 hover:bg-[#fdf2f2]/85 text-[#b44646] border border-[#f2cfcf]/80 transition-all disabled:opacity-40 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium bg-white hover:bg-[#fef2f2] text-[#b91c1c] border border-[#e5e5e0] transition-colors disabled:opacity-40 cursor-pointer"
             >
               Rusak &rarr; Perbaiki
             </button>
@@ -276,25 +299,25 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
               type="button"
               onClick={() => onUpdateCondition('perbaikiToReady')}
               disabled={(item.stockRepairing || 0) === 0}
-              className="px-2.5 py-1.5 rounded-full text-[11px] font-semibold glass-emerald-tint hover:bg-[#e9f2ed] text-[#185c47] transition-all disabled:opacity-40 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium glass-emerald-tint hover:bg-[#dfebe4] text-[#185c47] transition-colors disabled:opacity-40 cursor-pointer"
             >
               Perbaiki &rarr; Ready
             </button>
 
             <button
               type="button"
-              onClick={() => onUpdateCondition('afkirKotor')}
-              disabled={item.stockDirty === 0}
-              className="px-2.5 py-1.5 rounded-full text-[11px] font-semibold glass-card hover:bg-[#fdf2f2]/85 text-[#525866] hover:text-[#b44646] transition-all disabled:opacity-40 cursor-pointer"
+              disabled
+              title="Menunggu endpoint afkir backend"
+              className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium bg-[#f6f6f3] border border-[#e5e5e0] text-[#737373] transition-colors disabled:opacity-40 cursor-not-allowed"
             >
               Afkir Kotor
             </button>
 
             <button
               type="button"
-              onClick={() => onUpdateCondition('afkirRusak')}
-              disabled={item.stockDamaged === 0}
-              className="px-2.5 py-1.5 rounded-full text-[11px] font-semibold glass-card hover:bg-[#fdf2f2]/85 text-[#525866] hover:text-[#b44646] transition-all disabled:opacity-40 cursor-pointer"
+              disabled
+              title="Menunggu endpoint afkir backend"
+              className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium bg-[#f6f6f3] border border-[#e5e5e0] text-[#737373] transition-colors disabled:opacity-40 cursor-not-allowed"
             >
               Afkir Rusak
             </button>
@@ -302,73 +325,73 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
         </div>
 
         {/* Accordions */}
-        <div className="space-y-2 pt-2 border-t border-[#185c47]/10 text-xs">
-          <div className="glass-card rounded-[12px] overflow-hidden">
+        <div className="space-y-2 pt-2 border-t border-[#e5e5e0] text-xs">
+          <div className="glass-card rounded-[10px] overflow-hidden">
             <button
               onClick={() =>
                 setActiveAccordion(activeAccordion === 'description' ? '' : 'description')
               }
-              className="w-full p-2.5 bg-white/60 flex items-center justify-between font-semibold text-[#27272a] text-left cursor-pointer"
+              className="w-full p-2.5 bg-[#f6f6f3] flex items-center justify-between font-medium text-[#171717] text-left cursor-pointer"
             >
               <span className="flex items-center gap-2">
-                <FileText className="w-3.5 h-3.5 text-[#8a9099]" />
-                <span>Deskripsi &amp; Spesifikasi</span>
+                <FileText className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" />
+                <span>Deskripsi &amp; spesifikasi</span>
               </span>
               {activeAccordion === 'description' ? (
-                <ChevronUp className="w-4 h-4 text-[#8a9099]" />
+                <ChevronUp className="w-4 h-4 stroke-[1.5] text-[#737373]" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-[#8a9099]" />
+                <ChevronDown className="w-4 h-4 stroke-[1.5] text-[#737373]" />
               )}
             </button>
 
             {activeAccordion === 'description' && (
-              <div className="p-3 bg-white/40 space-y-2 text-[#525866] text-[11px] leading-relaxed">
+              <div className="p-3 bg-white space-y-2 text-[#525252] text-[11px] leading-relaxed">
                 <p>{item.description}</p>
-                <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-[#185c47]/10 tabular-nums">
+                <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-[#e5e5e0] tabular-nums">
                   {item.specifications.capacity && (
-                    <div>Kapasitas: <span className="text-[#27272a] font-semibold">{item.specifications.capacity}</span></div>
+                    <div>Kapasitas: <span className="text-[#171717] font-medium">{item.specifications.capacity}</span></div>
                   )}
-                  <div>Berat: <span className="text-[#27272a] font-semibold">{item.specifications.weight}</span></div>
-                  <div>Bahan: <span className="text-[#27272a] font-semibold">{item.specifications.material}</span></div>
+                  <div>Berat: <span className="text-[#171717] font-medium">{item.specifications.weight}</span></div>
+                  <div>Bahan: <span className="text-[#171717] font-medium">{item.specifications.material}</span></div>
                   {item.specifications.waterproof && (
-                    <div>Waterproof: <span className="text-[#27272a] font-semibold">{item.specifications.waterproof}</span></div>
+                    <div>Waterproof: <span className="text-[#171717] font-medium">{item.specifications.waterproof}</span></div>
                   )}
                 </div>
               </div>
             )}
           </div>
 
-          <div className="glass-card rounded-[12px] overflow-hidden">
+          <div className="glass-card rounded-[10px] overflow-hidden">
             <button
               onClick={() =>
                 setActiveAccordion(activeAccordion === 'service' ? '' : 'service')
               }
-              className="w-full p-2.5 bg-white/60 flex items-center justify-between font-semibold text-[#27272a] text-left cursor-pointer"
+              className="w-full p-2.5 bg-[#f6f6f3] flex items-center justify-between font-medium text-[#171717] text-left cursor-pointer"
             >
               <span className="flex items-center gap-2">
-                <Layers className="w-3.5 h-3.5 text-[#8a9099]" />
-                <span>Jadwal Perawatan &amp; Booking</span>
+                <Layers className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" />
+                <span>Jadwal perawatan &amp; booking</span>
               </span>
               {activeAccordion === 'service' ? (
-                <ChevronUp className="w-4 h-4 text-[#8a9099]" />
+                <ChevronUp className="w-4 h-4 stroke-[1.5] text-[#737373]" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-[#8a9099]" />
+                <ChevronDown className="w-4 h-4 stroke-[1.5] text-[#737373]" />
               )}
             </button>
 
             {activeAccordion === 'service' && (
-              <div className="p-3 bg-white/40 text-[11px] text-[#525866] space-y-1.5">
+              <div className="p-3 bg-white text-[11px] text-[#525252] space-y-1.5">
                 <div className="flex justify-between">
-                  <span>Pemeriksaan Terakhir</span>
-                  <span className="font-semibold text-[#27272a] tabular-nums">08 Juli 2026</span>
+                  <span>Pemeriksaan terakhir</span>
+                  <span className="font-medium text-[#171717] tabular-nums">08 Juli 2026</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Petugas Gudang</span>
-                  <span className="font-semibold text-[#27272a]">Fajar (Gudang A)</span>
+                  <span>Petugas gudang</span>
+                  <span className="font-medium text-[#171717]">Fajar (Gudang A)</span>
                 </div>
                 <div className="flex justify-between text-[#185c47] font-medium">
-                  <span>Booking Mendatang</span>
-                  <span className="font-semibold tabular-nums">2 Pesanan</span>
+                  <span>Jadwal sewa mendatang</span>
+                  <span className="font-semibold tabular-nums">2 pesanan</span>
                 </div>
               </div>
             )}
@@ -377,13 +400,13 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
       </div>
 
       {/* Main Bottom Action Button */}
-      <div className="pt-4 mt-4 border-t border-[#185c47]/10">
+      <div className="pt-4 mt-4 border-t border-[#e5e5e0]">
         <button
           onClick={handleSave}
-          className="w-full min-h-[42px] px-4 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 shadow-[0_8px_20px_rgba(24,92,71,0.24)] font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+          className="w-full min-h-[40px] px-4 rounded-[8px] bg-[#185c47] hover:bg-[#134938] text-white border border-[#134938] font-medium text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
           <span>Simpan Perubahan Stok</span>
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="w-4 h-4 stroke-[1.5]" />
         </button>
       </div>
     </aside>

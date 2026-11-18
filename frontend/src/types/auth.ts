@@ -5,18 +5,20 @@
 
 export interface StaffUser {
   id: string;
-  email: string;
+  username: string;
   name: string;
-  role: 'staff';
+  role: string;
+  email?: string;
 }
 
 export interface LoginPayload {
-  email: string;
+  username: string;
   password: string;
   rememberMe?: boolean;
 }
 
 export interface LoginResult {
   token: string;
+  expiresIn?: number;
   user: StaffUser;
 }

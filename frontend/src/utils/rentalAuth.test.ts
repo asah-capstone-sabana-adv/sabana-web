@@ -5,24 +5,24 @@ import { validateLoginForm, formatRupiah, extractRentalOrderFromChat } from './r
 test('validateLoginForm fails on empty fields', () => {
   const result = validateLoginForm('', '');
   assert.equal(result.isValid, false);
-  assert.ok(result.errors.email);
+  assert.ok(result.errors.username);
   assert.ok(result.errors.password);
 });
 
-test('validateLoginForm fails on invalid email', () => {
-  const result = validateLoginForm('invalid-email@', 'password123');
+test('validateLoginForm fails on short username', () => {
+  const result = validateLoginForm('ab', 'password123');
   assert.equal(result.isValid, false);
-  assert.equal(result.errors.email, 'Format email tidak valid');
+  assert.equal(result.errors.username, 'Username minimal 3 karakter');
 });
 
 test('validateLoginForm fails on short password', () => {
-  const result = validateLoginForm('admin@sabanaoutdoor.id', '123');
+  const result = validateLoginForm('pegawai1', '123');
   assert.equal(result.isValid, false);
   assert.equal(result.errors.password, 'Kata sandi minimal 6 karakter');
 });
 
 test('validateLoginForm passes with valid credentials', () => {
-  const result = validateLoginForm('admin@sabanaoutdoor.id', 'sabana2026!');
+  const result = validateLoginForm('pegawai1', 'sabana2026!');
   assert.equal(result.isValid, true);
   assert.deepEqual(result.errors, {});
 });

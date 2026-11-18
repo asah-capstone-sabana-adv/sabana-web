@@ -68,7 +68,7 @@ Catatan: `LLM_API_KEY` hanya disimpan di layanan AI, bukan di backend atau front
 
 | Variabel | Fungsi |
 | --- | --- |
-| VITE_API_URL | Base URL API (default `/api`) |
+| VITE_API_URL | Base URL API (default `/api/v1`) |
 | VITE_USE_MOCK | `true` memakai mock lokal; `false` memanggil backend |
 
 Jangan pernah commit file `.env`.
@@ -81,7 +81,7 @@ Jangan pernah commit file `.env`.
 
 ## Endpoint
 
-Kontrak lengkap ada di `sabana-docs/contracts/openapi.yaml`.
+Kontrak lengkap ada di `sabana-docs/contracts/openapi.app.yaml`.
 Pemeriksaan kesehatan backend: `GET /health`.
 
 ## Pengujian

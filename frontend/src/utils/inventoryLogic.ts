@@ -5,7 +5,15 @@
 export interface OutdoorEquipment {
   id: string;
   name: string;
-  category: 'Tenda Domes' | 'Carrier & Tas' | 'Alat Masak & Kompor' | 'Sleeping Bag & Matras' | 'Penerangan / Lighting' | 'Aksesoris Pendakian';
+  category:
+    | 'Tenda'
+    | 'Alat Tidur'
+    | 'Carrier & Tas'
+    | 'Sepatu & Pakaian'
+    | 'Masak & Makan'
+    | 'Penerangan'
+    | 'Shelter & Camp'
+    | 'Furnitur & Aksesori';
   brand: 'Naturehike' | 'Deuter' | 'Consina' | 'Eiger' | 'Arei';
   rentalPricePerDay: number;
   totalStock: number;
@@ -18,7 +26,7 @@ export interface OutdoorEquipment {
   stockRepairing?: number;
   stockDiscarded?: number;
   variants?: string[];
-  badge?: 'Diskon' | 'Populer' | 'Favorit' | 'Ready';
+  badge?: 'Diskon' | 'Populer' | 'Favorit' | 'Ready' | 'Siap';
   imageUrl: string;
   rating: number;
   totalRentedCount: number;
@@ -41,21 +49,31 @@ export interface InventoryFilterState {
   quickTab: 'all' | 'ready' | 'inUse' | 'maintenance';
 }
 
+export function getMaintenanceTotal(item: OutdoorEquipment): number {
+  return (
+    item.stockDirty +
+    (item.stockWashing || 0) +
+    item.stockDamaged +
+    (item.stockRepairing || 0)
+  );
+}
+
+export function matchesQuickTab(
+  item: OutdoorEquipment,
+  quickTab: InventoryFilterState['quickTab']
+): boolean {
+  if (quickTab === 'ready') return item.stockReady > 0;
+  if (quickTab === 'inUse') return item.stockInUse > 0;
+  if (quickTab === 'maintenance') return getMaintenanceTotal(item) > 0;
+  return true;
+}
+
 export function filterEquipmentList(
   items: OutdoorEquipment[],
   filters: InventoryFilterState
 ): OutdoorEquipment[] {
   return items.filter((item) => {
-    const maintenanceTotal =
-      item.stockDirty +
-      (item.stockWashing || 0) +
-      item.stockDamaged +
-      (item.stockRepairing || 0);
-
-    // Quick status tab filter
-    if (filters.quickTab === 'ready' && item.stockReady === 0) return false;
-    if (filters.quickTab === 'inUse' && item.stockInUse === 0) return false;
-    if (filters.quickTab === 'maintenance' && maintenanceTotal === 0) return false;
+    if (!matchesQuickTab(item, filters.quickTab)) return false;
 
     // Search query
     if (filters.searchQuery.trim()) {
@@ -82,10 +100,16 @@ export function filterEquipmentList(
       return false;
     }
 
-    // Condition filter (Ready, Kotor/Dicuci, Rusak/Diperbaiki)
+    // Condition filter (Siap/Ready, Kotor/Dicuci, Rusak/Diperbaiki)
     if (filters.conditions.length > 0) {
       let matchesCondition = false;
-      if (filters.conditions.includes('Ready Sewa') && item.stockReady > 0) matchesCondition = true;
+      if (
+        (filters.conditions.includes('Siap Sewa') ||
+          filters.conditions.includes('Ready Sewa')) &&
+        item.stockReady > 0
+      ) {
+        matchesCondition = true;
+      }
       if (
         filters.conditions.includes('Kotor / Perlu Cuci') &&
         item.stockDirty + (item.stockWashing || 0) > 0

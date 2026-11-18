@@ -2,28 +2,33 @@ import { apiClient } from './client';
 import { isMockMode } from './env';
 import { mockAuthApi } from '../mocks/mockAuth';
 import { clearSession, persistSession } from '../utils/authSession';
+import { toLoginResult, toStaffUser } from './mappers';
+import type { AuthData, LoginResponse, MeResponse } from './contracts';
 import type { LoginPayload, LoginResult, StaffUser } from '../types/auth';
 
 export const authApi = {
   async login(payload: LoginPayload): Promise<LoginResult> {
     const { rememberMe = true, ...credentials } = payload;
 
+    let data: AuthData;
     if (isMockMode()) {
-      return mockAuthApi.login({ ...credentials, rememberMe });
+      data = await mockAuthApi.login(credentials);
+    } else {
+      const res = await apiClient.post<LoginResponse>('/auth/login', credentials);
+      data = res.data.data;
     }
 
-    const res = await apiClient.post<{ data: LoginResult }>('/auth/login', credentials);
-    const data = res.data.data;
-    persistSession(data, rememberMe);
-    return data;
+    const result = toLoginResult(data);
+    persistSession(result, rememberMe);
+    return result;
   },
 
   async getProfile(): Promise<StaffUser> {
     if (isMockMode()) {
-      return mockAuthApi.getProfile();
+      return toStaffUser(await mockAuthApi.getProfile());
     }
-    const res = await apiClient.get<{ data: StaffUser }>('/auth/me');
-    return res.data.data;
+    const res = await apiClient.get<MeResponse>('/auth/me');
+    return toStaffUser(res.data.data);
   },
 
   async logout(): Promise<void> {

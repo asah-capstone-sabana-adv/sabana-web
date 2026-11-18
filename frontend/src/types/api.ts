@@ -1,23 +1,27 @@
 /**
- * Common API Response Interfaces
+ * Common API envelope types matching contracts/openapi.app.yaml.
  */
 
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total_items: number;
+  total_pages: number;
+}
+
 export interface ApiResponse<T> {
-  success: boolean;
-  data: T;
   message?: string;
+  data: T;
 }
 
 export interface PaginatedResponse<T> {
-  success: boolean;
   data: T[];
-  total: number;
-  page?: number;
-  limit?: number;
+  pagination: PaginationMeta;
+  meta?: Record<string, unknown>;
 }
 
 export interface ApiError {
+  code: string;
   message: string;
-  statusCode?: number;
-  errors?: Record<string, string[]>;
+  details?: unknown;
 }

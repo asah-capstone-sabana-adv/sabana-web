@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
 import type { InventoryFilterState, OutdoorEquipment } from '../../utils/inventoryLogic';
+import { EQUIPMENT_CATEGORIES } from '../../types/inventory';
 import { formatRupiah } from '../../utils/rentalAuth';
 
 interface FilterPanelProps {
@@ -16,7 +17,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   onUpdateFilters,
   onResetFilters,
 }) => {
-  // Accordion collapse state
   const [collapsed, setCollapsed] = useState({
     supplier: false,
     category: false,
@@ -35,30 +35,26 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   const countUnitsByBrand = (brand: string) =>
     items.filter((i) => i.brand === brand).reduce((acc, i) => acc + i.totalStock, 0);
 
-  const categories = [
-    { name: 'Tenda Domes', count: countUnitsByCategory('Tenda Domes') },
-    { name: 'Carrier & Tas', count: countUnitsByCategory('Carrier & Tas') },
-    { name: 'Alat Masak & Kompor', count: countUnitsByCategory('Alat Masak & Kompor') },
-    { name: 'Sleeping Bag & Matras', count: countUnitsByCategory('Sleeping Bag & Matras') },
-    { name: 'Penerangan / Lighting', count: countUnitsByCategory('Penerangan / Lighting') },
-    { name: 'Aksesoris Pendakian', count: countUnitsByCategory('Aksesoris Pendakian') },
-  ];
+  const categories = EQUIPMENT_CATEGORIES.map((name) => ({
+    name,
+    count: countUnitsByCategory(name),
+  }));
 
   const conditions = [
     {
-      name: 'Ready Sewa',
+      name: 'Siap Sewa',
       count: items.reduce((acc, i) => acc + i.stockReady, 0),
       color: 'text-[#185c47]',
     },
     {
       name: 'Kotor / Perlu Cuci',
       count: items.reduce((acc, i) => acc + i.stockDirty + (i.stockWashing || 0), 0),
-      color: 'text-[#b48a38]',
+      color: 'text-[#a16207]',
     },
     {
       name: 'Sedang Diperbaiki',
       count: items.reduce((acc, i) => acc + i.stockDamaged + (i.stockRepairing || 0), 0),
-      color: 'text-[#b44646]',
+      color: 'text-[#b91c1c]',
     },
   ];
 
@@ -96,65 +92,65 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   };
 
   return (
-    <aside className="w-full lg:w-64 xl:w-72 glass-panel rounded-[22px] p-6 flex flex-col gap-4 h-full overflow-y-auto shrink-0">
+    <aside className="w-full lg:w-64 xl:w-72 glass-panel rounded-[16px] p-5 flex flex-col gap-4 h-full overflow-y-auto shrink-0">
       {/* Header Panel Filter */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#185c47]/10">
+      <div className="flex items-center justify-between pb-3 border-b border-[#e5e5e0]">
         <div>
-          <h2 className="font-display text-[16px] font-semibold text-[#27272a] tracking-[-0.015em]">
+          <h2 className="font-display text-[15px] font-semibold text-[#171717]">
             Filter Peralatan
           </h2>
-          <p className="text-[11px] text-[#8a9099]">Sesuaikan kriteria stok alat</p>
+          <p className="text-[11px] text-[#737373]">Sesuaikan kriteria stok alat</p>
         </div>
         <button
           onClick={onResetFilters}
           title="Reset Semua Filter"
-          className="text-xs text-[#8a9099] hover:text-[#185c47] flex items-center gap-1 font-semibold transition-colors cursor-pointer"
+          className="text-xs text-[#737373] hover:text-[#185c47] flex items-center gap-1 font-medium transition-colors cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-3.5 h-3.5 stroke-[1.5]" />
           <span>Reset</span>
         </button>
       </div>
 
       {/* 1. Supplier / Status Toko */}
-      <div className="border-b border-[#185c47]/10 pb-4">
+      <div className="border-b border-[#e5e5e0] pb-4">
         <button
           onClick={() => toggleSection('supplier')}
-          className="w-full flex items-center justify-between text-[10px] font-semibold text-[#a0a5ac] uppercase tracking-[1.5px] mb-2.5 cursor-pointer"
+          className="w-full flex items-center justify-between text-xs font-medium text-[#525252] mb-2.5 cursor-pointer"
         >
-          <span>Tipe Inventaris</span>
-          {collapsed.supplier ? <ChevronDown className="w-3.5 h-3.5 text-[#a0a5ac]" /> : <ChevronUp className="w-3.5 h-3.5 text-[#a0a5ac]" />}
+          <span>Tipe inventaris</span>
+          {collapsed.supplier ? <ChevronDown className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" /> : <ChevronUp className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" />}
         </button>
 
         {!collapsed.supplier && (
-          <div className="space-y-2 pt-0.5 text-xs text-[#525866]">
+          <div className="space-y-2 pt-0.5 text-xs text-[#525252]">
             <label className="flex items-center gap-2.5 cursor-pointer">
               <input
                 type="checkbox"
                 defaultChecked
-                className="w-4 h-4 rounded border-[#d1d5db] text-[#185c47] accent-[#185c47] cursor-pointer"
+                className="w-4 h-4 rounded-[4px] border-[#e5e5e0] text-[#185c47] accent-[#185c47] cursor-pointer"
               />
-              <span className="font-medium text-[#27272a]">Aset Resmi Toko</span>
+              <span className="font-medium text-[#171717]">Aset resmi toko</span>
             </label>
             <label className="flex items-center gap-2.5 cursor-pointer">
               <input
                 type="checkbox"
                 defaultChecked
-                className="w-4 h-4 rounded border-[#d1d5db] text-[#185c47] accent-[#185c47] cursor-pointer"
+                className="w-4 h-4 rounded-[4px] border-[#e5e5e0] text-[#185c47] accent-[#185c47] cursor-pointer"
               />
-              <span className="font-medium text-[#27272a]">Stok Terverifikasi</span>
+              <span className="font-medium text-[#171717]">Stok terverifikasi</span>
             </label>
           </div>
         )}
       </div>
 
       {/* 2. Filter Kategori */}
-      <div className="border-b border-[#185c47]/10 pb-4">
+      <div className="border-b border-[#e5e5e0] pb-4">
         <button
           onClick={() => toggleSection('category')}
-          className="w-full flex items-center justify-between text-[10px] font-semibold text-[#a0a5ac] uppercase tracking-[1.5px] mb-2.5 cursor-pointer"
+          className="w-full flex items-center justify-between text-xs font-medium text-[#525252] mb-2.5 cursor-pointer"
         >
-          <span>Kategori Alat</span>
-          {collapsed.category ? <ChevronDown className="w-3.5 h-3.5 text-[#a0a5ac]" /> : <ChevronUp className="w-3.5 h-3.5 text-[#a0a5ac]" />}
+          <span>Kategori alat</span>
+          {collapsed.category ? <ChevronDown className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" /> : <ChevronUp className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" />}
         </button>
 
         {!collapsed.category && (
@@ -164,20 +160,20 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               return (
                 <label
                   key={cat.name}
-                  className="flex items-center justify-between text-xs text-[#27272a] cursor-pointer select-none"
+                  className="flex items-center justify-between text-xs text-[#171717] cursor-pointer select-none"
                 >
                   <div className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => handleCategoryToggle(cat.name)}
-                      className="w-4 h-4 rounded border-[#d1d5db] text-[#185c47] accent-[#185c47] cursor-pointer"
+                      className="w-4 h-4 rounded-[4px] border-[#e5e5e0] text-[#185c47] accent-[#185c47] cursor-pointer"
                     />
-                    <span className={isChecked ? 'font-semibold text-[#185c47]' : 'font-normal text-[#525866]'}>
+                    <span className={isChecked ? 'font-medium text-[#185c47]' : 'font-normal text-[#525252]'}>
                       {cat.name}
                     </span>
                   </div>
-                  <span className="text-[11px] text-[#a0a5ac] tabular-nums">
+                  <span className="text-[11px] text-[#737373] tabular-nums">
                     {cat.count}
                   </span>
                 </label>
@@ -188,13 +184,13 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       </div>
 
       {/* 3. Filter Kondisi Alat (Status Per Unit) */}
-      <div className="border-b border-[#185c47]/10 pb-4">
+      <div className="border-b border-[#e5e5e0] pb-4">
         <button
           onClick={() => toggleSection('condition')}
-          className="w-full flex items-center justify-between text-[10px] font-semibold text-[#a0a5ac] uppercase tracking-[1.5px] mb-2.5 cursor-pointer"
+          className="w-full flex items-center justify-between text-xs font-medium text-[#525252] mb-2.5 cursor-pointer"
         >
-          <span>Kondisi Alat</span>
-          {collapsed.condition ? <ChevronDown className="w-3.5 h-3.5 text-[#a0a5ac]" /> : <ChevronUp className="w-3.5 h-3.5 text-[#a0a5ac]" />}
+          <span>Kondisi alat</span>
+          {collapsed.condition ? <ChevronDown className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" /> : <ChevronUp className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" />}
         </button>
 
         {!collapsed.condition && (
@@ -204,20 +200,20 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               return (
                 <label
                   key={cond.name}
-                  className="flex items-center justify-between text-xs text-[#27272a] cursor-pointer select-none"
+                  className="flex items-center justify-between text-xs text-[#171717] cursor-pointer select-none"
                 >
                   <div className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => handleConditionToggle(cond.name)}
-                      className="w-4 h-4 rounded border-[#d1d5db] text-[#185c47] accent-[#185c47] cursor-pointer"
+                      className="w-4 h-4 rounded-[4px] border-[#e5e5e0] text-[#185c47] accent-[#185c47] cursor-pointer"
                     />
                     <span className={`${cond.color} ${isChecked ? 'font-semibold' : 'font-medium'}`}>
                       {cond.name}
                     </span>
                   </div>
-                  <span className="text-[11px] text-[#a0a5ac] tabular-nums">
+                  <span className="text-[11px] text-[#737373] tabular-nums">
                     {cond.count}
                   </span>
                 </label>
@@ -228,25 +224,25 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       </div>
 
       {/* 4. Filter Harga Sewa per Hari (Price Range) */}
-      <div className="border-b border-[#185c47]/10 pb-4">
+      <div className="border-b border-[#e5e5e0] pb-4">
         <button
           onClick={() => toggleSection('price')}
-          className="w-full flex items-center justify-between text-[10px] font-semibold text-[#a0a5ac] uppercase tracking-[1.5px] mb-2.5 cursor-pointer"
+          className="w-full flex items-center justify-between text-xs font-medium text-[#525252] mb-2.5 cursor-pointer"
         >
-          <span>Harga Sewa / Hari</span>
-          {collapsed.price ? <ChevronDown className="w-3.5 h-3.5 text-[#a0a5ac]" /> : <ChevronUp className="w-3.5 h-3.5 text-[#a0a5ac]" />}
+          <span>Harga sewa / hari</span>
+          {collapsed.price ? <ChevronDown className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" /> : <ChevronUp className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" />}
         </button>
 
         {!collapsed.price && (
           <div className="space-y-3 pt-0.5">
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="p-2.5 rounded-[12px] glass-card">
-                <span className="text-[10px] text-[#8a9099] block">Min</span>
-                <span className="font-semibold text-[#27272a] tabular-nums">{formatRupiah(filters.priceRange[0])}</span>
+              <div className="p-2.5 rounded-[8px] bg-[#f6f6f3] border border-[#e5e5e0]">
+                <span className="text-[10px] text-[#737373] block">Min</span>
+                <span className="font-semibold text-[#171717] tabular-nums">{formatRupiah(filters.priceRange[0])}</span>
               </div>
-              <div className="p-2.5 rounded-[12px] glass-card">
-                <span className="text-[10px] text-[#8a9099] block">Maks</span>
-                <span className="font-semibold text-[#27272a] tabular-nums">{formatRupiah(filters.priceRange[1])}</span>
+              <div className="p-2.5 rounded-[8px] bg-[#f6f6f3] border border-[#e5e5e0]">
+                <span className="text-[10px] text-[#737373] block">Maks</span>
+                <span className="font-semibold text-[#171717] tabular-nums">{formatRupiah(filters.priceRange[1])}</span>
               </div>
             </div>
 
@@ -259,9 +255,9 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               onChange={(e) => handlePriceChange(Number(e.target.value))}
               className="w-full accent-[#185c47] cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] text-[#8a9099] tabular-nums">
-              <span>Rp 10.000</span>
-              <span>Rp 100.000+</span>
+            <div className="flex justify-between text-[10px] text-[#737373] tabular-nums">
+              <span>Rp10.000</span>
+              <span>Rp100.000+</span>
             </div>
           </div>
         )}
@@ -271,10 +267,10 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       <div>
         <button
           onClick={() => toggleSection('brand')}
-          className="w-full flex items-center justify-between text-[10px] font-semibold text-[#a0a5ac] uppercase tracking-[1.5px] mb-2.5 cursor-pointer"
+          className="w-full flex items-center justify-between text-xs font-medium text-[#525252] mb-2.5 cursor-pointer"
         >
-          <span>Merk / Brand</span>
-          {collapsed.brand ? <ChevronDown className="w-3.5 h-3.5 text-[#a0a5ac]" /> : <ChevronUp className="w-3.5 h-3.5 text-[#a0a5ac]" />}
+          <span>Merek</span>
+          {collapsed.brand ? <ChevronDown className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" /> : <ChevronUp className="w-3.5 h-3.5 stroke-[1.5] text-[#737373]" />}
         </button>
 
         {!collapsed.brand && (
@@ -284,20 +280,20 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               return (
                 <label
                   key={b.name}
-                  className="flex items-center justify-between text-xs text-[#27272a] cursor-pointer select-none"
+                  className="flex items-center justify-between text-xs text-[#171717] cursor-pointer select-none"
                 >
                   <div className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => handleBrandToggle(b.name)}
-                      className="w-4 h-4 rounded border-[#d1d5db] text-[#185c47] accent-[#185c47] cursor-pointer"
+                      className="w-4 h-4 rounded-[4px] border-[#e5e5e0] text-[#185c47] accent-[#185c47] cursor-pointer"
                     />
-                    <span className={isChecked ? 'font-semibold text-[#185c47]' : 'font-normal text-[#525866]'}>
+                    <span className={isChecked ? 'font-medium text-[#185c47]' : 'font-normal text-[#525252]'}>
                       {b.name}
                     </span>
                   </div>
-                  <span className="text-[11px] text-[#a0a5ac] tabular-nums">
+                  <span className="text-[11px] text-[#737373] tabular-nums">
                     {b.count}
                   </span>
                 </label>

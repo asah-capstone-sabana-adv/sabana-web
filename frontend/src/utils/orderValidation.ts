@@ -1,0 +1,269 @@
+import type { ChatExtractedItem } from '../types/chat';
+import type { DetailedStockItem } from '../types/inventory';
+import type {
+  CreateOrderPayload,
+  OrderSource,
+  PaymentMethod,
+} from '../types/order';
+import {
+  getDefaultRentalDates,
+  type BookingDraft,
+  type RentItem,
+} from './dashboardLogic';
+
+export type OrderField =
+  | 'customerName'
+  | 'customerPhone'
+  | 'customerOrigin'
+  | 'pickupDate'
+  | 'returnDate'
+  | 'paymentMethod'
+  | 'items';
+
+export type ValidatedOrderItem = RentItem & { equipmentId: string };
+
+export interface ValidatedBookingDraft
+  extends Omit<BookingDraft, 'customerOrigin' | 'paymentMethod' | 'items'> {
+  customerOrigin: string;
+  paymentMethod: PaymentMethod;
+  items: ValidatedOrderItem[];
+}
+
+export interface OrderValidationResult {
+  valid: boolean;
+  errors: string[];
+  fieldErrors: Partial<Record<OrderField, string>>;
+  data?: ValidatedBookingDraft;
+}
+
+const PAYMENT_METHODS: PaymentMethod[] = ['Tunai', 'Transfer', 'QRIS'];
+const PHONE_PATTERN = /^(?:62|0)8\d{7,12}$/;
+
+function isValidDateInput(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return (
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  );
+}
+
+export function createEmptyBookingDraft(): BookingDraft {
+  const dates = getDefaultRentalDates();
+  return {
+    customerName: '',
+    customerPhone: '',
+    customerOrigin: '',
+    pickupDate: dates.pickupDate,
+    returnDate: dates.returnDate,
+    paymentMethod: undefined,
+    guaranteeType: undefined,
+    items: [],
+    notes: '',
+  };
+}
+
+export function resolveChatItemStock(
+  item: ChatExtractedItem,
+  stocks: DetailedStockItem[]
+): DetailedStockItem | undefined {
+  const explicitId = item.equipmentId?.trim();
+  if (explicitId) {
+    const exact = stocks.find((stock) => stock.id === explicitId);
+    if (exact) return exact;
+  }
+
+  const uniqueCandidateIds = Array.from(
+    new Set(
+      (item.candidates || [])
+        .map((candidate) => candidate.itemId?.trim())
+        .filter((candidateId): candidateId is string => Boolean(candidateId))
+    )
+  );
+
+  if (uniqueCandidateIds.length !== 1) return undefined;
+  return stocks.find((stock) => stock.id === uniqueCandidateIds[0]);
+}
+
+export function validateOrderDraft(
+  draft: BookingDraft,
+  stocks: DetailedStockItem[]
+): OrderValidationResult {
+  const errors: string[] = [];
+  const fieldErrors: Partial<Record<OrderField, string>> = {};
+
+  const addError = (field: OrderField, message: string) => {
+    if (!fieldErrors[field]) fieldErrors[field] = message;
+    if (!errors.includes(message)) errors.push(message);
+  };
+
+  const customerName = draft.customerName.trim();
+  if (!customerName) {
+    addError('customerName', 'Nama pelanggan wajib diisi.');
+  }
+
+  const customerPhone = draft.customerPhone.trim();
+  const phoneDigits = customerPhone.replace(/\D/g, '');
+  if (!customerPhone) {
+    addError('customerPhone', 'Nomor WhatsApp/HP wajib diisi.');
+  } else if (!PHONE_PATTERN.test(phoneDigits)) {
+    addError(
+      'customerPhone',
+      'Nomor WhatsApp/HP tidak valid. Gunakan format 08xx atau 62xx.'
+    );
+  }
+
+  const customerOrigin = (draft.customerOrigin || '').trim();
+  if (!customerOrigin) {
+    addError('customerOrigin', 'Asal kota/wilayah pelanggan wajib diisi.');
+  }
+
+  const pickupDate = draft.pickupDate.trim();
+  const returnDate = draft.returnDate.trim();
+  const pickupValid = isValidDateInput(pickupDate);
+  const returnValid = isValidDateInput(returnDate);
+
+  if (!pickupValid) {
+    addError('pickupDate', 'Tanggal ambil wajib diisi dengan format yang valid.');
+  }
+  if (!returnValid) {
+    addError('returnDate', 'Tanggal kembali wajib diisi dengan format yang valid.');
+  }
+  if (pickupValid && returnValid && returnDate < pickupDate) {
+    addError(
+      'returnDate',
+      'Tanggal kembali tidak boleh lebih awal dari tanggal ambil.'
+    );
+  }
+
+  const paymentMethod = draft.paymentMethod;
+  if (!paymentMethod || !PAYMENT_METHODS.includes(paymentMethod)) {
+    addError('paymentMethod', 'Metode pembayaran wajib dipilih.');
+  }
+
+  if (draft.items.length === 0) {
+    addError('items', 'Pilih minimal 1 item alat rental.');
+  }
+
+  const stockById = new Map(stocks.map((stock) => [stock.id, stock]));
+  const normalizedItems: RentItem[] = [];
+  const itemByKey = new Map<string, RentItem>();
+  const qtyByEquipment = new Map<string, number>();
+
+  draft.items.forEach((item, index) => {
+    const name = item.name.trim();
+    const equipmentId = (item.equipmentId || '').trim();
+    const variant = item.variant?.trim() || undefined;
+    const qty = Number(item.qty);
+
+    if (!name) {
+      addError('items', `Nama item baris ${index + 1} wajib diisi.`);
+    }
+    if (!Number.isInteger(qty) || qty < 1) {
+      addError('items', `Jumlah ${name || `item baris ${index + 1}`} minimal 1.`);
+      return;
+    }
+    if (!equipmentId) {
+      addError(
+        'items',
+        `Item "${name || `baris ${index + 1}`}" belum cocok dengan stok. Pilih ulang alatnya.`
+      );
+      return;
+    }
+
+    const stock = stockById.get(equipmentId);
+    if (!stock) {
+      addError(
+        'items',
+        `Item "${name || `baris ${index + 1}`}" tidak ditemukan di stok gudang.`
+      );
+      return;
+    }
+
+    const key = `${equipmentId}::${variant || ''}`;
+    const existing = itemByKey.get(key);
+    if (existing) {
+      existing.qty += qty;
+    } else {
+      const normalized: RentItem = {
+        ...item,
+        equipmentId,
+        name: stock.name || name,
+        variant,
+        qty,
+        pricePerDay: stock.rentalPricePerDay,
+        availableStock: stock.stockReady,
+        warning: undefined,
+      };
+      itemByKey.set(key, normalized);
+      normalizedItems.push(normalized);
+    }
+
+    qtyByEquipment.set(
+      equipmentId,
+      (qtyByEquipment.get(equipmentId) || 0) + qty
+    );
+  });
+
+  qtyByEquipment.forEach((qty, equipmentId) => {
+    const stock = stockById.get(equipmentId);
+    if (!stock) return;
+    if (qty > stock.stockReady) {
+      addError(
+        'items',
+        `Stok Ready ${stock.name} hanya ${stock.stockReady} unit, diminta ${qty} unit.`
+      );
+    }
+  });
+
+  if (
+    errors.length > 0 ||
+    !paymentMethod ||
+    !PAYMENT_METHODS.includes(paymentMethod)
+  ) {
+    return { valid: false, errors, fieldErrors };
+  }
+
+  return {
+    valid: true,
+    errors: [],
+    fieldErrors: {},
+    data: {
+      ...draft,
+      customerName,
+      customerPhone,
+      customerOrigin,
+      pickupDate,
+      returnDate,
+      paymentMethod,
+      items: normalizedItems.map((item) => ({
+        ...item,
+        equipmentId: item.equipmentId as string,
+      })),
+      notes: draft.notes?.trim() || undefined,
+    },
+  };
+}
+
+export function toCreateOrderPayload(
+  draft: ValidatedBookingDraft,
+  options: { source: OrderSource; fallbackNotes?: string }
+): CreateOrderPayload {
+  return {
+    customerName: draft.customerName,
+    customerPhone: draft.customerPhone,
+    customerOrigin: draft.customerOrigin,
+    pickupDate: draft.pickupDate,
+    returnDate: draft.returnDate,
+    paymentMethod: draft.paymentMethod,
+    items: draft.items.map((item) => ({
+      equipmentId: item.equipmentId,
+      qty: item.qty,
+      variant: item.variant,
+    })),
+    notes: draft.notes || options.fallbackNotes,
+    source: options.source,
+  };
+}

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import {
   Tent,
   Compass,
@@ -15,7 +15,6 @@ import {
   ChevronUp,
   Eye,
   EyeOff,
-  Mail,
   Lock,
   LogIn,
   LogOut,
@@ -24,7 +23,6 @@ import {
   Plus,
   Wrench,
   RotateCw,
-  Mountain,
   Calendar,
   TrendingUp,
   MessageSquarePlus,
@@ -34,6 +32,9 @@ import {
   Trash2,
   XCircle,
   Loader2,
+  SlidersHorizontal,
+  X,
+  ReceiptText,
 } from 'lucide-react';
 import {
   type OrderRecord,
@@ -43,12 +44,13 @@ import {
   computeInventoryOverview,
 } from '../../utils/systemDiagramLogic';
 import { type OutdoorEquipment } from '../../utils/inventoryLogic';
+import { getDefaultRentalDates } from '../../utils/dashboardLogic';
 import { formatRupiah } from '../../utils/rentalAuth';
 import {
   MobileQuickOrderSheet,
   type MobileSampleChatOption,
-  type MobileWalkInPayload,
 } from './MobileQuickOrderSheet';
+import type { ValidatedBookingDraft } from '../../utils/orderValidation';
 
 type MobileConditionAction =
   | 'markDirtyToWash'
@@ -75,11 +77,14 @@ interface MobileAppViewProps {
   onUpdateCondition?: (item: OutdoorEquipment, action: MobileConditionAction) => void;
   onAdjustTotalAsset?: (targetId: string, delta: number) => void;
   onCreateOrderFromAI?: (order: OrderRecord) => void;
-  onConfirmDirectWalkIn?: (payload: MobileWalkInPayload) => boolean;
+  onConfirmDirectWalkIn?: (
+    draft: ValidatedBookingDraft,
+    tab: 'ai-extract' | 'manual-walkin'
+  ) => boolean | Promise<boolean>;
   onSwitchToDesktop?: () => void;
   onSwitchToLogin?: () => void;
-  currentUser?: { email: string; name: string; role: string } | null;
-  onLogin?: (user: { email: string; name: string; role: string }) => void;
+  currentUser?: { username?: string; email?: string; name: string; role: string } | null;
+  onLogin?: (user: { username?: string; email?: string; name: string; role: string }) => void;
   onLogout?: () => void;
 }
 
@@ -133,11 +138,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   onLogin,
   onLogout,
 }) => {
-  const [activeTab, setActiveTab] = useState<'beranda' | 'rekap' | 'pesanan' | 'stok' | 'profil'>('beranda');
+  const [activeTab, setActiveTab] = useState<'beranda' | 'pesanan' | 'stok' | 'profil'>('beranda');
+  const [berandaSection, setBerandaSection] = useState<'overview' | 'rekap'>('overview');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [stockStatusFilter, setStockStatusFilter] = useState<'all' | 'ready' | 'inUse' | 'maintenance'>('all');
+  const [stockSortBy, setStockSortBy] = useState<'default' | 'price-asc' | 'price-desc' | 'ready-desc'>('default');
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+  const [isReceiptCheckOpen, setIsReceiptCheckOpen] = useState(false);
+  const [receiptCheckQuery, setReceiptCheckQuery] = useState('');
   const [orderFilter, setOrderFilter] = useState<'Semua' | OrderStatus>('Semua');
-  const [selectedRecapDate, setSelectedRecapDate] = useState('2026-11-12');
+  const [selectedRecapDate, setSelectedRecapDate] = useState(
+    () => getDefaultRentalDates().pickupDate
+  );
   const [recapTab, setRecapTab] = useState<'disiapkan' | 'ambil' | 'kembali' | 'terlambat'>('disiapkan');
   const [expandedStockId, setExpandedStockId] = useState<string | null>(null);
 
@@ -146,7 +159,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [quickOrderInitialTab, setQuickOrderInitialTab] = useState<'ai-extract' | 'manual-walkin'>('ai-extract');
 
   // Mobile Profile Login State (when logged out)
-  const [loginEmail, setLoginEmail] = useState(currentUser?.email || 'admin@sabanaoutdoor.id');
+  const [loginUsername, setLoginUsername] = useState(
+    currentUser?.username || currentUser?.email || 'pegawai1'
+  );
   const [loginPassword, setLoginPassword] = useState('sabana2026!');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -160,7 +175,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       setIsLoggingIn(false);
       if (onLogin) {
         onLogin({
-          email: loginEmail,
+          username: loginUsername,
           name: 'Budi Santoso',
           role: 'Admin Gudang',
         });
@@ -209,24 +224,48 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   );
 
   const filteredEquipment = useMemo(() => {
-    return equipmentList.filter((item) => {
-      const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
+    const list = equipmentList.filter((item) => {
       const matchSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
         item.brand.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q);
       const matchCategory =
-        !selectedCategory ||
-        (selectedCategory === 'Tenda' && item.category.includes('Tenda')) ||
-        (selectedCategory === 'Carrier' && item.category.includes('Carrier')) ||
-        (selectedCategory === 'Cooking' && item.category.includes('Masak')) ||
-        (selectedCategory === 'Sleeping' && item.category.includes('Sleeping')) ||
-        (selectedCategory === 'Lighting' && item.category.includes('Lighting')) ||
-        (selectedCategory === 'Aksesoris' && item.category.includes('Aksesoris'));
-      return matchSearch && matchCategory;
+        !selectedCategory || item.category === selectedCategory;
+      const maintenanceCount =
+        item.stockDirty +
+        (item.stockWashing || 0) +
+        item.stockDamaged +
+        (item.stockRepairing || 0);
+      const matchStatus =
+        stockStatusFilter === 'all'
+          ? true
+          : stockStatusFilter === 'ready'
+            ? item.stockReady > 0
+            : stockStatusFilter === 'inUse'
+              ? (item.stockPrepared || 0) + item.stockInUse > 0
+              : maintenanceCount > 0;
+      return matchSearch && matchCategory && matchStatus;
     });
-  }, [equipmentList, searchQuery, selectedCategory]);
+
+    if (stockSortBy === 'price-asc') {
+      return [...list].sort((a, b) => a.rentalPricePerDay - b.rentalPricePerDay);
+    }
+    if (stockSortBy === 'price-desc') {
+      return [...list].sort((a, b) => b.rentalPricePerDay - a.rentalPricePerDay);
+    }
+    if (stockSortBy === 'ready-desc') {
+      return [...list].sort((a, b) => b.stockReady - a.stockReady);
+    }
+    return list;
+  }, [equipmentList, searchQuery, selectedCategory, stockStatusFilter, stockSortBy]);
+
+  const showSearchBar = activeTab === 'pesanan' || activeTab === 'stok';
+
+  const showFilterButton = activeTab === 'stok';
+
+  const hasActiveFilter = stockStatusFilter !== 'all' || stockSortBy !== 'default';
 
   const filteredOrders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -240,27 +279,32 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     });
   }, [orders, orderFilter, searchQuery]);
 
-  const filteredRecapOrders = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    const list = dailyRecap[recapTab];
-    if (!q) return list;
-    return list.filter(
-      (o) =>
-        o.customerName.toLowerCase().includes(q) ||
-        o.receiptCode.toLowerCase().includes(q)
-    );
-  }, [dailyRecap, recapTab, searchQuery]);
+  const filteredRecapOrders = useMemo(
+    () => dailyRecap[recapTab],
+    [dailyRecap, recapTab]
+  );
 
-  const pendingCount = orders.filter((o) => o.status === 'Diajukan').length;
+  const receiptCheckResults = useMemo(() => {
+    const q = receiptCheckQuery.trim().toLowerCase();
+    if (!q) return orders.slice(0, 5);
+    return orders.filter(
+      (o) =>
+        o.receiptCode.toLowerCase().includes(q) ||
+        o.customerName.toLowerCase().includes(q) ||
+        o.customerPhone.toLowerCase().includes(q)
+    );
+  }, [orders, receiptCheckQuery]);
+
+  const pendingCount = orders.filter((o) => o.status === 'Diajukan' || o.status === 'Disiapkan').length;
 
   const searchPlaceholder =
-    activeTab === 'rekap'
+    activeTab === 'beranda' && berandaSection === 'rekap'
       ? 'Cari jadwal nama atau kode resi...'
       : activeTab === 'pesanan'
-      ? 'Cari nama penyewa atau kode resi...'
-      : activeTab === 'stok'
-      ? 'Cari nama alat, merek, atau kategori...'
-      : 'Cari tenda, carrier, atau alat...';
+        ? 'Cari nama penyewa atau kode resi...'
+        : activeTab === 'stok'
+          ? 'Cari nama alat, merek, atau kategori...'
+          : 'Cari tenda, carrier, atau alat...';
 
   const openQuickOrder = (tab: 'ai-extract' | 'manual-walkin' = 'ai-extract') => {
     setQuickOrderInitialTab(tab);
@@ -268,38 +312,38 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   };
 
   return (
-    <div className="w-full min-h-screen sabana-glass-bg flex flex-col text-[#27272a] text-[14px] leading-[1.45]">
+    <div className="w-full min-h-screen bg-[#faf9f6] flex flex-col text-[#171717] text-[14px] leading-[1.45]">
       {/* ================================================================= */}
-      {/* 1. FROSTED APPLE TOP BAR (52px - Bersih & Minimalis)              */}
+      {/* 1. CLEAN OAKORY-INSPIRED TOP BAR                                  */}
       {/* ================================================================= */}
-      <header className="sticky top-0 z-30 h-[52px] glass-chrome border-b border-white/75 px-4 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-full bg-[#185c47] text-white flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(24,92,71,0.28)]">
-            <Mountain className="w-3.5 h-3.5 stroke-[2.2]" />
+      <header className="sticky top-0 z-30 h-[56px] bg-[#faf9f6]/95 border-b border-[#ece9e2] px-4 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <img
+            src="/sabana.svg"
+            alt=""
+            aria-hidden="true"
+            className="w-8 h-8 rounded-[10px] shrink-0"
+          />
+          <div className="flex flex-col leading-tight min-w-0">
+            <span className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[#171717] whitespace-nowrap truncate">
+              Sabana <span className="text-[#143d33]">Adventure</span>
+            </span>
           </div>
-          <span className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[#27272a] whitespace-nowrap truncate">
-            Sabana <span className="text-[#185c47]">Adventure</span>
-          </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {currentUser ? (
-            <button
-              type="button"
-              onClick={() => {
-                if (onLogout) {
-                  onLogout();
-                } else {
-                  onSwitchToLogin?.();
-                }
-              }}
-              aria-label="Logout Admin"
-              className="min-h-[34px] px-3.5 py-1 rounded-full glass-crimson-tint hover:brightness-95 text-[#b44646] flex items-center gap-1.5 text-[12px] font-medium transition-all cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5 shrink-0" />
-              <span className="whitespace-nowrap">Keluar</span>
-            </button>
-          ) : (
+          <button
+            type="button"
+            onClick={() => setIsReceiptCheckOpen(true)}
+            aria-label="Cek Resi Pesanan"
+            title="Cek Resi"
+            className="h-9 px-3 rounded-full bg-white border border-[#ece9e2] text-[#143d33] hover:border-[#143d33]/40 flex items-center gap-1.5 text-[12px] font-semibold transition-colors cursor-pointer"
+          >
+            <ReceiptText className="w-4 h-4 stroke-[1.7]" />
+            <span>Cek Resi</span>
+          </button>
+
+          {!currentUser && (
             <button
               type="button"
               onClick={() => {
@@ -310,20 +354,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 }
               }}
               aria-label="Login Admin"
-              className="min-h-[34px] px-4 py-1 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 flex items-center gap-1.5 text-[12px] font-medium transition-colors shadow-[0_6px_16px_rgba(24,92,71,0.24)] cursor-pointer"
+              className="min-h-[36px] px-4 py-1 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white flex items-center gap-1.5 text-[12px] font-medium transition-colors cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5 shrink-0" />
               <span className="whitespace-nowrap">Login</span>
             </button>
           )}
+
           {onSwitchToDesktop && (
             <button
               type="button"
               onClick={onSwitchToDesktop}
               aria-label="Tampilan Desktop"
-              className="w-9 h-9 rounded-full glass-card text-[#8a9099] hover:text-[#27272a] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white border border-[#ece9e2] text-[#78756e] hover:text-[#171717] flex items-center justify-center transition-colors cursor-pointer"
             >
-              <Monitor className="w-4 h-4" />
+              <Monitor className="w-4 h-4 stroke-[1.6]" />
             </button>
           )}
         </div>
@@ -334,13 +379,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         <div className="fixed top-[58px] left-4 right-4 z-50 md:hidden pointer-events-none">
           <div
             role="status"
-            className={`px-4 py-2.5 rounded-full border backdrop-blur-xl text-[12px] font-medium flex items-center gap-2 shadow-[0_12px_28px_rgba(24,92,71,0.16)] ${
-              toast.type === 'loading'
-                ? 'bg-[#27272a]/90 text-white border-white/15'
-                : toast.type === 'success'
-                ? 'bg-[#e9f2ed]/92 text-[#185c47] border-[#cde0d6]'
+            className={`px-4 py-2.5 rounded-full border text-[12px] font-medium flex items-center gap-2 ${toast.type === 'loading'
+              ? 'bg-[#171717]/90 text-white border-white/15'
+              : toast.type === 'success'
+                ? 'bg-[#e9f2ed]/92 text-[#143d33] border-[#cde0d6]'
                 : 'bg-[#fdf2f2]/92 text-[#b44646] border-[#f2cfcf]'
-            }`}
+              }`}
           >
             {toast.type === 'loading' && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
             {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 shrink-0" />}
@@ -353,453 +397,550 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {/* 2. MAIN WORKSPACE CONTENT                                         */}
       {/* ================================================================= */}
-      <main className="flex-1 pb-28 px-4 pt-3.5 space-y-5">
-        {/* Contextual iOS Search Pill (Disembunyikan pada Tab Profil) */}
-        {activeTab !== 'profil' && (
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8a9099] pointer-events-none" />
-            <input
-              type="text"
-              aria-label="Cari di dashboard mobile"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={searchPlaceholder}
-              className="w-full min-h-[42px] glass-input focus:bg-white/95 text-[#27272a] placeholder-[#8a9099] text-[14px] pl-10 pr-10 py-2 rounded-full focus:border-[#185c47] focus:outline-none transition-colors"
-            />
-            {searchQuery && (
+      <main className="flex-1 pb-24 px-4 pt-3.5 space-y-4">
+        {/* Search Pill + Filter Button Row (hanya pada tab berdaftar) */}
+        {showSearchBar && (
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
+              <input
+                type="text"
+                aria-label="Cari di dashboard mobile"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={searchPlaceholder}
+                className="w-full min-h-[44px] bg-[#f3f1ec] border border-transparent focus:bg-white focus:border-[#143d33]/30 text-[#171717] placeholder-[#78756e] text-[13px] pl-10 pr-9 py-2 rounded-full focus:outline-none transition-colors"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  aria-label="Hapus pencarian"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#78756e] hover:text-[#171717] text-xs font-medium cursor-pointer"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+            {showFilterButton && (
               <button
                 type="button"
-                aria-label="Hapus pencarian"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[#8a9099] hover:text-[#27272a] text-xs font-medium cursor-pointer"
+                onClick={() => setIsFilterSheetOpen(true)}
+                aria-label="Buka panel filter"
+                aria-expanded={isFilterSheetOpen}
+                className={`relative w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-colors cursor-pointer ${hasActiveFilter
+                  ? 'bg-[#143d33] text-white'
+                  : 'bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#171717]'
+                  }`}
               >
-                ✕
+                <SlidersHorizontal className="w-4 h-4 stroke-[1.6]" />
+                {hasActiveFilter && (
+                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#fbbf24]" />
+                )}
               </button>
             )}
           </div>
         )}
 
         {/* =============================================================== */}
-        {/* TAB 1: BERANDA (Apple Editorial Hero + Insight + Kategori)      */}
+        {/* TAB 1: BERANDA (Overview + Rekap Harian per Diagram Sistem)     */}
         {/* =============================================================== */}
         {activeTab === 'beranda' && (
-          <div className="space-y-5">
-            {/* 1. POSISI TERATAS: Apple Editorial Card Katalog Pelanggan & Cek Resi */}
-            <div className="w-full glass-hero text-white rounded-[22px] p-5 space-y-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1 min-w-0">
-                  <div className="text-[12px] font-medium text-white/80">
-                    Portal Layanan Pelanggan
-                  </div>
-                  <h2 className="font-display text-[20px] font-semibold tracking-[-0.02em] leading-[1.2] text-white">
-                    Katalog Pelanggan &amp; Cek Resi
-                  </h2>
-                  <p className="text-[13px] text-white/85 leading-[1.4]">
-                    Form booking online dan lacak status resi penyewa secara langsung.
-                  </p>
-                </div>
-                <div className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0">
-                  <ShoppingBag className="w-5 h-5 text-white" />
-                </div>
-              </div>
+          <div className="space-y-4">
+            {/* Segmented Pill: Overview | Rekap Harian */}
+            <div
+              role="tablist"
+              aria-label="Sub-tampilan Beranda"
+              className="grid grid-cols-2 p-1 rounded-full bg-[#f3f1ec] border border-[#ece9e2]"
+            >
               <button
                 type="button"
-                onClick={onOpenCustomerCatalog}
-                className="min-h-[42px] px-5 py-2 rounded-full bg-white/95 hover:bg-white text-[#185c47] text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors shadow-[0_6px_16px_rgba(0,0,0,0.12)] cursor-pointer"
+                role="tab"
+                aria-selected={berandaSection === 'overview'}
+                onClick={() => setBerandaSection('overview')}
+                className={`min-h-[36px] px-3 rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${berandaSection === 'overview'
+                  ? 'bg-[#143d33] text-white'
+                  : 'text-[#525252] hover:text-[#171717]'
+                  }`}
               >
-                <span>Buka Katalog &amp; Resi</span>
-                <ChevronRight className="w-4 h-4" />
+                Overview
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={berandaSection === 'rekap'}
+                onClick={() => setBerandaSection('rekap')}
+                className={`min-h-[36px] px-3 rounded-full text-[12px] font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${berandaSection === 'rekap'
+                  ? 'bg-[#143d33] text-white'
+                  : 'text-[#525252] hover:text-[#171717]'
+                  }`}
+              >
+                <span>Rekap Harian</span>
+                {(dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length) > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums leading-none ${berandaSection === 'rekap'
+                      ? 'bg-white text-[#143d33]'
+                      : 'bg-[#143d33] text-white'
+                      }`}
+                  >
+                    {dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length}
+                  </span>
+                )}
               </button>
             </div>
 
-            {/* 2. OVERVIEW STOK & BUSINESS INSIGHT (Live dari sistem) */}
-            <section className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-[17px] font-semibold tracking-[-0.015em] text-[#27272a]">
-                  Overview Stok &amp; Pendapatan
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('rekap')}
-                  className="text-[13px] font-medium text-[#185c47] flex items-center gap-0.5 cursor-pointer"
-                >
-                  <span>Rekap Hari Ini</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
+            {berandaSection === 'overview' && (() => {
+              const latestDraftOrder =
+                orders.find((o) => o.status === 'Diajukan') || orders[0] || null;
+              const quickCategories = [
+                { label: 'Tenda', category: 'Tenda', icon: Tent },
+                { label: 'Carrier', category: 'Carrier & Tas', icon: Compass },
+                { label: 'Masak', category: 'Masak & Makan', icon: Flame },
+                { label: 'Tidur', category: 'Alat Tidur', icon: Moon },
+              ] as const;
 
-              {/* 2-Kolom Metrik Utama */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="glass-card rounded-[18px] p-4">
-                  <div className="text-[12px] font-medium text-[#8a9099]">
-                    Total Aset &amp; Ready
-                  </div>
-                  <div className="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
-                    <span className="font-display text-[24px] font-semibold tracking-[-0.02em] text-[#27272a]">
-                      {overview.totalAsset}
-                    </span>
-                    <span className="text-[12px] font-medium text-[#185c47]">
-                      ({overview.totalReady} Ready)
-                    </span>
-                  </div>
-                  <div className="text-[12px] text-[#8a9099] mt-1 tabular-nums">
-                    Tersedia {overview.availabilityRate}% &middot; {overview.totalPrepared} Siap
-                  </div>
-                </div>
-
-                <div className="glass-amber-tint rounded-[18px] p-4">
-                  <div className="text-[12px] font-medium text-[#b48a38]">
-                    Sedang Disewa
-                  </div>
-                  <div className="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
-                    <span className="font-display text-[24px] font-semibold tracking-[-0.02em] text-[#b48a38]">
-                      {overview.totalInUse}
-                    </span>
-                    <span className="text-[12px] font-medium text-[#b48a38]">Unit</span>
-                  </div>
-                  <div className="text-[12px] text-[#b48a38] mt-1 tabular-nums">
-                    {overview.totalMaintenance} Cuci / Servis
-                  </div>
-                </div>
-              </div>
-
-              {/* Pendapatan & Mini Forecasting Mingguan */}
-              <div className="glass-card rounded-[18px] p-4 space-y-3.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="text-[12px] font-medium text-[#8a9099] flex items-center gap-1.5">
-                      <TrendingUp className="w-3.5 h-3.5 text-[#185c47]" />
-                      <span>Pendapatan Sewa Aktif ({overview.activeOrderCount} Order)</span>
+              return (
+                <div className="space-y-4">
+                  {/* 1. KATEGORI ALAT (4 Ikon Utama + Link 8 Kategori) */}
+                  <section className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-[13px] font-semibold text-[#171717]">
+                        Kategori alat
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCategory(null);
+                          setActiveTab('stok');
+                        }}
+                        className="text-[12px] font-semibold text-[#143d33] hover:underline cursor-pointer"
+                      >
+                        8 kategori
+                      </button>
                     </div>
-                    <div className="font-display text-[24px] font-semibold tracking-[-0.02em] text-[#185c47] mt-1 tabular-nums">
-                      {formatRupiah(overview.totalActiveRevenue)}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-[11px] text-[#8a9099]">Lunas Kasir</div>
-                    <div className="text-[13px] font-semibold text-[#27272a] tabular-nums mt-0.5">
-                      {formatRupiah(overview.recordedRevenue)}
-                    </div>
-                  </div>
-                </div>
 
-                {/* Mini Bar Forecasting Akhir Pekan */}
-                <div className="pt-3 border-t border-[#e9ebed] space-y-2">
-                  <div className="flex items-center justify-between text-[12px] text-[#8a9099]">
-                    <span className="font-medium text-[#525866]">Forecasting Sewa Mingguan</span>
-                    <span>Puncak: Sab 100%</span>
-                  </div>
-                  <div className="grid grid-cols-6 gap-2 items-end h-14 pt-1">
-                    {[
-                      { label: 'Sen', pct: 65, tone: 'bg-[#e9f2ed] text-[#185c47]', h: 'h-7' },
-                      { label: 'Kam', pct: 58, tone: 'bg-[#e9f2ed] text-[#185c47]', h: 'h-6' },
-                      { label: 'Jum', pct: 96, tone: 'bg-[#185c47] text-white', h: 'h-10' },
-                      { label: 'Sab', pct: 100, tone: 'bg-[#185c47] text-white', h: 'h-12' },
-                      { label: 'Min', pct: 74, tone: 'bg-[#8bb69c] text-white', h: 'h-8' },
-                      { label: 'Prj', pct: 70, tone: 'bg-[#8bb69c] text-white', h: 'h-8' },
-                    ].map((bar) => (
-                      <div key={bar.label} className="flex flex-col items-center gap-1">
-                        <div
-                          className={`w-full ${bar.tone} ${bar.h} rounded-t-[8px] flex items-end justify-center pb-0.5 text-[9px] font-semibold tabular-nums`}
-                        >
-                          {bar.pct}%
-                        </div>
-                        <span className="text-[10px] text-[#8a9099]">{bar.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* 3. KATALOG ALAT (6 KATEGORI PILL LENGKAP) */}
-            <section className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-[17px] font-semibold tracking-[-0.015em] text-[#27272a]">
-                  Kategori Peralatan
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory(null);
-                    setActiveTab('stok');
-                  }}
-                  className="text-[#185c47] text-[13px] font-medium flex items-center gap-0.5 cursor-pointer hover:underline"
-                >
-                  <span>Kelola stok</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 text-center">
-                {[
-                  { key: 'Tenda', icon: Tent },
-                  { key: 'Carrier', icon: Compass },
-                  { key: 'Cooking', icon: Flame },
-                  { key: 'Sleeping', icon: Moon },
-                  { key: 'Lighting', icon: Sun },
-                  { key: 'Aksesoris', icon: ShieldCheck },
-                ].map(({ key, icon: Icon }) => {
-                  const active = selectedCategory === key;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setSelectedCategory(active ? null : key)}
-                      className={`flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full border transition-all cursor-pointer min-h-[42px] ${
-                        active
-                          ? 'bg-[#185c47]/92 border-white/25 text-white shadow-[0_6px_16px_rgba(24,92,71,0.22)]'
-                          : 'glass-card text-[#27272a] hover:bg-white/80'
-                      }`}
-                    >
-                      <Icon className={`w-3.5 h-3.5 stroke-[2] shrink-0 ${active ? 'text-white' : 'text-[#185c47]'}`} />
-                      <span className="text-[12px] font-medium truncate">{key}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* 4. STATUS STOK REAL-TIME */}
-            <section className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-[17px] font-semibold tracking-[-0.015em] text-[#27272a]">
-                  Status Stok Real-Time
-                  {selectedCategory ? ` · ${selectedCategory}` : ''}
-                </h2>
-                {selectedCategory ? (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCategory(null)}
-                    className="text-[13px] font-medium text-[#185c47] cursor-pointer"
-                  >
-                    Reset
-                  </button>
-                ) : (
-                  <span className="text-[#8a9099] text-[12px]">Gudang Utama</span>
-                )}
-              </div>
-
-              <div className="glass-card rounded-[18px] divide-y divide-[#185c47]/8 overflow-hidden">
-                {(selectedCategory || searchQuery.trim()
-                  ? filteredEquipment
-                  : filteredEquipment.slice(0, 5)
-                ).map((item, idx) => {
-                  const showInUse = !selectedCategory && idx === 1 && item.stockInUse > 0;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setExpandedStockId(item.id);
-                        setActiveTab('stok');
-                      }}
-                      className="w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/55 transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-[10px] overflow-hidden bg-white/70 border border-white/80 shrink-0">
-                          <img
-                            src={item.imageUrl}
-                            alt={item.name}
-                            className="w-full h-full object-cover"
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                    <div className="grid grid-cols-4 gap-2">
+                      {quickCategories.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <button
+                            key={item.category}
+                            type="button"
+                            onClick={() => {
+                              setSelectedCategory(item.category);
+                              setActiveTab('stok');
                             }}
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-[14px] font-medium text-[#27272a] leading-tight truncate">
-                            {item.name}
-                          </div>
-                          <div className="text-[12px] text-[#8a9099] mt-0.5 truncate tabular-nums">
-                            {item.brand} &middot; {formatRupiah(item.rentalPricePerDay)}/hr
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
-                        {showInUse ? (
-                          <span className="text-[12px] font-semibold text-[#b48a38]">
-                            Disewa {item.stockInUse}
-                          </span>
-                        ) : (
-                          <span className="text-[12px] font-semibold text-[#185c47]">
-                            Ready {item.stockReady}
-                          </span>
-                        )}
-                        <ChevronRight className="w-4 h-4 text-[#c2c7ce]" />
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          </div>
-        )}
+                            className="bg-white border border-[#ece9e2] hover:border-[#143d33]/35 rounded-[16px] py-2.5 px-1.5 flex flex-col items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <div className="w-9 h-9 rounded-[10px] bg-[#e9f2ed] text-[#143d33] flex items-center justify-center">
+                              <Icon className="w-4 h-4 stroke-[1.7]" />
+                            </div>
+                            <span className="text-[11px] font-medium text-[#171717] truncate max-w-full">
+                              {item.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
 
-        {/* =============================================================== */}
-        {/* TAB 2: REKAP HARIAN OPERASIONAL TOKO                            */}
-        {/* =============================================================== */}
-        {activeTab === 'rekap' && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="font-display text-[19px] font-semibold tracking-[-0.02em] text-[#27272a]">
-                  Rekap Harian Toko
-                </h2>
-                <p className="text-[12px] text-[#8a9099]">Jadwal persiapan, ambil &amp; retur</p>
-              </div>
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-card">
-                <Calendar className="w-3.5 h-3.5 text-[#185c47] shrink-0" />
-                <input
-                  type="date"
-                  aria-label="Pilih tanggal rekap harian"
-                  value={selectedRecapDate}
-                  onChange={(e) => setSelectedRecapDate(e.target.value)}
-                  className="text-[12px] font-medium text-[#27272a] bg-transparent focus:outline-none tabular-nums"
-                />
-              </div>
-            </div>
-
-            {/* 3 Metrik Ringkasan Harian */}
-            <div className="grid grid-cols-3 gap-2 tabular-nums">
-              <div className="glass-card rounded-[16px] p-3">
-                <div className="text-[11px] text-[#8a9099] font-medium">Siap/Ambil</div>
-                <div className="font-display text-[20px] font-semibold text-[#27272a] mt-0.5">
-                  {dailyRecap.totalPreparedOrders}
-                </div>
-                <div className="text-[11px] text-[#525866]">Pesanan</div>
-              </div>
-              <div className="glass-emerald-tint rounded-[16px] p-3">
-                <div className="text-[11px] text-[#185c47] font-medium">Unit di Luar</div>
-                <div className="font-display text-[20px] font-semibold text-[#185c47] mt-0.5">
-                  {dailyRecap.totalUnitsOut}
-                </div>
-                <div className="text-[11px] text-[#3d8967]">Sedang Sewa</div>
-              </div>
-              <div className="glass-amber-tint rounded-[16px] p-3">
-                <div className="text-[11px] text-[#b48a38] font-medium">Cuci/Servis</div>
-                <div className="font-display text-[20px] font-semibold text-[#b48a38] mt-0.5">
-                  {dailyRecap.totalMaintenanceUnits}
-                </div>
-                <div className="text-[11px] text-[#b48a38]">Unit Alat</div>
-              </div>
-            </div>
-
-            {/* 4 Sub-Tab Jadwal Operasional (Apple Pill Tabs) */}
-            <div className="-mx-4 px-4 flex items-center gap-1.5 overflow-x-auto pb-1 text-[12px] font-medium scrollbar-none">
-              {(
-                [
-                  { id: 'disiapkan', label: `Disiapkan (${dailyRecap.disiapkan.length})` },
-                  { id: 'ambil', label: `Ambil (${dailyRecap.ambil.length})` },
-                  { id: 'kembali', label: `Kembali (${dailyRecap.kembali.length})` },
-                  { id: 'terlambat', label: `Terlambat (${dailyRecap.terlambat.length})` },
-                ] as const
-              ).map((tab) => {
-                const isActive = recapTab === tab.id;
-                const isLate = tab.id === 'terlambat';
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setRecapTab(tab.id)}
-                    className={`min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-                      isActive
-                        ? isLate
-                          ? 'bg-[#b44646]/92 text-white border border-white/25'
-                          : 'bg-[#185c47]/92 text-white border border-white/25 shadow-[0_6px_14px_rgba(24,92,71,0.22)]'
-                        : 'glass-card text-[#525866]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Daftar Jadwal Operasional */}
-            <div className="space-y-3">
-              {filteredRecapOrders.length === 0 ? (
-                <div className="glass-card rounded-[18px] p-6 text-center border-dashed text-[#8a9099] text-[13px]">
-                  Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
-                </div>
-              ) : (
-                filteredRecapOrders.map((ord) => (
-                  <div
-                    key={ord.id}
-                    className="glass-card rounded-[18px] p-4 space-y-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <span className="text-[11px] font-mono font-semibold text-[#185c47] tabular-nums">
-                          {ord.receiptCode}
-                        </span>
-                        <h4 className="font-display text-[15px] font-semibold text-[#27272a] truncate mt-0.5">
-                          {ord.customerName}
-                        </h4>
-                        <div className="text-[12px] text-[#8a9099] tabular-nums">
-                          {ord.customerPhone} &middot; Jaminan {ord.guaranteeType}
-                        </div>
-                      </div>
-                      <span className="text-[12px] font-semibold text-[#185c47] shrink-0">
-                        {ord.status}
+                  {/* 3. KARTU HIGHLIGHT EKSTRAKSI CHAT WA */}
+                  <div className="bg-white border border-[#ece9e2] rounded-[20px] p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2.5 py-1 rounded-full bg-[#e9f2ed] text-[#143d33] text-[11px] font-semibold inline-flex items-center gap-1.5">
+                        <MessageSquarePlus className="w-3.5 h-3.5" />
+                        <span>Ekstraksi Chat WA</span>
+                      </span>
+                      <span className="text-[11px] text-[#78756e] tabular-nums">
+                        #{latestDraftOrder ? latestDraftOrder.receiptCode : 'BARU'}
                       </span>
                     </div>
 
-                    {/* Checklist Barang Gudang */}
-                    <div className="p-3 rounded-[12px] bg-white/55 border border-white/75 space-y-1.5">
-                      <div className="text-[11px] font-medium text-[#8a9099]">
-                        Checklist Alat Gudang
+                    <p className="text-[12px] text-[#171717] leading-[1.45]">
+                      {latestDraftOrder
+                        ? `“Sewa ${latestDraftOrder.items
+                          .slice(0, 2)
+                          .map((i) => `${i.qty} ${i.name}`)
+                          .join(' + ')} tgl ${latestDraftOrder.pickupDate} a.n. ${latestDraftOrder.customerName}”`
+                        : '“Tempel pesan WhatsApp pelanggan untuk mengekstrak draf pesanan otomatis.”'}
+                    </p>
+
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-[11px] text-[#78756e]">
+                        Status:{' '}
+                        <strong className="font-semibold text-[#171717]">
+                          {latestDraftOrder ? latestDraftOrder.status : 'Siap Ekstrak'}
+                        </strong>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (latestDraftOrder) {
+                            setOrderFilter(
+                              latestDraftOrder.status === 'Diajukan' ? 'Diajukan' : 'Semua'
+                            );
+                            setActiveTab('pesanan');
+                          } else {
+                            openQuickOrder('ai-extract');
+                          }
+                        }}
+                        className="min-h-[34px] px-3.5 py-1 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                      >
+                        {latestDraftOrder ? 'Periksa draf' : 'Buka Ekstraksi WA'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 4. KOMPOSISI STOK GUDANG (Mockup Style + Live Data) */}
+                  <div className="bg-white border border-[#ece9e2] rounded-[20px] p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-[13px] font-semibold text-[#171717]">
+                        Komposisi stok gudang
+                      </h3>
+                      <span className="text-[12px] font-medium text-[#78756e] tabular-nums">
+                        {overview.totalAsset} unit
+                      </span>
+                    </div>
+
+                    <div className="h-2 w-full rounded-full bg-[#f0f0ec] overflow-hidden flex">
+                      <div
+                        className="bg-[#143d33] h-full"
+                        style={{
+                          width: `${Math.round(
+                            (overview.totalReady / Math.max(1, overview.totalAsset)) * 100
+                          )}%`,
+                        }}
+                      />
+                      <div
+                        className="bg-[#b48a38] h-full"
+                        style={{
+                          width: `${Math.round(
+                            ((overview.totalPrepared + overview.totalInUse) /
+                              Math.max(1, overview.totalAsset)) *
+                            100
+                          )}%`,
+                        }}
+                      />
+                      <div
+                        className="bg-[#b91c1c] h-full"
+                        style={{
+                          width: `${Math.round(
+                            (overview.totalMaintenance / Math.max(1, overview.totalAsset)) * 100
+                          )}%`,
+                        }}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] text-[#525252] tabular-nums">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-[#143d33]" />
+                        Ready: {overview.totalReady}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-[#b48a38]" />
+                        Disewa: {overview.totalPrepared + overview.totalInUse}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-[#b91c1c]" />
+                        Rawat: {overview.totalMaintenance}
+                      </span>
+                    </div>
+
+                    {/* Rincian Master Data Produk sesuai Diagram Sistem */}
+                    <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums pt-0.5">
+                      <div className="py-1.5 px-1 rounded-[10px] bg-[#e9f2ed] text-[#143d33] font-semibold">
+                        Ready {overview.totalReady}
                       </div>
-                      {ord.items.map((item) => {
-                        const liveStock = resolvedDetailedStocks.find(
-                          (s) => s.id === item.equipmentId
-                        );
+                      <div className="py-1.5 px-1 rounded-[10px] bg-[#fef7e6] text-[#9a6b16] font-medium">
+                        Kotor {overview.totalDirty}
+                      </div>
+                      <div className="py-1.5 px-1 rounded-[10px] bg-[#f3f1ec] text-[#525252] font-medium">
+                        Dicuci {overview.totalWashing}
+                      </div>
+                      <div className="py-1.5 px-1 rounded-[10px] bg-[#fdf2f2] text-[#b44646] font-medium">
+                        Rusak {overview.totalDamaged + overview.totalRepairing}
+                      </div>
+                    </div>
+
+                    <div className="divide-y divide-[#f0eee8] pt-1">
+                      {equipmentList.slice(0, 3).map((eq) => {
+                        const showInUse = eq.stockInUse > 0 && eq.stockReady < 3;
                         return (
                           <div
-                            key={item.id}
-                            className="flex items-center justify-between text-[12px] gap-2"
+                            key={eq.id}
+                            className="py-2.5 flex items-center justify-between gap-2.5"
                           >
-                            <span className="font-medium text-[#27272a] truncate">
-                              {item.qty}x {item.name}
-                              {item.variant ? ` (${item.variant})` : ''}
-                            </span>
-                            <span className="text-[11px] font-medium text-[#185c47] shrink-0 tabular-nums">
-                              Ready: {liveStock ? liveStock.stockReady : 0}
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`w-2 h-2 rounded-full shrink-0 ${showInUse ? 'bg-[#b48a38]' : 'bg-[#143d33]'
+                                  }`}
+                              />
+                              <div className="min-w-0">
+                                <div className="text-[12px] font-semibold text-[#171717] truncate">
+                                  {eq.name}
+                                </div>
+                                <div className="text-[11px] text-[#78756e] truncate">
+                                  {eq.category}
+                                </div>
+                              </div>
+                            </div>
+                            <span
+                              className={`px-2.5 py-1 rounded-[8px] text-[11px] font-semibold tabular-nums shrink-0 ${showInUse
+                                ? 'bg-[#fef7e6] text-[#9a6b16] border border-[#f3dfb6]'
+                                : 'bg-[#e9f2ed] text-[#143d33] border border-[#cde0d6]'
+                                }`}
+                            >
+                              {showInUse ? `Disewa: ${eq.stockInUse}` : `Siap: ${eq.stockReady}`}
                             </span>
                           </div>
                         );
                       })}
                     </div>
 
-                    <div className="flex items-center justify-between pt-1">
-                      <span className="text-[14px] font-semibold text-[#27272a] tabular-nums">
-                        {formatRupiah(ord.totalAmount)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('pesanan')}
-                        className="min-h-[38px] px-4 py-1.5 rounded-full bg-transparent border border-[#185c47] text-[#185c47] text-[12px] font-medium flex items-center gap-1 cursor-pointer"
-                      >
-                        <span>Kelola Pesanan</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(null);
+                        setActiveTab('stok');
+                      }}
+                      className="w-full min-h-[38px] px-3 py-2 rounded-[12px] bg-[#faf9f6] hover:bg-[#f3f1ec] border border-[#ece9e2] text-[12px] font-medium text-[#143d33] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>Inventaris Basecamp Jombor</span>
+                    </button>
                   </div>
-                ))
-              )}
-            </div>
 
-            {/* Pengingat Singkat Gudang */}
-            <div className="glass-card rounded-[18px] p-4 text-[12px] text-[#525866] space-y-1">
-              <div className="font-semibold text-[#27272a] flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4 text-[#b48a38]" />
-                <span>Checklist Serah Terima Gudang</span>
+                  {/* 5. BUSINESS INSIGHT: FORECASTING SEWA & PENDAPATAN/PENGELUARAN (Diagram Sistem) */}
+                  {(() => {
+                    const topEquipment = [...equipmentList].sort(
+                      (a, b) => (b.totalRentedCount || 0) - (a.totalRentedCount || 0)
+                    )[0];
+                    return (
+                      <div className="bg-white border border-[#ece9e2] rounded-[20px] p-4 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="text-[13px] font-semibold text-[#171717] flex items-center gap-1.5">
+                            <TrendingUp className="w-4 h-4 text-[#143d33]" />
+                            <span>Business Insight</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setBerandaSection('rekap')}
+                            className="min-h-[32px] px-3 py-1 rounded-full bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#143d33] text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+                          >
+                            <Calendar className="w-3.5 h-3.5" />
+                            <span>Jadwal Hari Ini</span>
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2.5">
+                          <div className="p-3 rounded-[14px] bg-[#faf9f6] border border-[#ece9e2]">
+                            <div className="text-[11px] text-[#78756e]">
+                              Pendapatan ({overview.activeOrderCount} Order)
+                            </div>
+                            <div className="font-display text-[16px] font-semibold text-[#143d33] tabular-nums mt-0.5">
+                              {formatRupiah(overview.totalActiveRevenue)}
+                            </div>
+                            <div className="text-[11px] text-[#78756e] tabular-nums mt-0.5">
+                              Lunas kasir: {formatRupiah(overview.recordedRevenue)}
+                            </div>
+                          </div>
+
+                          <div className="p-3 rounded-[14px] bg-[#faf9f6] border border-[#ece9e2]">
+                            <div className="text-[11px] text-[#78756e]">
+                              Forecasting Sewa
+                            </div>
+                            <div className="text-[12px] font-semibold text-[#171717] truncate mt-0.5">
+                              {topEquipment ? topEquipment.category : 'Tenda & Carrier'}
+                            </div>
+                            <div className="text-[11px] text-[#78756e] truncate mt-0.5">
+                              {topEquipment
+                                ? `Terlaris: ${topEquipment.name}`
+                                : 'Menunggu data sewa'}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="text-[11px] text-[#78756e] flex items-center justify-between pt-1 border-t border-[#f0eee8]">
+                          <span>Pengeluaran operasional</span>
+                          <span className="text-[#78756e]">
+                            Sumber data belum tersedia
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              );
+            })()}
+
+            {/* =============================================================== */}
+            {/* SUB-TAMPILAN 2: REKAP HARIAN OPERASIONAL TOKO                   */}
+            {/* =============================================================== */}
+            {berandaSection === 'rekap' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-[19px] font-semibold tracking-[-0.02em] text-[#171717]">
+                      Rekap Harian Toko
+                    </h2>
+                    <p className="text-[12px] text-[#78756e]">Jadwal persiapan, ambil &amp; retur</p>
+                  </div>
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] glass-card">
+                    <Calendar className="w-3.5 h-3.5 text-[#143d33] shrink-0" />
+                    <input
+                      type="date"
+                      aria-label="Pilih tanggal rekap harian"
+                      value={selectedRecapDate}
+                      onChange={(e) => setSelectedRecapDate(e.target.value)}
+                      className="text-[12px] font-medium text-[#171717] bg-transparent focus:outline-none tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                {/* 3 Metrik Ringkasan Harian */}
+                <div className="grid grid-cols-3 gap-2 tabular-nums">
+                  <div className="glass-card rounded-[12px] p-3">
+                    <div className="text-[11px] text-[#78756e] font-medium">Siap/Ambil</div>
+                    <div className="font-display text-[20px] font-semibold text-[#171717] mt-0.5">
+                      {dailyRecap.totalPreparedOrders}
+                    </div>
+                    <div className="text-[11px] text-[#525866]">Pesanan</div>
+                  </div>
+                  <div className="glass-emerald-tint rounded-[12px] p-3">
+                    <div className="text-[11px] text-[#143d33] font-medium">Unit di Luar</div>
+                    <div className="font-display text-[20px] font-semibold text-[#143d33] mt-0.5">
+                      {dailyRecap.totalUnitsOut}
+                    </div>
+                    <div className="text-[11px] text-[#3d8967]">Sedang Sewa</div>
+                  </div>
+                  <div className="glass-amber-tint rounded-[12px] p-3">
+                    <div className="text-[11px] text-[#b48a38] font-medium">Cuci/Servis</div>
+                    <div className="font-display text-[20px] font-semibold text-[#b48a38] mt-0.5">
+                      {dailyRecap.totalMaintenanceUnits}
+                    </div>
+                    <div className="text-[11px] text-[#b48a38]">Unit Alat</div>
+                  </div>
+                </div>
+
+                {/* 4 Sub-Tab Jadwal Operasional (Grid 2x2 agar tidak kepotong/geser saat diklik) */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12px] font-medium">
+                  {(
+                    [
+                      { id: 'disiapkan', label: `Disiapkan (${dailyRecap.disiapkan.length})` },
+                      { id: 'ambil', label: `Ambil (${dailyRecap.ambil.length})` },
+                      { id: 'kembali', label: `Kembali (${dailyRecap.kembali.length})` },
+                      { id: 'terlambat', label: `Terlambat (${dailyRecap.terlambat.length})` },
+                    ] as const
+                  ).map((tab) => {
+                    const isActive = recapTab === tab.id;
+                    const isLate = tab.id === 'terlambat';
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setRecapTab(tab.id)}
+                        className={`min-h-[38px] px-3 py-1.5 rounded-full text-center whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
+                          ? isLate
+                            ? 'bg-[#b91c1c] text-white font-semibold'
+                            : 'bg-[#143d33] text-white font-semibold'
+                          : isLate && dailyRecap.terlambat.length > 0
+                            ? 'bg-[#fdf2f2] text-[#b91c1c] border border-[#f5d0d0] hover:bg-[#fbe6e6]'
+                            : 'bg-[#f3f1ec] text-[#262626] hover:bg-[#e9e6df]'
+                          }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Daftar Jadwal Operasional */}
+                <div className="space-y-3">
+                  {filteredRecapOrders.length === 0 ? (
+                    <div className="bg-white border border-[#ece9e2] rounded-[18px] p-6 text-center text-[#78756e] text-[13px]">
+                      Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
+                    </div>
+                  ) : (
+                    filteredRecapOrders.map((ord) => (
+                      <div
+                        key={ord.id}
+                        className="bg-white border border-[#ece9e2] rounded-[18px] p-4 space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="sabana-tag">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#143d33]" />
+                              <span>{ord.receiptCode}</span>
+                            </span>
+                            <h4 className="font-display text-[15px] font-semibold text-[#171717] truncate mt-1">
+                              {ord.customerName}
+                            </h4>
+                            <div className="text-[12px] text-[#78756e] tabular-nums">
+                              {ord.customerPhone} &middot; Jaminan {ord.guaranteeType}
+                            </div>
+                          </div>
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#f3f1ec] text-[11px] font-semibold text-[#143d33] shrink-0">
+                            {ord.status}
+                          </span>
+                        </div>
+
+                        {/* Checklist Barang Gudang */}
+                        <div className="p-3 rounded-[14px] bg-[#f3f1ec] space-y-1.5">
+                          <div className="text-[11px] font-medium text-[#78756e]">
+                            Checklist Alat Gudang
+                          </div>
+                          {ord.items.map((item) => {
+                            const liveStock = resolvedDetailedStocks.find(
+                              (s) => s.id === item.equipmentId
+                            );
+                            return (
+                              <div
+                                key={item.id}
+                                className="flex items-center justify-between text-[12px] gap-2"
+                              >
+                                <span className="font-medium text-[#171717] truncate">
+                                  {item.qty}x {item.name}
+                                  {item.variant ? ` (${item.variant})` : ''}
+                                </span>
+                                <span className="text-[11px] font-medium text-[#143d33] shrink-0 tabular-nums">
+                                  Ready: {liveStock ? liveStock.stockReady : 0}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        <div className="flex items-center justify-between pt-1">
+                          <span className="text-[14px] font-semibold text-[#171717] tabular-nums">
+                            {formatRupiah(ord.totalAmount)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('pesanan')}
+                            className="min-h-[38px] px-4 py-1.5 rounded-full bg-transparent border border-[#143d33] text-[#143d33] text-[12px] font-medium flex items-center gap-1 cursor-pointer"
+                          >
+                            <span>Kelola Pesanan</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Pengingat Singkat Gudang */}
+                <div className="bg-white border border-[#ece9e2] rounded-[18px] p-4 text-[12px] text-[#525252] space-y-1">
+                  <div className="font-semibold text-[#171717] flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4 text-[#a16207]" />
+                    <span>Checklist Serah Terima Gudang</span>
+                  </div>
+                  <p>
+                    Pastikan tenda diangin-anginkan, tes nyala kompor/headlamp, dan tahan identitas asli
+                    sebelum serah terima.
+                  </p>
+                </div>
               </div>
-              <p>
-                Pastikan tenda diangin-anginkan, tes nyala kompor/headlamp, dan tahan identitas asli
-                sebelum serah terima.
-              </p>
-            </div>
+            )}
           </div>
         )}
 
@@ -810,44 +951,36 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <div className="space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-[19px] font-semibold tracking-[-0.02em] text-[#27272a]">
+                <h2 className="font-display text-[19px] font-semibold tracking-[-0.02em] text-[#171717]">
                   Manajemen Pesanan
                 </h2>
-                <p className="text-[12px] text-[#8a9099]">Alur status &amp; serah terima alat</p>
+                <p className="text-[12px] text-[#78756e]">Alur status &amp; serah terima alat</p>
               </div>
-              <button
-                type="button"
-                onClick={() => openQuickOrder('ai-extract')}
-                className="min-h-[40px] px-4 py-1.5 rounded-full bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/25 text-[12px] font-medium flex items-center gap-1.5 transition-colors shadow-[0_8px_18px_rgba(24,92,71,0.22)] cursor-pointer shrink-0"
-              >
-                <MessageSquarePlus className="w-3.5 h-3.5" />
-                <span>Tambah Pesanan</span>
-              </button>
+              <span className="px-3 py-1 rounded-full bg-[#f3f1ec] text-[11px] font-semibold text-[#143d33] tabular-nums shrink-0">
+                {filteredOrders.length} Pesanan
+              </span>
             </div>
 
-            {/* Status Filter Chips (Apple Pill Bar) */}
-            <div className="-mx-4 px-4 flex items-center gap-1.5 overflow-x-auto pb-1 text-[12px] font-medium scrollbar-none">
+            {/* Status Filter Chips (Oakory Pill Bar) */}
+            <div className="-mx-4 px-4 flex items-center gap-2 overflow-x-auto pb-1 text-[12px] font-medium scrollbar-none">
               {(
                 [
                   'Semua',
                   'Diajukan',
-                  'Booking',
                   'Disiapkan',
                   'Diambil',
                   'Dikembalikan',
-                  'Dibatalkan',
-                  'Ditolak',
+                  'Batal',
                 ] as const
               ).map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setOrderFilter(st)}
-                  className={`min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap transition-all shrink-0 cursor-pointer ${
-                    orderFilter === st
-                      ? 'bg-[#185c47]/92 text-white border border-white/25 shadow-[0_6px_14px_rgba(24,92,71,0.22)]'
-                      : 'glass-card text-[#525866] hover:text-[#27272a]'
-                  }`}
+                  className={`min-h-[36px] px-4 py-1.5 rounded-full whitespace-nowrap transition-colors shrink-0 cursor-pointer ${orderFilter === st
+                    ? 'bg-[#143d33] text-white font-semibold'
+                    : 'bg-[#f3f1ec] text-[#262626] hover:bg-[#e9e6df]'
+                    }`}
                 >
                   {st}
                 </button>
@@ -857,44 +990,43 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             {/* Orders List */}
             <div className="space-y-3">
               {filteredOrders.length === 0 ? (
-                <div className="glass-card rounded-[18px] p-6 text-center text-[#8a9099]">
+                <div className="bg-white border border-[#ece9e2] rounded-[18px] p-6 text-center text-[#78756e]">
                   <Package className="w-7 h-7 mx-auto mb-2 opacity-50" />
                   <p className="text-[13px] font-medium">Tidak ada pesanan pada status ini.</p>
                 </div>
               ) : (
                 filteredOrders.map((ord) => {
                   const statusColorMap: Record<OrderStatus, string> = {
-                    Diajukan: 'text-[#b48a38]',
-                    Booking: 'text-[#185c47]',
-                    Disiapkan: 'text-[#27272a]',
-                    Diambil: 'text-[#3d8967]',
-                    Dikembalikan: 'text-[#87919b]',
-                    Dibatalkan: 'text-[#b44646]',
-                    Ditolak: 'text-[#b44646]',
+                    Diajukan: 'text-[#a16207]',
+                    Disiapkan: 'text-[#143d33]',
+                    Diambil: 'text-[#2d7a58]',
+                    Dikembalikan: 'text-[#171717]',
+                    Batal: 'text-[#b91c1c]',
                   };
 
                   const sourceLabel =
-                    ord.source === 'whatsapp-ai'
-                      ? 'WhatsApp AI'
-                      : ord.source === 'walk-in'
-                      ? 'Kasir Walk-in'
-                      : 'Katalog Online';
+                    ord.source === 'chat-ai'
+                      ? 'Chat AI'
+                      : ord.source === 'offline-walkin'
+                        ? 'Offline Walk-in'
+                        : 'Katalog Online';
 
                   return (
                     <div
                       key={ord.id}
-                      className="glass-card rounded-[18px] p-4 space-y-3"
+                      className="bg-white border border-[#ece9e2] rounded-[18px] p-4 space-y-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 text-[11px]">
-                            <span className="font-mono font-semibold text-[#185c47] tabular-nums">
-                              {ord.receiptCode}
+                            <span className="sabana-tag">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#143d33]" />
+                              <span>{ord.receiptCode}</span>
                             </span>
-                            <span className="text-[#8a9099]">&middot;</span>
-                            <span className="text-[#8a9099]">{sourceLabel}</span>
+                            <span className="text-[#78756e]">&middot;</span>
+                            <span className="text-[#78756e]">{sourceLabel}</span>
                           </div>
-                          <h4 className="font-display text-[15px] font-semibold text-[#27272a] mt-0.5 truncate">
+                          <h4 className="font-display text-[15px] font-semibold text-[#171717] mt-1 truncate">
                             {ord.customerName}
                           </h4>
                         </div>
@@ -905,23 +1037,23 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </span>
                       </div>
 
-                      <div className="text-[12px] text-[#8a9099] space-y-1 pt-2.5 border-t border-[#e9ebed]">
+                      <div className="text-[12px] text-[#78756e] space-y-1 pt-2.5 border-t border-[#ece9e2]">
                         <div className="flex items-center justify-between gap-2 tabular-nums">
                           <span>
                             {ord.pickupDate} &ndash; {ord.returnDate}
                           </span>
-                          <span className="font-semibold text-[#27272a]">
+                          <span className="font-semibold text-[#171717]">
                             {formatRupiah(ord.totalAmount)}
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
                           <span>
-                            Jaminan: {ord.guaranteeType} &middot;{' '}
+                            Jaminan: {ord.guaranteeType || '-'} &middot;{' '}
                             {ord.paymentRecorded ? 'Lunas' : 'Belum Lunas'}
                           </span>
                           <span className="tabular-nums">{ord.customerPhone}</span>
                         </div>
-                        <div className="text-[#27272a] font-medium pt-0.5">
+                        <div className="text-[#171717] font-medium pt-0.5">
                           {ord.items
                             .map((i) => `${i.name}${i.variant ? ` [${i.variant}]` : ''} (${i.qty}x)`)
                             .join(', ')}
@@ -933,41 +1065,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <>
                             <button
                               type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Booking')}
-                              className="flex-1 min-h-[44px] px-4 bg-[#185c47] hover:bg-[#134938] text-white text-[13px] font-medium py-2 rounded-full transition-colors shadow-none cursor-pointer"
-                            >
-                              Terima Booking
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Ditolak')}
-                              className="min-h-[44px] px-4 bg-transparent border border-[#e9ebed] hover:bg-[#fdf2f2] hover:text-[#b44646] text-[#8a9099] text-[13px] font-medium py-2 rounded-full transition-colors cursor-pointer"
-                            >
-                              Tolak
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Dibatalkan')}
-                              className="min-h-[44px] px-4 bg-transparent border border-[#e9ebed] hover:bg-[#f8fafc] text-[#525866] text-[13px] font-medium py-2 rounded-full transition-colors cursor-pointer"
-                            >
-                              Batal
-                            </button>
-                          </>
-                        )}
-
-                        {ord.status === 'Booking' && (
-                          <>
-                            <button
-                              type="button"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Disiapkan')}
-                              className="flex-1 min-h-[44px] px-4 bg-[#185c47] hover:bg-[#134938] text-white text-[13px] font-medium py-2 rounded-full transition-colors shadow-none cursor-pointer"
+                              className="min-h-[44px] px-3.5 bg-[#e9f2ed] text-[#143d33] hover:bg-[#dcebe3] text-[13px] font-medium py-2 rounded-full transition-colors cursor-pointer"
                             >
-                              Siapkan Alat
+                              Siapkan
                             </button>
                             <button
                               type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Dibatalkan')}
-                              className="min-h-[44px] px-4 bg-transparent border border-[#e9ebed] hover:bg-[#fdf2f2] hover:text-[#b44646] text-[#8a9099] text-[13px] font-medium py-2 rounded-full transition-colors cursor-pointer"
+                              onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
+                              className="flex-1 min-h-[44px] px-4 bg-[#143d33] hover:bg-[#0f3129] text-white text-[13px] font-medium py-2 rounded-full transition-colors shadow-none cursor-pointer"
+                            >
+                              Serah Terima
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
+                              className="min-h-[44px] px-4 bg-transparent border border-[#ece9e2] hover:bg-[#fdf2f2] hover:text-[#b44646] text-[#78756e] text-[13px] font-medium py-2 rounded-full transition-colors cursor-pointer"
                             >
                               Batalkan
                             </button>
@@ -979,14 +1092,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
-                              className="flex-1 min-h-[44px] px-4 bg-[#185c47] hover:bg-[#134938] text-white text-[13px] font-medium py-2 rounded-full transition-colors shadow-none cursor-pointer"
+                              className="flex-1 min-h-[44px] px-4 bg-[#143d33] hover:bg-[#0f3129] text-white text-[13px] font-medium py-2 rounded-full transition-colors shadow-none cursor-pointer"
                             >
-                              Serah Terima &amp; Catat Bayar
+                              Serah Terima
                             </button>
                             <button
                               type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Dibatalkan')}
-                              className="min-h-[44px] px-4 bg-transparent border border-[#e9ebed] hover:bg-[#fdf2f2] hover:text-[#b44646] text-[#8a9099] text-[13px] font-medium py-2 rounded-full transition-colors cursor-pointer"
+                              onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
+                              className="min-h-[44px] px-4 bg-transparent border border-[#ece9e2] hover:bg-[#fdf2f2] hover:text-[#b44646] text-[#78756e] text-[13px] font-medium py-2 rounded-full transition-colors cursor-pointer"
                             >
                               Batalkan
                             </button>
@@ -997,7 +1110,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenReturnModal(ord)}
-                            className="flex-1 min-h-[44px] px-4 glass-amber-tint text-[#b48a38] hover:brightness-95 text-[13px] font-medium py-2 rounded-full transition-all flex items-center justify-center gap-1 cursor-pointer"
+                            className="flex-1 min-h-[44px] px-4 glass-amber-tint text-[#b48a38] hover:brightness-95 text-[13px] font-medium py-2 rounded-full transition-colors flex items-center justify-center gap-1 cursor-pointer"
                           >
                             <span>Inspeksi Pengembalian</span>
                             <ChevronRight className="w-4 h-4" />
@@ -1005,14 +1118,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         )}
 
                         {ord.status === 'Dikembalikan' && (
-                          <div className="w-full text-center text-[12px] font-medium text-[#87919b] py-2 bg-white/55 border border-white/75 rounded-full">
-                            Transaksi selesai &amp; kondisi diperiksa
+                          <div className="w-full text-center text-[12px] font-medium text-[#143d33] py-2 bg-white/55 border border-white/75 rounded-full">
+                            Alat telah dikembalikan &amp; kondisi diperiksa
                           </div>
                         )}
 
-                        {(ord.status === 'Dibatalkan' || ord.status === 'Ditolak') && (
+                        {ord.status === 'Batal' && (
                           <div className="w-full text-center text-[12px] font-medium text-[#b44646] py-2 glass-crimson-tint rounded-full">
-                            Pesanan {ord.status}
+                            Pesanan dibatalkan
                           </div>
                         )}
                       </div>
@@ -1031,16 +1144,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <div className="space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-[19px] font-semibold tracking-[-0.02em] text-[#27272a]">
+                <h2 className="font-display text-[19px] font-semibold tracking-[-0.02em] text-[#171717]">
                   Manajemen Stok Alat
                 </h2>
-                <p className="text-[12px] text-[#8a9099]">8 kondisi, total aset &amp; afkir</p>
+                <p className="text-[12px] text-[#78756e]">Pantau ketersediaan &amp; kondisi alat</p>
               </div>
               {onOpenAddModal && (
                 <button
                   type="button"
                   onClick={onOpenAddModal}
-                  className="min-h-[40px] px-4 py-1.5 rounded-full bg-[#185c47]/92 hover:bg-[#134938] border border-white/25 text-white text-[12px] font-medium flex items-center gap-1 transition-colors shadow-[0_8px_18px_rgba(24,92,71,0.22)] cursor-pointer shrink-0"
+                  className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white text-[12px] font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Tambah Alat</span>
@@ -1048,19 +1161,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               )}
             </div>
 
-            {/* Category Pills (Semua 6 Kategori) */}
-            <div className="-mx-4 px-4 flex items-center gap-1.5 overflow-x-auto pb-1 text-[12px] font-medium scrollbar-none">
-              {([null, 'Tenda', 'Carrier', 'Cooking', 'Sleeping', 'Lighting', 'Aksesoris'] as const).map(
+            {/* Category Pills (Semua 8 Kategori - Oakory Style) */}
+            <div className="-mx-4 px-4 flex items-center gap-2 overflow-x-auto pb-1 text-[12px] font-medium scrollbar-none">
+              {([null, 'Tenda', 'Alat Tidur', 'Carrier & Tas', 'Sepatu & Pakaian', 'Masak & Makan', 'Penerangan', 'Shelter & Camp', 'Furnitur & Aksesori'] as const).map(
                 (cat) => (
                   <button
                     key={cat || 'all'}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-                      selectedCategory === cat
-                        ? 'bg-[#185c47]/92 text-white border border-white/25 shadow-[0_6px_14px_rgba(24,92,71,0.22)]'
-                        : 'glass-card text-[#525866]'
-                    }`}
+                    className={`min-h-[36px] px-4 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer ${selectedCategory === cat
+                      ? 'bg-[#143d33] text-white font-semibold'
+                      : 'bg-[#f3f1ec] text-[#262626] hover:bg-[#e9e6df]'
+                      }`}
                   >
                     {cat || 'Semua Kategori'}
                   </button>
@@ -1075,10 +1187,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 return (
                   <div
                     key={eq.id}
-                    className="glass-card rounded-[18px] p-4 space-y-3"
+                    className="bg-white border border-[#ece9e2] rounded-[20px] p-4 space-y-3"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-14 h-14 rounded-[12px] overflow-hidden bg-white/70 border border-white/85 shrink-0">
+                      <div className="w-16 h-16 rounded-[14px] overflow-hidden bg-[#f3f1ec] border border-[#ece9e2] shrink-0">
                         <img
                           src={eq.imageUrl}
                           alt={eq.name}
@@ -1090,56 +1202,55 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-[#8a9099] truncate">
+                          <span className="text-[11px] text-[#78756e] truncate">
                             {eq.brand} &middot; {eq.category}
                           </span>
-                          <span className="text-[13px] font-semibold text-[#27272a] tabular-nums shrink-0">
+                          <span className="text-[13px] font-semibold text-[#171717] tabular-nums shrink-0">
                             {formatRupiah(eq.rentalPricePerDay)}
-                            <span className="text-[11px] font-normal text-[#8a9099]">/hr</span>
+                            <span className="text-[11px] font-normal text-[#78756e]">/hr</span>
                           </span>
                         </div>
-                        <h4 className="font-display text-[15px] font-semibold text-[#27272a] truncate mt-0.5">
+                        <h4 className="font-display text-[15px] font-semibold text-[#171717] truncate mt-0.5">
                           {eq.name}
                         </h4>
-                        <div className="text-[11px] text-[#8a9099] tabular-nums mt-0.5">
-                          Total Aset: <strong className="text-[#27272a]">{eq.totalStock} Unit</strong>
+                        <div className="text-[11px] text-[#78756e] tabular-nums mt-0.5">
+                          Total Aset: <strong className="text-[#171717]">{eq.totalStock} Unit</strong>
                         </div>
                       </div>
                     </div>
 
-                    {/* Ringkasan 4 Kondisi Utama */}
-                    <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums">
-                      <div className="glass-emerald-tint text-[#185c47] p-2 rounded-[10px] font-medium">
-                        <div>Ready</div>
-                        <div className="text-[13px] font-semibold">{eq.stockReady}</div>
+                    {/* Ringkasan Stok Minimalis */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] tabular-nums">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="px-2.5 py-1 rounded-full bg-[#e9f2ed] text-[#143d33] font-semibold">
+                          Ready {eq.stockReady}
+                        </span>
+                        <span className="px-2.5 py-1 rounded-full bg-[#f3f1ec] text-[#525252] font-medium">
+                          Sewa {(eq.stockPrepared || 0) + eq.stockInUse}
+                        </span>
+                        {eq.stockDirty + (eq.stockWashing || 0) > 0 && (
+                          <span className="px-2.5 py-1 rounded-full bg-[#fef7e6] text-[#9a6b16] font-medium">
+                            Cuci {eq.stockDirty + (eq.stockWashing || 0)}
+                          </span>
+                        )}
+                        {eq.stockDamaged + (eq.stockRepairing || 0) > 0 && (
+                          <span className="px-2.5 py-1 rounded-full bg-[#fdf2f2] text-[#b44646] font-medium">
+                            Rusak {eq.stockDamaged + (eq.stockRepairing || 0)}
+                          </span>
+                        )}
                       </div>
-                      <div className="bg-white/60 border border-white/80 text-[#27272a] p-2 rounded-[10px] font-medium">
-                        <div>Siap/Sewa</div>
-                        <div className="text-[13px] font-semibold">
-                          {(eq.stockPrepared || 0) + eq.stockInUse}
-                        </div>
-                      </div>
-                      <div className="glass-amber-tint text-[#b48a38] p-2 rounded-[10px] font-medium">
-                        <div>Kotor/Cuci</div>
-                        <div className="text-[13px] font-semibold">
-                          {eq.stockDirty + (eq.stockWashing || 0)}
-                        </div>
-                      </div>
-                      <div className="glass-crimson-tint text-[#b44646] p-2 rounded-[10px] font-medium">
-                        <div>Rusak/Servis</div>
-                        <div className="text-[13px] font-semibold">
-                          {eq.stockDamaged + (eq.stockRepairing || 0)}
-                        </div>
-                      </div>
+                      <span className="text-[#78756e] font-medium">
+                        Total {eq.totalStock}
+                      </span>
                     </div>
 
-                    {/* Toggle Kelola Detail 8 Kondisi, Total Aset & Afkir */}
+                    {/* Toggle Kelola Detail Kondisi & Aset */}
                     <button
                       type="button"
                       onClick={() => setExpandedStockId(isExpanded ? null : eq.id)}
-                      className="w-full min-h-[40px] px-4 py-1.5 rounded-full bg-white/55 hover:bg-[#e9f2ed]/75 border border-white/80 text-[12px] font-medium text-[#185c47] flex items-center justify-between cursor-pointer transition-colors"
+                      className="w-full min-h-[38px] px-3.5 py-1.5 rounded-full bg-[#f8f7f4] hover:bg-[#f0eee8] border border-[#ece9e2] text-[12px] font-medium text-[#143d33] flex items-center justify-between cursor-pointer transition-colors"
                     >
-                      <span>Kelola 8 Kondisi, Total Aset &amp; Afkir</span>
+                      <span>Kelola Stok &amp; Kondisi</span>
                       {isExpanded ? (
                         <ChevronUp className="w-4 h-4" />
                       ) : (
@@ -1149,39 +1260,39 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                     {/* Panel Laci Akordion Detail Kondisi & Total Aset */}
                     {isExpanded && (
-                      <div className="p-3.5 rounded-[16px] bg-white/50 backdrop-blur-md border border-white/80 space-y-3">
+                      <div className="p-3.5 rounded-[14px] bg-[#faf9f6] border border-[#ece9e2] space-y-3">
                         {/* 8 Kondisi Detail */}
-                        <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] tabular-nums">
-                          <div className="p-1.5 rounded-[8px] glass-emerald-tint text-[#185c47] font-semibold">
-                            Ready: {eq.stockReady}
+                        <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums">
+                          <div className="p-1.5 rounded-[8px] bg-[#e9f2ed] text-[#143d33] font-semibold">
+                            Ready {eq.stockReady}
                           </div>
-                          <div className="p-1.5 rounded-[8px] bg-white/75 border border-white/85 text-[#27272a] font-semibold">
-                            Siap: {eq.stockPrepared || 0}
+                          <div className="p-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[#171717] font-medium">
+                            Siap {eq.stockPrepared || 0}
                           </div>
-                          <div className="p-1.5 rounded-[8px] bg-white/75 border border-white/85 text-[#3d8967] font-semibold">
-                            Ambil: {eq.stockInUse}
+                          <div className="p-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[#171717] font-medium">
+                            Ambil {eq.stockInUse}
                           </div>
-                          <div className="p-1.5 rounded-[8px] glass-amber-tint text-[#b48a38] font-semibold">
-                            Kotor: {eq.stockDirty}
+                          <div className="p-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[#9a6b16] font-medium">
+                            Kotor {eq.stockDirty}
                           </div>
-                          <div className="p-1.5 rounded-[8px] bg-white/75 border border-white/85 text-[#525866] font-semibold">
-                            Cuci: {eq.stockWashing || 0}
+                          <div className="p-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[#525252] font-medium">
+                            Cuci {eq.stockWashing || 0}
                           </div>
-                          <div className="p-1.5 rounded-[8px] glass-crimson-tint text-[#b44646] font-semibold">
-                            Rusak: {eq.stockDamaged}
+                          <div className="p-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[#b44646] font-medium">
+                            Rusak {eq.stockDamaged}
                           </div>
-                          <div className="p-1.5 rounded-[8px] glass-amber-tint text-[#b48a38] font-semibold">
-                            Servis: {eq.stockRepairing || 0}
+                          <div className="p-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[#9a6b16] font-medium">
+                            Servis {eq.stockRepairing || 0}
                           </div>
-                          <div className="p-1.5 rounded-[8px] bg-[#f4f5f6]/75 border border-white/80 text-[#8a9099] font-semibold">
-                            Afkir: {eq.stockDiscarded || 0}
+                          <div className="p-1.5 rounded-[8px] bg-[#f3f1ec] text-[#78756e] font-medium">
+                            Afkir {eq.stockDiscarded || 0}
                           </div>
                         </div>
 
                         {/* Tambah / Kurangi Total Aset */}
                         {onAdjustTotalAsset && (
-                          <div className="pt-2.5 border-t border-[#e9ebed] flex items-center justify-between">
-                            <span className="text-[12px] font-medium text-[#27272a]">
+                          <div className="pt-2.5 border-t border-[#ece9e2] flex items-center justify-between">
+                            <span className="text-[12px] font-medium text-[#171717]">
                               Total Aset (Ready): {eq.totalStock} Unit
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -1189,14 +1300,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 type="button"
                                 disabled={eq.stockReady === 0}
                                 onClick={() => onAdjustTotalAsset(eq.id, -1)}
-                                className="min-h-[34px] px-3 py-1 rounded-full border border-[#e9ebed] bg-white text-[#b44646] text-[12px] font-medium disabled:opacity-40 cursor-pointer"
+                                className="min-h-[34px] px-3 py-1 rounded-full border border-[#ece9e2] bg-white text-[#b44646] text-[12px] font-medium disabled:opacity-40 cursor-pointer"
                               >
                                 -1 Unit
                               </button>
                               <button
                                 type="button"
                                 onClick={() => onAdjustTotalAsset(eq.id, 1)}
-                                className="min-h-[34px] px-3 py-1 rounded-full border border-[#cde0d6] bg-[#e9f2ed] text-[#185c47] text-[12px] font-medium cursor-pointer"
+                                className="min-h-[34px] px-3 py-1 rounded-full border border-[#cde0d6] bg-[#e9f2ed] text-[#143d33] text-[12px] font-medium cursor-pointer"
                               >
                                 +1 Unit
                               </button>
@@ -1206,7 +1317,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                         {/* Alur Lengkap Cuci, Servis & Afkir */}
                         {onUpdateCondition && (
-                          <div className="space-y-2 pt-2.5 border-t border-[#e9ebed]">
+                          <div className="space-y-2 pt-2.5 border-t border-[#ece9e2]">
                             <div className="grid grid-cols-2 gap-1.5 text-[11px] font-medium">
                               <button
                                 type="button"
@@ -1228,7 +1339,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 type="button"
                                 disabled={eq.stockDirty === 0}
                                 onClick={() => onUpdateCondition(eq, 'kotorToCuci')}
-                                className="min-h-[38px] px-3 py-1.5 rounded-full bg-white border border-[#e9ebed] text-[#525866] disabled:opacity-40 cursor-pointer"
+                                className="min-h-[38px] px-3 py-1.5 rounded-full bg-white border border-[#ece9e2] text-[#525866] disabled:opacity-40 cursor-pointer"
                               >
                                 Kotor &rarr; Dicuci
                               </button>
@@ -1236,7 +1347,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 type="button"
                                 disabled={(eq.stockWashing || 0) === 0}
                                 onClick={() => onUpdateCondition(eq, 'cuciToReady')}
-                                className="min-h-[38px] px-3 py-1.5 rounded-full bg-[#e9f2ed] border border-[#cde0d6] text-[#185c47] disabled:opacity-40 cursor-pointer"
+                                className="min-h-[38px] px-3 py-1.5 rounded-full bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] disabled:opacity-40 cursor-pointer"
                               >
                                 Dicuci &rarr; Ready
                               </button>
@@ -1244,7 +1355,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 type="button"
                                 disabled={eq.stockDamaged === 0}
                                 onClick={() => onUpdateCondition(eq, 'rusakToPerbaiki')}
-                                className="min-h-[38px] px-3 py-1.5 rounded-full bg-white border border-[#e9ebed] text-[#525866] disabled:opacity-40 cursor-pointer"
+                                className="min-h-[38px] px-3 py-1.5 rounded-full bg-white border border-[#ece9e2] text-[#525866] disabled:opacity-40 cursor-pointer"
                               >
                                 Rusak &rarr; Servis
                               </button>
@@ -1252,7 +1363,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 type="button"
                                 disabled={(eq.stockRepairing || 0) === 0}
                                 onClick={() => onUpdateCondition(eq, 'perbaikiToReady')}
-                                className="min-h-[38px] px-3 py-1.5 rounded-full bg-[#e9f2ed] border border-[#cde0d6] text-[#185c47] disabled:opacity-40 cursor-pointer"
+                                className="min-h-[38px] px-3 py-1.5 rounded-full bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] disabled:opacity-40 cursor-pointer"
                               >
                                 Servis &rarr; Ready
                               </button>
@@ -1260,18 +1371,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <div className="grid grid-cols-2 gap-1.5 text-[11px] font-medium">
                               <button
                                 type="button"
-                                disabled={eq.stockDirty === 0}
-                                onClick={() => onUpdateCondition(eq, 'afkirKotor')}
-                                className="min-h-[38px] px-3 py-1.5 rounded-full bg-white border border-[#e9ebed] text-[#8a9099] flex items-center justify-center gap-1 disabled:opacity-40 cursor-pointer"
+                                disabled
+                                title="Menunggu endpoint afkir backend"
+                                className="min-h-[38px] px-3 py-1.5 rounded-full bg-white border border-[#ece9e2] text-[#78756e] flex items-center justify-center gap-1 disabled:opacity-40 cursor-not-allowed"
                               >
                                 <Trash2 className="w-3 h-3" />
                                 <span>Afkir Kotor</span>
                               </button>
                               <button
                                 type="button"
-                                disabled={eq.stockDamaged === 0}
-                                onClick={() => onUpdateCondition(eq, 'afkirRusak')}
-                                className="min-h-[38px] px-3 py-1.5 rounded-full bg-white border border-[#e9ebed] text-[#8a9099] flex items-center justify-center gap-1 disabled:opacity-40 cursor-pointer"
+                                disabled
+                                title="Menunggu endpoint afkir backend"
+                                className="min-h-[38px] px-3 py-1.5 rounded-full bg-white border border-[#ece9e2] text-[#78756e] flex items-center justify-center gap-1 disabled:opacity-40 cursor-not-allowed"
                               >
                                 <Trash2 className="w-3 h-3" />
                                 <span>Afkir Rusak</span>
@@ -1291,7 +1402,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             onUpdateCondition(eq, eq.stockDirty > 0 ? 'kotorToCuci' : 'markDirtyToWash')
                           }
                           disabled={eq.stockDirty === 0 && eq.stockReady === 0}
-                          className="min-h-[40px] py-1.5 px-2 rounded-full bg-white hover:bg-[#faf6eb] text-[#b48a38] border border-[#e9ebed] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
+                          className="min-h-[40px] py-1.5 px-2 rounded-full bg-white hover:bg-[#faf6eb] text-[#b48a38] border border-[#ece9e2] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
                         >
                           <RotateCw className="w-3.5 h-3.5" />
                           <span>{eq.stockDirty > 0 ? 'Cuci' : 'Kotor'}</span>
@@ -1305,7 +1416,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             )
                           }
                           disabled={eq.stockDamaged === 0 && eq.stockReady + eq.stockDirty === 0}
-                          className="min-h-[40px] py-1.5 px-2 rounded-full bg-white hover:bg-[#fdf2f2] text-[#b44646] border border-[#e9ebed] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
+                          className="min-h-[40px] py-1.5 px-2 rounded-full bg-white hover:bg-[#fdf2f2] text-[#b44646] border border-[#ece9e2] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
                         >
                           <Wrench className="w-3.5 h-3.5" />
                           <span>Servis</span>
@@ -1318,18 +1429,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               (eq.stockWashing || 0) > 0
                                 ? 'cuciToReady'
                                 : (eq.stockRepairing || 0) > 0
-                                ? 'perbaikiToReady'
-                                : 'markCleanToReady'
+                                  ? 'perbaikiToReady'
+                                  : 'markCleanToReady'
                             )
                           }
                           disabled={
                             (eq.stockWashing || 0) +
-                              (eq.stockRepairing || 0) +
-                              eq.stockDirty +
-                              eq.stockDamaged ===
+                            (eq.stockRepairing || 0) +
+                            eq.stockDirty +
+                            eq.stockDamaged ===
                             0
                           }
-                          className="min-h-[40px] py-1.5 px-2 rounded-full bg-[#e9f2ed] hover:bg-[#d8eae0] text-[#185c47] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
+                          className="min-h-[40px] py-1.5 px-2 rounded-full bg-[#e9f2ed] hover:bg-[#d8eae0] text-[#143d33] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Siap Sewa</span>
@@ -1350,34 +1461,34 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <div>
             {currentUser ? (
               <div className="space-y-4">
-                <div className="glass-card rounded-[20px] p-6 text-center">
-                  <div className="w-16 h-16 rounded-full glass-emerald-tint text-[#185c47] flex items-center justify-center mx-auto">
+                <div className="glass-card rounded-[14px] p-6 text-center">
+                  <div className="w-16 h-16 rounded-full glass-emerald-tint text-[#143d33] flex items-center justify-center mx-auto">
                     <User className="w-7 h-7" />
                   </div>
-                  <h3 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[#27272a] mt-3 truncate">
+                  <h3 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[#171717] mt-3 truncate">
                     {currentUser.name}
                   </h3>
-                  <p className="text-[13px] text-[#8a9099] truncate mt-0.5">
-                    {currentUser.role} &middot; {currentUser.email}
+                  <p className="text-[13px] text-[#78756e] truncate mt-0.5">
+                    {currentUser.role} &middot; {currentUser.username || currentUser.email}
                   </p>
-                  <div className="mt-4 pt-3.5 border-t border-white/80 flex items-center justify-between text-[12px] text-[#8a9099]">
+                  <div className="mt-4 pt-3.5 border-t border-white/80 flex items-center justify-between text-[12px] text-[#78756e]">
                     <span>Outlet: Gudang Jombor Sleman</span>
-                    <span className="font-medium text-[#185c47]">Aktif</span>
+                    <span className="font-medium text-[#143d33]">Aktif</span>
                   </div>
                 </div>
 
-                <div className="glass-card rounded-[18px] divide-y divide-[#185c47]/8 overflow-hidden text-[14px]">
+                <div className="glass-card rounded-[12px] divide-y divide-[#143d33]/8 overflow-hidden text-[14px]">
                   {onSwitchToDesktop && (
                     <button
                       type="button"
                       onClick={onSwitchToDesktop}
                       className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-white/55 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-3 font-medium text-[#27272a]">
-                        <Monitor className="w-4 h-4 text-[#185c47]" />
+                      <div className="flex items-center gap-3 font-medium text-[#171717]">
+                        <Monitor className="w-4 h-4 text-[#143d33]" />
                         <span>Tampilan Desktop</span>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-[#8a9099]" />
+                      <ChevronRight className="w-4 h-4 text-[#78756e]" />
                     </button>
                   )}
 
@@ -1386,11 +1497,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     onClick={onOpenCustomerCatalog}
                     className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-white/55 transition-colors cursor-pointer"
                   >
-                    <div className="flex items-center gap-3 font-medium text-[#27272a]">
-                      <ShoppingBag className="w-4 h-4 text-[#185c47]" />
+                    <div className="flex items-center gap-3 font-medium text-[#171717]">
+                      <ShoppingBag className="w-4 h-4 text-[#143d33]" />
                       <span>Katalog Pelanggan &amp; Lacak Resi</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#8a9099]" />
+                    <ChevronRight className="w-4 h-4 text-[#78756e]" />
                   </button>
 
                   {onSwitchToLogin && (
@@ -1399,11 +1510,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       onClick={onSwitchToLogin}
                       className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-white/55 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-3 font-medium text-[#27272a]">
-                        <Lock className="w-4 h-4 text-[#185c47]" />
+                      <div className="flex items-center gap-3 font-medium text-[#171717]">
+                        <Lock className="w-4 h-4 text-[#143d33]" />
                         <span>Halaman Login Portal</span>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-[#8a9099]" />
+                      <ChevronRight className="w-4 h-4 text-[#78756e]" />
                     </button>
                   )}
 
@@ -1423,18 +1534,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="glass-panel rounded-[22px] p-5 space-y-4">
+              <div className="glass-panel rounded-[14px] p-5 space-y-4">
                 <div>
-                  <h3 className="font-display text-[20px] font-semibold tracking-[-0.02em] text-[#27272a]">
+                  <h3 className="font-display text-[20px] font-semibold tracking-[-0.02em] text-[#171717]">
                     Masuk ke Sabana
                   </h3>
-                  <p className="text-[13px] text-[#8a9099] mt-1">
+                  <p className="text-[13px] text-[#78756e] mt-1">
                     Kelola transaksi rental alat outdoor dengan cepat dan terstruktur.
                   </p>
                 </div>
 
                 {loginSuccessToast && (
-                  <div className="glass-emerald-tint text-[#185c47] text-[12px] font-medium p-3 rounded-[12px] flex items-center gap-2">
+                  <div className="glass-emerald-tint text-[#143d33] text-[12px] font-medium p-3 rounded-[12px] flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>Berhasil masuk ke akun admin.</span>
                   </div>
@@ -1443,21 +1554,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 <form onSubmit={handleMobileLogin} className="space-y-3.5">
                   <div>
                     <label
-                      htmlFor="mobile-email"
+                      htmlFor="mobile-username"
                       className="block text-[12px] font-medium text-[#525866] mb-1.5"
                     >
-                      Email
+                      Username
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8a9099]" />
+                      <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e]" />
                       <input
-                        id="mobile-email"
-                        type="email"
+                        id="mobile-username"
+                        type="text"
                         required
-                        value={loginEmail}
-                        onChange={(e) => setLoginEmail(e.target.value)}
-                        placeholder="Masukkan email Anda"
-                        className="w-full text-[14px] pl-10 pr-3.5 py-2.5 glass-input rounded-[12px] focus:bg-white/95 focus:outline-none focus:border-[#185c47]"
+                        value={loginUsername}
+                        onChange={(e) => setLoginUsername(e.target.value)}
+                        placeholder="Masukkan username Anda"
+                        className="w-full text-[14px] pl-10 pr-3.5 py-2.5 glass-input rounded-[12px] focus:bg-white/95 focus:outline-none focus:border-[#143d33]"
                       />
                     </div>
                   </div>
@@ -1470,7 +1581,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       Kata Sandi
                     </label>
                     <div className="relative">
-                      <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8a9099]" />
+                      <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e]" />
                       <input
                         id="mobile-password"
                         type={showPassword ? 'text' : 'password'}
@@ -1478,13 +1589,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
                         placeholder="Masukkan kata sandi"
-                        className="w-full text-[14px] pl-10 pr-10 py-2.5 glass-input rounded-[12px] focus:bg-white/95 focus:outline-none focus:border-[#185c47]"
+                        className="w-full text-[14px] pl-10 pr-10 py-2.5 glass-input rounded-[12px] focus:bg-white/95 focus:outline-none focus:border-[#143d33]"
                       />
                       <button
                         type="button"
                         aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#8a9099] hover:text-[#27272a]"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#78756e] hover:text-[#171717]"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -1492,19 +1603,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </div>
 
                   <div className="flex items-center justify-between text-[13px]">
-                    <label className="flex items-center gap-2 cursor-pointer text-[#8a9099]">
+                    <label className="flex items-center gap-2 cursor-pointer text-[#78756e]">
                       <input
                         type="checkbox"
                         checked={rememberMe}
                         onChange={(e) => setRememberMe(e.target.checked)}
-                        className="w-4 h-4 rounded-[5px] border-[#e9ebed] accent-[#185c47]"
+                        className="w-4 h-4 rounded-[5px] border-[#ece9e2] accent-[#143d33]"
                       />
                       <span>Ingat saya</span>
                     </label>
                     <button
                       type="button"
                       onClick={() => onSwitchToLogin?.()}
-                      className="font-medium text-[#185c47] hover:underline cursor-pointer"
+                      className="font-medium text-[#143d33] hover:underline cursor-pointer"
                     >
                       Lupa password?
                     </button>
@@ -1513,7 +1624,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <button
                     type="submit"
                     disabled={isLoggingIn}
-                    className="w-full min-h-[44px] bg-[#185c47]/92 hover:bg-[#134938] text-white border border-white/20 text-[15px] font-medium py-2.5 rounded-full transition-colors shadow-[0_10px_24px_rgba(24,92,71,0.28)] flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full min-h-[44px] bg-[#143d33] hover:bg-[#0f3129] text-white border border-white/20 text-[15px] font-medium py-2.5 rounded-full transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>{isLoggingIn ? 'Memproses...' : 'Masuk ke Sabana Admin'}</span>
                     {!isLoggingIn && <ArrowRight className="w-4 h-4" />}
@@ -1526,55 +1637,69 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       </main>
 
       {/* ================================================================= */}
-      {/* 3. FLOATING FAB "TAMBAH PESANAN" (Zona Ibu Jari)                  */}
-      {/* ================================================================= */}
-      {activeTab !== 'profil' && (
-        <button
-          type="button"
-          onClick={() => openQuickOrder('ai-extract')}
-          aria-label="Tambah Pesanan"
-          title="Tambah Pesanan"
-          className="fixed bottom-[76px] right-4 z-30 w-12 h-12 rounded-full bg-[#185c47]/92 hover:bg-[#134938] backdrop-blur-xl border border-white/25 text-white shadow-[0_12px_28px_rgba(24,92,71,0.32)] flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
-        >
-          <MessageSquarePlus className="w-5 h-5 text-white" />
-        </button>
-      )}
-
-      {/* ================================================================= */}
-      {/* 4. FROSTED 5-TAB BOTTOM NAVIGATION BAR (62px)                     */}
+      {/* 3. BOTTOM NAVIGATION BAR WITH CENTER CIRCULAR FAB (+)             */}
       {/* ================================================================= */}
       <nav
         aria-label="Navigasi Utama Mobile"
-        className="fixed bottom-0 left-0 right-0 z-40 h-[62px] glass-chrome border-t border-white/75"
+        className="fixed bottom-0 left-0 right-0 z-40 h-[64px] bg-white border-t border-[#ece9e2] rounded-t-[22px] shadow-[0_-4px_20px_rgba(0,0,0,0.04)]"
       >
-        <div className="grid grid-cols-5 h-full px-1 max-w-[520px] mx-auto">
+        <div className="grid grid-cols-5 h-full px-1 max-w-[520px] mx-auto items-center">
           {[
-            { id: 'beranda', label: 'Beranda', icon: Tent },
-            { id: 'rekap', label: 'Rekap', icon: Calendar },
-            { id: 'pesanan', label: 'Pesanan', icon: Package, badge: pendingCount },
-            { id: 'stok', label: 'Stok', icon: Layers },
-            { id: 'profil', label: 'Profil', icon: User },
+            { id: 'beranda' as const, label: 'Beranda', icon: Tent },
+            { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
           ].map(({ id, label, icon: Icon, badge }) => {
             const isActive = activeTab === id;
             return (
               <button
                 key={id}
                 type="button"
-                onClick={() => setActiveTab(id as typeof activeTab)}
+                onClick={() => setActiveTab(id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center transition-colors duration-100 cursor-pointer ${
-                  isActive ? 'text-[#185c47] font-semibold' : 'text-[#8a9099] hover:text-[#27272a]'
-                }`}
+                className={`relative flex flex-col items-center justify-center h-full transition-colors duration-100 cursor-pointer ${isActive ? 'text-[#143d33] font-semibold' : 'text-[#78756e] hover:text-[#171717]'
+                  }`}
               >
                 <div className="relative">
-                  <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
+                  <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.6]'}`} />
                   {badge && badge > 0 ? (
-                    <span className="absolute -top-1 -right-2 w-4 h-4 bg-[#b48a38] text-white text-[9px] font-bold rounded-full flex items-center justify-center tabular-nums">
+                    <span className="absolute -top-1 -right-2 w-4 h-4 bg-[#143d33] text-white text-[11px] font-semibold rounded-full flex items-center justify-center tabular-nums">
                       {badge}
                     </span>
                   ) : null}
                 </div>
-                <span className="text-[10px] mt-1 tracking-[0.1px] whitespace-nowrap">{label}</span>
+                <span className="text-[11px] mt-1 tracking-[0.1px] whitespace-nowrap">{label}</span>
+              </button>
+            );
+          })}
+
+          {/* Center Circular FAB (+) */}
+          <div className="flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => openQuickOrder('ai-extract')}
+              aria-label="Tambah Pesanan"
+              title="Tambah Pesanan"
+              className="w-12 h-12 -mt-5 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white border-4 border-[#faf9f6] shadow-[0_6px_16px_rgba(20,61,51,0.28)] flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+            >
+              <Plus className="w-5 h-5 stroke-[2.2] text-white" />
+            </button>
+          </div>
+
+          {[
+            { id: 'stok' as const, label: 'Stok', icon: Layers },
+            { id: 'profil' as const, label: 'Profil', icon: User },
+          ].map(({ id, label, icon: Icon }) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative flex flex-col items-center justify-center h-full transition-colors duration-100 cursor-pointer ${isActive ? 'text-[#143d33] font-semibold' : 'text-[#78756e] hover:text-[#171717]'
+                  }`}
+              >
+                <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.6]'}`} />
+                <span className="text-[11px] mt-1 tracking-[0.1px] whitespace-nowrap">{label}</span>
               </button>
             );
           })}
@@ -1582,7 +1707,253 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       </nav>
 
       {/* ================================================================= */}
-      {/* 5. MOBILE BOTTOM SHEET 2-TAB "TAMBAH PESANAN"                     */}
+      {/* 5. CONTEXTUAL FILTER BOTTOM SHEET                                 */}
+      {/* ================================================================= */}
+      {isFilterSheetOpen && activeTab === 'stok' && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Panel Filter Mobile"
+          onClick={() => setIsFilterSheetOpen(false)}
+          className="fixed inset-0 z-50 md:hidden flex items-end justify-center bg-black/35"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-h-[82vh] bg-white rounded-t-[24px] border-t border-[#ece9e2] flex flex-col overflow-hidden"
+          >
+            <div className="pt-2.5 pb-1 flex justify-center">
+              <span className="w-10 h-1 rounded-full bg-[#e5e5e0]" />
+            </div>
+
+            <div className="px-5 py-3 border-b border-[#ece9e2] flex items-center justify-between">
+              <div>
+                <h3 className="font-display text-[16px] font-semibold text-[#171717]">
+                  Filter &amp; Urutkan Stok
+                </h3>
+                <p className="text-[11px] text-[#78756e]">
+                  Saring kondisi ketersediaan &amp; urutan alat
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsFilterSheetOpen(false)}
+                aria-label="Tutup panel filter"
+                className="w-8 h-8 rounded-full bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#171717] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 space-y-5">
+              <div className="space-y-2">
+                <div className="text-[12px] font-semibold text-[#171717]">
+                  Status Ketersediaan Stok
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      { id: 'all', label: 'Semua' },
+                      { id: 'ready', label: 'Ready / Tersedia' },
+                      { id: 'inUse', label: 'Sedang Disewa' },
+                      { id: 'maintenance', label: 'Perawatan (Cuci/Servis)' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setStockStatusFilter(opt.id)}
+                      className={`px-3.5 py-2 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${stockStatusFilter === opt.id
+                        ? 'bg-[#143d33] text-white font-semibold'
+                        : 'bg-[#f3f1ec] text-[#262626] hover:bg-[#e9e6df]'
+                        }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-[12px] font-semibold text-[#171717]">
+                  Urutkan
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      { id: 'default', label: 'Default' },
+                      { id: 'ready-desc', label: 'Stok Ready Terbanyak' },
+                      { id: 'price-asc', label: 'Tarif Terendah' },
+                      { id: 'price-desc', label: 'Tarif Tertinggi' },
+                    ] as const
+                  ).map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setStockSortBy(s.id)}
+                      className={`px-3.5 py-2 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${stockSortBy === s.id
+                        ? 'bg-[#143d33] text-white font-semibold'
+                        : 'bg-[#f3f1ec] text-[#262626] hover:bg-[#e9e6df]'
+                        }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 border-t border-[#ece9e2] bg-[#faf9f6] flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setStockStatusFilter('all');
+                  setStockSortBy('default');
+                }}
+                className="min-h-[42px] px-4 py-2 rounded-full bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#171717] text-[13px] font-medium cursor-pointer"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsFilterSheetOpen(false)}
+                className="flex-1 min-h-[42px] px-4 py-2 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white text-[13px] font-semibold cursor-pointer"
+              >
+                Terapkan Filter
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* 5B. CEK RESI CEPAT BOTTOM SHEET                                   */}
+      {/* ================================================================= */}
+      {isReceiptCheckOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Cek Resi Pesanan Mobile"
+          onClick={() => setIsReceiptCheckOpen(false)}
+          className="fixed inset-0 z-50 md:hidden flex items-end justify-center bg-black/35"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-h-[85vh] bg-white rounded-t-[24px] border-t border-[#ece9e2] flex flex-col overflow-hidden"
+          >
+            <div className="pt-2.5 pb-1 flex justify-center">
+              <span className="w-10 h-1 rounded-full bg-[#e5e5e0]" />
+            </div>
+
+            <div className="px-5 py-3 border-b border-[#ece9e2] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-[10px] bg-[#e9f2ed] text-[#143d33] flex items-center justify-center shrink-0">
+                  <ReceiptText className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display text-[16px] font-semibold text-[#171717] truncate">
+                    Cek Resi Pesanan
+                  </h3>
+                  <p className="text-[11px] text-[#78756e] truncate">
+                    Lacak cepat kode resi, nama penyewa, atau no. WA
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsReceiptCheckOpen(false)}
+                aria-label="Tutup cek resi"
+                className="w-8 h-8 rounded-full bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#171717] flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="px-5 pt-3 pb-2">
+              <div className="relative">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
+                <input
+                  type="text"
+                  autoFocus
+                  aria-label="Masukkan kode resi atau nama penyewa"
+                  value={receiptCheckQuery}
+                  onChange={(e) => setReceiptCheckQuery(e.target.value)}
+                  placeholder="Contoh: SBN-2026... atau nama penyewa"
+                  className="w-full min-h-[42px] bg-[#f3f1ec] border border-transparent focus:bg-white focus:border-[#143d33]/35 rounded-full pl-10 pr-9 py-2 text-[13px] text-[#171717] placeholder-[#78756e] focus:outline-none"
+                />
+                {receiptCheckQuery && (
+                  <button
+                    type="button"
+                    aria-label="Hapus kata kunci resi"
+                    onClick={() => setReceiptCheckQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#78756e] hover:text-[#171717] text-xs cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-5 py-3 space-y-2.5">
+              {receiptCheckResults.length === 0 ? (
+                <div className="bg-[#faf9f6] border border-[#ece9e2] rounded-[16px] p-5 text-center text-[12px] text-[#78756e]">
+                  Resi atau nama penyewa tidak ditemukan.
+                </div>
+              ) : (
+                receiptCheckResults.map((ord) => (
+                  <div
+                    key={ord.id}
+                    className="bg-[#faf9f6] border border-[#ece9e2] rounded-[16px] p-3.5 space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="sabana-tag">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#143d33]" />
+                          <span>{ord.receiptCode}</span>
+                        </span>
+                        <h4 className="font-display text-[14px] font-semibold text-[#171717] truncate mt-1">
+                          {ord.customerName}
+                        </h4>
+                        <div className="text-[11px] text-[#78756e] tabular-nums">
+                          Ambil {ord.pickupDate} &middot; Kembali {ord.returnDate}
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#e9f2ed] text-[#143d33] text-[11px] font-semibold shrink-0">
+                        {ord.status}
+                      </span>
+                    </div>
+
+                    <div className="text-[11px] text-[#525252] truncate">
+                      {ord.items.map((it) => `${it.qty}x ${it.name}`).join(', ')}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1 border-t border-[#ece9e2]">
+                      <span className="text-[13px] font-semibold text-[#171717] tabular-nums">
+                        {formatRupiah(ord.totalAmount)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery(ord.receiptCode);
+                          setOrderFilter('Semua');
+                          setActiveTab('pesanan');
+                          setIsReceiptCheckOpen(false);
+                        }}
+                        className="min-h-[34px] px-3.5 py-1 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>Kelola Pesanan</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* 6. MOBILE BOTTOM SHEET 2-TAB "TAMBAH PESANAN"                     */}
       {/* ================================================================= */}
       <MobileQuickOrderSheet
         isOpen={isQuickOrderOpen}
@@ -1594,8 +1965,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           onCreateOrderFromAI?.(newOrder);
           setActiveTab('pesanan');
         }}
-        onConfirmDirectWalkIn={(payload) => {
-          const ok = onConfirmDirectWalkIn ? onConfirmDirectWalkIn(payload) : false;
+        onConfirmDirectWalkIn={async (draft, tab) => {
+          const ok = onConfirmDirectWalkIn
+            ? await onConfirmDirectWalkIn(draft, tab)
+            : false;
           if (ok) {
             setActiveTab('pesanan');
           }

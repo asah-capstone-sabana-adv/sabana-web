@@ -3,24 +3,21 @@
  */
 
 export interface LoginFormErrors {
-  email?: string;
+  username?: string;
   password?: string;
 }
 
-export function validateLoginForm(email: string, password: string): { isValid: boolean; errors: LoginFormErrors } {
+export function validateLoginForm(
+  username: string,
+  password: string
+): { isValid: boolean; errors: LoginFormErrors } {
   const errors: LoginFormErrors = {};
 
-  const trimmedEmail = email.trim();
-  if (!trimmedEmail) {
-    errors.email = 'Email atau username wajib diisi';
-  } else if (trimmedEmail.includes('@')) {
-    // Basic email format validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(trimmedEmail)) {
-      errors.email = 'Format email tidak valid';
-    }
-  } else if (trimmedEmail.length < 3) {
-    errors.email = 'Username minimal 3 karakter';
+  const trimmedUsername = username.trim();
+  if (!trimmedUsername) {
+    errors.username = 'Username wajib diisi';
+  } else if (trimmedUsername.length < 3) {
+    errors.username = 'Username minimal 3 karakter';
   }
 
   if (!password) {
@@ -36,11 +33,9 @@ export function validateLoginForm(email: string, password: string): { isValid: b
 }
 
 export function formatRupiah(amount: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(amount);
+  const safe = Math.round(amount);
+  const sign = safe < 0 ? '-' : '';
+  return `${sign}Rp${Math.abs(safe).toLocaleString('id-ID')}`;
 }
 
 export interface WAChatExtractionResult {

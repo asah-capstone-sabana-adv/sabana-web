@@ -35,7 +35,7 @@ cp .env.example .env
 ```
 
 Isi variabel lingkungan:
-- `VITE_API_URL`: Base URL API (default: `/api`)
+- `VITE_API_URL`: Base URL API (default: `/api/v1`)
 - `VITE_USE_MOCK`: `true` untuk menggunakan data tiruan (`src/mocks/`) saat backend belum aktif, atau `false` untuk memanggil API backend riil.
 
 ### 4. Menjalankan Server Pengembangan
@@ -71,7 +71,7 @@ npm run build
 
 1. **Aturan Single API Client**: Seluruh panggilan HTTP ke backend wajib melalui modul `src/api/`. Tidak boleh ada `fetch` atau `axios` liar langsung di komponen UI.
 2. **Tanpa SDK AI di Frontend**: Frontend tidak memuat SDK AI (seperti `@google/genai`) atau API Key model bahasa. Seluruh fitur cerdas (ekstraksi chat WA) dipanggil melalui API backend Fariz (`/api`).
-3. **Kontrak API**: Mengikuti spesifikasi kontrak yang telah disepakati bersama di `sabana-docs/contracts/openapi.yaml`.
+3. **Kontrak API**: Mengikuti spesifikasi kontrak yang telah disepakati bersama di `sabana-docs/contracts/openapi.app.yaml`.
 
 ---
 

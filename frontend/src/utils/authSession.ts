@@ -2,6 +2,7 @@ import type { LoginResult, StaffUser } from '../types/auth';
 
 const TOKEN_KEY = 'sabana_auth_token';
 const USER_KEY = 'sabana_current_user';
+const EXPIRES_KEY = 'sabana_auth_expires_at';
 
 interface StorageLike {
   getItem: (key: string) => string | null;
@@ -12,6 +13,7 @@ interface StorageLike {
 interface SessionData {
   token: string;
   user: StaffUser;
+  expiresAt?: number;
 }
 
 function getLocalStorage(): StorageLike | null {
@@ -52,6 +54,28 @@ export function persistSession(result: LoginResult, rememberMe: boolean): void {
   clearSession();
   target.setItem(TOKEN_KEY, result.token);
   target.setItem(USER_KEY, JSON.stringify(result.user));
+
+  if (result.expiresIn && result.expiresIn > 0) {
+    target.setItem(EXPIRES_KEY, String(Date.now() + result.expiresIn * 1000));
+  }
+}
+
+export function isSessionExpired(expiresAt?: number, now: number = Date.now()): boolean {
+  return typeof expiresAt === 'number' && Number.isFinite(expiresAt) && now >= expiresAt;
+}
+
+export function normalizeStoredUser(
+  raw: Partial<StaffUser> | null | undefined
+): StaffUser | null {
+  if (!raw || typeof raw !== 'object') return null;
+
+  return {
+    id: String(raw.id ?? ''),
+    username: raw.username || raw.email || 'pegawai',
+    name: raw.name || 'Pegawai Toko',
+    role: raw.role || 'staff',
+    ...(raw.email ? { email: raw.email } : {}),
+  };
 }
 
 /**
@@ -63,12 +87,24 @@ export function readSession(): SessionData | null {
     const rawUser = storage.getItem(USER_KEY);
     if (!token || !rawUser) continue;
 
+    const rawExpiresAt = storage.getItem(EXPIRES_KEY);
+    const expiresAt = rawExpiresAt ? Number(rawExpiresAt) : undefined;
+
+    if (isSessionExpired(expiresAt)) {
+      storage.removeItem(TOKEN_KEY);
+      storage.removeItem(USER_KEY);
+      storage.removeItem(EXPIRES_KEY);
+      continue;
+    }
+
     try {
-      const user = JSON.parse(rawUser) as StaffUser;
-      return { token, user };
+      const user = normalizeStoredUser(JSON.parse(rawUser) as Partial<StaffUser>);
+      if (!user) throw new Error('Invalid stored user');
+      return expiresAt ? { token, user, expiresAt } : { token, user };
     } catch {
       storage.removeItem(TOKEN_KEY);
       storage.removeItem(USER_KEY);
+      storage.removeItem(EXPIRES_KEY);
     }
   }
 
@@ -83,5 +119,6 @@ export function clearSession(): void {
   for (const storage of getStorages()) {
     storage.removeItem(TOKEN_KEY);
     storage.removeItem(USER_KEY);
+    storage.removeItem(EXPIRES_KEY);
   }
 }

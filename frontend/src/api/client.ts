@@ -1,12 +1,13 @@
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import { getEnv } from './env';
+import { normalizeAxiosError } from './errors';
 import { clearSession, getAuthToken } from '../utils/authSession';
 
-const API_BASE_URL = getEnv('VITE_API_URL', '/api');
+export const API_BASE_URL = getEnv('VITE_API_URL', '/api/v1');
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 10000,
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -31,11 +32,17 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
-    if (error.response?.status === 401 && typeof window !== 'undefined') {
+    const requestUrl = error.config?.url || '';
+    const isLoginRequest = requestUrl.endsWith('/auth/login');
+    if (
+      error.response?.status === 401 &&
+      !isLoginRequest &&
+      typeof window !== 'undefined'
+    ) {
       clearSession();
       window.dispatchEvent(new CustomEvent('sabana:unauthorized'));
     }
-    return Promise.reject(error);
+    return Promise.reject(normalizeAxiosError(error));
   }
 );
 
