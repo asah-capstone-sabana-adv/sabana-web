@@ -9,6 +9,10 @@ const recapRoutes = require('./recap.routes');
 const overviewRoutes = require('./overview.routes');
 const stockRoutes = require('./stock.routes');
 const chatRoutes = require('./chat.routes');
+const estimateRoutes = require('./estimate.routes');
+const exportRoutes = require('./export.routes');
+const insightRoutes = require('./insight.routes');
+const publicRoutes = require('./public.routes');
 
 // Pasang rute dasar
 router.use('/', healthRoutes);
@@ -21,5 +25,9 @@ router.use('/recaps', recapRoutes);
 router.use('/overview', overviewRoutes);
 router.use('/stock-conditions', stockRoutes);
 router.use('/chat-extractions', chatRoutes);
+router.use('/estimates', estimateRoutes);
+router.use('/exports', exportRoutes);
+router.use('/insights', insightRoutes);
+router.use('/public', publicRoutes);
 
 module.exports = router;

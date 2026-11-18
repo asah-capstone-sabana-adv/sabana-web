@@ -1,0 +1,92 @@
+const { pool } = require('../config/database');
+const orderService = require('./order.service');
+
+const getPublicItems = async ({ page = 1, limit = 20, category }) => {
+  let hasActiveCol = false;
+  try {
+    const [cols] = await pool.query('SHOW COLUMNS FROM alat LIKE "is_active"');
+    hasActiveCol = cols.length > 0;
+  } catch (e) {}
+
+  const conditions = [];
+  const params = [];
+
+  if (hasActiveCol) {
+    conditions.push('a.is_active = 1');
+  }
+
+  if (category) {
+    conditions.push('LOWER(k.nama_kategori) = LOWER(?)');
+    params.push(category);
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  const countQuery = `
+    SELECT COUNT(*) AS total
+    FROM alat a
+    JOIN kategori k ON a.id_kategori = k.id_kategori
+    ${whereClause}
+  `;
+  const [countRows] = await pool.query(countQuery, params);
+  const totalItems = countRows[0].total;
+
+  const offset = (page - 1) * limit;
+  const selectQuery = `
+    SELECT 
+      a.id_alat,
+      a.nama_alat,
+      k.nama_kategori,
+      a.kapasitas_unit,
+      a.harga_per_hari,
+      a.harga_3hari,
+      a.stok_tersedia,
+      a.total_stok
+    FROM alat a
+    JOIN kategori k ON a.id_kategori = k.id_kategori
+    ${whereClause}
+    ORDER BY a.id_alat ASC
+    LIMIT ? OFFSET ?
+  `;
+  const [items] = await pool.query(selectQuery, [...params, Number(limit), Number(offset)]);
+
+  const data = items.map((r) => ({
+    item_id: r.id_alat,
+    name: r.nama_alat,
+    category: r.nama_kategori,
+    capacity: r.kapasitas_unit || null,
+    price_per_day: Math.round(Number(r.harga_per_hari)),
+    price_3day: r.harga_3hari !== null ? Math.round(Number(r.harga_3hari)) : null,
+    available_stock: Number(r.stok_tersedia !== undefined && r.stok_tersedia !== null ? r.stok_tersedia : r.total_stok),
+  }));
+
+  return {
+    data,
+    pagination: {
+      page: Number(page),
+      limit: Number(limit),
+      total_items: totalItems,
+      total_pages: Math.ceil(totalItems / limit) || 1,
+    },
+  };
+};
+
+const createPublicOrder = async (payload) => {
+  const fullOrder = await orderService.createOrder(
+    {
+      ...payload,
+      source: 'KATALOG_ONLINE',
+    },
+    { username: 'pelanggan_online' }
+  );
+
+  return {
+    id: fullOrder.id,
+    status: 'DIAJUKAN',
+  };
+};
+
+module.exports = {
+  getPublicItems,
+  createPublicOrder,
+};
