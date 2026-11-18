@@ -140,9 +140,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [activeTab, setActiveTab] = useState<'beranda' | 'pesanan' | 'stok' | 'profil'>('beranda');
   const [berandaTab, setBerandaTab] = useState<'all' | 'master' | 'insight' | 'rekap'>('all');
   const [orderSearchQuery, setOrderSearchQuery] = useState('');
-  const [isOrderSearchOpen, setIsOrderSearchOpen] = useState(false);
   const [stockSearchQuery, setStockSearchQuery] = useState('');
-  const [isStockSearchOpen, setIsStockSearchOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [isReceiptCheckOpen, setIsReceiptCheckOpen] = useState(false);
   const [receiptCheckQuery, setReceiptCheckQuery] = useState('');
@@ -396,18 +394,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 {filteredOrders.length}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsOrderSearchOpen((v) => !v)}
-              aria-label="Cari pesanan"
-              aria-expanded={isOrderSearchOpen || Boolean(orderSearchQuery.trim())}
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isOrderSearchOpen || orderSearchQuery.trim()
-                ? 'bg-[#143d33] text-white'
-                : 'bg-white border border-[#ece9e2] text-[#525252] hover:text-[#171717]'
-                }`}
-            >
-              <Search className="w-4 h-4 stroke-[1.6]" />
-            </button>
           </>
         ) : (
           <>
@@ -420,18 +406,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsStockSearchOpen((v) => !v)}
-                aria-label="Cari stok alat"
-                aria-expanded={isStockSearchOpen || Boolean(stockSearchQuery.trim())}
-                className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${isStockSearchOpen || stockSearchQuery.trim()
-                  ? 'bg-[#143d33] text-white'
-                  : 'bg-white border border-[#ece9e2] text-[#525252] hover:text-[#171717]'
-                  }`}
-              >
-                <Search className="w-4 h-4 stroke-[1.6]" />
-              </button>
               {onOpenAddModal && (
                 <button
                   type="button"
@@ -1212,7 +1186,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 type="button"
                                 onClick={() => {
                                   setOrderSearchQuery(ord.receiptCode);
-                                  setIsOrderSearchOpen(true);
                                   setOrderFilter('Semua');
                                   setActiveTab('pesanan');
                                 }}
@@ -1250,31 +1223,27 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         {/* =============================================================== */}
         {activeTab === 'pesanan' && (
           <div className="space-y-3.5">
-            {(isOrderSearchOpen || orderSearchQuery.trim()) && (
-              <div className="relative">
-                <Search className="w-4 h-4 stroke-[1.6] absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
-                <input
-                  type="text"
-                  autoFocus
-                  aria-label="Cari pesanan"
-                  value={orderSearchQuery}
-                  onChange={(e) => setOrderSearchQuery(e.target.value)}
-                  placeholder="Cari nama penyewa atau kode resi"
-                  className="w-full min-h-[40px] bg-white border border-[#ece9e2] focus:border-[#143d33]/40 text-[#171717] placeholder-[#78756e] text-[13px] pl-10 pr-9 py-2 rounded-full focus:outline-none transition-colors"
-                />
+            <div className="relative">
+              <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
+              <input
+                type="text"
+                aria-label="Cari pesanan"
+                value={orderSearchQuery}
+                onChange={(e) => setOrderSearchQuery(e.target.value)}
+                placeholder="Cari nama penyewa atau kode resi"
+                className="w-full min-h-[44px] bg-[#f3f1ec] border border-transparent focus:bg-white focus:border-[#143d33]/35 text-[#171717] placeholder-[#78756e] text-[13px] pl-11 pr-10 py-2.5 rounded-full focus:outline-none transition-colors"
+              />
+              {orderSearchQuery.trim() && (
                 <button
                   type="button"
-                  aria-label="Tutup pencarian pesanan"
-                  onClick={() => {
-                    setOrderSearchQuery('');
-                    setIsOrderSearchOpen(false);
-                  }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#78756e] hover:text-[#171717] cursor-pointer"
+                  aria-label="Hapus pencarian pesanan"
+                  onClick={() => setOrderSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#78756e] hover:text-[#171717] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
-              </div>
-            )}
+              )}
+            </div>
 
             {/* Status Filter Stepper (Serupa Stepper 4-Tahap Pesanan Berjalan) */}
             {(() => {
@@ -1370,7 +1339,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   type="button"
                   onClick={() => {
                     setOrderSearchQuery('');
-                    setIsOrderSearchOpen(false);
                     setOrderFilter('Semua');
                   }}
                   className="text-[#143d33] font-semibold shrink-0 cursor-pointer hover:underline"
@@ -1391,7 +1359,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       type="button"
                       onClick={() => {
                         setOrderSearchQuery('');
-                        setIsOrderSearchOpen(false);
                         setOrderFilter('Semua');
                       }}
                       className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#143d33] text-[12px] font-semibold cursor-pointer"
@@ -1576,31 +1543,27 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         {/* =============================================================== */}
         {activeTab === 'stok' && (
           <div className="space-y-3.5">
-            {(isStockSearchOpen || stockSearchQuery.trim()) && (
-              <div className="relative">
-                <Search className="w-4 h-4 stroke-[1.6] absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
-                <input
-                  type="text"
-                  autoFocus
-                  aria-label="Cari stok alat"
-                  value={stockSearchQuery}
-                  onChange={(e) => setStockSearchQuery(e.target.value)}
-                  placeholder="Cari nama alat, merek, atau kategori"
-                  className="w-full min-h-[40px] bg-white border border-[#ece9e2] focus:border-[#143d33]/40 text-[#171717] placeholder-[#78756e] text-[13px] pl-10 pr-9 py-2 rounded-full focus:outline-none transition-colors"
-                />
+            <div className="relative">
+              <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
+              <input
+                type="text"
+                aria-label="Cari stok alat"
+                value={stockSearchQuery}
+                onChange={(e) => setStockSearchQuery(e.target.value)}
+                placeholder="Cari nama alat, merek, atau kategori"
+                className="w-full min-h-[44px] bg-[#f3f1ec] border border-transparent focus:bg-white focus:border-[#143d33]/35 text-[#171717] placeholder-[#78756e] text-[13px] pl-11 pr-10 py-2.5 rounded-full focus:outline-none transition-colors"
+              />
+              {stockSearchQuery.trim() && (
                 <button
                   type="button"
-                  aria-label="Tutup pencarian stok"
-                  onClick={() => {
-                    setStockSearchQuery('');
-                    setIsStockSearchOpen(false);
-                  }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#78756e] hover:text-[#171717] cursor-pointer"
+                  aria-label="Hapus pencarian stok"
+                  onClick={() => setStockSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#78756e] hover:text-[#171717] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
-              </div>
-            )}
+              )}
+            </div>
 
             {/* Category Tabs (Text-only underline tabs matching Beranda) */}
             <div className="-mx-4 px-4 flex items-center gap-5 overflow-x-auto border-b border-[#ece9e2] scrollbar-none">
@@ -1635,7 +1598,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   type="button"
                   onClick={() => {
                     setStockSearchQuery('');
-                    setIsStockSearchOpen(false);
                     setSelectedCategory(null);
                   }}
                   className="text-[#143d33] font-semibold shrink-0 cursor-pointer hover:underline"
@@ -1657,7 +1619,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     type="button"
                     onClick={() => {
                       setStockSearchQuery('');
-                      setIsStockSearchOpen(false);
                       setSelectedCategory(null);
                     }}
                     className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#143d33] text-[12px] font-semibold cursor-pointer"
@@ -2300,7 +2261,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         type="button"
                         onClick={() => {
                           setOrderSearchQuery(ord.receiptCode);
-                          setIsOrderSearchOpen(true);
                           setOrderFilter('Semua');
                           setActiveTab('pesanan');
                           setIsReceiptCheckOpen(false);
