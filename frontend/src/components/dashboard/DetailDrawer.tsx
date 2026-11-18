@@ -83,13 +83,9 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
           <h2 className="font-display text-[15px] font-semibold text-[#171717]">
             Detail Alat &amp; Kondisi
           </h2>
-          <button
-            title="Perbesar Tampilan"
-            aria-label="Perbesar Tampilan"
-            className="p-1.5 rounded-[6px] text-[#737373] hover:text-[#171717] hover:bg-[#f6f6f3] transition-colors cursor-pointer"
-          >
-            <Maximize2 className="w-4 h-4 stroke-[1.5]" />
-          </button>
+          <span className="text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-[#f4f4f1] border border-[#e5e5e0] text-[#525252]">
+            {item.category}
+          </span>
         </div>
 
         {/* Selected Product Title & Stock Badge */}
@@ -380,18 +376,18 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
             </button>
 
             {activeAccordion === 'service' && (
-              <div className="p-3 bg-white text-[11px] text-[#525252] space-y-1.5">
+              <div className="p-3 bg-white text-[11px] text-[#525252] space-y-1.5 tabular-nums">
                 <div className="flex justify-between">
-                  <span>Pemeriksaan terakhir</span>
-                  <span className="font-medium text-[#171717] tabular-nums">08 Juli 2026</span>
+                  <span>Unit siap sewa (Ready)</span>
+                  <span className="font-medium text-[#185c47]">{item.stockReady} / {item.totalStock} unit</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Petugas gudang</span>
-                  <span className="font-medium text-[#171717]">Fajar (Gudang A)</span>
+                  <span>Sedang disewa / disiapkan</span>
+                  <span className="font-medium text-[#171717]">{inUseCount} unit</span>
                 </div>
-                <div className="flex justify-between text-[#185c47] font-medium">
-                  <span>Jadwal sewa mendatang</span>
-                  <span className="font-semibold tabular-nums">2 pesanan</span>
+                <div className="flex justify-between">
+                  <span>Perawatan (kotor/cuci/servis)</span>
+                  <span className="font-semibold text-[#a16207]">{maintenanceCount} unit</span>
                 </div>
               </div>
             )}

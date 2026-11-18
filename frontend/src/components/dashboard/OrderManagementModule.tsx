@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import {
   Package,
   Search,
+  X,
+  AlertTriangle,
   CheckCircle2,
   RotateCw,
   ArrowRight,
@@ -220,8 +222,18 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari resi, nama, atau nomor WA..."
-                className="w-full min-h-[38px] pl-9 pr-3.5 py-2 glass-input rounded-[8px] text-xs text-[#171717] placeholder-[#737373] focus:outline-none focus:border-[#185c47] transition-colors"
+                className="w-full min-h-[38px] pl-9 pr-8 py-2 glass-input rounded-[8px] text-xs text-[#171717] placeholder-[#737373] focus:outline-none focus:border-[#185c47] transition-colors"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Hapus pencarian pesanan"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-[4px] text-[#737373] hover:text-[#171717] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5 stroke-[1.5]" />
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto p-1 glass-segmented rounded-[8px] text-xs scrollbar-none">
@@ -312,12 +324,24 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                         >
                           {ord.status}
                         </span>
+
+                        {ord.isOverdue && ord.status === 'Diambil' && (
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-[#fef2f2] text-[#b91c1c] border border-[#b91c1c]/20 flex items-center gap-1">
+                            <AlertTriangle className="w-3 h-3 stroke-[1.5]" />
+                            <span>Terlambat</span>
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2.5 text-xs">
                         <div className="font-semibold text-[#171717] tabular-nums text-[13px]">
                           {formatRupiah(ord.totalAmount)}
                         </div>
+                        {ord.paymentMethod && (
+                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-[6px] bg-[#f4f4f1] text-[#525252] border border-[#e5e5e0]">
+                            {ord.paymentMethod}
+                          </span>
+                        )}
                         <span
                           className={`text-[10px] font-medium px-2 py-0.5 rounded-[6px] border ${
                             ord.paymentRecorded
@@ -335,16 +359,22 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                       <div>
                         <div className="text-[11px] font-medium text-[#737373]">Pelanggan</div>
                         <div className="font-semibold text-[#171717] mt-0.5">{ord.customerName}</div>
-                        <div className="text-[#737373] font-mono text-[11px] tabular-nums">{ord.customerPhone}</div>
+                        <div className="text-[#737373] font-mono text-[11px] tabular-nums">
+                          {ord.customerPhone}
+                          {ord.customerOrigin ? ` · ${ord.customerOrigin}` : ''}
+                        </div>
                       </div>
 
                       <div>
-                        <div className="text-[11px] font-medium text-[#737373]">Periode sewa</div>
+                        <div className="text-[11px] font-medium text-[#737373]">
+                          Periode sewa ({ord.rentalDays || 1} hari)
+                        </div>
                         <div className="font-medium text-[#171717] mt-0.5 tabular-nums">
                           {ord.pickupDate} s/d {ord.returnDate}
                         </div>
                         <div className="text-[#737373] text-[11px]">
                           Jaminan: <strong className="text-[#171717] font-medium">{ord.guaranteeType || '-'}</strong>
+                          {ord.collateralStatus ? ` (${ord.collateralStatus === 'DITAHAN' ? 'Ditahan' : 'Kembali'})` : ''}
                         </div>
                       </div>
 

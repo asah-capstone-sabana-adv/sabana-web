@@ -412,21 +412,11 @@ function normalizeOutdoorCategory(raw: string): OutdoorEquipment['category'] {
 export function toOutdoorEquipmentList(
   stocks: DetailedStockItem[]
 ): OutdoorEquipment[] {
-  const validBrands: OutdoorEquipment['brand'][] = [
-    'Naturehike',
-    'Deuter',
-    'Consina',
-    'Eiger',
-    'Arei',
-  ];
-
   return stocks.map((stock) => ({
     id: stock.id,
     name: stock.name,
     category: normalizeOutdoorCategory(stock.category),
-    brand: (validBrands.includes(stock.brand as OutdoorEquipment['brand'])
-      ? stock.brand
-      : 'Naturehike') as OutdoorEquipment['brand'],
+    brand: (stock.brand && stock.brand.trim() ? stock.brand.trim() : 'Naturehike') as OutdoorEquipment['brand'],
     rentalPricePerDay: stock.rentalPricePerDay,
     totalStock: stock.totalStock,
     stockReady: stock.stockReady,

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Search,
-  SlidersHorizontal,
+  X,
   Plus,
   Calendar,
   ChevronLeft,
@@ -41,7 +41,7 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [syncDone, setSyncDone] = useState(false);
-  const itemsPerPage = 6;
+  const itemsPerPage = 9;
 
   useEffect(() => {
     setCurrentPage(1);
@@ -149,18 +149,20 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
                 onChange={(e) =>
                   onUpdateFilters({ ...filters, searchQuery: e.target.value })
                 }
-                placeholder="Cari nama alat atau merek..."
-                className="w-full min-h-[38px] pl-9 pr-3.5 py-2 text-xs glass-input rounded-[8px] text-[#171717] placeholder-[#737373] focus:outline-none focus:border-[#185c47] transition-colors"
+                placeholder="Cari nama alat, kategori, atau merek..."
+                className="w-full min-h-[38px] pl-9 pr-8 py-2 text-xs glass-input rounded-[8px] text-[#171717] placeholder-[#737373] focus:outline-none focus:border-[#185c47] transition-colors"
               />
+              {filters.searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onUpdateFilters({ ...filters, searchQuery: '' })}
+                  aria-label="Hapus pencarian"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-[4px] text-[#737373] hover:text-[#171717] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5 stroke-[1.5]" />
+                </button>
+              )}
             </div>
-
-            <button
-              aria-label="Opsi Filter Tambahan"
-              title="Opsi Filter Tambahan"
-              className="min-h-[38px] min-w-[38px] p-2 rounded-[8px] glass-card text-[#737373] hover:text-[#171717] hover:bg-[#f6f6f3] transition-colors flex items-center justify-center cursor-pointer shrink-0"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.5]" />
-            </button>
 
             <button
               onClick={onOpenAddModal}
