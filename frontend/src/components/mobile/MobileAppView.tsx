@@ -445,6 +445,32 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* 2. MAIN WORKSPACE CONTENT                                         */}
       {/* ================================================================= */}
       <main className={`flex-1 pb-24 px-4 space-y-4 ${isBerandaHero ? 'pt-0' : 'pt-3.5'}`}>
+        {isQuickOrderOpen ? (
+          <MobileQuickOrderSheet
+            isOpen={isQuickOrderOpen}
+            initialTab={quickOrderInitialTab}
+            onClose={() => setIsQuickOrderOpen(false)}
+            detailedStocks={resolvedDetailedStocks}
+            sampleChats={sampleChats}
+            onSaveBookingOrder={(newOrder) => {
+              onCreateOrderFromAI?.(newOrder);
+              setIsQuickOrderOpen(false);
+              setActiveTab('pesanan');
+            }}
+            onConfirmDirectWalkIn={async (draft, tab) => {
+              const ok = onConfirmDirectWalkIn
+                ? await onConfirmDirectWalkIn(draft, tab)
+                : false;
+              if (ok) {
+                setIsQuickOrderOpen(false);
+                setActiveTab('pesanan');
+              }
+              return ok;
+            }}
+            onShowToast={onShowToast}
+          />
+        ) : (
+          <>
         {/* =============================================================== */}
         {/* TAB 1: BERANDA (1 Halaman Penuh: Insight + Master Stok + Rekap) */}
         {/* =============================================================== */}
@@ -2080,6 +2106,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             )}
           </div>
         )}
+          </>
+        )}
       </main>
 
       {/* ================================================================= */}
@@ -2099,13 +2127,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <button
                 key={id}
                 type="button"
-                onClick={() => setActiveTab(id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center h-full transition-colors duration-100 cursor-pointer ${isActive ? 'text-[#143d33] font-semibold' : 'text-[#78756e] hover:text-[#171717]'
+                onClick={() => {
+                  setIsQuickOrderOpen(false);
+                  setActiveTab(id);
+                }}
+                aria-current={isActive && !isQuickOrderOpen ? 'page' : undefined}
+                className={`relative flex flex-col items-center justify-center h-full transition-colors duration-100 cursor-pointer ${isActive && !isQuickOrderOpen ? 'text-[#143d33] font-semibold' : 'text-[#78756e] hover:text-[#171717]'
                   }`}
               >
                 <div className="relative">
-                  <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.6]'}`} />
+                  <Icon className={`w-5 h-5 ${isActive && !isQuickOrderOpen ? 'stroke-[2.2]' : 'stroke-[1.6]'}`} />
                   {badge && badge > 0 ? (
                     <span className="absolute -top-1 -right-2 w-4 h-4 bg-[#143d33] text-white text-[11px] font-semibold rounded-full flex items-center justify-center tabular-nums">
                       {badge}
@@ -2139,12 +2170,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <button
                 key={id}
                 type="button"
-                onClick={() => setActiveTab(id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center h-full transition-colors duration-100 cursor-pointer ${isActive ? 'text-[#143d33] font-semibold' : 'text-[#78756e] hover:text-[#171717]'
+                onClick={() => {
+                  setIsQuickOrderOpen(false);
+                  setActiveTab(id);
+                }}
+                aria-current={isActive && !isQuickOrderOpen ? 'page' : undefined}
+                className={`relative flex flex-col items-center justify-center h-full transition-colors duration-100 cursor-pointer ${isActive && !isQuickOrderOpen ? 'text-[#143d33] font-semibold' : 'text-[#78756e] hover:text-[#171717]'
                   }`}
               >
-                <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.6]'}`} />
+                <Icon className={`w-5 h-5 ${isActive && !isQuickOrderOpen ? 'stroke-[2.2]' : 'stroke-[1.6]'}`} />
                 <span className="text-[11px] mt-1 tracking-[0.1px] whitespace-nowrap">{label}</span>
               </button>
             );
@@ -2278,31 +2312,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           </div>
         </div>
       )}
-
-      {/* ================================================================= */}
-      {/* 6. MOBILE BOTTOM SHEET 2-TAB "TAMBAH PESANAN"                     */}
-      {/* ================================================================= */}
-      <MobileQuickOrderSheet
-        isOpen={isQuickOrderOpen}
-        initialTab={quickOrderInitialTab}
-        onClose={() => setIsQuickOrderOpen(false)}
-        detailedStocks={resolvedDetailedStocks}
-        sampleChats={sampleChats}
-        onSaveBookingOrder={(newOrder) => {
-          onCreateOrderFromAI?.(newOrder);
-          setActiveTab('pesanan');
-        }}
-        onConfirmDirectWalkIn={async (draft, tab) => {
-          const ok = onConfirmDirectWalkIn
-            ? await onConfirmDirectWalkIn(draft, tab)
-            : false;
-          if (ok) {
-            setActiveTab('pesanan');
-          }
-          return ok;
-        }}
-        onShowToast={onShowToast}
-      />
     </div>
   );
 };
