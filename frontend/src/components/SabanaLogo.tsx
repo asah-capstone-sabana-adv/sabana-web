@@ -35,13 +35,16 @@ export const SabanaLogo: React.FC<SabanaLogoProps> = ({
 
       <div className={`flex flex-col leading-tight ${isStacked ? 'items-center' : ''}`}>
         <span
-          className={`${isStacked ? 'text-[20px]' : 'text-[18px]'
-            } font-semibold tracking-[-0.02em] ${isLight ? 'text-white' : 'text-[#171717]'}`}
+          className={`${isStacked ? 'text-[18px]' : 'text-[16px]'
+            } leading-none ${isLight ? 'text-white' : 'text-[#171717]'}`}
         >
           {title ?? (
-            <>
-              Sabana <span className="text-[#185c47]">Adventure</span>
-            </>
+            <span className="inline-flex items-baseline gap-1.5 uppercase">
+              <span className="font-sabana-brand font-normal">SABANA</span>
+              <span className={`font-sabana-subtitle font-bold ${isLight ? 'text-[#d5be9e]' : 'text-[#8b6f47]'}`}>
+                ADVENTURE
+              </span>
+            </span>
           )}
         </span>
         {showSubtitle && (

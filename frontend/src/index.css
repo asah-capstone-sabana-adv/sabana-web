@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Nasalization';
+  src: url('/fonts/nasalization.woff2') format('woff2'),
+       url('/fonts/nasalization.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-sabana-brand {
+  font-family: 'Nasalization', 'Audiowide', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.font-sabana-subtitle {
+  font-family: 'Montserrat', sans-serif;
+  letter-spacing: 0.06em;
+}
+
 :root {
   /* Semantic Color Roles (Sabana Warm Stone & Pine System) */
   --sabana-primary: #143d33;
