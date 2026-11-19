@@ -934,16 +934,16 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   return (
     <>
       {isLoadingData && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/25">
-          <div className="glass-modal rounded-[20px] px-6 py-5 flex items-center gap-3 text-sm font-semibold text-[#171717]">
-            <Loader2 className="w-5 h-5 text-[#143d33] animate-spin" />
-            Memuat data pesanan dan stok...
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/30">
+          <div className="glass-modal rounded-[16px] px-5 py-4 flex items-center gap-3 text-[13px] font-medium text-[var(--sabana-ink)]">
+            <Loader2 className="w-5 h-5 text-[#143d33] dark:text-[#5cc494] animate-spin shrink-0" />
+            <span>Memuat data pesanan dan stok...</span>
           </div>
         </div>
       )}
 
       {dataError && !isLoadingData && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] flex items-center gap-3 rounded-full glass-crimson-tint px-4 py-2.5 text-xs font-medium text-[#b44646] shadow-lg">
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] flex items-center gap-3 rounded-full glass-crimson-tint px-4 py-2.5 text-xs font-medium text-[#b91c1c] dark:text-[#f87171] shadow-lg dark:shadow-none">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span className="max-w-[70vw] truncate">{dataError}</span>
           <button
