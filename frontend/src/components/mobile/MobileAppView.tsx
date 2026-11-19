@@ -411,10 +411,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenAddModal}
-                  className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white text-[12px] font-medium flex items-center gap-1 transition-colors cursor-pointer"
+                  aria-label="Tambah Alat"
+                  title="Tambah Alat"
+                  className="group relative w-9 h-9 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Tambah</span>
+                  <Plus className="w-4 h-4" />
+                  <span className="pointer-events-none absolute right-0 top-full mt-1.5 z-50 whitespace-nowrap rounded-[8px] bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                    Tambah Alat
+                  </span>
                 </button>
               )}
             </div>
