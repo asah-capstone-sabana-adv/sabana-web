@@ -2,8 +2,7 @@
 
 @font-face {
   font-family: 'Nasalization';
-  src: url('/fonts/nasalization.woff2') format('woff2'),
-       url('/fonts/nasalization.ttf') format('truetype');
+  src: local('Nasalization'), local('Nasalization Rg');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;

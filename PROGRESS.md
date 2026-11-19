@@ -17,10 +17,10 @@ Frontend Minggu 1 telah lengkap secara UI/UX, kontrak API, katalog foto studio, 
 | Database, migrasi, seed | 10% | 90% | 9,00% | TiDB Cloud `sabana_db` aktif dengan 48 item, 8 kategori, dan 6 akun staf terverifikasi |
 | Persiapan AI dan data | 15% | 20% | 3,00% | `sabana-data` berisi 750 synthetic WA orders; `sabana-ai` masih berupa dokumen desain |
 | Kontrak dan repo | 10% | 95% | 9,50% | `openapi.app.yaml` & `openapi.ai-service.yaml` sinkron, direktori rapi, PR #5–#10 merged |
-| Integrasi, CI, deployment, QA | 10% | 35% | 3,50% | Live Full-Stack smoke & Vite build lulus; CI/CD & deployment produksi belum dikonfigurasi |
-| **Total** | **100%** |  | **72,00% -> 72%** |  |
+| Integrasi, CI, deployment, QA | 10% | 45% | 4,50% | Live Full-Stack smoke & Vite build lulus; CI minimal FE aktif; deployment produksi belum dikonfigurasi |
+| **Total** | **100%** |  | **73,00% -> 73%** |  |
 
-Persentase belum dinaikkan ke 32% karena manual UI smoke dan integrasi backend nyata belum dijalankan.
+> Catatan: Handoff 4 bug kompatibilitas TiDB Cloud pada `backend/src/` sudah dibuka di Issue [#12](https://github.com/asah-capstone-sabana-adv/sabana-web/issues/12) dan `docs/BACKEND_TIDB_HANDOFF.md`.
 
 ## Yang Selesai Pada Sinkronisasi Kontrak
 
@@ -85,12 +85,12 @@ Perbaikan P0/P1 frontend terhadap `openapi.app.yaml`:
 
 ## Verifikasi
 
-- `npm run lint`: lulus tanpa error.
-- `npm run test:contract`: **10/10 test lulus** (9 skenario + parent).
-- `npm test`: **74/74 test lulus** (65 top-level + 9 skenario contract smoke).
-- `npm run build`: berhasil.
-- Peringatan build yang tersisa: ukuran bundle >500 kB dan dynamic import mock yang juga diimpor statis.
-- Manual UI smoke login/items/orders/walk-in dan uji perangkat mobile belum dijalankan; belum ada uji integrasi ke backend nyata.
+- `npm run lint --prefix frontend` (`tsc --noEmit`): lulus tanpa error.
+- `npm run test:contract --prefix frontend`: **10/10 test lulus** (9 skenario + parent).
+- `npm test --prefix frontend`: **76/76 test lulus** (unit test + contract smoke).
+- `npm run build --prefix frontend`: berhasil tanpa warning font `/fonts/nasalization`.
+- Peringatan build yang tersisa: ukuran chunk JS utama >500 kB (~690 kB) dan dynamic import mock yang juga diimpor statis.
+- Manual UI smoke di perangkat mobile & uji live mode pada clone bersih setelah perbaikan 4 bug `backend/` (Issue #12) masih perlu dijalankan.
 
 ## Sisa Pekerjaan Kontrak
 
@@ -103,32 +103,29 @@ Perbaikan P0/P1 frontend terhadap `openapi.app.yaml`:
 
 | Target | Status | Catatan |
 | --- | --- | --- |
-| API login dan sesi | Sebagian | Layar login, validasi, dan auth client lolos contract smoke; endpoint backend belum ada |
-| API daftar alat | Sebagian | Client dan layar inventaris lolos contract smoke; backend belum ada |
-| Layar pesanan masuk | Selesai di mock | Daftar, filter, detail, dan update status tersedia |
-| API pesanan: daftar, detail, status, batal | Sebagian | Wrapper frontend lolos contract smoke; backend belum ada |
-| API walk-in dan validasi | Sebagian | Form walk-in dan wrapper API lolos contract smoke; validasi server nyata belum ada |
+| API login dan sesi | Sebagian | Frontend & backend route tersedia; perlu perbaikan 1 baris `auth.controller.js` (Issue #12) |
+| API daftar alat | Sebagian | Frontend & backend route tersedia; perlu perbaikan `SELECT DISTINCT` kategori di `item.service.js` (Issue #12) |
+| Layar pesanan masuk | Selesai | Daftar, filter, WA-style search bar, detail, dan update status tersedia |
+| API pesanan: daftar, detail, status, batal | Sebagian | Wrapper frontend & backend route tersedia; perlu perbaikan `GROUP BY` & `dateStrings` TiDB (Issue #12) |
+| API walk-in dan validasi | Sebagian | Halaman penuh Mobile & form Desktop siap; validasi `validate.middleware.js` menunggu fix Issue #12 |
 | Form pesanan bersama untuk 25-50 item | Belum terverifikasi | Performa dan komponen bersama belum diuji pada volume tersebut |
-| Desain responsif | Belum terverifikasi | Perlu uji perangkat dan breakpoint |
-| Deployment awal login dan pesanan online | Belum | Belum ada backend, Docker, atau deployment |
-| Data labeling dan data dictionary | Belum | Repo `sabana-data` baru berisi README |
-| Preprocessing data AI | Belum | Repo `sabana-ai` baru berisi dokumen desain |
-| Kontrak API final | Sebagian | Kontrak aplikasi tersedia; `openapi.ai-service.yaml` belum ada |
-| Skema, migrasi, dan seed | Belum | Belum ada artefak database |
-| Aturan Git/GitHub | Sebagian | Repo tersedia dan PR #2 sudah dibuka; belum ada review, CI, issue, atau proteksi branch |
+| Desain responsif | Sebagian | Desktop & Mobile sudah ditata; perlu tabel QA manual 360/768/1280 px |
+| Deployment awal login dan pesanan online | Belum | Belum ada Dockerfile, compose, atau deployment publik |
+| Data labeling dan data dictionary | Sebagian | Repo `sabana-data` berisi 750 chat sintetis (`PR #1`); `data_dictionary.md`, label, & notebook belum ada |
+| Preprocessing data AI | Belum | Repo `sabana-ai` baru berisi 3 dokumen desain; kode FastAPI belum ada |
+| Kontrak API final | Selesai | `openapi.app.yaml` dan `openapi.ai-service.yaml` tersedia di `sabana-docs` |
+| Skema, migrasi, dan seed | Sebagian | DB aktif di TiDB Cloud `sabana_db` (48 item, 8 kategori, 6 akun); file SQL skema+seed belum diekspor ke repo |
+| Aturan Git/GitHub | Sebagian | PR #4–#11 merged, CI minimal FE (`.github/workflows/frontend-ci.yml`) ditambahkan, Issue #12 dibuka; GitHub Free private belum mendukung branch protection |
 
 ## Risiko dan Blocker
 
-1. **Backend belum ada.** Semua endpoint Minggu 1 masih berupa kontrak dan client frontend.
-2. **Database dan seed belum ada.** Item, pesanan, kondisi, dan data uji belum memiliki sumber nyata.
-3. **Deployment awal belum ada.** Belum ada Dockerfile, compose, CI, atau URL aplikasi online.
-4. **Arsitektur katalog AI belum final.** Project Plan menyebut backend mengirim daftar alat ke AI; dokumen AI menyebut AI menarik daftar alat dari backend.
-5. **Kontrak AI belum tersedia.** `sabana-docs/contracts/openapi.ai-service.yaml` belum ada.
-6. **Repo private GitHub Free belum bisa memakai branch protection.** Perlu upgrade, repo publik, atau kontrol manual.
-7. **Belum ada CI/review.** PR #2 belum memiliki status check atau review.
-8. **Frontend belum diuji ke backend nyata.** Contract smoke memakai server lokal; manual UI smoke dan integrasi nyata belum dijalankan.
-9. **Pengembalian belum atomik.** FE mencatat status `Dikembalikan` lalu condition records secara terpisah; kegagalan sebagian hanya bisa di-retry dan belum dijamin konsisten oleh server.
-10. **Belum ada endpoint riwayat kondisi, discard/afkir, atau transisi stok di `contractServer.ts`.** Tombol afkir dinonaktifkan dan smoke transisi stok belum bisa diperluas.
+1. **4 bug kompatibilitas TiDB & response envelope di `backend/`.** Sudah terdokumentasi di Issue [#12](https://github.com/asah-capstone-sabana-adv/sabana-web/issues/12) dan `docs/BACKEND_TIDB_HANDOFF.md` untuk dieksekusi tim BE (isu `env.jwtSecret` sudah terselesaikan di `env.js`).
+2. **Skema & seed SQL belum ada di repo.** DB baru hidup di TiDB Cloud sehingga setup lokal belum sepenuhnya *reproducible*.
+3. **Deployment awal belum ada.** Belum ada Dockerfile, compose, atau URL aplikasi online.
+4. **Keputusan katalog AI (Push vs Pull) perlu difinalkan bersama tim AI/DS.** Kontrak `openapi.ai-service.yaml` dan `backend/src/services/chat.service.js` sudah memakai pola **Push** (`POST /v1/extract-order` mengirim `catalog`); disarankan mempertahankan pola Push.
+5. **Repo private GitHub Free belum bisa memakai branch protection.** CI `.github/workflows/frontend-ci.yml` menjadi gerbang verifikasi otomatis pada PR.
+6. **Pengembalian belum atomik.** FE mencatat status `Dikembalikan` lalu condition records secara terpisah; kegagalan sebagian hanya bisa di-retry dan belum dijamin konsisten oleh server.
+7. **Belum ada endpoint riwayat kondisi, discard/afkir, atau transisi stok di `contractServer.ts`.** Tombol afkir dinonaktifkan dan smoke transisi stok belum bisa diperluas.
 
 ## Prioritas 3 Hari Berikutnya
 
