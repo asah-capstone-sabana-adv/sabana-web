@@ -29,7 +29,7 @@ function error(res, { statusCode = 500, code = 'INTERNAL_ERROR', message = 'Terj
 
 // Custom Error Class untuk mempermudah throw di Service Layer
 class AppError extends Error {
-  constructor(statusCode, code, message, details = null) {
+  constructor(statusCode, message, code = 'INTERNAL_ERROR', details = null) {
     super(message);
     this.statusCode = statusCode;
     this.code = code;

@@ -5,7 +5,10 @@ const login = async (req, res, next) => {
   try {
     const { username, password } = req.body;
     const result = await authService.login(username, password);
-    return success(res, result, 200, 'Login berhasil');
+    return res.status(200).json({
+      message: 'Login berhasil',
+      data: result,
+    });
   } catch (error) {
     next(error);
   }
