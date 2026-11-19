@@ -5,6 +5,7 @@ import {
   mockItemPresentation,
   SABANA_DB_CODE_TO_EQ_ID,
 } from '../mocks/mockInventory';
+import { mockOrdersApi } from '../mocks/mockOrders';
 import { toDetailedStockItem, toStockConditionItems, toStockSummary } from './mappers';
 import type {
   ItemConditionDTO,
@@ -302,7 +303,7 @@ export const inventoryApi = {
 
   async getStockSummary() {
     if (isMockInventory()) {
-      const summary = await (await import('../mocks/mockOrders')).mockOrdersApi.getStockOverview();
+      const summary = await mockOrdersApi.getStockOverview();
       return toStockSummary(summary);
     }
     const res = await apiClient.get<StockSummaryResponse>('/overview/stock-summary');

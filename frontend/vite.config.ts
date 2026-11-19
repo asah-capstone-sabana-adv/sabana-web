@@ -14,6 +14,27 @@ export default defineConfig({
       '@': path.resolve(__dirname, '.'),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
+            return 'react-vendor';
+          }
+          if (id.includes('node_modules/lucide-react') || id.includes('node_modules/motion')) {
+            return 'ui-vendor';
+          }
+          if (id.includes('node_modules/axios')) {
+            return 'network-vendor';
+          }
+          if (id.includes('src/components/mobile/')) {
+            return 'mobile-view';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {
