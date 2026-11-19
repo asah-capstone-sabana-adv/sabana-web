@@ -272,13 +272,16 @@ const getOrders = async ({
       pel.nama_pelanggan,
       pel.no_whatsapp,
       pel.asal_wilayah,
-      COALESCE(SUM(ip.jumlah_sewa), 0) AS total_quantity,
-      COUNT(ip.id_item) AS items_count
+      COALESCE(items_agg.total_quantity, 0) AS total_quantity,
+      COALESCE(items_agg.items_count, 0) AS items_count
     FROM pesanan p
     JOIN pelanggan pel ON p.id_pelanggan = pel.id_pelanggan
-    LEFT JOIN item_pesanan ip ON p.id_pesanan = ip.id_pesanan
+    LEFT JOIN (
+      SELECT id_pesanan, SUM(jumlah_sewa) AS total_quantity, COUNT(id_item) AS items_count
+      FROM item_pesanan
+      GROUP BY id_pesanan
+    ) items_agg ON p.id_pesanan = items_agg.id_pesanan
     ${whereClause}
-    GROUP BY p.id_pesanan
     ORDER BY p.tanggal_booking DESC
     LIMIT ? OFFSET ?
   `;

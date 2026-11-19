@@ -47,17 +47,20 @@ const getDailyRecap = async (date) => {
       pel.nama_pelanggan,
       pel.no_whatsapp,
       pel.asal_wilayah,
-      COALESCE(SUM(ip.jumlah_sewa), 0) AS total_quantity,
-      COUNT(ip.id_item) AS items_count
+      COALESCE(items_agg.total_quantity, 0) AS total_quantity,
+      COALESCE(items_agg.items_count, 0) AS items_count
     FROM pesanan p
     JOIN pelanggan pel ON p.id_pelanggan = pel.id_pelanggan
-    LEFT JOIN item_pesanan ip ON p.id_pesanan = ip.id_pesanan
+    LEFT JOIN (
+      SELECT id_pesanan, SUM(jumlah_sewa) AS total_quantity, COUNT(id_item) AS items_count
+      FROM item_pesanan
+      GROUP BY id_pesanan
+    ) items_agg ON p.id_pesanan = items_agg.id_pesanan
   `;
 
   const queryDisiapkan = `
     ${baseSelect}
     WHERE p.tanggal_ambil = ? AND p.status_sewa IN ('DIAJUKAN', 'DISIAPKAN')
-    GROUP BY p.id_pesanan
     ORDER BY p.tanggal_booking ASC
   `;
   const [disiapkanRows] = await pool.query(queryDisiapkan, [targetDate]);
@@ -65,7 +68,6 @@ const getDailyRecap = async (date) => {
   const queryDiambil = `
     ${baseSelect}
     WHERE p.tanggal_ambil = ? AND p.status_sewa IN ('DIAMBIL', 'DIKEMBALIKAN')
-    GROUP BY p.id_pesanan
     ORDER BY p.tanggal_booking ASC
   `;
   const [diambilRows] = await pool.query(queryDiambil, [targetDate]);
@@ -73,7 +75,6 @@ const getDailyRecap = async (date) => {
   const queryDikembalikan = `
     ${baseSelect}
     WHERE p.tanggal_kembali = ? AND p.status_sewa IN ('DIAMBIL', 'DIKEMBALIKAN')
-    GROUP BY p.id_pesanan
     ORDER BY p.tanggal_booking ASC
   `;
   const [dikembalikanRows] = await pool.query(queryDikembalikan, [targetDate]);
@@ -81,7 +82,6 @@ const getDailyRecap = async (date) => {
   const queryTerlambat = `
     ${baseSelect}
     WHERE p.tanggal_kembali < ? AND p.status_sewa = 'DIAMBIL'
-    GROUP BY p.id_pesanan
     ORDER BY p.tanggal_kembali ASC
   `;
   const [terlambatRows] = await pool.query(queryTerlambat, [targetDate]);

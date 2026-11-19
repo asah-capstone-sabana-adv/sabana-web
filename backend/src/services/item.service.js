@@ -56,7 +56,7 @@ const formatItem = (row) => ({
 });
 
 const getItemCategories = async () => {
-  const query = 'SELECT DISTINCT nama_kategori FROM kategori ORDER BY id_kategori ASC';
+  const query = 'SELECT id_kategori, nama_kategori FROM kategori ORDER BY id_kategori ASC';
   const [rows] = await pool.query(query);
   return rows.map((r) => r.nama_kategori);
 };

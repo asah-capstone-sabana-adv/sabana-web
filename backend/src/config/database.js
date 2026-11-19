@@ -11,7 +11,8 @@ if (config.db.url) {
     connectionLimit: 10,
     queueLimit: 0,
     enableKeepAlive: true,
-    keepAliveInitialDelay: 0
+    keepAliveInitialDelay: 0,
+    dateStrings: ['DATE']
   };
 
   if (config.db.ssl) {
@@ -32,7 +33,8 @@ if (config.db.url) {
     connectionLimit: 10,
     queueLimit: 0,
     enableKeepAlive: true,
-    keepAliveInitialDelay: 0
+    keepAliveInitialDelay: 0,
+    dateStrings: ['DATE']
   };
 
   if (config.db.ssl) {
