@@ -3,14 +3,15 @@
 Dokumen ini merangkum arah pengembangan bertahap untuk tim Frontend (Capstone Asah 2026 — A26-CS204) sambil menunggu penyelesaian modul Backend Express (`backend/`) dan layanan AI FastAPI.
 
 ## Status Saat Ini
-- **Frontend (`frontend/`)**: UI Desktop & Mobile selaras `docs/Diagram sistem.pdf`, kontrak `openapi.app.yaml` tersinkronisasi, **Hybrid Mock Mode per-modul** aktif (`frontend/src/api/env.ts`), dan **75/75** unit test lulus.
-- **Backend (`backend/`)**: Modul autentikasi pegawai (`/api/v1/auth/login`, `/me`, `/logout`) tersedia di `main`; modul Produk, Pesanan, dan Seed Database sedang dikerjakan oleh tim BE.
+- **Frontend (`frontend/`)**: UI Desktop & Mobile selaras `docs/Diagram sistem.pdf`, kontrak `openapi.app.yaml` tersinkronisasi, 48 aset foto katalog studio unik (`#f3efe6`), **Hybrid Mock Mode per-modul** aktif (`frontend/src/api/env.ts`), dan **76/76** unit & contract test lulus. CI minimal tersedia di `.github/workflows/frontend-ci.yml`.
+- **Backend (`backend/`)**: 11 modul route tersedia di `main` (PR #4) dan terhubung ke TiDB Cloud `sabana_db` (48 item, 8 kategori, 6 akun pegawai); 4 perbaikan kompatibilitas TiDB & response envelope dicatat pada Issue [#12](https://github.com/asah-capstone-sabana-adv/sabana-web/issues/12) dan `docs/BACKEND_TIDB_HANDOFF.md`.
+- **Kontrak & AI/Data**: `openapi.app.yaml` dan `openapi.ai-service.yaml` tersedia di `sabana-docs`; `sabana-data` memiliki 750 chat WA sintetis; `sabana-ai` menunggu implementasi FastAPI.
 
 ---
 
 ## Tahap 1 — Uji Integrasi Auth & Koordinasi Backend (Minggu 1 Awal)
-1. **Sinkronisasi Konfigurasi JWT Backend**:
-   - Pastikan `backend/src/services/auth.service.js` dan `backend/src/middlewares/auth.middleware.js` membaca `env.jwt.secret` dari `backend/src/config/env.js`.
+1. **Perbaikan 4 Bug Kompatibilitas TiDB Backend**:
+   - Terapkan patch pada Issue [#12](https://github.com/asah-capstone-sabana-adv/sabana-web/issues/12) (`validate.middleware.js`, `auth.controller.js`, `item.service.js`, `database.js` + `GROUP BY` di `order.service.js` & `operational.service.js`). Catatan: konfigurasi `env.jwtSecret` & `env.jwt.secret` sudah tersinkronisasi di `backend/src/config/env.js`.
 2. **Seed Akun Pegawai**:
    - Jalankan skema database & seed minimal 1 akun `pegawai` di MySQL (`sabana_db`).
 3. **Uji Login Real dari Frontend**:
