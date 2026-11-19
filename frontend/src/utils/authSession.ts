@@ -122,3 +122,26 @@ export function clearSession(): void {
     storage.removeItem(EXPIRES_KEY);
   }
 }
+
+export function updateSessionUserName(name: string): StaffUser | null {
+  const trimmed = name.trim();
+  if (trimmed.length < 2) return null;
+
+  for (const storage of getStorages()) {
+    const token = storage.getItem(TOKEN_KEY);
+    const rawUser = storage.getItem(USER_KEY);
+    if (!token || !rawUser) continue;
+
+    try {
+      const user = normalizeStoredUser(JSON.parse(rawUser) as Partial<StaffUser>);
+      if (!user) continue;
+      const updated: StaffUser = { ...user, name: trimmed };
+      storage.setItem(USER_KEY, JSON.stringify(updated));
+      return updated;
+    } catch {
+      continue;
+    }
+  }
+
+  return null;
+}

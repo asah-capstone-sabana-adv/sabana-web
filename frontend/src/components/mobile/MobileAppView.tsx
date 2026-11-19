@@ -35,7 +35,10 @@ import {
   Loader2,
   X,
   ReceiptText,
+  Pencil,
 } from 'lucide-react';
+import { isMockAuth, isMockOrders } from '../../api/env';
+import { updateSessionUserName } from '../../utils/authSession';
 import {
   type OrderRecord,
   type OrderStatus,
@@ -166,6 +169,27 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginSuccessToast, setLoginSuccessToast] = useState(false);
+
+  // Mobile Profile Edit State
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [profileNameDraft, setProfileNameDraft] = useState(currentUser?.name || '');
+  const [profileSaveFeedback, setProfileSaveFeedback] = useState<string | null>(null);
+
+  const handleSaveProfileName = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = profileNameDraft.trim();
+    if (trimmed.length < 2 || !currentUser) return;
+
+    updateSessionUserName(trimmed);
+    onLogin?.({
+      username: currentUser.username || currentUser.email || 'pegawai',
+      name: trimmed,
+      role: currentUser.role,
+    });
+    setIsEditingProfile(false);
+    setProfileSaveFeedback('Nama profil diperbarui di sesi perangkat');
+    setTimeout(() => setProfileSaveFeedback(null), 3000);
+  };
 
   const handleMobileLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1964,103 +1988,165 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         )}
 
         {/* =============================================================== */}
-        {/* TAB 5: PROFIL & LOGIN (Apple ID Grouped Settings Style)         */}
+        {/* TAB 5: PROFIL & LOGIN                                           */}
         {/* =============================================================== */}
         {activeTab === 'profil' && (
-          <div>
+          <div className="space-y-4">
             {currentUser ? (
               <div className="space-y-4">
-                <div className="bg-white border border-[#ece9e2] rounded-[12px] p-6 text-center">
-                  <div className="w-16 h-16 rounded-full bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] flex items-center justify-center mx-auto">
-                    <User className="w-7 h-7" />
+                {/* Kartu Identitas Pegawai */}
+                <div className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-14 h-14 rounded-full bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] font-display text-[18px] font-semibold flex items-center justify-center shrink-0">
+                      {currentUser.name
+                        .split(' ')
+                        .map((part) => part[0])
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .join('')
+                        .toUpperCase() || 'SA'}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-display text-[17px] font-semibold text-[#171717] truncate">
+                        {currentUser.name}
+                      </h3>
+                      <p className="text-[12px] text-[#78756e] truncate mt-0.5">
+                        {currentUser.role} &middot; {currentUser.username || currentUser.email}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileNameDraft(currentUser.name);
+                        setIsEditingProfile((prev) => !prev);
+                      }}
+                      className="min-h-[32px] px-3 py-1 rounded-[8px] bg-[#f8f7f4] hover:bg-[#efede7] border border-[#ece9e2] text-[12px] font-medium text-[#143d33] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                    >
+                      <Pencil className="w-3.5 h-3.5 stroke-[1.75]" />
+                      <span>{isEditingProfile ? 'Batal' : 'Edit'}</span>
+                    </button>
                   </div>
-                  <h3 className="font-display text-[19px] font-semibold text-[#171717] mt-3 truncate">
-                    {currentUser.name}
-                  </h3>
-                  <p className="text-[13px] text-[#78756e] truncate mt-0.5">
-                    {currentUser.role} &middot; {currentUser.username || currentUser.email}
-                  </p>
-                  <div className="mt-4 pt-3.5 border-t border-white/80 flex items-center justify-between text-[12px] text-[#78756e]">
-                    <span>Outlet: Gudang Jombor Sleman</span>
-                    <span className="font-medium text-[#143d33]">Aktif</span>
+
+                  {profileSaveFeedback && (
+                    <div className="px-3 py-2 rounded-[8px] bg-[#e9f2ed] border border-[#cde0d6] text-[12px] font-medium text-[#143d33] flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 stroke-[1.75] shrink-0" />
+                      <span>{profileSaveFeedback}</span>
+                    </div>
+                  )}
+
+                  {isEditingProfile && (
+                    <form
+                      onSubmit={handleSaveProfileName}
+                      className="p-3 rounded-[12px] bg-[#faf9f6] border border-[#ece9e2] space-y-3"
+                    >
+                      <div>
+                        <label
+                          htmlFor="edit-profile-name"
+                          className="block text-[11px] font-medium text-[#525252] mb-1"
+                        >
+                          Nama tampilan
+                        </label>
+                        <input
+                          id="edit-profile-name"
+                          type="text"
+                          required
+                          minLength={2}
+                          value={profileNameDraft}
+                          onChange={(e) => setProfileNameDraft(e.target.value)}
+                          placeholder="Nama pegawai"
+                          className="w-full min-h-[40px] px-3 py-2 rounded-[8px] bg-white border border-[#ece9e2] focus:border-[#143d33] focus:outline-none text-[13px] text-[#171717]"
+                        />
+                        <p className="text-[11px] text-[#78756e] mt-1">
+                          Tersimpan di sesi perangkat dan langsung memperbarui avatar header
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingProfile(false)}
+                          className="min-h-[36px] px-3 py-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[12px] font-medium text-[#525252] cursor-pointer transition-colors"
+                        >
+                          Batal
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={profileNameDraft.trim().length < 2}
+                          className="min-h-[36px] px-4 py-1.5 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] text-white text-[12px] font-medium disabled:opacity-40 cursor-pointer transition-colors"
+                        >
+                          Simpan
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  <div className="pt-3 border-t border-[#f3f1ec] grid grid-cols-2 gap-3 text-[12px]">
+                    <div>
+                      <div className="text-[11px] text-[#78756e]">Outlet</div>
+                      <div className="font-medium text-[#171717] mt-0.5">Gudang Jombor Sleman</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[11px] text-[#78756e]">Koneksi data</div>
+                      <div className="inline-flex items-center justify-end gap-1.5 font-medium text-[#143d33] mt-0.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#2d7a58]" />
+                        <span>{isMockAuth() && isMockOrders() ? 'Mode Demo' : 'Live API'}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="bg-white border border-[#ece9e2] rounded-[12px] divide-y divide-[#143d33]/8 overflow-hidden text-[14px]">
-                  {onSwitchToDesktop && (
+                {/* Preferensi Tampilan */}
+                {onSwitchToDesktop && (
+                  <div className="bg-white border border-[#ece9e2] rounded-[16px] overflow-hidden text-[13px]">
                     <button
                       type="button"
                       onClick={onSwitchToDesktop}
-                      className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-white/55 transition-colors cursor-pointer"
+                      className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-[#faf9f6] transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-3 font-medium text-[#171717]">
-                        <Monitor className="w-4 h-4 text-[#143d33]" />
+                        <Monitor className="w-4 h-4 stroke-[1.75] text-[#143d33]" />
                         <span>Tampilan Desktop</span>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-[#78756e]" />
+                      <ChevronRight className="w-4 h-4 stroke-[1.75] text-[#78756e]" />
                     </button>
-                  )}
+                  </div>
+                )}
 
-                  <button
-                    type="button"
-                    onClick={onOpenCustomerCatalog}
-                    className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-white/55 transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3 font-medium text-[#171717]">
-                      <ShoppingBag className="w-4 h-4 text-[#143d33]" />
-                      <span>Katalog Pelanggan &amp; Lacak Resi</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-[#78756e]" />
-                  </button>
-
-                  {onSwitchToLogin && (
-                    <button
-                      type="button"
-                      onClick={onSwitchToLogin}
-                      className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-white/55 transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3 font-medium text-[#171717]">
-                        <Lock className="w-4 h-4 text-[#143d33]" />
-                        <span>Halaman Login Portal</span>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-[#78756e]" />
-                    </button>
-                  )}
-
-                  {onLogout && (
+                {/* Aksi Keluar (Terpisah dari menu preferensi) */}
+                {onLogout && (
+                  <div className="bg-white border border-[#ece9e2] rounded-[16px] overflow-hidden text-[13px]">
                     <button
                       type="button"
                       onClick={onLogout}
-                      className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-[#fdf2f2]/80 text-[#b91c1c] transition-colors cursor-pointer"
+                      className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-[#fdf2f2] text-[#b91c1c] transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-3 font-medium">
-                        <LogOut className="w-4 h-4" />
+                        <LogOut className="w-4 h-4 stroke-[1.75]" />
                         <span>Keluar dari Akun</span>
                       </div>
-                      <ChevronRight className="w-4 h-4 opacity-60" />
+                      <ChevronRight className="w-4 h-4 stroke-[1.75] opacity-60" />
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             ) : (
-              <div className="glass-panel rounded-[12px] p-5 space-y-4">
+              <div className="bg-white border border-[#ece9e2] rounded-[16px] p-5 space-y-4">
                 <div>
-                  <h3 className="font-display text-[20px] font-semibold tracking-[-0.02em] text-[#171717]">
+                  <h3 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[#171717]">
                     Masuk ke Sabana
                   </h3>
                   <p className="text-[13px] text-[#78756e] mt-1">
-                    Kelola transaksi rental alat outdoor dengan cepat dan terstruktur.
+                    Kelola transaksi rental alat outdoor dengan cepat dan terstruktur
                   </p>
                 </div>
 
                 {loginSuccessToast && (
-                  <div className="bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] text-[12px] font-medium p-3 rounded-[12px] flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>Berhasil masuk ke akun admin.</span>
+                  <div className="bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] text-[12px] font-medium p-3 rounded-[10px] flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 stroke-[1.75] shrink-0" />
+                    <span>Berhasil masuk ke akun admin</span>
                   </div>
                 )}
 
-                <form onSubmit={handleMobileLogin} className="space-y-3.5">
+                <form onSubmit={handleMobileLogin} className="space-y-4">
                   <div>
                     <label
                       htmlFor="mobile-username"
@@ -2069,15 +2155,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       Username
                     </label>
                     <div className="relative">
-                      <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e]" />
+                      <User className="w-4 h-4 stroke-[1.75] absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e]" />
                       <input
                         id="mobile-username"
                         type="text"
                         required
                         value={loginUsername}
                         onChange={(e) => setLoginUsername(e.target.value)}
-                        placeholder="Masukkan username Anda"
-                        className="w-full text-[14px] pl-10 pr-3.5 py-2.5 glass-input rounded-[12px] focus:bg-white/95 focus:outline-none focus:border-[#143d33]"
+                        placeholder="Username pegawai"
+                        className="w-full min-h-[44px] text-[14px] pl-10 pr-3.5 py-2.5 bg-[#faf9f6] border border-[#ece9e2] rounded-[10px] focus:bg-white focus:outline-none focus:border-[#143d33] transition-colors"
                       />
                     </div>
                   </div>
@@ -2090,23 +2176,23 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       Kata Sandi
                     </label>
                     <div className="relative">
-                      <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e]" />
+                      <Lock className="w-4 h-4 stroke-[1.75] absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e]" />
                       <input
                         id="mobile-password"
                         type={showPassword ? 'text' : 'password'}
                         required
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
-                        placeholder="Masukkan kata sandi"
-                        className="w-full text-[14px] pl-10 pr-10 py-2.5 glass-input rounded-[12px] focus:bg-white/95 focus:outline-none focus:border-[#143d33]"
+                        placeholder="Kata sandi"
+                        className="w-full min-h-[44px] text-[14px] pl-10 pr-10 py-2.5 bg-[#faf9f6] border border-[#ece9e2] rounded-[10px] focus:bg-white focus:outline-none focus:border-[#143d33] transition-colors"
                       />
                       <button
                         type="button"
                         aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#78756e] hover:text-[#171717]"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#78756e] hover:text-[#171717] cursor-pointer"
                       >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        {showPassword ? <EyeOff className="w-4 h-4 stroke-[1.75]" /> : <Eye className="w-4 h-4 stroke-[1.75]" />}
                       </button>
                     </div>
                   </div>
@@ -2117,7 +2203,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         type="checkbox"
                         checked={rememberMe}
                         onChange={(e) => setRememberMe(e.target.checked)}
-                        className="w-4 h-4 rounded-[5px] border-[#ece9e2] accent-[#143d33]"
+                        className="w-4 h-4 rounded-[4px] border-[#ece9e2] accent-[#143d33]"
                       />
                       <span>Ingat saya</span>
                     </label>
@@ -2126,21 +2212,31 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       onClick={() => onSwitchToLogin?.()}
                       className="font-medium text-[#143d33] hover:underline cursor-pointer"
                     >
-                      Lupa password?
+                      Lupa sandi?
                     </button>
                   </div>
 
                   <button
                     type="submit"
                     disabled={isLoggingIn}
-                    className="w-full min-h-[44px] bg-[#143d33] hover:bg-[#0f3129] text-white border border-white/20 text-[15px] font-medium py-2.5 rounded-full transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full min-h-[44px] bg-[#143d33] hover:bg-[#0f3129] text-white text-[14px] font-medium py-2.5 rounded-[10px] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span>{isLoggingIn ? 'Memproses...' : 'Masuk ke Sabana Admin'}</span>
-                    {!isLoggingIn && <ArrowRight className="w-4 h-4" />}
+                    <span>{isLoggingIn ? 'Memproses...' : 'Masuk'}</span>
+                    {!isLoggingIn && <ArrowRight className="w-4 h-4 stroke-[1.75]" />}
                   </button>
                 </form>
               </div>
             )}
+
+            {/* Footer Copyright */}
+            <footer className="pt-2 pb-4 text-center space-y-0.5">
+              <div className="text-[11px] font-medium text-[#78756e]">
+                Sabana Adventure &middot; Gudang Jombor Sleman
+              </div>
+              <div className="text-[11px] text-[#78756e]/80 tabular-nums">
+                &copy; 2026 @A26-CS204
+              </div>
+            </footer>
           </div>
         )}
           </>

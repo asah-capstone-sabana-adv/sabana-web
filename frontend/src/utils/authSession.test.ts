@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isSessionExpired, normalizeStoredUser } from './authSession';
+import {
+  isSessionExpired,
+  normalizeStoredUser,
+  updateSessionUserName,
+} from './authSession';
 
 test('isSessionExpired treats a missing expiry as active', () => {
   assert.equal(isSessionExpired(undefined, 1000), false);
@@ -27,4 +31,9 @@ test('normalizeStoredUser migrates legacy email-only sessions', () => {
 
 test('normalizeStoredUser rejects missing data', () => {
   assert.equal(normalizeStoredUser(null), null);
+});
+
+test('updateSessionUserName rejects names shorter than 2 characters', () => {
+  assert.equal(updateSessionUserName('A'), null);
+  assert.equal(updateSessionUserName('   '), null);
 });
