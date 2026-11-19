@@ -13,8 +13,21 @@
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Montserrat:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="/sabana-logo.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Montserrat:wght@600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="/favicon-sabana.svg" />
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem('sabana_theme') || 'light';
+        var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var resolved = isDark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = resolved;
+        if (isDark) document.documentElement.classList.add('dark');
+        document.documentElement.style.colorScheme = resolved;
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
 <body>

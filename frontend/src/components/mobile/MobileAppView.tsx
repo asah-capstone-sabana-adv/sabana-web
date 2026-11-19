@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Tent,
   Compass,
@@ -38,6 +38,13 @@ import {
   Pencil,
 } from 'lucide-react';
 import { updateSessionUserName } from '../../utils/authSession';
+import {
+  type ThemePreference,
+  readThemePreference,
+  saveThemePreference,
+  applyThemePreference,
+  subscribeSystemTheme,
+} from '../../utils/theme';
 import {
   type OrderRecord,
   type OrderStatus,
@@ -173,6 +180,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileNameDraft, setProfileNameDraft] = useState(currentUser?.name || '');
   const [profileSaveFeedback, setProfileSaveFeedback] = useState<string | null>(null);
+  const [themePreference, setThemePreference] = useState<ThemePreference>(() =>
+    readThemePreference()
+  );
+
+  useEffect(() => {
+    applyThemePreference(themePreference);
+    saveThemePreference(themePreference);
+    if (themePreference !== 'system') return;
+    return subscribeSystemTheme(() => {
+      applyThemePreference('system');
+    });
+  }, [themePreference]);
 
   const handleSaveProfileName = (e: React.FormEvent) => {
     e.preventDefault();
@@ -298,14 +317,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const isBrandHeader = !isQuickOrderOpen && (activeTab === 'beranda' || activeTab === 'profil');
 
   return (
-    <div className="relative w-full min-h-screen bg-[#faf9f6] flex flex-col text-[#171717] text-[14px] leading-[1.45]">
+    <div className="relative w-full min-h-screen bg-[var(--sabana-bg)] flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45]">
       {/* ================================================================= */}
       {/* 1. TOP BAR (Brand Header only on Beranda & Profil; Page Title on others) */}
       {/* ================================================================= */}
       <header
         className={`z-30 h-[56px] px-4 flex items-center justify-between gap-2 ${isBerandaHero
           ? 'absolute top-0 left-0 right-0 bg-transparent border-transparent'
-          : 'sticky top-0 bg-[#faf9f6]/95 border-b border-[#ece9e2]'
+          : 'sticky top-0 bg-[var(--sabana-bg)]/95 border-b border-[var(--sabana-border)]'
           }`}
       >
         {isBrandHeader ? (
@@ -320,7 +339,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               />
               <div className="flex items-baseline gap-1.5 min-w-0 uppercase truncate">
                 <span
-                  className={`font-sabana-brand text-[16px] font-normal whitespace-nowrap ${isBerandaHero ? 'text-[#f3efe6]' : 'text-[#171717]'
+                  className={`font-sabana-brand text-[16px] font-normal whitespace-nowrap ${isBerandaHero ? 'text-[#f3efe6]' : 'text-[var(--sabana-ink)]'
                     }`}
                 >
                   SABANA
@@ -342,7 +361,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   aria-label={`Profil aktif: ${currentUser.name || currentUser.username}`}
                   title={currentUser.name || currentUser.username}
                   className={`relative w-9 h-9 rounded-full text-[12px] font-semibold flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isBerandaHero
-                    ? 'bg-white/95 hover:bg-white text-[#143d33] shadow-sm'
+                    ? 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface)] text-[#143d33] dark:text-[#5cc494] shadow-sm'
                     : 'bg-[#143d33] hover:bg-[#0f3129] text-white'
                     }`}
                 >
@@ -369,7 +388,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   }}
                   aria-label="Login Admin"
                   className={`min-h-[36px] px-4 py-1 rounded-full flex items-center gap-1.5 text-[12px] font-medium transition-colors cursor-pointer ${isBerandaHero
-                    ? 'bg-white/95 hover:bg-white text-[#143d33]'
+                    ? 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface)] text-[#143d33] dark:text-[#5cc494]'
                     : 'bg-[#143d33] hover:bg-[#0f3129] text-white'
                     }`}
                 >
@@ -384,8 +403,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   onClick={onSwitchToDesktop}
                   aria-label="Tampilan Desktop"
                   className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${isBerandaHero
-                    ? 'bg-white/90 hover:bg-white text-[#171717]'
-                    : 'bg-white border border-[#ece9e2] text-[#78756e] hover:text-[#171717]'
+                    ? 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface)] text-[var(--sabana-ink)]'
+                    : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
                     }`}
                 >
                   <Monitor className="w-4 h-4 stroke-[1.6]" />
@@ -396,7 +415,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         ) : isQuickOrderOpen ? (
           <>
             <div className="flex items-center gap-2 min-w-0">
-              <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[#171717] truncate">
+              <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[var(--sabana-ink)] truncate">
                 Tambah Pesanan
               </h1>
             </div>
@@ -404,7 +423,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               type="button"
               onClick={() => setIsQuickOrderOpen(false)}
               aria-label="Tutup Tambah Pesanan"
-              className="w-9 h-9 rounded-full bg-white border border-[#ece9e2] text-[#525252] hover:text-[#171717] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4 stroke-[1.6]" />
             </button>
@@ -412,10 +431,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         ) : activeTab === 'pesanan' ? (
           <>
             <div className="flex items-center gap-2 min-w-0">
-              <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[#171717] truncate">
+              <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[var(--sabana-ink)] truncate">
                 Kelola Pesanan
               </h1>
-              <span className="px-2 py-0.5 rounded-[6px] bg-[#f3f1ec] text-[11px] font-medium text-[#78756e] tabular-nums shrink-0">
+              <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] text-[11px] font-medium text-[var(--sabana-muted)] tabular-nums shrink-0">
                 {filteredOrders.length}
               </span>
             </div>
@@ -423,10 +442,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         ) : (
           <>
             <div className="flex items-baseline gap-2 min-w-0">
-              <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[#171717] truncate">
+              <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[var(--sabana-ink)] truncate">
                 Kelola Stock
               </h1>
-              <span className="text-[12px] font-medium text-[#78756e] tabular-nums shrink-0">
+              <span className="text-[12px] font-medium text-[var(--sabana-muted)] tabular-nums shrink-0">
                 {filteredEquipment.length} alat
               </span>
             </div>
@@ -437,7 +456,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   onClick={onOpenAddModal}
                   aria-label="Tambah Alat"
                   title="Tambah Alat"
-                  className="group relative w-9 h-9 rounded-[10px] bg-[#e9f2ed] hover:bg-[#dcebe3] text-[#143d33] border border-[#cde0d6] flex items-center justify-center transition-colors cursor-pointer"
+                  className="group relative w-9 h-9 rounded-[10px] bg-[var(--sabana-primary-light)] hover:bg-[#dcebe3] text-[#143d33] dark:text-[#5cc494] border border-[#cde0d6] dark:border-[#2d7a58]/40 flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <PackagePlus className="w-4 h-4 stroke-[1.75]" />
                   <span className="pointer-events-none absolute right-0 top-full mt-2 z-50 whitespace-nowrap rounded-[8px] bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -458,8 +477,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             className={`px-4 py-2.5 rounded-full border text-[12px] font-medium flex items-center gap-2 ${toast.type === 'loading'
               ? 'bg-[#171717]/90 text-white border-white/15'
               : toast.type === 'success'
-                ? 'bg-[#e9f2ed]/92 text-[#143d33] border-[#cde0d6]'
-                : 'bg-[#fdf2f2]/92 text-[#b91c1c] border-[#f2cfcf]'
+                ? 'bg-[var(--sabana-primary-light)]/92 text-[#143d33] dark:text-[#5cc494] border-[#cde0d6] dark:border-[#2d7a58]/40'
+                : 'bg-[var(--sabana-crimson-surface)]/92 text-[#b91c1c] dark:text-[#f87171] border-[#f2cfcf]'
               }`}
           >
             {toast.type === 'loading' && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
@@ -555,12 +574,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </div>
 
               {/* Overlapping Rounded Sheet */}
-              <div className="relative -mt-5 rounded-t-[24px] bg-[#faf9f6] pt-4 px-4 space-y-4">
+              <div className="relative -mt-5 rounded-t-[24px] bg-[var(--sabana-bg)] pt-4 px-4 space-y-4">
                 {/* Text-Only Horizontal Tab Bar (Overview | Master Produk | Insight | Rekap Harian) */}
                 <div
                   role="tablist"
                   aria-label="Sub-menu Beranda"
-                  className="flex items-center gap-5 overflow-x-auto border-b border-[#ece9e2] scrollbar-none"
+                  className="flex items-center gap-5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none"
                 >
                   {(
                     [
@@ -579,13 +598,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         aria-selected={isActive}
                         onClick={() => setBerandaTab(tab.id)}
                         className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${isActive
-                          ? 'border-[#143d33] text-[#171717] font-semibold'
-                          : 'border-transparent text-[#78756e] hover:text-[#171717] font-medium'
+                          ? 'border-[#143d33] text-[var(--sabana-ink)] font-semibold'
+                          : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
                           }`}
                       >
                         <span>{tab.label}</span>
                         {'count' in tab && (tab.count ?? 0) > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-[6px] text-[11px] font-semibold tabular-nums leading-none bg-[#e9f2ed] text-[#143d33]">
+                          <span className="px-1.5 py-0.5 rounded-[6px] text-[11px] font-semibold tabular-nums leading-none bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494]">
                             {tab.count}
                           </span>
                         )}
@@ -606,17 +625,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   return (
                     <div className="space-y-3">
                       {/* Ringkasan 1: Master Data Produk + Donut Diagram */}
-                      <div className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3">
+                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-9 h-9 rounded-[10px] bg-[#e9f2ed] text-[#143d33] flex items-center justify-center shrink-0">
+                            <div className="w-9 h-9 rounded-[10px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] flex items-center justify-center shrink-0">
                               <Layers className="w-4 h-4 stroke-[1.7]" />
                             </div>
                             <div className="min-w-0">
-                              <h3 className="text-[14px] font-semibold text-[#171717] truncate">
+                              <h3 className="text-[14px] font-semibold text-[var(--sabana-ink)] truncate">
                                 Master Data Produk
                               </h3>
-                              <p className="text-[11px] text-[#78756e] tabular-nums truncate">
+                              <p className="text-[11px] text-[var(--sabana-muted)] tabular-nums truncate">
                                 {overview.totalAsset} total aset &middot; {overview.availabilityRate}% siap sewa
                               </p>
                             </div>
@@ -624,7 +643,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setBerandaTab('master')}
-                            className="px-2.5 py-1 rounded-[8px] bg-[#f3f1ec] hover:bg-[#e9e6df] text-[11px] font-semibold text-[#143d33] inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
+                            className="px-2.5 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-muted)] text-[11px] font-semibold text-[#143d33] dark:text-[#5cc494] inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
                           >
                             <span>Detail</span>
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -677,26 +696,26 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               />
                             </svg>
                             <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                              <span className="text-[11px] font-semibold text-[#171717] tabular-nums leading-none">
+                              <span className="text-[11px] font-semibold text-[var(--sabana-ink)] tabular-nums leading-none">
                                 {overview.availabilityRate}%
                               </span>
-                              <span className="text-[11px] text-[#78756e] leading-tight">
+                              <span className="text-[11px] text-[var(--sabana-muted)] leading-tight">
                                 Ready
                               </span>
                             </div>
                           </div>
 
                           <div className="flex-1 grid grid-cols-2 gap-1.5 text-[11px] tabular-nums">
-                            <div className="py-1.5 px-2 rounded-[8px] bg-[#e9f2ed] text-[#143d33] font-semibold">
+                            <div className="py-1.5 px-2 rounded-[8px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] font-semibold">
                               Ready {overview.totalReady}
                             </div>
-                            <div className="py-1.5 px-2 rounded-[8px] bg-[#fef7e6] text-[#9a6b16] font-medium">
+                            <div className="py-1.5 px-2 rounded-[8px] bg-[var(--sabana-amber-surface)] text-[#a16207] dark:text-[#fbbf24] font-medium">
                               Kotor {overview.totalDirty}
                             </div>
-                            <div className="py-1.5 px-2 rounded-[8px] bg-[#f3f1ec] text-[#525252] font-medium">
+                            <div className="py-1.5 px-2 rounded-[8px] bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)] font-medium">
                               Dicuci {overview.totalWashing}
                             </div>
-                            <div className="py-1.5 px-2 rounded-[8px] bg-[#fdf2f2] text-[#b91c1c] font-medium">
+                            <div className="py-1.5 px-2 rounded-[8px] bg-[var(--sabana-crimson-surface)] text-[#b91c1c] dark:text-[#f87171] font-medium">
                               Rusak {stokRusak}
                             </div>
                           </div>
@@ -704,17 +723,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       </div>
 
                       {/* Ringkasan 2: Business Insight + Bar Chart Tren */}
-                      <div className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3">
+                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-9 h-9 rounded-[10px] bg-[#e9f2ed] text-[#143d33] flex items-center justify-center shrink-0">
+                            <div className="w-9 h-9 rounded-[10px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] flex items-center justify-center shrink-0">
                               <TrendingUp className="w-4 h-4 stroke-[1.7]" />
                             </div>
                             <div className="min-w-0">
-                              <h3 className="text-[14px] font-semibold text-[#171717] truncate">
+                              <h3 className="text-[14px] font-semibold text-[var(--sabana-ink)] truncate">
                                 Business Insight
                               </h3>
-                              <p className="text-[11px] text-[#78756e] tabular-nums truncate">
+                              <p className="text-[11px] text-[var(--sabana-muted)] tabular-nums truncate">
                                 {overview.activeOrderCount} order aktif &middot; Lunas {formatRupiah(overview.recordedRevenue)}
                               </p>
                             </div>
@@ -722,7 +741,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setBerandaTab('insight')}
-                            className="px-2.5 py-1 rounded-[8px] bg-[#f3f1ec] hover:bg-[#e9e6df] text-[11px] font-semibold text-[#143d33] inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
+                            className="px-2.5 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-muted)] text-[11px] font-semibold text-[#143d33] dark:text-[#5cc494] inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
                           >
                             <span>Detail</span>
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -730,22 +749,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 text-[11px]">
-                          <div className="p-2.5 rounded-[12px] bg-[#faf9f6] border border-[#ece9e2] min-w-0">
-                            <div className="text-[#78756e]">Pendapatan Aktif</div>
-                            <div className="font-semibold text-[#143d33] text-[14px] tabular-nums mt-0.5">
+                          <div className="p-2.5 rounded-[12px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)] min-w-0">
+                            <div className="text-[var(--sabana-muted)]">Pendapatan Aktif</div>
+                            <div className="font-semibold text-[#143d33] dark:text-[#5cc494] text-[14px] tabular-nums mt-0.5">
                               {formatRupiah(overview.totalActiveRevenue)}
                             </div>
                           </div>
-                          <div className="p-2.5 rounded-[12px] bg-[#faf9f6] border border-[#ece9e2] min-w-0">
-                            <div className="text-[#78756e]">Forecasting</div>
-                            <div className="font-semibold text-[#171717] truncate mt-0.5">
+                          <div className="p-2.5 rounded-[12px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)] min-w-0">
+                            <div className="text-[var(--sabana-muted)]">Forecasting</div>
+                            <div className="font-semibold text-[var(--sabana-ink)] truncate mt-0.5">
                               {topEquipment ? topEquipment.category : 'Tenda & Carrier'}
                             </div>
                           </div>
                         </div>
 
                         {trendEntries.length > 0 && (
-                          <div className="h-[74px] flex items-end justify-between gap-2 px-1 border-b border-[#ece9e2] pb-1">
+                          <div className="h-[74px] flex items-end justify-between gap-2 px-1 border-b border-[var(--sabana-border)] pb-1">
                             {trendEntries.map(([dateStr, val]) => {
                               const heightPct = Math.max(16, Math.round((val / maxTrendValue) * 100));
                               const isMax = val === maxTrendValue;
@@ -763,7 +782,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       style={{ height: `${heightPct}%` }}
                                     />
                                   </div>
-                                  <span className="text-[11px] text-[#78756e] tabular-nums truncate max-w-full leading-none">
+                                  <span className="text-[11px] text-[var(--sabana-muted)] tabular-nums truncate max-w-full leading-none">
                                     {shortLabel}
                                   </span>
                                 </div>
@@ -774,17 +793,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       </div>
 
                       {/* Ringkasan 3: Rekap Harian + Diagram Proporsi Jadwal */}
-                      <div className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3">
+                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-9 h-9 rounded-[10px] bg-[#e9f2ed] text-[#143d33] flex items-center justify-center shrink-0">
+                            <div className="w-9 h-9 rounded-[10px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] flex items-center justify-center shrink-0">
                               <Calendar className="w-4 h-4 stroke-[1.7]" />
                             </div>
                             <div className="min-w-0">
-                              <h3 className="text-[14px] font-semibold text-[#171717] truncate">
+                              <h3 className="text-[14px] font-semibold text-[var(--sabana-ink)] truncate">
                                 Rekap Harian Toko
                               </h3>
-                              <p className="text-[11px] text-[#78756e] tabular-nums truncate">
+                              <p className="text-[11px] text-[var(--sabana-muted)] tabular-nums truncate">
                                 Tanggal {selectedRecapDate} &middot; {dailyRecap.terlambat.length} terlambat
                               </p>
                             </div>
@@ -792,7 +811,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setBerandaTab('rekap')}
-                            className="px-2.5 py-1 rounded-[8px] bg-[#f3f1ec] hover:bg-[#e9e6df] text-[11px] font-semibold text-[#143d33] inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
+                            className="px-2.5 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-muted)] text-[11px] font-semibold text-[#143d33] dark:text-[#5cc494] inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
                           >
                             <span>Detail</span>
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -800,19 +819,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </div>
 
                         <div className="grid grid-cols-3 gap-2 text-center text-[11px] tabular-nums">
-                          <div className="p-2 rounded-[10px] bg-[#faf9f6] border border-[#ece9e2]">
-                            <div className="text-[#78756e]">Siap/Ambil</div>
-                            <div className="font-semibold text-[#171717] text-[14px] mt-0.5">
+                          <div className="p-2 rounded-[10px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)]">
+                            <div className="text-[var(--sabana-muted)]">Siap/Ambil</div>
+                            <div className="font-semibold text-[var(--sabana-ink)] text-[14px] mt-0.5">
                               {dailyRecap.totalPreparedOrders}
                             </div>
                           </div>
-                          <div className="p-2 rounded-[10px] bg-[#e9f2ed] text-[#143d33]">
+                          <div className="p-2 rounded-[10px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494]">
                             <div>Di Luar</div>
                             <div className="font-semibold text-[14px] mt-0.5">
                               {dailyRecap.totalUnitsOut}
                             </div>
                           </div>
-                          <div className="p-2 rounded-[10px] bg-[#fef7e6] text-[#9a6b16]">
+                          <div className="p-2 rounded-[10px] bg-[var(--sabana-amber-surface)] text-[#a16207] dark:text-[#fbbf24]">
                             <div>Terlambat</div>
                             <div className="font-semibold text-[14px] mt-0.5">
                               {dailyRecap.terlambat.length}
@@ -822,7 +841,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                         {/* Diagram Proporsi 4 Jadwal Rekap */}
                         <div className="space-y-1.5">
-                          <div className="h-2 w-full rounded-full bg-[#f3f1ec] overflow-hidden flex">
+                          <div className="h-2 w-full rounded-full bg-[var(--sabana-surface-muted)] overflow-hidden flex">
                             <div
                               className="bg-[#143d33] h-full"
                               style={{ width: `${Math.round((dailyRecap.disiapkan.length / totalRecapCount) * 100)}%` }}
@@ -840,11 +859,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               style={{ width: `${Math.round((dailyRecap.terlambat.length / totalRecapCount) * 100)}%` }}
                             />
                           </div>
-                          <div className="flex items-center justify-between text-[11px] text-[#78756e] tabular-nums">
+                          <div className="flex items-center justify-between text-[11px] text-[var(--sabana-muted)] tabular-nums">
                             <span>Siap {dailyRecap.disiapkan.length}</span>
                             <span>Ambil {dailyRecap.ambil.length}</span>
                             <span>Kembali {dailyRecap.kembali.length}</span>
-                            <span className={dailyRecap.terlambat.length > 0 ? 'text-[#b91c1c] font-semibold' : ''}>
+                            <span className={dailyRecap.terlambat.length > 0 ? 'text-[#b91c1c] dark:text-[#f87171] font-semibold' : ''}>
                               Telat {dailyRecap.terlambat.length}
                             </span>
                           </div>
@@ -856,39 +875,39 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                 {/* 1. BUSINESS INSIGHT (Detail) */}
                 {berandaTab === 'insight' && (
-                  <section className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3.5">
+                  <section className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3.5">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h2 className="text-[13px] font-semibold text-[#171717]">
+                        <h2 className="text-[13px] font-semibold text-[var(--sabana-ink)]">
                           Business Insight
                         </h2>
-                        <div className="text-[11px] text-[#78756e]">
+                        <div className="text-[11px] text-[var(--sabana-muted)]">
                           Pendapatan Sewa Aktif
                         </div>
                         <div className="flex items-baseline gap-2 mt-0.5">
-                          <span className="font-display text-[24px] font-semibold tracking-[-0.02em] text-[#171717] tabular-nums">
+                          <span className="font-display text-[24px] font-semibold tracking-[-0.02em] text-[var(--sabana-ink)] tabular-nums">
                             {formatRupiah(overview.totalActiveRevenue)}
                           </span>
-                          <span className="text-[11px] font-semibold text-[#143d33] tabular-nums">
+                          <span className="text-[11px] font-semibold text-[#143d33] dark:text-[#5cc494] tabular-nums">
                             {overview.availabilityRate}% siap
                           </span>
                         </div>
                       </div>
-                      <div className="text-right text-[11px] text-[#78756e] tabular-nums shrink-0">
+                      <div className="text-right text-[11px] text-[var(--sabana-muted)] tabular-nums shrink-0">
                         <div>{overview.activeOrderCount} Order</div>
-                        <div className="font-medium text-[#143d33]">
+                        <div className="font-medium text-[#143d33] dark:text-[#5cc494]">
                           Lunas {formatRupiah(overview.recordedRevenue)}
                         </div>
                       </div>
                     </div>
 
                     {trendEntries.length === 0 ? (
-                      <div className="h-[110px] rounded-[12px] bg-[#faf9f6] border border-[#ece9e2] flex items-center justify-center text-[12px] text-[#78756e]">
+                      <div className="h-[110px] rounded-[12px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)] flex items-center justify-center text-[12px] text-[var(--sabana-muted)]">
                         Belum ada transaksi sewa aktif
                       </div>
                     ) : (
                       <div className="pt-1">
-                        <div className="h-[116px] flex items-end justify-between gap-2 px-1 border-b border-[#ece9e2] pb-1">
+                        <div className="h-[116px] flex items-end justify-between gap-2 px-1 border-b border-[var(--sabana-border)] pb-1">
                           {trendEntries.map(([dateStr, val]) => {
                             const heightPct = Math.max(14, Math.round((val / maxTrendValue) * 100));
                             const isMax = val === maxTrendValue;
@@ -906,7 +925,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     style={{ height: `${heightPct}%` }}
                                   />
                                 </div>
-                                <span className="text-[11px] text-[#78756e] tabular-nums truncate max-w-full">
+                                <span className="text-[11px] text-[var(--sabana-muted)] tabular-nums truncate max-w-full">
                                   {shortLabel}
                                 </span>
                               </div>
@@ -917,21 +936,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     )}
 
                     <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
-                      <div className="p-2.5 rounded-[12px] bg-[#faf9f6] border border-[#ece9e2] min-w-0">
-                        <div className="text-[#78756e]">Forecasting Sewa</div>
-                        <div className="font-semibold text-[#143d33] truncate mt-0.5">
+                      <div className="p-2.5 rounded-[12px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)] min-w-0">
+                        <div className="text-[var(--sabana-muted)]">Forecasting Sewa</div>
+                        <div className="font-semibold text-[#143d33] dark:text-[#5cc494] truncate mt-0.5">
                           {topEquipment ? topEquipment.category : 'Tenda & Carrier'}
                         </div>
-                        <div className="text-[#78756e] truncate">
+                        <div className="text-[var(--sabana-muted)] truncate">
                           {topEquipment ? topEquipment.name : 'Menunggu data'}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-[12px] bg-[#faf9f6] border border-[#ece9e2] min-w-0">
-                        <div className="text-[#78756e]">Pengeluaran</div>
-                        <div className="font-semibold text-[#171717] truncate mt-0.5">
+                      <div className="p-2.5 rounded-[12px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)] min-w-0">
+                        <div className="text-[var(--sabana-muted)]">Pengeluaran</div>
+                        <div className="font-semibold text-[var(--sabana-ink)] truncate mt-0.5">
                           Belum Tersedia
                         </div>
-                        <div className="text-[#78756e] truncate">
+                        <div className="text-[var(--sabana-muted)] truncate">
                           Sumber data belum ada
                         </div>
                       </div>
@@ -941,14 +960,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                 {/* 2. MASTER DATA PRODUK (Donut + Rincian Kondisi per Diagram Sistem) */}
                 {berandaTab === 'master' && (
-                  <section className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3">
+                  <section className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-[14px] font-semibold text-[#171717]">
+                        <h3 className="text-[14px] font-semibold text-[var(--sabana-ink)]">
                           Master Data Produk
                         </h3>
-                        <div className="text-[11px] text-[#78756e] tabular-nums">
-                          Total aset: <strong className="font-semibold text-[#171717]">{overview.totalAsset} unit</strong>
+                        <div className="text-[11px] text-[var(--sabana-muted)] tabular-nums">
+                          Total aset: <strong className="font-semibold text-[var(--sabana-ink)]">{overview.totalAsset} unit</strong>
                         </div>
                       </div>
                       <button
@@ -957,7 +976,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           setSelectedCategory(null);
                           setActiveTab('stok');
                         }}
-                        className="text-[12px] font-semibold text-[#143d33] hover:underline flex items-center gap-0.5 cursor-pointer"
+                        className="text-[12px] font-semibold text-[#143d33] dark:text-[#5cc494] hover:underline flex items-center gap-0.5 cursor-pointer"
                       >
                         <span>Kelola Stok</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -1010,10 +1029,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           />
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                          <span className="text-[12px] font-semibold text-[#171717] tabular-nums leading-none">
+                          <span className="text-[12px] font-semibold text-[var(--sabana-ink)] tabular-nums leading-none">
                             {overview.availabilityRate}%
                           </span>
-                          <span className="text-[11px] text-[#78756e] leading-tight">
+                          <span className="text-[11px] text-[var(--sabana-muted)] leading-tight">
                             Ready
                           </span>
                         </div>
@@ -1021,47 +1040,47 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       <div className="flex-1 grid grid-cols-2 gap-x-3 gap-y-2 text-[11px] tabular-nums">
                         <div>
-                          <div className="flex items-center gap-1.5 text-[#78756e]">
+                          <div className="flex items-center gap-1.5 text-[var(--sabana-muted)]">
                             <span className="w-2 h-2 rounded-full bg-[#143d33] shrink-0" />
                             <span>Ready</span>
                           </div>
-                          <div className="font-semibold text-[#171717] pl-3.5">{stokReady} unit</div>
+                          <div className="font-semibold text-[var(--sabana-ink)] pl-3.5">{stokReady} unit</div>
                         </div>
                         <div>
-                          <div className="flex items-center gap-1.5 text-[#78756e]">
+                          <div className="flex items-center gap-1.5 text-[var(--sabana-muted)]">
                             <span className="w-2 h-2 rounded-full bg-[#a16207] shrink-0" />
                             <span>Disewa</span>
                           </div>
-                          <div className="font-semibold text-[#171717] pl-3.5">{stokDisewa} unit</div>
+                          <div className="font-semibold text-[var(--sabana-ink)] pl-3.5">{stokDisewa} unit</div>
                         </div>
                         <div>
-                          <div className="flex items-center gap-1.5 text-[#78756e]">
+                          <div className="flex items-center gap-1.5 text-[var(--sabana-muted)]">
                             <span className="w-2 h-2 rounded-full bg-[#78756e] shrink-0" />
                             <span>Kotor/Cuci</span>
                           </div>
-                          <div className="font-semibold text-[#171717] pl-3.5">{stokKotorCuci} unit</div>
+                          <div className="font-semibold text-[var(--sabana-ink)] pl-3.5">{stokKotorCuci} unit</div>
                         </div>
                         <div>
-                          <div className="flex items-center gap-1.5 text-[#78756e]">
+                          <div className="flex items-center gap-1.5 text-[var(--sabana-muted)]">
                             <span className="w-2 h-2 rounded-full bg-[#b91c1c] shrink-0" />
                             <span>Rusak</span>
                           </div>
-                          <div className="font-semibold text-[#171717] pl-3.5">{stokRusak} unit</div>
+                          <div className="font-semibold text-[var(--sabana-ink)] pl-3.5">{stokRusak} unit</div>
                         </div>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums pt-0.5">
-                      <div className="py-1.5 px-1 rounded-[10px] bg-[#e9f2ed] text-[#143d33] font-semibold">
+                      <div className="py-1.5 px-1 rounded-[10px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] font-semibold">
                         Ready {overview.totalReady}
                       </div>
-                      <div className="py-1.5 px-1 rounded-[10px] bg-[#fef7e6] text-[#9a6b16] font-medium">
+                      <div className="py-1.5 px-1 rounded-[10px] bg-[var(--sabana-amber-surface)] text-[#a16207] dark:text-[#fbbf24] font-medium">
                         Kotor {overview.totalDirty}
                       </div>
-                      <div className="py-1.5 px-1 rounded-[10px] bg-[#f3f1ec] text-[#525252] font-medium">
+                      <div className="py-1.5 px-1 rounded-[10px] bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)] font-medium">
                         Dicuci {overview.totalWashing}
                       </div>
-                      <div className="py-1.5 px-1 rounded-[10px] bg-[#fdf2f2] text-[#b91c1c] font-medium">
+                      <div className="py-1.5 px-1 rounded-[10px] bg-[var(--sabana-crimson-surface)] text-[#b91c1c] dark:text-[#f87171] font-medium">
                         Rusak {stokRusak}
                       </div>
                     </div>
@@ -1076,17 +1095,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             className="py-2.5 flex items-center justify-between gap-2.5"
                           >
                             <div className="min-w-0">
-                              <div className="text-[12px] font-semibold text-[#171717] truncate">
+                              <div className="text-[12px] font-semibold text-[var(--sabana-ink)] truncate">
                                 {eq.name}
                               </div>
-                              <div className="text-[11px] text-[#78756e] truncate">
+                              <div className="text-[11px] text-[var(--sabana-muted)] truncate">
                                 {eq.category} &middot; Total {eq.totalStock}
                               </div>
                             </div>
                             <span
                               className={`px-2.5 py-1 rounded-[8px] text-[11px] font-semibold tabular-nums shrink-0 ${showInUse
-                                ? 'bg-[#fef7e6] text-[#9a6b16] border border-[#f3dfb6]'
-                                : 'bg-[#e9f2ed] text-[#143d33] border border-[#cde0d6]'
+                                ? 'bg-[var(--sabana-amber-surface)] text-[#a16207] dark:text-[#fbbf24] border border-[#f3dfb6]'
+                                : 'bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] border border-[#cde0d6] dark:border-[#2d7a58]/40'
                                 }`}
                             >
                               {showInUse ? `Disewa: ${eq.stockInUse}` : `Siap: ${eq.stockReady}`}
@@ -1103,45 +1122,45 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <section className="space-y-3.5 pt-1">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <h2 className="font-display text-[17px] font-semibold text-[#171717]">
+                        <h2 className="font-display text-[17px] font-semibold text-[var(--sabana-ink)]">
                           Rekap Harian Toko
                         </h2>
-                        <p className="text-[12px] text-[#78756e]">Jadwal persiapan, ambil &amp; retur</p>
+                        <p className="text-[12px] text-[var(--sabana-muted)]">Jadwal persiapan, ambil &amp; retur</p>
                       </div>
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-white border border-[#ece9e2]">
-                        <Calendar className="w-3.5 h-3.5 text-[#143d33] shrink-0" />
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)]">
+                        <Calendar className="w-3.5 h-3.5 text-[#143d33] dark:text-[#5cc494] shrink-0" />
                         <input
                           type="date"
                           aria-label="Pilih tanggal rekap harian"
                           value={selectedRecapDate}
                           onChange={(e) => setSelectedRecapDate(e.target.value)}
-                          className="text-[12px] font-medium text-[#171717] bg-transparent focus:outline-none tabular-nums"
+                          className="text-[12px] font-medium text-[var(--sabana-ink)] bg-transparent focus:outline-none tabular-nums"
                         />
                       </div>
                     </div>
 
                     {/* 3 Metrik Ringkasan Harian */}
                     <div className="grid grid-cols-3 gap-2 tabular-nums">
-                      <div className="bg-white border border-[#ece9e2] rounded-[12px] p-3">
-                        <div className="text-[11px] text-[#78756e] font-medium">Siap/Ambil</div>
-                        <div className="font-display text-[20px] font-semibold text-[#171717] mt-0.5">
+                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[12px] p-3">
+                        <div className="text-[11px] text-[var(--sabana-muted)] font-medium">Siap/Ambil</div>
+                        <div className="font-display text-[20px] font-semibold text-[var(--sabana-ink)] mt-0.5">
                           {dailyRecap.totalPreparedOrders}
                         </div>
-                        <div className="text-[11px] text-[#525252]">Pesanan</div>
+                        <div className="text-[11px] text-[var(--sabana-ink-secondary)]">Pesanan</div>
                       </div>
-                      <div className="bg-[#e9f2ed] border border-[#cde0d6] rounded-[12px] p-3">
-                        <div className="text-[11px] text-[#143d33] font-medium">Unit di Luar</div>
-                        <div className="font-display text-[20px] font-semibold text-[#143d33] mt-0.5">
+                      <div className="bg-[var(--sabana-primary-light)] border border-[#cde0d6] dark:border-[#2d7a58]/40 rounded-[12px] p-3">
+                        <div className="text-[11px] text-[#143d33] dark:text-[#5cc494] font-medium">Unit di Luar</div>
+                        <div className="font-display text-[20px] font-semibold text-[#143d33] dark:text-[#5cc494] mt-0.5">
                           {dailyRecap.totalUnitsOut}
                         </div>
                         <div className="text-[11px] text-[#3d8967]">Sedang Sewa</div>
                       </div>
-                      <div className="bg-[#faf5e8] border border-[#e7d4a5] rounded-[12px] p-3">
-                        <div className="text-[11px] text-[#a16207] font-medium">Cuci/Servis</div>
-                        <div className="font-display text-[20px] font-semibold text-[#a16207] mt-0.5">
+                      <div className="bg-[var(--sabana-amber-surface)] border border-[#e7d4a5] rounded-[12px] p-3">
+                        <div className="text-[11px] text-[#a16207] dark:text-[#fbbf24] font-medium">Cuci/Servis</div>
+                        <div className="font-display text-[20px] font-semibold text-[#a16207] dark:text-[#fbbf24] mt-0.5">
                           {dailyRecap.totalMaintenanceUnits}
                         </div>
-                        <div className="text-[11px] text-[#a16207]">Unit Alat</div>
+                        <div className="text-[11px] text-[#a16207] dark:text-[#fbbf24]">Unit Alat</div>
                       </div>
                     </div>
 
@@ -1167,8 +1186,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 ? 'bg-[#b91c1c] text-white font-semibold'
                                 : 'bg-[#143d33] text-white font-semibold'
                               : isLate && dailyRecap.terlambat.length > 0
-                                ? 'bg-[#fdf2f2] text-[#b91c1c] border border-[#f5d0d0] hover:bg-[#fbe6e6]'
-                                : 'bg-[#f3f1ec] text-[#262626] hover:bg-[#e9e6df]'
+                                ? 'bg-[var(--sabana-crimson-surface)] text-[#b91c1c] dark:text-[#f87171] border border-[#f5d0d0] hover:bg-[#fbe6e6]'
+                                : 'bg-[var(--sabana-surface-muted)] text-[#262626] hover:bg-[var(--sabana-surface-muted)]'
                               }`}
                           >
                             {tab.label}
@@ -1180,14 +1199,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     {/* Daftar Jadwal Operasional */}
                     <div className="space-y-3">
                       {filteredRecapOrders.length === 0 ? (
-                        <div className="bg-white border border-[#ece9e2] rounded-[16px] p-6 text-center text-[#78756e] text-[13px]">
+                        <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-6 text-center text-[var(--sabana-muted)] text-[13px]">
                           Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
                         </div>
                       ) : (
                         filteredRecapOrders.map((ord) => (
                           <div
                             key={ord.id}
-                            className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3"
+                            className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
@@ -1195,21 +1214,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#143d33]" />
                                   <span>{ord.receiptCode}</span>
                                 </span>
-                                <h4 className="font-display text-[15px] font-semibold text-[#171717] truncate mt-1">
+                                <h4 className="font-display text-[15px] font-semibold text-[var(--sabana-ink)] truncate mt-1">
                                   {ord.customerName}
                                 </h4>
-                                <div className="text-[12px] text-[#78756e] tabular-nums">
+                                <div className="text-[12px] text-[var(--sabana-muted)] tabular-nums">
                                   {ord.customerPhone} &middot; Jaminan {ord.guaranteeType}
                                 </div>
                               </div>
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#f3f1ec] text-[11px] font-semibold text-[#143d33] shrink-0">
+                              <span className="px-2.5 py-0.5 rounded-full bg-[var(--sabana-surface-muted)] text-[11px] font-semibold text-[#143d33] dark:text-[#5cc494] shrink-0">
                                 {ord.status}
                               </span>
                             </div>
 
                             {/* Checklist Barang Gudang */}
-                            <div className="p-3 rounded-[12px] bg-[#f3f1ec] space-y-1.5">
-                              <div className="text-[11px] font-medium text-[#78756e]">
+                            <div className="p-3 rounded-[12px] bg-[var(--sabana-surface-muted)] space-y-1.5">
+                              <div className="text-[11px] font-medium text-[var(--sabana-muted)]">
                                 Checklist Alat Gudang
                               </div>
                               {ord.items.map((item) => {
@@ -1221,11 +1240,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     key={item.id}
                                     className="flex items-center justify-between text-[12px] gap-2"
                                   >
-                                    <span className="font-medium text-[#171717] truncate">
+                                    <span className="font-medium text-[var(--sabana-ink)] truncate">
                                       {item.qty}x {item.name}
                                       {item.variant ? ` (${item.variant})` : ''}
                                     </span>
-                                    <span className="text-[11px] font-medium text-[#143d33] shrink-0 tabular-nums">
+                                    <span className="text-[11px] font-medium text-[#143d33] dark:text-[#5cc494] shrink-0 tabular-nums">
                                       Ready: {liveStock ? liveStock.stockReady : 0}
                                     </span>
                                   </div>
@@ -1234,7 +1253,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             </div>
 
                             <div className="flex items-center justify-between pt-1">
-                              <span className="text-[14px] font-semibold text-[#171717] tabular-nums">
+                              <span className="text-[14px] font-semibold text-[var(--sabana-ink)] tabular-nums">
                                 {formatRupiah(ord.totalAmount)}
                               </span>
                               <button
@@ -1244,7 +1263,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   setOrderFilter('Semua');
                                   setActiveTab('pesanan');
                                 }}
-                                className="min-h-[38px] px-4 py-1.5 rounded-full bg-transparent border border-[#143d33] text-[#143d33] text-[12px] font-medium flex items-center gap-1 cursor-pointer"
+                                className="min-h-[38px] px-4 py-1.5 rounded-full bg-transparent border border-[#143d33] text-[#143d33] dark:text-[#5cc494] text-[12px] font-medium flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Kelola Pesanan</span>
                                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1256,9 +1275,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     </div>
 
                     {/* Pengingat Singkat Gudang */}
-                    <div className="bg-white border border-[#ece9e2] rounded-[16px] p-4 text-[12px] text-[#525252] space-y-1">
-                      <div className="font-semibold text-[#171717] flex items-center gap-1.5">
-                        <AlertTriangle className="w-4 h-4 text-[#a16207]" />
+                    <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 text-[12px] text-[var(--sabana-ink-secondary)] space-y-1">
+                      <div className="font-semibold text-[var(--sabana-ink)] flex items-center gap-1.5">
+                        <AlertTriangle className="w-4 h-4 text-[#a16207] dark:text-[#fbbf24]" />
                         <span>Checklist Serah Terima Gudang</span>
                       </div>
                       <p>
@@ -1279,21 +1298,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         {activeTab === 'pesanan' && (
           <div className="space-y-3.5">
             <div className="relative">
-              <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
+              <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
               <input
                 type="text"
                 aria-label="Cari pesanan"
                 value={orderSearchQuery}
                 onChange={(e) => setOrderSearchQuery(e.target.value)}
                 placeholder="Cari nama penyewa atau kode resi"
-                className="w-full min-h-[44px] bg-[#f3f1ec] border border-transparent focus:bg-white focus:border-[#143d33]/35 text-[#171717] placeholder-[#78756e] text-[13px] pl-11 pr-10 py-2.5 rounded-full focus:outline-none transition-colors"
+                className="w-full min-h-[44px] bg-[var(--sabana-surface-muted)] border border-transparent focus:bg-[var(--sabana-surface)] focus:border-[#143d33]/35 text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-[13px] pl-11 pr-10 py-2.5 rounded-full focus:outline-none transition-colors"
               />
               {orderSearchQuery.trim() && (
                 <button
                   type="button"
                   aria-label="Hapus pencarian pesanan"
                   onClick={() => setOrderSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#78756e] hover:text-[#171717] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1309,14 +1328,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               const batalCount = orders.filter((o) => o.status === 'Batal').length;
 
               return (
-                <div className="bg-white border border-[#ece9e2] rounded-[16px] p-3.5 space-y-3">
+                <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-3.5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => setOrderFilter('Semua')}
                       className={`min-h-[32px] px-3 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${orderFilter === 'Semua'
                         ? 'bg-[#143d33] text-white'
-                        : 'bg-[#f3f1ec] text-[#525252] hover:bg-[#e9e6df]'
+                        : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)] hover:bg-[var(--sabana-surface-muted)]'
                         }`}
                     >
                       Semua ({orders.length})
@@ -1327,7 +1346,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       onClick={() => setOrderFilter(orderFilter === 'Batal' ? 'Semua' : 'Batal')}
                       className={`min-h-[32px] px-3 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${orderFilter === 'Batal'
                         ? 'bg-[#b91c1c] text-white'
-                        : 'bg-[#fef2f2] text-[#b91c1c] border border-[#f2cfcf] hover:bg-[#fde8e8]'
+                        : 'bg-[var(--sabana-crimson-surface)] text-[#b91c1c] dark:text-[#f87171] border border-[#f2cfcf] hover:bg-[#fde8e8]'
                         }`}
                     >
                       Batal ({batalCount})
@@ -1349,7 +1368,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <div
                               className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] border transition-colors ${isActive
                                 ? 'bg-[#143d33] border-[#143d33] text-white font-semibold'
-                                : 'bg-[#f3f1ec] border-[#ece9e2] text-[#78756e] group-hover:border-[#143d33]/40'
+                                : 'bg-[var(--sabana-surface-muted)] border-[var(--sabana-border)] text-[var(--sabana-muted)] group-hover:border-[#143d33]/40'
                                 }`}
                             >
                               {isActive ? (
@@ -1359,12 +1378,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               )}
                             </div>
                             <span
-                              className={`text-[11px] leading-tight ${isActive ? 'font-semibold text-[#143d33]' : 'text-[#525252]'
+                              className={`text-[11px] leading-tight ${isActive ? 'font-semibold text-[#143d33] dark:text-[#5cc494]' : 'text-[var(--sabana-ink-secondary)]'
                                 }`}
                             >
                               {st}
                             </span>
-                            <span className="text-[11px] leading-none text-[#78756e] tabular-nums">
+                            <span className="text-[11px] leading-none text-[var(--sabana-muted)] tabular-nums">
                               ({count})
                             </span>
                           </button>
@@ -1385,9 +1404,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
             {/* Indikator Pencarian / Filter Aktif di Pesanan */}
             {(orderSearchQuery.trim() || orderFilter !== 'Semua') && (
-              <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-[12px] bg-[#f3f1ec] text-[12px] text-[#525252]">
+              <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-[12px] bg-[var(--sabana-surface-muted)] text-[12px] text-[var(--sabana-ink-secondary)]">
                 <span className="truncate">
-                  Menampilkan <strong className="font-semibold text-[#171717] tabular-nums">{filteredOrders.length}</strong> pesanan
+                  Menampilkan <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">{filteredOrders.length}</strong> pesanan
                   {orderSearchQuery.trim() ? ` untuk "${orderSearchQuery.trim()}"` : ''}
                 </span>
                 <button
@@ -1396,7 +1415,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     setOrderSearchQuery('');
                     setOrderFilter('Semua');
                   }}
-                  className="text-[#143d33] font-semibold shrink-0 cursor-pointer hover:underline"
+                  className="text-[#143d33] dark:text-[#5cc494] font-semibold shrink-0 cursor-pointer hover:underline"
                 >
                   Reset
                 </button>
@@ -1406,7 +1425,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             {/* Orders List */}
             <div className="space-y-3">
               {filteredOrders.length === 0 ? (
-                <div className="bg-white border border-[#ece9e2] rounded-[16px] p-6 text-center text-[#78756e] space-y-2.5">
+                <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-6 text-center text-[var(--sabana-muted)] space-y-2.5">
                   <Package className="w-7 h-7 mx-auto opacity-50" />
                   <p className="text-[13px] font-medium">Tidak ada pesanan yang cocok.</p>
                   {(orderSearchQuery.trim() || orderFilter !== 'Semua') && (
@@ -1416,7 +1435,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         setOrderSearchQuery('');
                         setOrderFilter('Semua');
                       }}
-                      className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#143d33] text-[12px] font-semibold cursor-pointer"
+                      className="min-h-[36px] px-4 py-1.5 rounded-full bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-muted)] text-[#143d33] dark:text-[#5cc494] text-[12px] font-semibold cursor-pointer"
                     >
                       Reset Filter
                     </button>
@@ -1425,11 +1444,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               ) : (
                 filteredOrders.map((ord) => {
                   const statusColorMap: Record<OrderStatus, string> = {
-                    Diajukan: 'bg-[#faf5e8] text-[#a16207]',
-                    Disiapkan: 'bg-[#e9f2ed] text-[#143d33]',
-                    Diambil: 'bg-[#e9f2ed] text-[#143d33]',
-                    Dikembalikan: 'bg-[#f3f1ec] text-[#525252]',
-                    Batal: 'bg-[#fef2f2] text-[#b91c1c]',
+                    Diajukan: 'bg-[var(--sabana-amber-surface)] text-[#a16207] dark:text-[#fbbf24]',
+                    Disiapkan: 'bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494]',
+                    Diambil: 'bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494]',
+                    Dikembalikan: 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)]',
+                    Batal: 'bg-[var(--sabana-crimson-surface)] text-[#b91c1c] dark:text-[#f87171]',
                   };
 
                   const sourceLabel =
@@ -1442,7 +1461,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   return (
                     <div
                       key={ord.id}
-                      className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3"
+                      className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -1451,10 +1470,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <span className="w-1.5 h-1.5 rounded-full bg-[#143d33]" />
                               <span>{ord.receiptCode}</span>
                             </span>
-                            <span className="text-[#78756e]">&middot;</span>
-                            <span className="text-[#78756e]">{sourceLabel}</span>
+                            <span className="text-[var(--sabana-muted)]">&middot;</span>
+                            <span className="text-[var(--sabana-muted)]">{sourceLabel}</span>
                           </div>
-                          <h4 className="font-display text-[15px] font-medium text-[#171717] mt-1.5 truncate">
+                          <h4 className="font-display text-[15px] font-medium text-[var(--sabana-ink)] mt-1.5 truncate">
                             {ord.customerName}
                           </h4>
                         </div>
@@ -1465,19 +1484,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </span>
                       </div>
 
-                      <div className="bg-[#faf9f6] border border-[#ece9e2] rounded-[12px] p-3 text-[12px] space-y-1.5">
+                      <div className="bg-[var(--sabana-bg)] border border-[var(--sabana-border)] rounded-[12px] p-3 text-[12px] space-y-1.5">
                         <div className="flex items-center justify-between gap-2 tabular-nums">
-                          <span className="text-[#78756e]">Periode</span>
-                          <span className="font-medium text-[#171717]">
+                          <span className="text-[var(--sabana-muted)]">Periode</span>
+                          <span className="font-medium text-[var(--sabana-ink)]">
                             {ord.pickupDate} &ndash; {ord.returnDate}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-2 tabular-nums">
-                          <span className="text-[#78756e]">Total</span>
-                          <span className="font-semibold text-[#171717]">
+                          <span className="text-[var(--sabana-muted)]">Total</span>
+                          <span className="font-semibold text-[var(--sabana-ink)]">
                             {formatRupiah(ord.totalAmount)}{' '}
                             <span
-                              className={`font-medium ${ord.paymentRecorded ? 'text-[#143d33]' : 'text-[#a16207]'
+                              className={`font-medium ${ord.paymentRecorded ? 'text-[#143d33] dark:text-[#5cc494]' : 'text-[#a16207] dark:text-[#fbbf24]'
                                 }`}
                             >
                               &middot; {ord.paymentRecorded ? 'Lunas' : 'Belum lunas'}
@@ -1485,29 +1504,29 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[#78756e]">Kontak</span>
-                          <span className="font-medium text-[#171717] tabular-nums">
+                          <span className="text-[var(--sabana-muted)]">Kontak</span>
+                          <span className="font-medium text-[var(--sabana-ink)] tabular-nums">
                             {ord.customerPhone}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[#78756e]">Jaminan</span>
-                          <span className="font-medium text-[#171717]">
+                          <span className="text-[var(--sabana-muted)]">Jaminan</span>
+                          <span className="font-medium text-[var(--sabana-ink)]">
                             {ord.guaranteeType || 'Belum diserahkan'}
                           </span>
                         </div>
-                        <div className="pt-2 border-t border-[#ece9e2] space-y-1">
-                          <div className="text-[11px] text-[#78756e]">Alat sewa</div>
+                        <div className="pt-2 border-t border-[var(--sabana-border)] space-y-1">
+                          <div className="text-[11px] text-[var(--sabana-muted)]">Alat sewa</div>
                           {ord.items.map((i) => (
                             <div
                               key={i.id}
-                              className="flex items-baseline justify-between gap-2 text-[#171717]"
+                              className="flex items-baseline justify-between gap-2 text-[var(--sabana-ink)]"
                             >
                               <span className="font-medium truncate">
                                 {i.qty}x {i.name}
                               </span>
                               {i.variant && (
-                                <span className="text-[11px] text-[#78756e] shrink-0">
+                                <span className="text-[11px] text-[var(--sabana-muted)] shrink-0">
                                   {i.variant}
                                 </span>
                               )}
@@ -1516,7 +1535,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </div>
 
                         {ord.statusHistory && ord.statusHistory.length > 0 && (
-                          <div className="pt-2 border-t border-[#ece9e2]">
+                          <div className="pt-2 border-t border-[var(--sabana-border)]">
                             <button
                               type="button"
                               onClick={() =>
@@ -1524,7 +1543,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   expandedOrderHistoryId === ord.id ? null : ord.id
                                 )
                               }
-                              className="w-full flex items-center justify-between text-[11px] font-medium text-[#143d33] cursor-pointer py-0.5"
+                              className="w-full flex items-center justify-between text-[11px] font-medium text-[#143d33] dark:text-[#5cc494] cursor-pointer py-0.5"
                             >
                               <span>Riwayat Status ({ord.statusHistory.length})</span>
                               <ChevronDown
@@ -1539,10 +1558,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <div key={`${ord.id}-hist-${idx}`} className="relative pl-2.5 text-[11px]">
                                     <span className="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-[#143d33]" />
                                     <div className="flex items-center justify-between gap-2">
-                                      <span className="font-semibold text-[#171717]">
+                                      <span className="font-semibold text-[var(--sabana-ink)]">
                                         {entry.status}
                                       </span>
-                                      <span className="text-[10px] text-[#78756e] tabular-nums">
+                                      <span className="text-[10px] text-[var(--sabana-muted)] tabular-nums">
                                         {entry.changedAt
                                           ? new Date(entry.changedAt).toLocaleString('id-ID', {
                                               day: '2-digit',
@@ -1553,7 +1572,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                           : '-'}
                                       </span>
                                     </div>
-                                    <div className="text-[10px] text-[#525252]">
+                                    <div className="text-[10px] text-[var(--sabana-ink-secondary)]">
                                       Oleh {entry.changedBy}
                                       {entry.note ? ` · ${entry.note}` : ''}
                                     </div>
@@ -1571,7 +1590,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Disiapkan')}
-                              className="min-h-[40px] px-3.5 bg-[#e9f2ed] text-[#143d33] hover:bg-[#dcebe3] text-[12px] font-semibold rounded-[10px] transition-colors cursor-pointer shrink-0"
+                              className="min-h-[40px] px-3.5 bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] hover:bg-[#dcebe3] text-[12px] font-semibold rounded-[10px] transition-colors cursor-pointer shrink-0"
                             >
                               Siapkan
                             </button>
@@ -1585,7 +1604,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
-                              className="min-h-[40px] px-3 bg-white border border-[#ece9e2] hover:bg-[#fef2f2] hover:text-[#b91c1c] text-[#78756e] text-[12px] font-medium rounded-[10px] transition-colors cursor-pointer shrink-0"
+                              className="min-h-[40px] px-3 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-crimson-surface)] hover:text-[#b91c1c] dark:text-[#f87171] text-[var(--sabana-muted)] text-[12px] font-medium rounded-[10px] transition-colors cursor-pointer shrink-0"
                             >
                               Batal
                             </button>
@@ -1604,7 +1623,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
-                              className="min-h-[40px] px-3.5 bg-white border border-[#ece9e2] hover:bg-[#fef2f2] hover:text-[#b91c1c] text-[#78756e] text-[12px] font-medium rounded-[10px] transition-colors cursor-pointer shrink-0"
+                              className="min-h-[40px] px-3.5 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-crimson-surface)] hover:text-[#b91c1c] dark:text-[#f87171] text-[var(--sabana-muted)] text-[12px] font-medium rounded-[10px] transition-colors cursor-pointer shrink-0"
                             >
                               Batalkan
                             </button>
@@ -1615,7 +1634,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenReturnModal(ord)}
-                            className="w-full min-h-[40px] px-4 bg-[#faf5e8] border border-[#e7d4a5] text-[#9a6b16] hover:bg-[#f5ecd3] text-[12px] font-semibold rounded-[10px] transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                            className="w-full min-h-[40px] px-4 bg-[var(--sabana-amber-surface)] border border-[#e7d4a5] text-[#a16207] dark:text-[#fbbf24] hover:bg-[#f5ecd3] text-[12px] font-semibold rounded-[10px] transition-colors flex items-center justify-center gap-1 cursor-pointer"
                           >
                             <span>Inspeksi Pengembalian</span>
                             <ChevronRight className="w-4 h-4" />
@@ -1623,13 +1642,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         )}
 
                         {ord.status === 'Dikembalikan' && (
-                          <div className="w-full text-center text-[12px] font-medium text-[#525252] py-2 bg-[#f3f1ec] rounded-[10px]">
+                          <div className="w-full text-center text-[12px] font-medium text-[var(--sabana-ink-secondary)] py-2 bg-[var(--sabana-surface-muted)] rounded-[10px]">
                             Alat dikembalikan &amp; kondisi diperiksa
                           </div>
                         )}
 
                         {ord.status === 'Batal' && (
-                          <div className="w-full text-center text-[12px] font-medium text-[#b91c1c] py-2 bg-[#fef2f2] border border-[#f2cfcf] rounded-full">
+                          <div className="w-full text-center text-[12px] font-medium text-[#b91c1c] dark:text-[#f87171] py-2 bg-[var(--sabana-crimson-surface)] border border-[#f2cfcf] rounded-full">
                             Pesanan dibatalkan
                           </div>
                         )}
@@ -1648,21 +1667,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         {activeTab === 'stok' && (
           <div className="space-y-4">
             <div className="relative">
-              <Search className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
+              <Search className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
               <input
                 type="text"
                 aria-label="Cari stok alat"
                 value={stockSearchQuery}
                 onChange={(e) => setStockSearchQuery(e.target.value)}
                 placeholder="Cari alat, merek, atau kategori"
-                className="w-full min-h-[44px] bg-[#f3f1ec] border border-transparent focus:bg-white focus:border-[#143d33]/30 text-[#171717] placeholder-[#78756e] text-[13px] pl-11 pr-10 py-2 rounded-full focus:outline-none transition-colors"
+                className="w-full min-h-[44px] bg-[var(--sabana-surface-muted)] border border-transparent focus:bg-[var(--sabana-surface)] focus:border-[#143d33]/30 text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-[13px] pl-11 pr-10 py-2 rounded-full focus:outline-none transition-colors"
               />
               {stockSearchQuery.trim() && (
                 <button
                   type="button"
                   aria-label="Hapus pencarian stok"
                   onClick={() => setStockSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[#78756e] hover:text-[#171717] cursor-pointer transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer transition-colors"
                 >
                   <X className="w-4 h-4 stroke-[1.75]" />
                 </button>
@@ -1670,7 +1689,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             </div>
 
             {/* Category Tabs (Text-only underline tabs matching Beranda) */}
-            <div className="-mx-4 px-4 flex items-center gap-5 overflow-x-auto border-b border-[#ece9e2] scrollbar-none">
+            <div className="-mx-4 px-4 flex items-center gap-5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none">
               {([null, 'Tenda', 'Alat Tidur', 'Carrier & Tas', 'Sepatu & Pakaian', 'Masak & Makan', 'Penerangan', 'Shelter & Camp', 'Furnitur & Aksesori'] as const).map(
                 (cat) => {
                   const isActive = selectedCategory === cat;
@@ -1680,8 +1699,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       type="button"
                       onClick={() => setSelectedCategory(cat)}
                       className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${isActive
-                        ? 'border-[#143d33] text-[#171717] font-medium'
-                        : 'border-transparent text-[#78756e] hover:text-[#171717] font-normal'
+                        ? 'border-[#143d33] text-[var(--sabana-ink)] font-medium'
+                        : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-normal'
                         }`}
                     >
                       {cat || 'Semua'}
@@ -1693,9 +1712,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
             {/* Indikator Pencarian / Filter Aktif di Stok */}
             {(stockSearchQuery.trim() || selectedCategory !== null) && (
-              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[#f3f1ec] text-[12px] text-[#525252]">
+              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] text-[12px] text-[var(--sabana-ink-secondary)]">
                 <span className="truncate">
-                  Menampilkan <strong className="font-medium text-[#171717] tabular-nums">{filteredEquipment.length}</strong> alat
+                  Menampilkan <strong className="font-medium text-[var(--sabana-ink)] tabular-nums">{filteredEquipment.length}</strong> alat
                   {stockSearchQuery.trim() ? ` untuk "${stockSearchQuery.trim()}"` : ''}
                 </span>
                 <button
@@ -1704,7 +1723,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     setStockSearchQuery('');
                     setSelectedCategory(null);
                   }}
-                  className="text-[#143d33] font-medium shrink-0 cursor-pointer hover:underline"
+                  className="text-[#143d33] dark:text-[#5cc494] font-medium shrink-0 cursor-pointer hover:underline"
                 >
                   Reset
                 </button>
@@ -1714,7 +1733,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             {/* Equipment Cards */}
             <div className="space-y-3">
               {filteredEquipment.length === 0 ? (
-                <div className="bg-white border border-[#ece9e2] rounded-[16px] p-6 text-center text-[#78756e] space-y-3">
+                <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-6 text-center text-[var(--sabana-muted)] space-y-3">
                   <Search className="w-6 h-6 mx-auto opacity-45 stroke-[1.75]" />
                   <p className="text-[13px] font-normal">
                     Tidak ada alat yang cocok dengan pencarian atau kategori ini
@@ -1725,7 +1744,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       setStockSearchQuery('');
                       setSelectedCategory(null);
                     }}
-                    className="min-h-[36px] px-4 py-1.5 rounded-[10px] bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#143d33] text-[12px] font-medium cursor-pointer transition-colors"
+                    className="min-h-[36px] px-4 py-1.5 rounded-[10px] bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-muted)] text-[#143d33] dark:text-[#5cc494] text-[12px] font-medium cursor-pointer transition-colors"
                   >
                     Reset filter
                   </button>
@@ -1740,11 +1759,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   return (
                     <div
                       key={eq.id}
-                      className="bg-white border border-[#ece9e2] rounded-[16px] p-4 transition-colors"
+                      className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 transition-colors"
                     >
                       {/* Top Row: Studio Photo + Title & Price */}
                       <div className="flex items-center gap-3">
-                        <div className="w-14 h-14 rounded-[10px] overflow-hidden bg-[#f3efe6] border border-[#ece9e2] shrink-0">
+                        <div className="w-14 h-14 rounded-[10px] overflow-hidden bg-[#f3efe6] border border-[var(--sabana-border)] shrink-0">
                           <img
                             src={eq.imageUrl}
                             alt={eq.name}
@@ -1756,41 +1775,41 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] text-[#78756e] truncate">
+                            <span className="text-[11px] text-[var(--sabana-muted)] truncate">
                               {eq.category}
                             </span>
-                            <span className="text-[13px] font-semibold text-[#171717] tabular-nums shrink-0">
+                            <span className="text-[13px] font-semibold text-[var(--sabana-ink)] tabular-nums shrink-0">
                               {formatRupiah(eq.rentalPricePerDay)}
-                              <span className="text-[11px] font-normal text-[#78756e]">/hr</span>
+                              <span className="text-[11px] font-normal text-[var(--sabana-muted)]">/hr</span>
                             </span>
                           </div>
-                          <h4 className="font-display text-[15px] font-medium text-[#171717] truncate mt-0.5">
+                          <h4 className="font-display text-[15px] font-medium text-[var(--sabana-ink)] truncate mt-0.5">
                             {eq.name}
                           </h4>
-                          <div className="text-[11px] text-[#78756e] truncate mt-0.5 tabular-nums">
+                          <div className="text-[11px] text-[var(--sabana-muted)] truncate mt-0.5 tabular-nums">
                             {eq.brand} &middot; Total {eq.totalStock} unit
                           </div>
                         </div>
                       </div>
 
                       {/* Bottom Row: Quiet Tabular Status Tags + Kelola Control */}
-                      <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-[#f3f1ec]">
+                      <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-[var(--sabana-border)]">
                         <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
-                          <span className="px-2 py-0.5 rounded-[6px] bg-[#e9f2ed] text-[#143d33] font-semibold">
+                          <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] font-semibold">
                             Ready {eq.stockReady}
                           </span>
                           {rentedCount > 0 && (
-                            <span className="px-2 py-0.5 rounded-[6px] bg-[#f3f1ec] text-[#525252] font-medium">
+                            <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)] font-medium">
                               Sewa {rentedCount}
                             </span>
                           )}
                           {washCount > 0 && (
-                            <span className="px-2 py-0.5 rounded-[6px] bg-[#fef7e6] text-[#9a6b16] font-medium">
+                            <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-amber-surface)] text-[#a16207] dark:text-[#fbbf24] font-medium">
                               Cuci {washCount}
                             </span>
                           )}
                           {repairCount > 0 && (
-                            <span className="px-2 py-0.5 rounded-[6px] bg-[#fdf2f2] text-[#b91c1c] font-medium">
+                            <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-crimson-surface)] text-[#b91c1c] dark:text-[#f87171] font-medium">
                               Rusak {repairCount}
                             </span>
                           )}
@@ -1802,7 +1821,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           className={`min-h-[32px] px-3 py-1 rounded-[8px] text-[12px] font-medium flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
                             isExpanded
                               ? 'bg-[#143d33] text-white'
-                              : 'bg-[#f8f7f4] hover:bg-[#efede7] text-[#143d33] border border-[#ece9e2]'
+                              : 'bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-muted)] text-[#143d33] dark:text-[#5cc494] border border-[var(--sabana-border)]'
                           }`}
                         >
                           <span>{isExpanded ? 'Tutup' : 'Kelola'}</span>
@@ -1816,38 +1835,38 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       {/* Panel Laci Akordion Detail Kondisi & Aset */}
                       {isExpanded && (
-                        <div className="mt-3 p-3 rounded-[12px] bg-[#faf9f6] border border-[#ece9e2] space-y-3">
+                        <div className="mt-3 p-3 rounded-[12px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)] space-y-3">
                           {/* Ringkasan 8 Kondisi */}
                           <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
-                            <div className="py-1.5 px-1 rounded-[8px] bg-[#e9f2ed] text-[#143d33]">
+                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494]">
                               <div className="text-[11px] opacity-80">Ready</div>
                               <div className="text-[12px] font-semibold">{eq.stockReady}</div>
                             </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#171717]">
-                              <div className="text-[11px] text-[#78756e]">Siap</div>
+                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)]">
+                              <div className="text-[11px] text-[var(--sabana-muted)]">Siap</div>
                               <div className="text-[12px] font-medium">{eq.stockPrepared || 0}</div>
                             </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#171717]">
-                              <div className="text-[11px] text-[#78756e]">Ambil</div>
+                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)]">
+                              <div className="text-[11px] text-[var(--sabana-muted)]">Ambil</div>
                               <div className="text-[12px] font-medium">{eq.stockInUse}</div>
                             </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#9a6b16]">
+                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[#a16207] dark:text-[#fbbf24]">
                               <div className="text-[11px] opacity-85">Kotor</div>
                               <div className="text-[12px] font-medium">{eq.stockDirty}</div>
                             </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#525252]">
-                              <div className="text-[11px] text-[#78756e]">Cuci</div>
+                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)]">
+                              <div className="text-[11px] text-[var(--sabana-muted)]">Cuci</div>
                               <div className="text-[12px] font-medium">{eq.stockWashing || 0}</div>
                             </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#b91c1c]">
+                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[#b91c1c] dark:text-[#f87171]">
                               <div className="text-[11px] opacity-85">Rusak</div>
                               <div className="text-[12px] font-medium">{eq.stockDamaged}</div>
                             </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#9a6b16]">
+                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[#a16207] dark:text-[#fbbf24]">
                               <div className="text-[11px] opacity-85">Servis</div>
                               <div className="text-[12px] font-medium">{eq.stockRepairing || 0}</div>
                             </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-[#f3f1ec] text-[#78756e]">
+                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface-muted)] text-[var(--sabana-muted)]">
                               <div className="text-[11px]">Afkir</div>
                               <div className="text-[12px] font-medium">{eq.stockDiscarded || 0}</div>
                             </div>
@@ -1855,31 +1874,31 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                           {/* Stepper Total Aset */}
                           {onAdjustTotalAsset && (
-                            <div className="flex items-center justify-between pt-3 border-t border-[#ece9e2]">
+                            <div className="flex items-center justify-between pt-3 border-t border-[var(--sabana-border)]">
                               <div>
-                                <div className="text-[12px] font-medium text-[#171717]">
+                                <div className="text-[12px] font-medium text-[var(--sabana-ink)]">
                                   Total Aset Gudang
                                 </div>
-                                <div className="text-[11px] text-[#78756e] tabular-nums">
+                                <div className="text-[11px] text-[var(--sabana-muted)] tabular-nums">
                                   {eq.totalStock} unit tercatat
                                 </div>
                               </div>
-                              <div className="flex items-center gap-1 bg-white border border-[#ece9e2] rounded-[8px] p-1">
+                              <div className="flex items-center gap-1 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[8px] p-1">
                                 <button
                                   type="button"
                                   disabled={eq.stockReady === 0}
                                   onClick={() => onAdjustTotalAsset(eq.id, -1)}
-                                  className="min-h-[28px] px-2.5 rounded-[6px] text-[#b91c1c] hover:bg-[#fdf2f2] text-[12px] font-medium disabled:opacity-35 cursor-pointer transition-colors"
+                                  className="min-h-[28px] px-2.5 rounded-[6px] text-[#b91c1c] dark:text-[#f87171] hover:bg-[var(--sabana-crimson-surface)] text-[12px] font-medium disabled:opacity-35 cursor-pointer transition-colors"
                                 >
                                   -1
                                 </button>
-                                <span className="text-[12px] font-semibold text-[#171717] px-2 tabular-nums">
+                                <span className="text-[12px] font-semibold text-[var(--sabana-ink)] px-2 tabular-nums">
                                   {eq.totalStock}
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => onAdjustTotalAsset(eq.id, 1)}
-                                  className="min-h-[28px] px-2.5 rounded-[6px] bg-[#e9f2ed] text-[#143d33] hover:bg-[#d8eae0] text-[12px] font-medium cursor-pointer transition-colors"
+                                  className="min-h-[28px] px-2.5 rounded-[6px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] hover:bg-[#d8eae0] text-[12px] font-medium cursor-pointer transition-colors"
                                 >
                                   +1
                                 </button>
@@ -1889,9 +1908,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                           {/* Alur Perawatan & Afkir (Pipeline Tanpa Duplikasi) */}
                           {onUpdateCondition && (
-                            <div className="space-y-3 pt-3 border-t border-[#ece9e2]">
+                            <div className="space-y-3 pt-3 border-t border-[var(--sabana-border)]">
                               <div className="space-y-1.5">
-                                <div className="text-[11px] font-medium text-[#78756e]">
+                                <div className="text-[11px] font-medium text-[var(--sabana-muted)]">
                                   Alur Kebersihan
                                 </div>
                                 <div className="grid grid-cols-3 gap-2 text-[11px] font-medium">
@@ -1899,7 +1918,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     type="button"
                                     disabled={eq.stockReady === 0}
                                     onClick={() => onUpdateCondition(eq, 'markDirtyToWash')}
-                                    className="min-h-[36px] px-2 rounded-[8px] bg-white border border-[#ece9e2] hover:bg-[#faf6eb] text-[#a16207] disabled:opacity-35 cursor-pointer transition-colors"
+                                    className="min-h-[36px] px-2 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-amber-surface)] text-[#a16207] dark:text-[#fbbf24] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
                                     + Kotor
                                   </button>
@@ -1907,7 +1926,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     type="button"
                                     disabled={eq.stockDirty === 0}
                                     onClick={() => onUpdateCondition(eq, 'kotorToCuci')}
-                                    className="min-h-[36px] px-2 rounded-[8px] bg-white border border-[#ece9e2] hover:bg-[#f3f1ec] text-[#525252] disabled:opacity-35 cursor-pointer transition-colors"
+                                    className="min-h-[36px] px-2 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
                                     Dicuci
                                   </button>
@@ -1915,7 +1934,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     type="button"
                                     disabled={(eq.stockWashing || 0) === 0}
                                     onClick={() => onUpdateCondition(eq, 'cuciToReady')}
-                                    className="min-h-[36px] px-2 rounded-[8px] bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] disabled:opacity-35 cursor-pointer transition-colors"
+                                    className="min-h-[36px] px-2 rounded-[8px] bg-[var(--sabana-primary-light)] border border-[#cde0d6] dark:border-[#2d7a58]/40 text-[#143d33] dark:text-[#5cc494] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
                                     Ready
                                   </button>
@@ -1923,7 +1942,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
 
                               <div className="space-y-1.5">
-                                <div className="text-[11px] font-medium text-[#78756e]">
+                                <div className="text-[11px] font-medium text-[var(--sabana-muted)]">
                                   Alur Perbaikan
                                 </div>
                                 <div className="grid grid-cols-3 gap-2 text-[11px] font-medium">
@@ -1931,7 +1950,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     type="button"
                                     disabled={eq.stockReady + eq.stockDirty === 0}
                                     onClick={() => onUpdateCondition(eq, 'markDamagedToRepair')}
-                                    className="min-h-[36px] px-2 rounded-[8px] bg-white border border-[#ece9e2] hover:bg-[#fdf2f2] text-[#b91c1c] disabled:opacity-35 cursor-pointer transition-colors"
+                                    className="min-h-[36px] px-2 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-crimson-surface)] text-[#b91c1c] dark:text-[#f87171] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
                                     + Rusak
                                   </button>
@@ -1939,7 +1958,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     type="button"
                                     disabled={eq.stockDamaged === 0}
                                     onClick={() => onUpdateCondition(eq, 'rusakToPerbaiki')}
-                                    className="min-h-[36px] px-2 rounded-[8px] bg-white border border-[#ece9e2] hover:bg-[#f3f1ec] text-[#525252] disabled:opacity-35 cursor-pointer transition-colors"
+                                    className="min-h-[36px] px-2 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
                                     Servis
                                   </button>
@@ -1947,7 +1966,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     type="button"
                                     disabled={(eq.stockRepairing || 0) === 0}
                                     onClick={() => onUpdateCondition(eq, 'perbaikiToReady')}
-                                    className="min-h-[36px] px-2 rounded-[8px] bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] disabled:opacity-35 cursor-pointer transition-colors"
+                                    className="min-h-[36px] px-2 rounded-[8px] bg-[var(--sabana-primary-light)] border border-[#cde0d6] dark:border-[#2d7a58]/40 text-[#143d33] dark:text-[#5cc494] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
                                     Ready
                                   </button>
@@ -1959,7 +1978,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   type="button"
                                   disabled
                                   title="Menunggu endpoint afkir backend"
-                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-white/70 border border-dashed border-[#ded9ce] text-[#78756e] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-not-allowed"
+                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-[var(--sabana-surface)] border border-dashed border-[var(--sabana-border)] text-[var(--sabana-muted)] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-not-allowed"
                                 >
                                   <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
                                   <span>Afkir Kotor</span>
@@ -1968,7 +1987,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   type="button"
                                   disabled
                                   title="Menunggu endpoint afkir backend"
-                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-white/70 border border-dashed border-[#ded9ce] text-[#78756e] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-not-allowed"
+                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-[var(--sabana-surface)] border border-dashed border-[var(--sabana-border)] text-[var(--sabana-muted)] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-not-allowed"
                                 >
                                   <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
                                   <span>Afkir Rusak</span>
@@ -1994,9 +2013,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             {currentUser ? (
               <div className="space-y-4">
                 {/* Kartu Identitas Pegawai */}
-                <div className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-4">
+                <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-14 h-14 rounded-full bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] font-display text-[18px] font-semibold flex items-center justify-center shrink-0">
+                    <div className="w-14 h-14 rounded-full bg-[var(--sabana-primary-light)] border border-[#cde0d6] dark:border-[#2d7a58]/40 text-[#143d33] dark:text-[#5cc494] font-display text-[18px] font-semibold flex items-center justify-center shrink-0">
                       {currentUser.name
                         .split(' ')
                         .map((part) => part[0])
@@ -2006,10 +2025,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         .toUpperCase() || 'SA'}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-display text-[17px] font-semibold text-[#171717] truncate">
+                      <h3 className="font-display text-[17px] font-semibold text-[var(--sabana-ink)] truncate">
                         {currentUser.name}
                       </h3>
-                      <p className="text-[12px] text-[#78756e] truncate mt-0.5">
+                      <p className="text-[12px] text-[var(--sabana-muted)] truncate mt-0.5">
                         {currentUser.role} &middot; {currentUser.username || currentUser.email}
                       </p>
                     </div>
@@ -2019,7 +2038,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         setProfileNameDraft(currentUser.name);
                         setIsEditingProfile((prev) => !prev);
                       }}
-                      className="min-h-[32px] px-3 py-1 rounded-[8px] bg-[#f8f7f4] hover:bg-[#efede7] border border-[#ece9e2] text-[12px] font-medium text-[#143d33] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                      className="min-h-[32px] px-3 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[12px] font-medium text-[#143d33] dark:text-[#5cc494] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
                     >
                       <Pencil className="w-3.5 h-3.5 stroke-[1.75]" />
                       <span>{isEditingProfile ? 'Batal' : 'Edit'}</span>
@@ -2027,7 +2046,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </div>
 
                   {profileSaveFeedback && (
-                    <div className="px-3 py-2 rounded-[8px] bg-[#e9f2ed] border border-[#cde0d6] text-[12px] font-medium text-[#143d33] flex items-center gap-2">
+                    <div className="px-3 py-2 rounded-[8px] bg-[var(--sabana-primary-light)] border border-[#cde0d6] dark:border-[#2d7a58]/40 text-[12px] font-medium text-[#143d33] dark:text-[#5cc494] flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 stroke-[1.75] shrink-0" />
                       <span>{profileSaveFeedback}</span>
                     </div>
@@ -2036,12 +2055,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   {isEditingProfile && (
                     <form
                       onSubmit={handleSaveProfileName}
-                      className="p-3 rounded-[12px] bg-[#faf9f6] border border-[#ece9e2] space-y-3"
+                      className="p-3 rounded-[12px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)] space-y-3"
                     >
                       <div>
                         <label
                           htmlFor="edit-profile-name"
-                          className="block text-[11px] font-medium text-[#525252] mb-1"
+                          className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1"
                         >
                           Nama tampilan
                         </label>
@@ -2053,9 +2072,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           value={profileNameDraft}
                           onChange={(e) => setProfileNameDraft(e.target.value)}
                           placeholder="Nama pegawai"
-                          className="w-full min-h-[40px] px-3 py-2 rounded-[8px] bg-white border border-[#ece9e2] focus:border-[#143d33] focus:outline-none text-[13px] text-[#171717]"
+                          className="w-full min-h-[40px] px-3 py-2 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] focus:border-[#143d33] focus:outline-none text-[13px] text-[var(--sabana-ink)]"
                         />
-                        <p className="text-[11px] text-[#78756e] mt-1">
+                        <p className="text-[11px] text-[var(--sabana-muted)] mt-1">
                           Tersimpan di sesi perangkat dan langsung memperbarui avatar header
                         </p>
                       </div>
@@ -2063,7 +2082,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setIsEditingProfile(false)}
-                          className="min-h-[36px] px-3 py-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[12px] font-medium text-[#525252] cursor-pointer transition-colors"
+                          className="min-h-[36px] px-3 py-1.5 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] font-medium text-[var(--sabana-ink-secondary)] cursor-pointer transition-colors"
                         >
                           Batal
                         </button>
@@ -2078,9 +2097,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     </form>
                   )}
 
-                  <div className="pt-3 border-t border-[#f3f1ec] flex items-center justify-between text-[12px]">
-                    <span className="text-[#78756e]">Outlet: <strong className="font-medium text-[#171717]">Gudang Jombor Sleman</strong></span>
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#143d33]">
+                  <div className="pt-3 border-t border-[var(--sabana-border)] flex items-center justify-between text-[12px]">
+                    <span className="text-[var(--sabana-muted)]">Outlet: <strong className="font-medium text-[var(--sabana-ink)]">Gudang Jombor Sleman</strong></span>
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#143d33] dark:text-[#5cc494]">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#2d7a58]" />
                       <span>Aktif</span>
                     </span>
@@ -2088,29 +2107,64 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </div>
 
                 {/* Preferensi Tampilan */}
-                {onSwitchToDesktop && (
-                  <div className="bg-white border border-[#ece9e2] rounded-[16px] overflow-hidden text-[13px]">
+                <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] divide-y divide-[var(--sabana-border)] overflow-hidden text-[13px]">
+                  <div className="px-4 py-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 font-medium text-[var(--sabana-ink)]">
+                      <Moon className="w-4 h-4 stroke-[1.75] text-[#143d33] dark:text-[#5cc494]" />
+                      <span>Tema Tampilan</span>
+                    </div>
+                    <div
+                      role="group"
+                      aria-label="Pilih tema tampilan"
+                      className="inline-flex items-center p-0.5 rounded-[8px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)]"
+                    >
+                      {([
+                        { id: 'light' as const, label: 'Terang' },
+                        { id: 'dark' as const, label: 'Gelap' },
+                        { id: 'system' as const, label: 'Sistem' },
+                      ]).map((opt) => {
+                        const active = themePreference === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setThemePreference(opt.id)}
+                            aria-pressed={active}
+                            className={`px-2.5 py-1 rounded-[6px] text-[11px] font-medium transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-[var(--sabana-surface)] text-[var(--sabana-ink)] shadow-xs'
+                                : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {onSwitchToDesktop && (
                     <button
                       type="button"
                       onClick={onSwitchToDesktop}
-                      className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-[#faf9f6] transition-colors cursor-pointer"
+                      className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-[var(--sabana-bg)] transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-3 font-medium text-[#171717]">
-                        <Monitor className="w-4 h-4 stroke-[1.75] text-[#143d33]" />
+                      <div className="flex items-center gap-3 font-medium text-[var(--sabana-ink)]">
+                        <Monitor className="w-4 h-4 stroke-[1.75] text-[#143d33] dark:text-[#5cc494]" />
                         <span>Tampilan Desktop</span>
                       </div>
-                      <ChevronRight className="w-4 h-4 stroke-[1.75] text-[#78756e]" />
+                      <ChevronRight className="w-4 h-4 stroke-[1.75] text-[var(--sabana-muted)]" />
                     </button>
-                  </div>
-                )}
+                  )}
+                </div>
 
                 {/* Aksi Keluar (Terpisah dari menu preferensi) */}
                 {onLogout && (
-                  <div className="bg-white border border-[#ece9e2] rounded-[16px] overflow-hidden text-[13px]">
+                  <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] overflow-hidden text-[13px]">
                     <button
                       type="button"
                       onClick={onLogout}
-                      className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-[#fdf2f2] text-[#b91c1c] transition-colors cursor-pointer"
+                      className="w-full min-h-[48px] px-4 py-3 text-left flex items-center justify-between hover:bg-[var(--sabana-crimson-surface)] text-[#b91c1c] dark:text-[#f87171] transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-3 font-medium">
                         <LogOut className="w-4 h-4 stroke-[1.75]" />
@@ -2122,18 +2176,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 )}
               </div>
             ) : (
-              <div className="bg-white border border-[#ece9e2] rounded-[16px] p-5 space-y-4">
+              <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-5 space-y-4">
                 <div>
-                  <h3 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[#171717]">
+                  <h3 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[var(--sabana-ink)]">
                     Masuk ke Sabana
                   </h3>
-                  <p className="text-[13px] text-[#78756e] mt-1">
+                  <p className="text-[13px] text-[var(--sabana-muted)] mt-1">
                     Kelola transaksi rental alat outdoor dengan cepat dan terstruktur
                   </p>
                 </div>
 
                 {loginSuccessToast && (
-                  <div className="bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] text-[12px] font-medium p-3 rounded-[10px] flex items-center gap-2">
+                  <div className="bg-[var(--sabana-primary-light)] border border-[#cde0d6] dark:border-[#2d7a58]/40 text-[#143d33] dark:text-[#5cc494] text-[12px] font-medium p-3 rounded-[10px] flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 stroke-[1.75] shrink-0" />
                     <span>Berhasil masuk ke akun admin</span>
                   </div>
@@ -2143,12 +2197,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <div>
                     <label
                       htmlFor="mobile-username"
-                      className="block text-[12px] font-medium text-[#525252] mb-1.5"
+                      className="block text-[12px] font-medium text-[var(--sabana-ink-secondary)] mb-1.5"
                     >
                       Username
                     </label>
                     <div className="relative">
-                      <User className="w-4 h-4 stroke-[1.75] absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e]" />
+                      <User className="w-4 h-4 stroke-[1.75] absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)]" />
                       <input
                         id="mobile-username"
                         type="text"
@@ -2156,7 +2210,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         value={loginUsername}
                         onChange={(e) => setLoginUsername(e.target.value)}
                         placeholder="Username pegawai"
-                        className="w-full min-h-[44px] text-[14px] pl-10 pr-3.5 py-2.5 bg-[#faf9f6] border border-[#ece9e2] rounded-[10px] focus:bg-white focus:outline-none focus:border-[#143d33] transition-colors"
+                        className="w-full min-h-[44px] text-[14px] pl-10 pr-3.5 py-2.5 bg-[var(--sabana-bg)] border border-[var(--sabana-border)] rounded-[10px] focus:bg-[var(--sabana-surface)] focus:outline-none focus:border-[#143d33] transition-colors"
                       />
                     </div>
                   </div>
@@ -2164,12 +2218,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <div>
                     <label
                       htmlFor="mobile-password"
-                      className="block text-[12px] font-medium text-[#525252] mb-1.5"
+                      className="block text-[12px] font-medium text-[var(--sabana-ink-secondary)] mb-1.5"
                     >
                       Kata Sandi
                     </label>
                     <div className="relative">
-                      <Lock className="w-4 h-4 stroke-[1.75] absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e]" />
+                      <Lock className="w-4 h-4 stroke-[1.75] absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)]" />
                       <input
                         id="mobile-password"
                         type={showPassword ? 'text' : 'password'}
@@ -2177,13 +2231,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
                         placeholder="Kata sandi"
-                        className="w-full min-h-[44px] text-[14px] pl-10 pr-10 py-2.5 bg-[#faf9f6] border border-[#ece9e2] rounded-[10px] focus:bg-white focus:outline-none focus:border-[#143d33] transition-colors"
+                        className="w-full min-h-[44px] text-[14px] pl-10 pr-10 py-2.5 bg-[var(--sabana-bg)] border border-[var(--sabana-border)] rounded-[10px] focus:bg-[var(--sabana-surface)] focus:outline-none focus:border-[#143d33] transition-colors"
                       />
                       <button
                         type="button"
                         aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#78756e] hover:text-[#171717] cursor-pointer"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4 stroke-[1.75]" /> : <Eye className="w-4 h-4 stroke-[1.75]" />}
                       </button>
@@ -2191,19 +2245,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </div>
 
                   <div className="flex items-center justify-between text-[13px]">
-                    <label className="flex items-center gap-2 cursor-pointer text-[#78756e]">
+                    <label className="flex items-center gap-2 cursor-pointer text-[var(--sabana-muted)]">
                       <input
                         type="checkbox"
                         checked={rememberMe}
                         onChange={(e) => setRememberMe(e.target.checked)}
-                        className="w-4 h-4 rounded-[4px] border-[#ece9e2] accent-[#143d33]"
+                        className="w-4 h-4 rounded-[4px] border-[var(--sabana-border)] accent-[#143d33]"
                       />
                       <span>Ingat saya</span>
                     </label>
                     <button
                       type="button"
                       onClick={() => onSwitchToLogin?.()}
-                      className="font-medium text-[#143d33] hover:underline cursor-pointer"
+                      className="font-medium text-[#143d33] dark:text-[#5cc494] hover:underline cursor-pointer"
                     >
                       Lupa sandi?
                     </button>
@@ -2223,10 +2277,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
             {/* Footer Copyright */}
             <footer className="pt-2 pb-4 text-center space-y-0.5">
-              <div className="text-[11px] font-medium text-[#78756e]">
+              <div className="text-[11px] font-medium text-[var(--sabana-muted)]">
                 Sabana Adventure &middot; Penyewaan Alat Outdoor Yogyakarta
               </div>
-              <div className="text-[11px] text-[#78756e]/80 tabular-nums">
+              <div className="text-[11px] text-[var(--sabana-muted)]/80 tabular-nums">
                 &copy; 2026 Capstone Project Team A26-CS204
               </div>
             </footer>
@@ -2241,7 +2295,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <nav
         aria-label="Navigasi Utama Mobile"
-        className="fixed bottom-3 left-3 right-3 z-40 h-[62px] bg-white border border-[#ece9e2] rounded-full shadow-[0_8px_24px_rgba(23,23,23,0.08)]"
+        className="fixed bottom-3 left-3 right-3 z-40 h-[62px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-full shadow-[0_8px_24px_rgba(23,23,23,0.08)]"
       >
         <div className="grid grid-cols-5 h-full px-1 max-w-[520px] mx-auto items-center">
           {[
@@ -2258,7 +2312,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   setActiveTab(id);
                 }}
                 aria-current={isActive && !isQuickOrderOpen ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center h-full transition-colors duration-100 cursor-pointer ${isActive && !isQuickOrderOpen ? 'text-[#143d33] font-semibold' : 'text-[#78756e] hover:text-[#171717]'
+                className={`relative flex flex-col items-center justify-center h-full transition-colors duration-100 cursor-pointer ${isActive && !isQuickOrderOpen ? 'text-[#143d33] dark:text-[#5cc494] font-semibold' : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
                   }`}
               >
                 <div className="relative">
@@ -2301,7 +2355,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   setActiveTab(id);
                 }}
                 aria-current={isActive && !isQuickOrderOpen ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center h-full transition-colors duration-100 cursor-pointer ${isActive && !isQuickOrderOpen ? 'text-[#143d33] font-semibold' : 'text-[#78756e] hover:text-[#171717]'
+                className={`relative flex flex-col items-center justify-center h-full transition-colors duration-100 cursor-pointer ${isActive && !isQuickOrderOpen ? 'text-[#143d33] dark:text-[#5cc494] font-semibold' : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
                   }`}
               >
                 <Icon className={`w-5 h-5 ${isActive && !isQuickOrderOpen ? 'stroke-[2.2]' : 'stroke-[1.6]'}`} />
@@ -2325,22 +2379,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-h-[85vh] bg-white rounded-t-[24px] border-t border-[#ece9e2] flex flex-col overflow-hidden"
+            className="w-full max-h-[85vh] bg-[var(--sabana-surface)] rounded-t-[24px] border-t border-[var(--sabana-border)] flex flex-col overflow-hidden"
           >
             <div className="pt-2.5 pb-1 flex justify-center">
               <span className="w-10 h-1 rounded-full bg-[#e5e5e0]" />
             </div>
 
-            <div className="px-5 py-3 border-b border-[#ece9e2] flex items-center justify-between gap-2">
+            <div className="px-5 py-3 border-b border-[var(--sabana-border)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-[10px] bg-[#e9f2ed] text-[#143d33] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-[10px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] flex items-center justify-center shrink-0">
                   <ReceiptText className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-display text-[16px] font-semibold text-[#171717] truncate">
+                  <h3 className="font-display text-[16px] font-semibold text-[var(--sabana-ink)] truncate">
                     Cek Resi Pesanan
                   </h3>
-                  <p className="text-[11px] text-[#78756e] truncate">
+                  <p className="text-[11px] text-[var(--sabana-muted)] truncate">
                     Lacak cepat kode resi, nama penyewa, atau no. WA
                   </p>
                 </div>
@@ -2349,7 +2403,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 type="button"
                 onClick={() => setIsReceiptCheckOpen(false)}
                 aria-label="Tutup cek resi"
-                className="w-8 h-8 rounded-full bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#171717] flex items-center justify-center cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-full bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2357,7 +2411,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
             <div className="px-5 pt-3 pb-2">
               <div className="relative">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
                 <input
                   type="text"
                   autoFocus
@@ -2365,14 +2419,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   value={receiptCheckQuery}
                   onChange={(e) => setReceiptCheckQuery(e.target.value)}
                   placeholder="Contoh: SBN-2026... atau nama penyewa"
-                  className="w-full min-h-[42px] bg-[#f3f1ec] border border-transparent focus:bg-white focus:border-[#143d33]/35 rounded-full pl-10 pr-9 py-2 text-[13px] text-[#171717] placeholder-[#78756e] focus:outline-none"
+                  className="w-full min-h-[42px] bg-[var(--sabana-surface-muted)] border border-transparent focus:bg-[var(--sabana-surface)] focus:border-[#143d33]/35 rounded-full pl-10 pr-9 py-2 text-[13px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] focus:outline-none"
                 />
                 {receiptCheckQuery && (
                   <button
                     type="button"
                     aria-label="Hapus kata kunci resi"
                     onClick={() => setReceiptCheckQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#78756e] hover:text-[#171717] text-xs cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] text-xs cursor-pointer"
                   >
                     ✕
                   </button>
@@ -2382,14 +2436,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
             <div className="flex-1 overflow-y-auto px-5 py-3 space-y-2.5">
               {receiptCheckResults.length === 0 ? (
-                <div className="bg-[#faf9f6] border border-[#ece9e2] rounded-[16px] p-5 text-center text-[12px] text-[#78756e]">
+                <div className="bg-[var(--sabana-bg)] border border-[var(--sabana-border)] rounded-[16px] p-5 text-center text-[12px] text-[var(--sabana-muted)]">
                   Resi atau nama penyewa tidak ditemukan.
                 </div>
               ) : (
                 receiptCheckResults.map((ord) => (
                   <div
                     key={ord.id}
-                    className="bg-[#faf9f6] border border-[#ece9e2] rounded-[16px] p-3.5 space-y-2"
+                    className="bg-[var(--sabana-bg)] border border-[var(--sabana-border)] rounded-[16px] p-3.5 space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -2397,24 +2451,24 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <span className="w-1.5 h-1.5 rounded-full bg-[#143d33]" />
                           <span>{ord.receiptCode}</span>
                         </span>
-                        <h4 className="font-display text-[14px] font-semibold text-[#171717] truncate mt-1">
+                        <h4 className="font-display text-[14px] font-semibold text-[var(--sabana-ink)] truncate mt-1">
                           {ord.customerName}
                         </h4>
-                        <div className="text-[11px] text-[#78756e] tabular-nums">
+                        <div className="text-[11px] text-[var(--sabana-muted)] tabular-nums">
                           Ambil {ord.pickupDate} &middot; Kembali {ord.returnDate}
                         </div>
                       </div>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#e9f2ed] text-[#143d33] text-[11px] font-semibold shrink-0">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] text-[11px] font-semibold shrink-0">
                         {ord.status}
                       </span>
                     </div>
 
-                    <div className="text-[11px] text-[#525252] truncate">
+                    <div className="text-[11px] text-[var(--sabana-ink-secondary)] truncate">
                       {ord.items.map((it) => `${it.qty}x ${it.name}`).join(', ')}
                     </div>
 
-                    <div className="flex items-center justify-between pt-1 border-t border-[#ece9e2]">
-                      <span className="text-[13px] font-semibold text-[#171717] tabular-nums">
+                    <div className="flex items-center justify-between pt-1 border-t border-[var(--sabana-border)]">
+                      <span className="text-[13px] font-semibold text-[var(--sabana-ink)] tabular-nums">
                         {formatRupiah(ord.totalAmount)}
                       </span>
                       <button
