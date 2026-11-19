@@ -1787,171 +1787,152 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </button>
                       </div>
 
-                      {/* Panel Laci Akordion Detail Kondisi, Quick Actions & Total Aset */}
+                      {/* Panel Laci Akordion Detail Kondisi & Aset */}
                       {isExpanded && (
-                        <div className="mt-3 p-3.5 rounded-[12px] bg-[#faf9f6] border border-[#ece9e2] space-y-3">
-                          {/* Quick Warehouse Actions Bar */}
-                          {onUpdateCondition && (
-                            <div className="grid grid-cols-3 gap-2 text-[11.5px] font-medium">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onUpdateCondition(eq, eq.stockDirty > 0 ? 'kotorToCuci' : 'markDirtyToWash')
-                                }
-                                disabled={eq.stockDirty === 0 && eq.stockReady === 0}
-                                className="min-h-[36px] py-1.5 px-2 rounded-[10px] bg-white hover:bg-[#faf6eb] text-[#a16207] border border-[#ece9e2] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
-                              >
-                                <RotateCw className="w-3.5 h-3.5" />
-                                <span>{eq.stockDirty > 0 ? 'Cuci' : 'Kotor'}</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onUpdateCondition(
-                                    eq,
-                                    eq.stockDamaged > 0 ? 'rusakToPerbaiki' : 'markDamagedToRepair'
-                                  )
-                                }
-                                disabled={eq.stockDamaged === 0 && eq.stockReady + eq.stockDirty === 0}
-                                className="min-h-[36px] py-1.5 px-2 rounded-[10px] bg-white hover:bg-[#fdf2f2] text-[#b91c1c] border border-[#ece9e2] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
-                              >
-                                <Wrench className="w-3.5 h-3.5" />
-                                <span>Servis</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onUpdateCondition(
-                                    eq,
-                                    (eq.stockWashing || 0) > 0
-                                      ? 'cuciToReady'
-                                      : (eq.stockRepairing || 0) > 0
-                                        ? 'perbaikiToReady'
-                                        : 'markCleanToReady'
-                                  )
-                                }
-                                disabled={maintenanceCount === 0}
-                                className="min-h-[36px] py-1.5 px-2 rounded-[10px] bg-[#e9f2ed] hover:bg-[#d8eae0] text-[#143d33] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                <span>Siap Sewa</span>
-                              </button>
+                        <div className="mt-3 p-3.5 rounded-[14px] bg-[#faf9f6] border border-[#ece9e2] space-y-3.5">
+                          {/* Ringkasan 8 Kondisi */}
+                          <div className="grid grid-cols-4 gap-1.5 text-center tabular-nums">
+                            <div className="py-1.5 px-1 rounded-[8px] bg-[#e9f2ed] text-[#143d33]">
+                              <div className="text-[10px] opacity-80">Ready</div>
+                              <div className="text-[12px] font-semibold">{eq.stockReady}</div>
                             </div>
-                          )}
-
-                          {/* 8 Kondisi Detail */}
-                          <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums">
-                            <div className="p-1.5 rounded-[8px] bg-[#e9f2ed] text-[#143d33] font-semibold">
-                              Ready {eq.stockReady}
+                            <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#171717]">
+                              <div className="text-[10px] text-[#78756e]">Siap</div>
+                              <div className="text-[12px] font-semibold">{eq.stockPrepared || 0}</div>
                             </div>
-                            <div className="p-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[#171717] font-medium">
-                              Siap {eq.stockPrepared || 0}
+                            <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#171717]">
+                              <div className="text-[10px] text-[#78756e]">Ambil</div>
+                              <div className="text-[12px] font-semibold">{eq.stockInUse}</div>
                             </div>
-                            <div className="p-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[#171717] font-medium">
-                              Ambil {eq.stockInUse}
+                            <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#9a6b16]">
+                              <div className="text-[10px] opacity-80">Kotor</div>
+                              <div className="text-[12px] font-semibold">{eq.stockDirty}</div>
                             </div>
-                            <div className="p-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[#9a6b16] font-medium">
-                              Kotor {eq.stockDirty}
+                            <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#525252]">
+                              <div className="text-[10px] text-[#78756e]">Cuci</div>
+                              <div className="text-[12px] font-semibold">{eq.stockWashing || 0}</div>
                             </div>
-                            <div className="p-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[#525252] font-medium">
-                              Cuci {eq.stockWashing || 0}
+                            <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#b91c1c]">
+                              <div className="text-[10px] opacity-80">Rusak</div>
+                              <div className="text-[12px] font-semibold">{eq.stockDamaged}</div>
                             </div>
-                            <div className="p-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[#b91c1c] font-medium">
-                              Rusak {eq.stockDamaged}
+                            <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#9a6b16]">
+                              <div className="text-[10px] opacity-80">Servis</div>
+                              <div className="text-[12px] font-semibold">{eq.stockRepairing || 0}</div>
                             </div>
-                            <div className="p-1.5 rounded-[8px] bg-white border border-[#ece9e2] text-[#9a6b16] font-medium">
-                              Servis {eq.stockRepairing || 0}
-                            </div>
-                            <div className="p-1.5 rounded-[8px] bg-[#f3f1ec] text-[#78756e] font-medium">
-                              Afkir {eq.stockDiscarded || 0}
+                            <div className="py-1.5 px-1 rounded-[8px] bg-[#f3f1ec] text-[#78756e]">
+                              <div className="text-[10px]">Afkir</div>
+                              <div className="text-[12px] font-semibold">{eq.stockDiscarded || 0}</div>
                             </div>
                           </div>
 
-                          {/* Tambah / Kurangi Total Aset */}
+                          {/* Stepper Total Aset */}
                           {onAdjustTotalAsset && (
-                            <div className="pt-2.5 border-t border-[#ece9e2] flex items-center justify-between">
-                              <span className="text-[12px] font-medium text-[#171717]">
-                                Total Aset (Ready): {eq.totalStock} Unit
-                              </span>
-                              <div className="flex items-center gap-1.5">
+                            <div className="flex items-center justify-between pt-2.5 border-t border-[#ece9e2]">
+                              <div>
+                                <div className="text-[12px] font-medium text-[#171717]">
+                                  Total Aset Gudang
+                                </div>
+                                <div className="text-[11px] text-[#78756e] tabular-nums">
+                                  {eq.totalStock} unit tercatat
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1.5 bg-white border border-[#ece9e2] rounded-full p-0.5">
                                 <button
                                   type="button"
                                   disabled={eq.stockReady === 0}
                                   onClick={() => onAdjustTotalAsset(eq.id, -1)}
-                                  className="min-h-[34px] px-3 py-1 rounded-[10px] border border-[#ece9e2] bg-white text-[#b91c1c] text-[12px] font-medium disabled:opacity-40 cursor-pointer"
+                                  className="min-h-[30px] px-2.5 rounded-full text-[#b91c1c] hover:bg-[#fdf2f2] text-[12px] font-semibold disabled:opacity-35 cursor-pointer transition-colors"
                                 >
-                                  -1 Unit
+                                  -1
                                 </button>
+                                <span className="text-[12px] font-semibold text-[#171717] px-1.5 tabular-nums">
+                                  {eq.totalStock}
+                                </span>
                                 <button
                                   type="button"
                                   onClick={() => onAdjustTotalAsset(eq.id, 1)}
-                                  className="min-h-[34px] px-3 py-1 rounded-[10px] border border-[#cde0d6] bg-[#e9f2ed] text-[#143d33] text-[12px] font-medium cursor-pointer"
+                                  className="min-h-[30px] px-2.5 rounded-full bg-[#e9f2ed] text-[#143d33] hover:bg-[#d8eae0] text-[12px] font-semibold cursor-pointer transition-colors"
                                 >
-                                  +1 Unit
+                                  +1
                                 </button>
                               </div>
                             </div>
                           )}
 
-                          {/* Alur Lengkap Cuci, Servis & Afkir */}
+                          {/* Alur Perawatan & Afkir (Pipeline Tanpa Duplikasi) */}
                           {onUpdateCondition && (
-                            <div className="space-y-2 pt-2.5 border-t border-[#ece9e2]">
-                              <div className="grid grid-cols-2 gap-1.5 text-[11px] font-medium">
-                                <button
-                                  type="button"
-                                  disabled={eq.stockReady === 0}
-                                  onClick={() => onUpdateCondition(eq, 'markDirtyToWash')}
-                                  className="min-h-[38px] px-3 py-1.5 rounded-[10px] bg-[#faf6eb] border border-[#eadcb7] text-[#a16207] disabled:opacity-40 cursor-pointer"
-                                >
-                                  Ready &rarr; Kotor
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={eq.stockReady + eq.stockDirty === 0}
-                                  onClick={() => onUpdateCondition(eq, 'markDamagedToRepair')}
-                                  className="min-h-[38px] px-3 py-1.5 rounded-[10px] bg-[#fdf2f2] border border-[#f2cfcf] text-[#b91c1c] disabled:opacity-40 cursor-pointer"
-                                >
-                                  Tandai Rusak
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={eq.stockDirty === 0}
-                                  onClick={() => onUpdateCondition(eq, 'kotorToCuci')}
-                                  className="min-h-[38px] px-3 py-1.5 rounded-[10px] bg-white border border-[#ece9e2] text-[#525252] disabled:opacity-40 cursor-pointer"
-                                >
-                                  Kotor &rarr; Dicuci
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={(eq.stockWashing || 0) === 0}
-                                  onClick={() => onUpdateCondition(eq, 'cuciToReady')}
-                                  className="min-h-[38px] px-3 py-1.5 rounded-[10px] bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] disabled:opacity-40 cursor-pointer"
-                                >
-                                  Dicuci &rarr; Ready
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={eq.stockDamaged === 0}
-                                  onClick={() => onUpdateCondition(eq, 'rusakToPerbaiki')}
-                                  className="min-h-[38px] px-3 py-1.5 rounded-[10px] bg-white border border-[#ece9e2] text-[#525252] disabled:opacity-40 cursor-pointer"
-                                >
-                                  Rusak &rarr; Servis
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={(eq.stockRepairing || 0) === 0}
-                                  onClick={() => onUpdateCondition(eq, 'perbaikiToReady')}
-                                  className="min-h-[38px] px-3 py-1.5 rounded-[10px] bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] disabled:opacity-40 cursor-pointer"
-                                >
-                                  Servis &rarr; Ready
-                                </button>
+                            <div className="space-y-2.5 pt-2.5 border-t border-[#ece9e2]">
+                              <div className="space-y-1.5">
+                                <div className="text-[10.5px] font-medium text-[#78756e]">
+                                  Alur Kebersihan
+                                </div>
+                                <div className="grid grid-cols-3 gap-1.5 text-[11px] font-medium">
+                                  <button
+                                    type="button"
+                                    disabled={eq.stockReady === 0}
+                                    onClick={() => onUpdateCondition(eq, 'markDirtyToWash')}
+                                    className="min-h-[34px] px-2 rounded-[9px] bg-white border border-[#ece9e2] hover:bg-[#faf6eb] text-[#a16207] disabled:opacity-35 cursor-pointer transition-colors"
+                                  >
+                                    + Kotor
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={eq.stockDirty === 0}
+                                    onClick={() => onUpdateCondition(eq, 'kotorToCuci')}
+                                    className="min-h-[34px] px-2 rounded-[9px] bg-white border border-[#ece9e2] hover:bg-[#f3f1ec] text-[#525252] disabled:opacity-35 cursor-pointer transition-colors"
+                                  >
+                                    Dicuci
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={(eq.stockWashing || 0) === 0}
+                                    onClick={() => onUpdateCondition(eq, 'cuciToReady')}
+                                    className="min-h-[34px] px-2 rounded-[9px] bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] disabled:opacity-35 cursor-pointer transition-colors"
+                                  >
+                                    Ready
+                                  </button>
+                                </div>
                               </div>
-                              <div className="grid grid-cols-2 gap-1.5 text-[11px] font-medium">
+
+                              <div className="space-y-1.5">
+                                <div className="text-[10.5px] font-medium text-[#78756e]">
+                                  Alur Perbaikan
+                                </div>
+                                <div className="grid grid-cols-3 gap-1.5 text-[11px] font-medium">
+                                  <button
+                                    type="button"
+                                    disabled={eq.stockReady + eq.stockDirty === 0}
+                                    onClick={() => onUpdateCondition(eq, 'markDamagedToRepair')}
+                                    className="min-h-[34px] px-2 rounded-[9px] bg-white border border-[#ece9e2] hover:bg-[#fdf2f2] text-[#b91c1c] disabled:opacity-35 cursor-pointer transition-colors"
+                                  >
+                                    + Rusak
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={eq.stockDamaged === 0}
+                                    onClick={() => onUpdateCondition(eq, 'rusakToPerbaiki')}
+                                    className="min-h-[34px] px-2 rounded-[9px] bg-white border border-[#ece9e2] hover:bg-[#f3f1ec] text-[#525252] disabled:opacity-35 cursor-pointer transition-colors"
+                                  >
+                                    Servis
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={(eq.stockRepairing || 0) === 0}
+                                    onClick={() => onUpdateCondition(eq, 'perbaikiToReady')}
+                                    className="min-h-[34px] px-2 rounded-[9px] bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] disabled:opacity-35 cursor-pointer transition-colors"
+                                  >
+                                    Ready
+                                  </button>
+                                </div>
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-1.5 pt-1 text-[11px] font-medium">
                                 <button
                                   type="button"
                                   disabled
                                   title="Menunggu endpoint afkir backend"
-                                  className="min-h-[38px] px-3 py-1.5 rounded-[10px] bg-white border border-[#ece9e2] text-[#78756e] flex items-center justify-center gap-1 disabled:opacity-40 cursor-not-allowed"
+                                  className="min-h-[32px] px-2.5 rounded-[9px] bg-white/70 border border-dashed border-[#ded9ce] text-[#78756e] flex items-center justify-center gap-1 disabled:opacity-50 cursor-not-allowed"
                                 >
                                   <Trash2 className="w-3 h-3" />
                                   <span>Afkir Kotor</span>
@@ -1960,7 +1941,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   type="button"
                                   disabled
                                   title="Menunggu endpoint afkir backend"
-                                  className="min-h-[38px] px-3 py-1.5 rounded-[10px] bg-white border border-[#ece9e2] text-[#78756e] flex items-center justify-center gap-1 disabled:opacity-40 cursor-not-allowed"
+                                  className="min-h-[32px] px-2.5 rounded-[9px] bg-white/70 border border-dashed border-[#ded9ce] text-[#78756e] flex items-center justify-center gap-1 disabled:opacity-50 cursor-not-allowed"
                                 >
                                   <Trash2 className="w-3 h-3" />
                                   <span>Afkir Rusak</span>

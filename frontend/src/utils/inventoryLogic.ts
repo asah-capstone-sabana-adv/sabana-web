@@ -173,3 +173,43 @@ export function transitionStockCondition(
 
   return updated;
 }
+
+/**
+ * Enriches live stock items with active Disiapkan (stockPrepared) and Diambil (stockInUse)
+ * quantities derived from orders when the backend item snapshot does not split them.
+ */
+export function syncDetailedStocksWithOrders<
+  T extends { id: string; stockReady: number; stockPrepared?: number; stockInUse: number }
+>(
+  stocks: T[],
+  orders: ReadonlyArray<{ status: string; items: ReadonlyArray<{ equipmentId: string; qty: number }> }>
+): T[] {
+  const preparedById = new Map<string, number>();
+  const inUseById = new Map<string, number>();
+
+  for (const order of orders) {
+    if (order.status !== 'Disiapkan' && order.status !== 'Diambil') continue;
+    const targetMap = order.status === 'Disiapkan' ? preparedById : inUseById;
+    for (const item of order.items) {
+      if (!item.equipmentId || item.qty <= 0) continue;
+      targetMap.set(item.equipmentId, (targetMap.get(item.equipmentId) || 0) + item.qty);
+    }
+  }
+
+  return stocks.map((stock) => {
+    if ((stock.stockPrepared || 0) > 0 || stock.stockInUse > 0) {
+      return stock;
+    }
+    const preparedQty = preparedById.get(stock.id) || 0;
+    const inUseQty = inUseById.get(stock.id) || 0;
+    if (preparedQty === 0 && inUseQty === 0) {
+      return stock;
+    }
+    return {
+      ...stock,
+      stockReady: Math.max(0, stock.stockReady - preparedQty - inUseQty),
+      stockPrepared: preparedQty,
+      stockInUse: inUseQty,
+    };
+  });
+}
