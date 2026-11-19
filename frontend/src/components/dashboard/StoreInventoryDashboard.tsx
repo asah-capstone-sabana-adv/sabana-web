@@ -38,7 +38,41 @@ import {
   Loader2,
   ShoppingBag,
   PenLine,
+  Sun,
+  Monitor,
 } from 'lucide-react';
+import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
+import { Input as ShadcnInput } from '../ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
+import {
+  applyThemePreference,
+  readThemePreference,
+  saveThemePreference,
+  type ThemePreference,
+} from '../../utils/theme';
 import { SabanaLogo } from '../SabanaLogo';
 import { FilterPanel } from './FilterPanel';
 import { InventoryGrid } from './InventoryGrid';
@@ -152,6 +186,13 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
   // Customer Catalog Portal Modal State (Diagram Page 1 & 2)
   const [isCustomerCatalogOpen, setIsCustomerCatalogOpen] = useState(false);
+  const [themePref, setThemePref] = useState<ThemePreference>(() => readThemePreference());
+
+  const handleSelectTheme = (nextTheme: ThemePreference) => {
+    saveThemePreference(nextTheme);
+    applyThemePreference(nextTheme);
+    setThemePref(nextTheme);
+  };
 
   // Mobile Return Inspection Modal State
   const [mobileInspectingOrder, setMobileInspectingOrder] = useState<OrderRecord | null>(null);
@@ -1002,7 +1043,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
             showSubtitle={false}
             title={
               <>
-                Sabana <span className="text-[#143d33]">Adventure</span>
+                Sabana <span className="text-primary">Adventure</span>
               </>
             }
           />
@@ -1043,33 +1084,73 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         )}
 
         <div className="flex items-center gap-2.5">
+          {/* Desktop Theme Switcher (shadcn DropdownMenu) */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Pilih tema tampilan"
+                title="Tema Tampilan"
+              >
+                {themePref === 'dark' ? (
+                  <Moon className="size-4" />
+                ) : themePref === 'system' ? (
+                  <Monitor className="size-4" />
+                ) : (
+                  <Sun className="size-4" />
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Tema Tampilan</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => handleSelectTheme('light')}>
+                <Sun className="size-4" />
+                <span>Terang</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleSelectTheme('dark')}>
+                <Moon className="size-4" />
+                <span>Gelap</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleSelectTheme('system')}>
+                <Monitor className="size-4" />
+                <span>Sistem</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           {/* Button Buka Katalog Pelanggan & Cek Resi */}
-          <button
+          <Button
+            type="button"
             onClick={() => setIsCustomerCatalogOpen(true)}
-            className="px-4 min-h-[38px] rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] text-white border border-white/20 text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="text-xs font-semibold"
           >
-            <ShoppingBag className="w-3.5 h-3.5 text-white" />
+            <ShoppingBag className="size-3.5" />
             <span className="hidden sm:inline">Katalog Pelanggan & Cek Resi</span>
             <span className="sm:hidden">Katalog</span>
-          </button>
+          </Button>
 
-          <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-[#143d33]/12">
-            <span className="w-2 h-2 rounded-full bg-[#185c47]" />
-            <span className="text-[12px] font-medium text-[#171717]">
+          <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-border">
+            <span className="w-2 h-2 rounded-full bg-primary" />
+            <span className="text-[12px] font-medium text-foreground">
               {currentUser?.name || 'Petugas Gudang'}
             </span>
           </div>
 
           {(onLogout || onSwitchToLogin) && (
-            <button
+            <Button
+              type="button"
+              variant="outline"
               onClick={onLogout || onSwitchToLogin}
               aria-label="Keluar dari dashboard"
               title="Keluar dari dashboard"
-              className="px-3.5 min-h-[38px] rounded-[8px] glass-card hover:bg-[#fdf2f2] hover:text-[#b44646] text-[12px] font-semibold text-[#171717] flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="text-xs font-semibold hover:text-destructive hover:border-destructive/40"
             >
-              <LogOut className="w-3.5 h-3.5 text-[#78756e]" />
+              <LogOut className="size-3.5" />
               <span>Keluar</span>
-            </button>
+            </Button>
           )}
         </div>
       </header>
@@ -2510,93 +2591,95 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     )}
                   </div>
 
-                  {/* Tabel Master Data Stok per Kategori (Live dari detailedStocks) */}
+                  {/* Tabel Master Data Stok per Kategori (shadcn Table + Select + Input) */}
                   <div className="space-y-2.5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <span className="text-[12px] font-semibold text-[#171717]">
+                      <span className="text-[12px] font-semibold text-foreground">
                         Master Data Produk ({filteredOverviewStocks.length} dari {detailedStocks.length} Alat — Klik untuk kelola):
                       </span>
                       <div className="flex items-center gap-2">
                         <div className="relative">
-                          <Search className="w-3.5 h-3.5 text-[#78756e] absolute left-2.5 top-1/2 -translate-y-1/2" />
-                          <input
+                          <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <ShadcnInput
                             type="text"
                             value={overviewSearchQuery}
                             onChange={(e) => setOverviewSearchQuery(e.target.value)}
                             placeholder="Cari alat / merek..."
                             aria-label="Cari Master Data Produk"
-                            className="pl-8 pr-3 py-1.5 rounded-[8px] glass-input text-[11px] text-[#171717] placeholder-[#78756e] focus:outline-none focus:border-[#143d33] w-44"
+                            className="pl-8 pr-3 h-8 text-xs w-44"
                           />
                         </div>
-                        <select
-                          value={overviewCategory}
-                          onChange={(e) => setOverviewCategory(e.target.value)}
-                          aria-label="Filter Kategori Master Data"
-                          className="px-2.5 py-1.5 rounded-[8px] glass-input text-[11px] font-medium text-[#171717] focus:outline-none focus:border-[#143d33]"
-                        >
-                          <option value="Semua">Semua Kategori</option>
-                          {Array.from(new Set(detailedStocks.map((s) => s.category))).map((cat) => (
-                            <option key={cat} value={cat}>
-                              {cat}
-                            </option>
-                          ))}
-                        </select>
+                        <Select value={overviewCategory} onValueChange={setOverviewCategory}>
+                          <SelectTrigger
+                            aria-label="Filter Kategori Master Data"
+                            className="h-8 text-xs w-[160px]"
+                          >
+                            <SelectValue placeholder="Semua Kategori" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Semua">Semua Kategori</SelectItem>
+                            {Array.from(new Set(detailedStocks.map((s) => s.category))).map((cat) => (
+                              <SelectItem key={cat} value={cat}>
+                                {cat}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </div>
                     </div>
-                    <div className="glass-card rounded-[14px] overflow-hidden overflow-x-auto max-h-[360px] overflow-y-auto">
-                      <table className="w-full text-left text-[12px] border-collapse">
-                        <thead className="sticky top-0 z-10">
-                          <tr className="bg-[#f6f6f3] border-b border-[#e5e5e0] text-[#737373] font-medium text-[11px]">
-                            <th className="py-2.5 px-3">Nama Alat</th>
-                            <th className="py-2.5 px-3 text-center">Total</th>
-                            <th className="py-2.5 px-3 text-center">Ready</th>
-                            <th className="py-2.5 px-3 text-center">Siap/Ambil</th>
-                            <th className="py-2.5 px-3 text-center">Kotor/Cuci</th>
-                            <th className="py-2.5 px-3 text-center">Rusak/Servis</th>
-                            <th className="py-2.5 px-3 text-right">Aksi</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#143d33]/8">
+                    <div className="rounded-xl border border-border bg-card overflow-hidden max-h-[360px] overflow-y-auto">
+                      <Table>
+                        <TableHeader className="sticky top-0 z-10 bg-muted/90 backdrop-blur-xs">
+                          <TableRow>
+                            <TableHead>Nama Alat</TableHead>
+                            <TableHead className="text-center">Total</TableHead>
+                            <TableHead className="text-center">Ready</TableHead>
+                            <TableHead className="text-center">Siap/Ambil</TableHead>
+                            <TableHead className="text-center">Kotor/Cuci</TableHead>
+                            <TableHead className="text-center">Rusak/Servis</TableHead>
+                            <TableHead className="text-right">Aksi</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
                           {filteredOverviewStocks.map((item) => (
-                            <tr
+                            <TableRow
                               key={item.id}
+                              data-state={selectedStockItem?.id === item.id ? 'selected' : undefined}
                               onClick={() => setSelectedStockItemId(item.id)}
-                              className={`cursor-pointer transition-colors ${
-                                selectedStockItem?.id === item.id
-                                  ? 'bg-[#e9f2ed]/80 font-semibold'
-                                  : 'hover:bg-white/60'
-                              }`}
+                              className="cursor-pointer"
                             >
-                              <td className="py-2.5 px-3">
-                                <div className="text-[#171717]">{item.name}</div>
-                                <div className="text-[10px] text-[#78756e] font-normal">
+                              <TableCell className="whitespace-normal">
+                                <div className="font-medium text-foreground">{item.name}</div>
+                                <div className="text-[11px] text-muted-foreground">
                                   {item.brand} &bull; {item.category} &bull; {formatRupiah(item.rentalPricePerDay)}/hr
                                 </div>
-                              </td>
-                              <td className="py-2.5 px-3 text-center font-semibold text-[#171717] tabular-nums">
+                              </TableCell>
+                              <TableCell className="text-center font-semibold tabular-nums">
                                 {item.totalStock}
-                              </td>
-                              <td className="py-2.5 px-3 text-center font-semibold text-[#143d33] tabular-nums">
-                                {item.stockReady}
-                              </td>
-                              <td className="py-2.5 px-3 text-center font-semibold text-[#525866] tabular-nums">
+                              </TableCell>
+                              <TableCell className="text-center tabular-nums">
+                                <Badge variant={item.stockReady > 0 ? 'success' : 'destructive'}>
+                                  {item.stockReady}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-center font-medium text-muted-foreground tabular-nums">
                                 {item.stockPrepared + item.stockInUse}
-                              </td>
-                              <td className="py-2.5 px-3 text-center font-semibold text-[#b48a38] tabular-nums">
+                              </TableCell>
+                              <TableCell className="text-center font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
                                 {item.stockDirty + item.stockWashing}
-                              </td>
-                              <td className="py-2.5 px-3 text-center font-semibold text-[#b44646] tabular-nums">
+                              </TableCell>
+                              <TableCell className="text-center font-semibold text-destructive tabular-nums">
                                 {item.stockDamaged + item.stockRepairing}
-                              </td>
-                              <td className="py-2.5 px-3 text-right">
-                                <span className="text-[11px] text-[#143d33] font-semibold hover:underline">
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <span className="text-xs text-primary font-semibold hover:underline">
                                   Kelola &rarr;
                                 </span>
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           ))}
-                        </tbody>
-                      </table>
+                        </TableBody>
+                      </Table>
                     </div>
                   </div>
                 </div>

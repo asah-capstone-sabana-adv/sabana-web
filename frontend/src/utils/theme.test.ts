@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeThemePreference, resolveTheme } from './theme';
 
-test('normalizeThemePreference defaults unknown values to light', () => {
-  assert.equal(normalizeThemePreference(undefined), 'light');
-  assert.equal(normalizeThemePreference(null), 'light');
-  assert.equal(normalizeThemePreference('sepia'), 'light');
-  assert.equal(normalizeThemePreference('dark'), 'dark');
+test('normalizeThemePreference defaults unknown values to dark', () => {
+  assert.equal(normalizeThemePreference(undefined), 'dark');
+  assert.equal(normalizeThemePreference(null), 'dark');
+  assert.equal(normalizeThemePreference('sepia'), 'dark');
+  assert.equal(normalizeThemePreference('light'), 'light');
   assert.equal(normalizeThemePreference('system'), 'system');
 });
 

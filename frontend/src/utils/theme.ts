@@ -4,10 +4,10 @@ export type ResolvedTheme = 'light' | 'dark';
 export const THEME_STORAGE_KEY = 'sabana_theme';
 
 export function normalizeThemePreference(raw: string | null | undefined): ThemePreference {
-  if (raw === 'dark' || raw === 'system' || raw === 'light') {
+  if (raw === 'light' || raw === 'system' || raw === 'dark') {
     return raw;
   }
-  return 'light';
+  return 'dark';
 }
 
 export function resolveTheme(
@@ -28,11 +28,11 @@ export function getSystemPrefersDark(): boolean {
 }
 
 export function readThemePreference(): ThemePreference {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   try {
     return normalizeThemePreference(window.localStorage.getItem(THEME_STORAGE_KEY));
   } catch {
-    return 'light';
+    return 'dark';
   }
 }
 
