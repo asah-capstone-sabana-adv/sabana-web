@@ -36,7 +36,14 @@ import {
   X,
   ReceiptText,
   Pencil,
+  Download,
 } from 'lucide-react';
+import {
+  isIosSafariUserAgent,
+  isStandaloneDisplayMode,
+  subscribeInstallPrompt,
+  triggerInstallPrompt,
+} from '../../utils/pwa';
 import { updateSessionUserName } from '../../utils/authSession';
 import {
   type ThemePreference,
@@ -59,6 +66,10 @@ import {
   MobileQuickOrderSheet,
   type MobileSampleChatOption,
 } from './MobileQuickOrderSheet';
+import { StockDistributionPieChart } from '../dashboard/StockDistributionPieChart';
+import { RevenueInsightBarChart } from '../dashboard/RevenueInsightBarChart';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { Button } from '../ui/button';
 import type { ValidatedBookingDraft } from '../../utils/orderValidation';
 
 type MobileConditionAction =
@@ -208,6 +219,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     setProfileSaveFeedback('Nama profil diperbarui di sesi perangkat');
     setTimeout(() => setProfileSaveFeedback(null), 3000);
   };
+
+  const [canInstallPwa, setCanInstallPwa] = useState(false);
+  const isStandalonePwa = useMemo(() => isStandaloneDisplayMode(), []);
+  const isIosSafari = useMemo(
+    () => (typeof navigator !== 'undefined' ? isIosSafariUserAgent(navigator.userAgent) : false),
+    []
+  );
+
+  useEffect(() => subscribeInstallPrompt(setCanInstallPwa), []);
 
   const handleMobileLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -469,23 +489,32 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         )}
       </header>
 
-      {/* Mobile Floating Toast Notification */}
+      {/* Mobile Floating Alert Toast Notification */}
       {toast && (
         <div className="fixed top-[58px] left-4 right-4 z-50 md:hidden pointer-events-none">
-          <div
+          <Alert
             role="status"
-            className={`px-4 py-2.5 rounded-full border text-[12px] font-medium flex items-center gap-2 ${toast.type === 'loading'
-              ? 'bg-[#171717] dark:bg-[#222624] text-white border-white/15'
-              : toast.type === 'success'
-                ? 'bg-[#e9f2ed] dark:bg-[#192822] text-[#143d33] dark:text-[#5cc494] border-[#cde0d6] dark:border-[#2d7a58]/40'
-                : 'bg-[#fdf2f2] dark:bg-[#2a1919] text-[#b91c1c] dark:text-[#f87171] border-[#f2cfcf] dark:border-[#b91c1c]/40'
-              }`}
+            variant={
+              toast.type === 'error'
+                ? 'destructive'
+                : toast.type === 'success'
+                ? 'success'
+                : 'default'
+            }
+            className="shadow-lg backdrop-blur-md"
           >
-            {toast.type === 'loading' && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
-            {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 shrink-0" />}
-            {toast.type === 'error' && <XCircle className="w-4 h-4 shrink-0" />}
-            <span className="leading-snug truncate">{toast.message}</span>
-          </div>
+            {toast.type === 'loading' && <Loader2 className="animate-spin" />}
+            {toast.type === 'success' && <CheckCircle2 />}
+            {toast.type === 'error' && <XCircle />}
+            <AlertTitle className="text-xs">
+              {toast.type === 'loading'
+                ? 'Memproses'
+                : toast.type === 'success'
+                ? 'Berhasil'
+                : 'Terjadi Kendala'}
+            </AlertTitle>
+            <AlertDescription>{toast.message}</AlertDescription>
+          </Alert>
         </div>
       )}
 
@@ -537,19 +566,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           const trendEntries = Array.from(revenueByDate.entries())
             .sort(([a], [b]) => a.localeCompare(b))
             .slice(-7);
-          const maxTrendValue = Math.max(1, ...trendEntries.map(([, val]) => val));
 
-          const totalSafe = Math.max(1, overview.totalAsset);
-          const stokReady = overview.totalReady;
           const stokDisewa = overview.totalPrepared + overview.totalInUse;
-          const stokKotorCuci = overview.totalDirty + overview.totalWashing;
           const stokRusak = overview.totalDamaged + overview.totalRepairing;
-          const donutRadius = 34;
-          const donutCirc = 2 * Math.PI * donutRadius;
-          const segReady = (stokReady / totalSafe) * donutCirc;
-          const segDisewa = (stokDisewa / totalSafe) * donutCirc;
-          const segKotor = (stokKotorCuci / totalSafe) * donutCirc;
-          const segRusak = (stokRusak / totalSafe) * donutCirc;
 
           const recapCount = dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length;
 
@@ -624,173 +643,29 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   );
                   return (
                     <div className="space-y-3">
-                      {/* Ringkasan 1: Master Data Produk + Donut Diagram */}
-                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-9 h-9 rounded-[10px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] flex items-center justify-center shrink-0">
-                              <Layers className="w-4 h-4 stroke-[1.7]" />
-                            </div>
-                            <div className="min-w-0">
-                              <h3 className="text-[14px] font-semibold text-[var(--sabana-ink)] truncate">
-                                Master Data Produk
-                              </h3>
-                              <p className="text-[11px] text-[var(--sabana-muted)] tabular-nums truncate">
-                                {overview.totalAsset} total aset &middot; {overview.availabilityRate}% siap sewa
-                              </p>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setBerandaTab('master')}
-                            className="px-2.5 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-muted)] text-[11px] font-semibold text-[#143d33] dark:text-[#5cc494] inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
-                          >
-                            <span>Detail</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                      {/* Ringkasan 1: Master Data Produk (shadcn Pie Chart - Label) */}
+                      <StockDistributionPieChart
+                        ready={overview.totalReady}
+                        inUse={stokDisewa}
+                        dirty={overview.totalDirty}
+                        washing={overview.totalWashing}
+                        damaged={stokRusak}
+                        totalAsset={overview.totalAsset}
+                        availabilityRate={overview.availabilityRate}
+                        compact
+                        onDetailClick={() => setBerandaTab('master')}
+                      />
 
-                        <div className="flex items-center gap-3.5">
-                          <div className="relative w-[76px] h-[76px] shrink-0">
-                            <svg viewBox="0 0 96 96" className="w-full h-full -rotate-90">
-                              <circle cx="48" cy="48" r={donutRadius} fill="none" stroke="#f3f1ec" strokeWidth="14" />
-                              <circle
-                                cx="48"
-                                cy="48"
-                                r={donutRadius}
-                                fill="none"
-                                stroke="#143d33"
-                                strokeWidth="14"
-                                strokeDasharray={`${segReady} ${donutCirc}`}
-                                strokeDashoffset={0}
-                              />
-                              <circle
-                                cx="48"
-                                cy="48"
-                                r={donutRadius}
-                                fill="none"
-                                stroke="#a16207"
-                                strokeWidth="14"
-                                strokeDasharray={`${segDisewa} ${donutCirc}`}
-                                strokeDashoffset={-segReady}
-                              />
-                              <circle
-                                cx="48"
-                                cy="48"
-                                r={donutRadius}
-                                fill="none"
-                                stroke="#78756e"
-                                strokeWidth="14"
-                                strokeDasharray={`${segKotor} ${donutCirc}`}
-                                strokeDashoffset={-(segReady + segDisewa)}
-                              />
-                              <circle
-                                cx="48"
-                                cy="48"
-                                r={donutRadius}
-                                fill="none"
-                                stroke="#b91c1c"
-                                strokeWidth="14"
-                                strokeDasharray={`${segRusak} ${donutCirc}`}
-                                strokeDashoffset={-(segReady + segDisewa + segKotor)}
-                              />
-                            </svg>
-                            <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                              <span className="text-[11px] font-semibold text-[var(--sabana-ink)] tabular-nums leading-none">
-                                {overview.availabilityRate}%
-                              </span>
-                              <span className="text-[11px] text-[var(--sabana-muted)] leading-tight">
-                                Ready
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex-1 grid grid-cols-2 gap-1.5 text-[11px] tabular-nums">
-                            <div className="py-1.5 px-2 rounded-[8px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] font-semibold">
-                              Ready {overview.totalReady}
-                            </div>
-                            <div className="py-1.5 px-2 rounded-[8px] bg-[var(--sabana-amber-surface)] text-[#a16207] dark:text-[#fbbf24] font-medium">
-                              Kotor {overview.totalDirty}
-                            </div>
-                            <div className="py-1.5 px-2 rounded-[8px] bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)] font-medium">
-                              Dicuci {overview.totalWashing}
-                            </div>
-                            <div className="py-1.5 px-2 rounded-[8px] bg-[var(--sabana-crimson-surface)] text-[#b91c1c] dark:text-[#f87171] font-medium">
-                              Rusak {stokRusak}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Ringkasan 2: Business Insight + Bar Chart Tren */}
-                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-9 h-9 rounded-[10px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] flex items-center justify-center shrink-0">
-                              <TrendingUp className="w-4 h-4 stroke-[1.7]" />
-                            </div>
-                            <div className="min-w-0">
-                              <h3 className="text-[14px] font-semibold text-[var(--sabana-ink)] truncate">
-                                Business Insight
-                              </h3>
-                              <p className="text-[11px] text-[var(--sabana-muted)] tabular-nums truncate">
-                                {overview.activeOrderCount} order aktif &middot; Lunas {formatRupiah(overview.recordedRevenue)}
-                              </p>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setBerandaTab('insight')}
-                            className="px-2.5 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-muted)] text-[11px] font-semibold text-[#143d33] dark:text-[#5cc494] inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
-                          >
-                            <span>Detail</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2 text-[11px]">
-                          <div className="p-2.5 rounded-[12px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)] min-w-0">
-                            <div className="text-[var(--sabana-muted)]">Pendapatan Aktif</div>
-                            <div className="font-semibold text-[#143d33] dark:text-[#5cc494] text-[14px] tabular-nums mt-0.5">
-                              {formatRupiah(overview.totalActiveRevenue)}
-                            </div>
-                          </div>
-                          <div className="p-2.5 rounded-[12px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)] min-w-0">
-                            <div className="text-[var(--sabana-muted)]">Forecasting</div>
-                            <div className="font-semibold text-[var(--sabana-ink)] truncate mt-0.5">
-                              {topEquipment ? topEquipment.category : 'Tenda & Carrier'}
-                            </div>
-                          </div>
-                        </div>
-
-                        {trendEntries.length > 0 && (
-                          <div className="h-[74px] flex items-end justify-between gap-2 px-1 border-b border-[var(--sabana-border)] pb-1">
-                            {trendEntries.map(([dateStr, val]) => {
-                              const heightPct = Math.max(16, Math.round((val / maxTrendValue) * 100));
-                              const isMax = val === maxTrendValue;
-                              const shortLabel = dateStr.length >= 10 ? dateStr.slice(5).replace('-', '/') : dateStr;
-                              return (
-                                <div
-                                  key={dateStr}
-                                  className="flex-1 flex flex-col items-center justify-end h-full gap-1 min-w-0"
-                                >
-                                  <div className="w-full max-w-[20px] flex-1 flex items-end">
-                                    <div
-                                      title={`${dateStr}: ${formatRupiah(val)}`}
-                                      className={`w-full rounded-t-[5px] ${isMax ? 'bg-[#143d33]' : 'bg-[#d9e5df] dark:bg-[#2a312e]'
-                                        }`}
-                                      style={{ height: `${heightPct}%` }}
-                                    />
-                                  </div>
-                                  <span className="text-[11px] text-[var(--sabana-muted)] tabular-nums truncate max-w-full leading-none">
-                                    {shortLabel}
-                                  </span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
+                      {/* Ringkasan 2: Business Insight (shadcn Bar Chart - Active) */}
+                      <RevenueInsightBarChart
+                        trendEntries={trendEntries}
+                        totalActiveRevenue={overview.totalActiveRevenue}
+                        recordedRevenue={overview.recordedRevenue}
+                        activeOrderCount={overview.activeOrderCount}
+                        topCategoryLabel={topEquipment ? topEquipment.category : 'Tenda & Carrier'}
+                        compact
+                        onDetailClick={() => setBerandaTab('insight')}
+                      />
 
                       {/* Ringkasan 3: Rekap Harian + Diagram Proporsi Jadwal */}
                       <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3">
@@ -875,67 +750,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                 {/* 1. BUSINESS INSIGHT (Detail) */}
                 {berandaTab === 'insight' && (
-                  <section className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h2 className="text-[13px] font-semibold text-[var(--sabana-ink)]">
-                          Business Insight
-                        </h2>
-                        <div className="text-[11px] text-[var(--sabana-muted)]">
-                          Pendapatan Sewa Aktif
-                        </div>
-                        <div className="flex items-baseline gap-2 mt-0.5">
-                          <span className="font-display text-[24px] font-semibold tracking-[-0.02em] text-[var(--sabana-ink)] tabular-nums">
-                            {formatRupiah(overview.totalActiveRevenue)}
-                          </span>
-                          <span className="text-[11px] font-semibold text-[#143d33] dark:text-[#5cc494] tabular-nums">
-                            {overview.availabilityRate}% siap
-                          </span>
-                        </div>
-                      </div>
-                      <div className="text-right text-[11px] text-[var(--sabana-muted)] tabular-nums shrink-0">
-                        <div>{overview.activeOrderCount} Order</div>
-                        <div className="font-medium text-[#143d33] dark:text-[#5cc494]">
-                          Lunas {formatRupiah(overview.recordedRevenue)}
-                        </div>
-                      </div>
-                    </div>
+                  <section className="space-y-3">
+                    <RevenueInsightBarChart
+                      trendEntries={trendEntries}
+                      totalActiveRevenue={overview.totalActiveRevenue}
+                      recordedRevenue={overview.recordedRevenue}
+                      activeOrderCount={overview.activeOrderCount}
+                      topCategoryLabel={topEquipment ? `${topEquipment.category} · ${topEquipment.name}` : 'Tenda & Carrier'}
+                    />
 
-                    {trendEntries.length === 0 ? (
-                      <div className="h-[110px] rounded-[12px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)] flex items-center justify-center text-[12px] text-[var(--sabana-muted)]">
-                        Belum ada transaksi sewa aktif
-                      </div>
-                    ) : (
-                      <div className="pt-1">
-                        <div className="h-[116px] flex items-end justify-between gap-2 px-1 border-b border-[var(--sabana-border)] pb-1">
-                          {trendEntries.map(([dateStr, val]) => {
-                            const heightPct = Math.max(14, Math.round((val / maxTrendValue) * 100));
-                            const isMax = val === maxTrendValue;
-                            const shortLabel = dateStr.length >= 10 ? dateStr.slice(5).replace('-', '/') : dateStr;
-                            return (
-                              <div
-                                key={dateStr}
-                                className="flex-1 flex flex-col items-center justify-end h-full gap-1.5 min-w-0"
-                              >
-                                <div className="w-full max-w-[24px] flex-1 flex items-end">
-                                  <div
-                                    title={`${dateStr}: ${formatRupiah(val)}`}
-                                    className={`w-full rounded-t-[6px] transition-colors ${isMax ? 'bg-[#143d33]' : 'bg-[#d9e5df] dark:bg-[#2a312e]'
-                                      }`}
-                                    style={{ height: `${heightPct}%` }}
-                                  />
-                                </div>
-                                <span className="text-[11px] text-[var(--sabana-muted)] tabular-nums truncate max-w-full">
-                                  {shortLabel}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+                    <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 grid grid-cols-2 gap-2 text-[11px]">
                       <div className="p-2.5 rounded-[12px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)] min-w-0">
                         <div className="text-[var(--sabana-muted)]">Forecasting Sewa</div>
                         <div className="font-semibold text-[#143d33] dark:text-[#5cc494] truncate mt-0.5">
@@ -960,115 +784,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                 {/* 2. MASTER DATA PRODUK (Donut + Rincian Kondisi per Diagram Sistem) */}
                 {berandaTab === 'master' && (
-                  <section className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <h3 className="text-[14px] font-semibold text-[var(--sabana-ink)]">
-                          Master Data Produk
-                        </h3>
-                        <div className="text-[11px] text-[var(--sabana-muted)] tabular-nums">
-                          Total aset: <strong className="font-semibold text-[var(--sabana-ink)]">{overview.totalAsset} unit</strong>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedCategory(null);
-                          setActiveTab('stok');
-                        }}
-                        className="text-[12px] font-semibold text-[#143d33] dark:text-[#5cc494] hover:underline flex items-center gap-0.5 cursor-pointer"
-                      >
-                        <span>Kelola Stok</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <div className="relative w-[88px] h-[88px] shrink-0">
-                        <svg viewBox="0 0 96 96" className="w-full h-full -rotate-90">
-                          <circle cx="48" cy="48" r={donutRadius} fill="none" stroke="#f3f1ec" strokeWidth="14" />
-                          <circle
-                            cx="48"
-                            cy="48"
-                            r={donutRadius}
-                            fill="none"
-                            stroke="#143d33"
-                            strokeWidth="14"
-                            strokeDasharray={`${segReady} ${donutCirc}`}
-                            strokeDashoffset={0}
-                          />
-                          <circle
-                            cx="48"
-                            cy="48"
-                            r={donutRadius}
-                            fill="none"
-                            stroke="#a16207"
-                            strokeWidth="14"
-                            strokeDasharray={`${segDisewa} ${donutCirc}`}
-                            strokeDashoffset={-segReady}
-                          />
-                          <circle
-                            cx="48"
-                            cy="48"
-                            r={donutRadius}
-                            fill="none"
-                            stroke="#78756e"
-                            strokeWidth="14"
-                            strokeDasharray={`${segKotor} ${donutCirc}`}
-                            strokeDashoffset={-(segReady + segDisewa)}
-                          />
-                          <circle
-                            cx="48"
-                            cy="48"
-                            r={donutRadius}
-                            fill="none"
-                            stroke="#b91c1c"
-                            strokeWidth="14"
-                            strokeDasharray={`${segRusak} ${donutCirc}`}
-                            strokeDashoffset={-(segReady + segDisewa + segKotor)}
-                          />
-                        </svg>
-                        <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                          <span className="text-[12px] font-semibold text-[var(--sabana-ink)] tabular-nums leading-none">
-                            {overview.availabilityRate}%
-                          </span>
-                          <span className="text-[11px] text-[var(--sabana-muted)] leading-tight">
-                            Ready
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex-1 grid grid-cols-2 gap-x-3 gap-y-2 text-[11px] tabular-nums">
-                        <div>
-                          <div className="flex items-center gap-1.5 text-[var(--sabana-muted)]">
-                            <span className="w-2 h-2 rounded-full bg-[#143d33] shrink-0" />
-                            <span>Ready</span>
-                          </div>
-                          <div className="font-semibold text-[var(--sabana-ink)] pl-3.5">{stokReady} unit</div>
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-1.5 text-[var(--sabana-muted)]">
-                            <span className="w-2 h-2 rounded-full bg-[#a16207] shrink-0" />
-                            <span>Disewa</span>
-                          </div>
-                          <div className="font-semibold text-[var(--sabana-ink)] pl-3.5">{stokDisewa} unit</div>
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-1.5 text-[var(--sabana-muted)]">
-                            <span className="w-2 h-2 rounded-full bg-[#78756e] shrink-0" />
-                            <span>Kotor/Cuci</span>
-                          </div>
-                          <div className="font-semibold text-[var(--sabana-ink)] pl-3.5">{stokKotorCuci} unit</div>
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-1.5 text-[var(--sabana-muted)]">
-                            <span className="w-2 h-2 rounded-full bg-[#b91c1c] shrink-0" />
-                            <span>Rusak</span>
-                          </div>
-                          <div className="font-semibold text-[var(--sabana-ink)] pl-3.5">{stokRusak} unit</div>
-                        </div>
-                      </div>
-                    </div>
+                  <section className="space-y-3">
+                    <StockDistributionPieChart
+                      ready={overview.totalReady}
+                      inUse={stokDisewa}
+                      dirty={overview.totalDirty}
+                      washing={overview.totalWashing}
+                      damaged={stokRusak}
+                      totalAsset={overview.totalAsset}
+                      availabilityRate={overview.availabilityRate}
+                      compact
+                      onDetailClick={() => {
+                        setSelectedCategory(null);
+                        setActiveTab('stok');
+                      }}
+                    />
 
                     <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums pt-0.5">
                       <div className="py-1.5 px-1 rounded-[10px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] font-semibold">
@@ -1587,68 +1317,72 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       <div className="flex items-center gap-2 pt-0.5">
                         {ord.status === 'Diajukan' && (
                           <>
-                            <button
+                            <Button
                               type="button"
+                              variant="secondary"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Disiapkan')}
-                              className="min-h-[40px] px-3.5 bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] hover:bg-[#dcebe3] dark:hover:bg-[#2d7a58]/30 text-[12px] font-semibold rounded-[10px] transition-colors cursor-pointer shrink-0"
+                              className="h-10 rounded-xl px-3.5 text-xs font-semibold shrink-0"
                             >
                               Siapkan
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               type="button"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
-                              className="flex-1 min-h-[40px] px-4 bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] text-white text-[12px] font-semibold rounded-[10px] transition-colors cursor-pointer"
+                              className="flex-1 h-10 rounded-xl px-4 text-xs font-semibold"
                             >
                               Serah Terima
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               type="button"
+                              variant="outline"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
-                              className="min-h-[40px] px-3 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-crimson-surface)] hover:text-[#b91c1c] dark:text-[#f87171] text-[var(--sabana-muted)] text-[12px] font-medium rounded-[10px] transition-colors cursor-pointer shrink-0"
+                              className="h-10 rounded-xl px-3.5 text-xs font-medium text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10 shrink-0"
                             >
                               Batal
-                            </button>
+                            </Button>
                           </>
                         )}
 
                         {ord.status === 'Disiapkan' && (
                           <>
-                            <button
+                            <Button
                               type="button"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
-                              className="flex-1 min-h-[40px] px-4 bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] text-white text-[12px] font-semibold rounded-[10px] transition-colors cursor-pointer"
+                              className="flex-1 h-10 rounded-xl px-4 text-xs font-semibold"
                             >
                               Serah Terima
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               type="button"
+                              variant="outline"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
-                              className="min-h-[40px] px-3.5 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-crimson-surface)] hover:text-[#b91c1c] dark:text-[#f87171] text-[var(--sabana-muted)] text-[12px] font-medium rounded-[10px] transition-colors cursor-pointer shrink-0"
+                              className="h-10 rounded-xl px-3.5 text-xs font-medium text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10 shrink-0"
                             >
-                              Batalkan
-                            </button>
+                              Batal
+                            </Button>
                           </>
                         )}
 
                         {ord.status === 'Diambil' && (
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
                             onClick={() => onOpenReturnModal(ord)}
-                            className="w-full min-h-[40px] px-4 bg-[var(--sabana-amber-surface)] border border-[#e7d4a5] text-[#a16207] dark:text-[#fbbf24] hover:bg-[#f5ecd3] text-[12px] font-semibold rounded-[10px] transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                            className="w-full h-10 rounded-xl px-4 text-xs font-semibold border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20"
                           >
                             <span>Inspeksi Pengembalian</span>
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
+                            <ChevronRight className="size-4" />
+                          </Button>
                         )}
 
                         {ord.status === 'Dikembalikan' && (
-                          <div className="w-full text-center text-[12px] font-medium text-[var(--sabana-ink-secondary)] py-2 bg-[var(--sabana-surface-muted)] rounded-[10px]">
+                          <div className="w-full text-center text-xs font-medium text-muted-foreground py-2 bg-muted rounded-xl">
                             Alat dikembalikan &amp; kondisi diperiksa
                           </div>
                         )}
 
                         {ord.status === 'Batal' && (
-                          <div className="w-full text-center text-[12px] font-medium text-[#b91c1c] dark:text-[#f87171] py-2 bg-[var(--sabana-crimson-surface)] border border-[#f2cfcf] rounded-full">
+                          <div className="w-full text-center text-xs font-medium text-destructive py-2 bg-destructive/10 border border-destructive/25 rounded-xl">
                             Pesanan dibatalkan
                           </div>
                         )}
@@ -2142,6 +1876,39 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       })}
                     </div>
                   </div>
+
+                  {(isStandalonePwa || canInstallPwa || isIosSafari) && (
+                    <div className="w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <Download className="w-4 h-4 stroke-[1.75] text-[#143d33] dark:text-[#5cc494] shrink-0" />
+                        <div className="min-w-0">
+                          <div className="font-medium text-[var(--sabana-ink)]">Aplikasi PWA</div>
+                          <div className="text-[11px] text-[var(--sabana-muted)] truncate">
+                            {isStandalonePwa
+                              ? 'Terpasang sebagai aplikasi'
+                              : canInstallPwa
+                              ? 'Pasang di layar utama perangkat'
+                              : 'Safari: ketuk Share lalu Tambah ke Layar Utama'}
+                          </div>
+                        </div>
+                      </div>
+                      {canInstallPwa && !isStandalonePwa && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={async () => {
+                            const outcome = await triggerInstallPrompt();
+                            if (outcome === 'accepted') {
+                              onShowToast?.('success', 'Sabana Adventure berhasil dipasang!');
+                            }
+                          }}
+                          className="shrink-0 text-xs"
+                        >
+                          Pasang
+                        </Button>
+                      )}
+                    </div>
+                  )}
 
                   {onSwitchToDesktop && (
                     <button

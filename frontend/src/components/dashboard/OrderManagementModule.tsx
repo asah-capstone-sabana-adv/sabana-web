@@ -22,6 +22,7 @@ import {
 import { ordersApi } from '../../api/orders';
 import { inventoryApi } from '../../api/inventory';
 import { ReturnConditionModal } from './ReturnConditionModal';
+import { Button } from '../ui/button';
 import {
   CollateralHandoverModal,
   type CollateralHandoverPayload,
@@ -418,54 +419,65 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                       <div className="flex items-center gap-2">
                         {ord.status === 'Diajukan' && (
                           <>
-                            <button
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
                               onClick={() => handleTransition(ord, 'Batal')}
-                              className="min-h-[34px] px-3 py-1.5 rounded-[8px] border border-[#e5e5e0] text-[#525252] hover:bg-[#f6f6f3] text-xs font-medium transition-colors cursor-pointer"
+                              className="text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10"
                             >
                               Batalkan
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="sm"
                               onClick={() => handleTransition(ord, 'Disiapkan')}
-                              className="min-h-[34px] px-3 py-1.5 rounded-[8px] border border-[#185c47]/20 bg-[#edf4f0] text-[#185c47] hover:bg-[#dfebe4] text-xs font-medium transition-colors cursor-pointer"
                             >
                               Siapkan Barang
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
                               onClick={() => handleTransition(ord, 'Diambil')}
-                              className="min-h-[34px] px-3.5 py-1.5 rounded-[8px] bg-[#185c47] hover:bg-[#134938] text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5 stroke-[1.5]" />
+                              <CheckCircle2 className="size-3.5" />
                               <span>Serah Terima</span>
-                            </button>
+                            </Button>
                           </>
                         )}
 
                         {ord.status === 'Disiapkan' && (
                           <>
-                            <button
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
                               onClick={() => handleTransition(ord, 'Batal')}
-                              className="min-h-[34px] px-3 py-1.5 rounded-[8px] border border-[#e5e5e0] text-[#525252] hover:bg-[#f6f6f3] text-xs font-medium transition-colors cursor-pointer"
+                              className="text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10"
                             >
                               Batalkan
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
                               onClick={() => handleTransition(ord, 'Diambil')}
-                              className="min-h-[34px] px-3.5 py-1.5 rounded-[8px] bg-[#185c47] hover:bg-[#134938] text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5 stroke-[1.5]" />
+                              <CheckCircle2 className="size-3.5" />
                               <span>Serah Terima</span>
-                            </button>
+                            </Button>
                           </>
                         )}
 
                         {ord.status === 'Diambil' && (
-                          <button
+                          <Button
+                            type="button"
+                            size="sm"
                             onClick={() => setInspectingOrder(ord)}
-                            className="min-h-[34px] px-3.5 py-1.5 rounded-[8px] bg-[#185c47] hover:bg-[#134938] text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
-                            <RotateCw className="w-3.5 h-3.5 stroke-[1.5]" />
+                            <RotateCw className="size-3.5" />
                             <span>Cek Pengembalian</span>
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </div>

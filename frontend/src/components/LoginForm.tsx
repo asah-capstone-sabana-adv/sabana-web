@@ -9,6 +9,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Separator } from './ui/separator';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import {
   applyThemePreference,
   getSystemPrefersDark,
@@ -134,12 +135,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           </button>
         )}
 
-        {/* Banner Pesan Error API */}
+        {/* Banner Pesan Error API (shadcn Alert) */}
         {apiError && (
-          <div className="mb-4 p-3 rounded-lg bg-destructive/10 border border-destructive/25 flex items-start gap-2 text-destructive">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <div className="text-xs font-medium leading-relaxed">{apiError}</div>
-          </div>
+          <Alert variant="destructive" className="mb-4">
+            <AlertCircle />
+            <AlertTitle className="text-xs">Gagal Masuk</AlertTitle>
+            <AlertDescription>{apiError}</AlertDescription>
+          </Alert>
         )}
 
         {/* Form Login */}

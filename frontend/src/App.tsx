@@ -6,9 +6,13 @@ import { SupportModal } from './components/SupportModal';
 import { ForgotPasswordModal } from './components/ForgotPasswordModal';
 import { Toaster } from './components/ui/sonner';
 import { Badge } from './components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from './components/ui/alert';
+import { Button } from './components/ui/button';
+import { WifiOff, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { authApi } from './api';
 import { readSession } from './utils/authSession';
+import { applyServiceWorkerUpdate } from './utils/pwa';
 import type { StaffUser } from './types/auth';
 
 const StoreInventoryDashboard = lazy(() =>
@@ -29,6 +33,29 @@ export default function App() {
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
   const [forgotUsername, setForgotUsername] = useState('');
+  const [isOffline, setIsOffline] = useState(() =>
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
+  const [swUpdateReg, setSwUpdateReg] = useState<ServiceWorkerRegistration | null>(null);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    const handleSwUpdate = (event: Event) => {
+      const custom = event as CustomEvent<ServiceWorkerRegistration>;
+      if (custom.detail) setSwUpdateReg(custom.detail);
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('sabana:sw-update', handleSwUpdate);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('sabana:sw-update', handleSwUpdate);
+    };
+  }, []);
 
   useEffect(() => {
     const handleUnauthorized = () => {
@@ -63,10 +90,41 @@ export default function App() {
     setIsForgotOpen(true);
   };
 
+  const pwaBanner = (isOffline || swUpdateReg) && (
+    <div className="fixed bottom-20 left-4 right-4 z-50 md:bottom-4 md:left-auto md:right-4 md:max-w-sm">
+      {isOffline ? (
+        <Alert variant="destructive" className="shadow-lg backdrop-blur-md">
+          <WifiOff />
+          <AlertTitle className="text-xs">Koneksi Terputus</AlertTitle>
+          <AlertDescription>
+            Anda sedang offline. Perubahan stok &amp; pesanan butuh koneksi internet.
+          </AlertDescription>
+        </Alert>
+      ) : swUpdateReg ? (
+        <Alert className="shadow-lg backdrop-blur-md flex items-center justify-between gap-3">
+          <RefreshCw className="text-primary" />
+          <div className="col-start-2 flex-1 min-w-0">
+            <AlertTitle className="text-xs">Pembaruan Tersedia</AlertTitle>
+            <AlertDescription>Versi terbaru Sabana Adventure siap dipakai.</AlertDescription>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => applyServiceWorkerUpdate(swUpdateReg)}
+            className="shrink-0 text-xs"
+          >
+            Muat Ulang
+          </Button>
+        </Alert>
+      ) : null}
+    </div>
+  );
+
   if (currentView === 'dashboard' && currentUser) {
     return (
       <>
         <Toaster position="top-right" richColors />
+        {pwaBanner}
         <Suspense
           fallback={
             <div className="min-h-screen bg-background flex items-center justify-center text-sm text-muted-foreground">
@@ -99,6 +157,7 @@ export default function App() {
   return (
     <div className="min-h-dvh w-full bg-background flex flex-col justify-center items-center p-0 lg:p-6 text-foreground font-sans">
       <Toaster position="top-right" richColors />
+      {pwaBanner}
 
       <div className="w-full max-w-[1080px] min-h-dvh lg:min-h-[680px] bg-card border-0 lg:border lg:border-border lg:rounded-2xl lg:shadow-sm overflow-hidden flex flex-col lg:flex-row">
         {/* PANEL KIRI: Visual Ringkas (Desktop Only) */}
