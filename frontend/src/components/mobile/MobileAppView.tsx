@@ -37,7 +37,6 @@ import {
   ReceiptText,
   Pencil,
 } from 'lucide-react';
-import { isMockAuth, isMockOrders } from '../../api/env';
 import { updateSessionUserName } from '../../utils/authSession';
 import {
   type OrderRecord,
@@ -2079,18 +2078,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     </form>
                   )}
 
-                  <div className="pt-3 border-t border-[#f3f1ec] grid grid-cols-2 gap-3 text-[12px]">
-                    <div>
-                      <div className="text-[11px] text-[#78756e]">Outlet</div>
-                      <div className="font-medium text-[#171717] mt-0.5">Gudang Jombor Sleman</div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-[11px] text-[#78756e]">Koneksi data</div>
-                      <div className="inline-flex items-center justify-end gap-1.5 font-medium text-[#143d33] mt-0.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#2d7a58]" />
-                        <span>{isMockAuth() && isMockOrders() ? 'Mode Demo' : 'Live API'}</span>
-                      </div>
-                    </div>
+                  <div className="pt-3 border-t border-[#f3f1ec] flex items-center justify-between text-[12px]">
+                    <span className="text-[#78756e]">Outlet: <strong className="font-medium text-[#171717]">Gudang Jombor Sleman</strong></span>
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#143d33]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#2d7a58]" />
+                      <span>Aktif</span>
+                    </span>
                   </div>
                 </div>
 
