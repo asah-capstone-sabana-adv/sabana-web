@@ -475,10 +475,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <div
             role="status"
             className={`px-4 py-2.5 rounded-full border text-[12px] font-medium flex items-center gap-2 ${toast.type === 'loading'
-              ? 'bg-[#171717]/90 text-white border-white/15'
+              ? 'bg-[#171717] dark:bg-[#222624] text-white border-white/15'
               : toast.type === 'success'
-                ? 'bg-[var(--sabana-primary-light)]/92 text-[#143d33] dark:text-[#5cc494] border-[#cde0d6] dark:border-[#2d7a58]/40'
-                : 'bg-[var(--sabana-crimson-surface)]/92 text-[#b91c1c] dark:text-[#f87171] border-[#f2cfcf]'
+                ? 'bg-[#e9f2ed] dark:bg-[#192822] text-[#143d33] dark:text-[#5cc494] border-[#cde0d6] dark:border-[#2d7a58]/40'
+                : 'bg-[#fdf2f2] dark:bg-[#2a1919] text-[#b91c1c] dark:text-[#f87171] border-[#f2cfcf] dark:border-[#b91c1c]/40'
               }`}
           >
             {toast.type === 'loading' && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
