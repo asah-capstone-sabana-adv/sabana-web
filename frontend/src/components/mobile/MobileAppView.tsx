@@ -399,12 +399,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           </>
         ) : (
           <>
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-baseline gap-2 min-w-0">
               <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[#171717] truncate">
                 Kelola Stock
               </h1>
-              <span className="px-2 py-0.5 rounded-[6px] bg-[#f3f1ec] text-[11px] font-medium text-[#78756e] tabular-nums shrink-0">
-                {filteredEquipment.length}
+              <span className="text-[12px] font-medium text-[#78756e] tabular-nums shrink-0">
+                {filteredEquipment.length} alat
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -414,10 +414,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   onClick={onOpenAddModal}
                   aria-label="Tambah Alat"
                   title="Tambah Alat"
-                  className="group relative w-9 h-9 rounded-[12px] bg-[#e9f2ed] hover:bg-[#dcebe3] text-[#143d33] border border-[#cde0d6] flex items-center justify-center transition-colors cursor-pointer"
+                  className="group relative w-9 h-9 rounded-[10px] bg-[#e9f2ed] hover:bg-[#dcebe3] text-[#143d33] border border-[#cde0d6] flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  <PackagePlus className="w-[18px] h-[18px]" />
-                  <span className="pointer-events-none absolute right-0 top-full mt-1.5 z-50 whitespace-nowrap rounded-[8px] bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <PackagePlus className="w-4 h-4 stroke-[1.75]" />
+                  <span className="pointer-events-none absolute right-0 top-full mt-2 z-50 whitespace-nowrap rounded-[8px] bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                     Tambah Alat
                   </span>
                 </button>
@@ -1623,25 +1623,25 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         {/* TAB 4: STOK (8 Kondisi + Tambah/Kurangi Aset + Afkir)           */}
         {/* =============================================================== */}
         {activeTab === 'stok' && (
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             <div className="relative">
-              <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
+              <Search className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[#78756e] pointer-events-none" />
               <input
                 type="text"
                 aria-label="Cari stok alat"
                 value={stockSearchQuery}
                 onChange={(e) => setStockSearchQuery(e.target.value)}
-                placeholder="Cari nama alat, merek, atau kategori"
-                className="w-full min-h-[44px] bg-[#f3f1ec] border border-transparent focus:bg-white focus:border-[#143d33]/35 text-[#171717] placeholder-[#78756e] text-[13px] pl-11 pr-10 py-2.5 rounded-full focus:outline-none transition-colors"
+                placeholder="Cari alat, merek, atau kategori"
+                className="w-full min-h-[44px] bg-[#f3f1ec] border border-transparent focus:bg-white focus:border-[#143d33]/30 text-[#171717] placeholder-[#78756e] text-[13px] pl-11 pr-10 py-2 rounded-full focus:outline-none transition-colors"
               />
               {stockSearchQuery.trim() && (
                 <button
                   type="button"
                   aria-label="Hapus pencarian stok"
                   onClick={() => setStockSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#78756e] hover:text-[#171717] cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[#78756e] hover:text-[#171717] cursor-pointer transition-colors"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-4 h-4 stroke-[1.75]" />
                 </button>
               )}
             </div>
@@ -1670,9 +1670,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
             {/* Indikator Pencarian / Filter Aktif di Stok */}
             {(stockSearchQuery.trim() || selectedCategory !== null) && (
-              <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-[12px] bg-[#f3f1ec] text-[12px] text-[#525252]">
+              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[#f3f1ec] text-[12px] text-[#525252]">
                 <span className="truncate">
-                  Menampilkan <strong className="font-semibold text-[#171717] tabular-nums">{filteredEquipment.length}</strong> alat
+                  Menampilkan <strong className="font-medium text-[#171717] tabular-nums">{filteredEquipment.length}</strong> alat
                   {stockSearchQuery.trim() ? ` untuk "${stockSearchQuery.trim()}"` : ''}
                 </span>
                 <button
@@ -1681,7 +1681,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     setStockSearchQuery('');
                     setSelectedCategory(null);
                   }}
-                  className="text-[#143d33] font-semibold shrink-0 cursor-pointer hover:underline"
+                  className="text-[#143d33] font-medium shrink-0 cursor-pointer hover:underline"
                 >
                   Reset
                 </button>
@@ -1691,10 +1691,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             {/* Equipment Cards */}
             <div className="space-y-3">
               {filteredEquipment.length === 0 ? (
-                <div className="bg-white border border-[#ece9e2] rounded-[16px] p-6 text-center text-[#78756e] space-y-2.5">
-                  <Search className="w-7 h-7 mx-auto opacity-45" />
-                  <p className="text-[13px] font-medium">
-                    Tidak ada alat yang cocok dengan pencarian atau kategori ini.
+                <div className="bg-white border border-[#ece9e2] rounded-[16px] p-6 text-center text-[#78756e] space-y-3">
+                  <Search className="w-6 h-6 mx-auto opacity-45 stroke-[1.75]" />
+                  <p className="text-[13px] font-normal">
+                    Tidak ada alat yang cocok dengan pencarian atau kategori ini
                   </p>
                   <button
                     type="button"
@@ -1702,9 +1702,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       setStockSearchQuery('');
                       setSelectedCategory(null);
                     }}
-                    className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#143d33] text-[12px] font-semibold cursor-pointer"
+                    className="min-h-[36px] px-4 py-1.5 rounded-[10px] bg-[#f3f1ec] hover:bg-[#e9e6df] text-[#143d33] text-[12px] font-medium cursor-pointer transition-colors"
                   >
-                    Reset Filter
+                    Reset filter
                   </button>
                 </div>
               ) : (
@@ -1713,16 +1713,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   const rentedCount = (eq.stockPrepared || 0) + eq.stockInUse;
                   const washCount = eq.stockDirty + (eq.stockWashing || 0);
                   const repairCount = eq.stockDamaged + (eq.stockRepairing || 0);
-                  const maintenanceCount = washCount + repairCount;
 
                   return (
                     <div
                       key={eq.id}
-                      className="bg-white border border-[#ece9e2] rounded-[16px] p-3.5 transition-colors"
+                      className="bg-white border border-[#ece9e2] rounded-[16px] p-4 transition-colors"
                     >
-                      {/* Top Row: Foto + Info Utama + Harga */}
+                      {/* Top Row: Studio Photo + Title & Price */}
                       <div className="flex items-center gap-3">
-                        <div className="w-14 h-14 rounded-[12px] overflow-hidden bg-[#f3efe6] border border-[#ece9e2] shrink-0">
+                        <div className="w-14 h-14 rounded-[10px] overflow-hidden bg-[#f3efe6] border border-[#ece9e2] shrink-0">
                           <img
                             src={eq.imageUrl}
                             alt={eq.name}
@@ -1742,7 +1741,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <span className="text-[11px] font-normal text-[#78756e]">/hr</span>
                             </span>
                           </div>
-                          <h4 className="font-display text-[14.5px] font-semibold text-[#171717] truncate mt-0.5">
+                          <h4 className="font-display text-[15px] font-medium text-[#171717] truncate mt-0.5">
                             {eq.name}
                           </h4>
                           <div className="text-[11px] text-[#78756e] truncate mt-0.5 tabular-nums">
@@ -1751,24 +1750,24 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </div>
                       </div>
 
-                      {/* Bottom Compact Row: Status Pills + Tombol Kelola */}
-                      <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-[#f3f1ec]">
+                      {/* Bottom Row: Quiet Tabular Status Tags + Kelola Control */}
+                      <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-[#f3f1ec]">
                         <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#e9f2ed] text-[#143d33] font-semibold">
+                          <span className="px-2 py-0.5 rounded-[6px] bg-[#e9f2ed] text-[#143d33] font-semibold">
                             Ready {eq.stockReady}
                           </span>
                           {rentedCount > 0 && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#f3f1ec] text-[#525252] font-medium">
+                            <span className="px-2 py-0.5 rounded-[6px] bg-[#f3f1ec] text-[#525252] font-medium">
                               Sewa {rentedCount}
                             </span>
                           )}
                           {washCount > 0 && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#fef7e6] text-[#9a6b16] font-medium">
+                            <span className="px-2 py-0.5 rounded-[6px] bg-[#fef7e6] text-[#9a6b16] font-medium">
                               Cuci {washCount}
                             </span>
                           )}
                           {repairCount > 0 && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#fdf2f2] text-[#b91c1c] font-medium">
+                            <span className="px-2 py-0.5 rounded-[6px] bg-[#fdf2f2] text-[#b91c1c] font-medium">
                               Rusak {repairCount}
                             </span>
                           )}
@@ -1777,7 +1776,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setExpandedStockId(isExpanded ? null : eq.id)}
-                          className={`min-h-[32px] px-3 py-1 rounded-full text-[11.5px] font-medium flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
+                          className={`min-h-[32px] px-3 py-1 rounded-[8px] text-[12px] font-medium flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
                             isExpanded
                               ? 'bg-[#143d33] text-white'
                               : 'bg-[#f8f7f4] hover:bg-[#efede7] text-[#143d33] border border-[#ece9e2]'
@@ -1785,55 +1784,55 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         >
                           <span>{isExpanded ? 'Tutup' : 'Kelola'}</span>
                           {isExpanded ? (
-                            <ChevronUp className="w-3.5 h-3.5" />
+                            <ChevronUp className="w-3.5 h-3.5 stroke-[1.75]" />
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5" />
+                            <ChevronDown className="w-3.5 h-3.5 stroke-[1.75]" />
                           )}
                         </button>
                       </div>
 
                       {/* Panel Laci Akordion Detail Kondisi & Aset */}
                       {isExpanded && (
-                        <div className="mt-3 p-3.5 rounded-[14px] bg-[#faf9f6] border border-[#ece9e2] space-y-3.5">
+                        <div className="mt-3 p-3 rounded-[12px] bg-[#faf9f6] border border-[#ece9e2] space-y-3">
                           {/* Ringkasan 8 Kondisi */}
-                          <div className="grid grid-cols-4 gap-1.5 text-center tabular-nums">
+                          <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
                             <div className="py-1.5 px-1 rounded-[8px] bg-[#e9f2ed] text-[#143d33]">
-                              <div className="text-[10px] opacity-80">Ready</div>
+                              <div className="text-[11px] opacity-80">Ready</div>
                               <div className="text-[12px] font-semibold">{eq.stockReady}</div>
                             </div>
                             <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#171717]">
-                              <div className="text-[10px] text-[#78756e]">Siap</div>
-                              <div className="text-[12px] font-semibold">{eq.stockPrepared || 0}</div>
+                              <div className="text-[11px] text-[#78756e]">Siap</div>
+                              <div className="text-[12px] font-medium">{eq.stockPrepared || 0}</div>
                             </div>
                             <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#171717]">
-                              <div className="text-[10px] text-[#78756e]">Ambil</div>
-                              <div className="text-[12px] font-semibold">{eq.stockInUse}</div>
+                              <div className="text-[11px] text-[#78756e]">Ambil</div>
+                              <div className="text-[12px] font-medium">{eq.stockInUse}</div>
                             </div>
                             <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#9a6b16]">
-                              <div className="text-[10px] opacity-80">Kotor</div>
-                              <div className="text-[12px] font-semibold">{eq.stockDirty}</div>
+                              <div className="text-[11px] opacity-85">Kotor</div>
+                              <div className="text-[12px] font-medium">{eq.stockDirty}</div>
                             </div>
                             <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#525252]">
-                              <div className="text-[10px] text-[#78756e]">Cuci</div>
-                              <div className="text-[12px] font-semibold">{eq.stockWashing || 0}</div>
+                              <div className="text-[11px] text-[#78756e]">Cuci</div>
+                              <div className="text-[12px] font-medium">{eq.stockWashing || 0}</div>
                             </div>
                             <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#b91c1c]">
-                              <div className="text-[10px] opacity-80">Rusak</div>
-                              <div className="text-[12px] font-semibold">{eq.stockDamaged}</div>
+                              <div className="text-[11px] opacity-85">Rusak</div>
+                              <div className="text-[12px] font-medium">{eq.stockDamaged}</div>
                             </div>
                             <div className="py-1.5 px-1 rounded-[8px] bg-white border border-[#ece9e2] text-[#9a6b16]">
-                              <div className="text-[10px] opacity-80">Servis</div>
-                              <div className="text-[12px] font-semibold">{eq.stockRepairing || 0}</div>
+                              <div className="text-[11px] opacity-85">Servis</div>
+                              <div className="text-[12px] font-medium">{eq.stockRepairing || 0}</div>
                             </div>
                             <div className="py-1.5 px-1 rounded-[8px] bg-[#f3f1ec] text-[#78756e]">
-                              <div className="text-[10px]">Afkir</div>
-                              <div className="text-[12px] font-semibold">{eq.stockDiscarded || 0}</div>
+                              <div className="text-[11px]">Afkir</div>
+                              <div className="text-[12px] font-medium">{eq.stockDiscarded || 0}</div>
                             </div>
                           </div>
 
                           {/* Stepper Total Aset */}
                           {onAdjustTotalAsset && (
-                            <div className="flex items-center justify-between pt-2.5 border-t border-[#ece9e2]">
+                            <div className="flex items-center justify-between pt-3 border-t border-[#ece9e2]">
                               <div>
                                 <div className="text-[12px] font-medium text-[#171717]">
                                   Total Aset Gudang
@@ -1842,22 +1841,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   {eq.totalStock} unit tercatat
                                 </div>
                               </div>
-                              <div className="flex items-center gap-1.5 bg-white border border-[#ece9e2] rounded-full p-0.5">
+                              <div className="flex items-center gap-1 bg-white border border-[#ece9e2] rounded-[8px] p-1">
                                 <button
                                   type="button"
                                   disabled={eq.stockReady === 0}
                                   onClick={() => onAdjustTotalAsset(eq.id, -1)}
-                                  className="min-h-[30px] px-2.5 rounded-full text-[#b91c1c] hover:bg-[#fdf2f2] text-[12px] font-semibold disabled:opacity-35 cursor-pointer transition-colors"
+                                  className="min-h-[28px] px-2.5 rounded-[6px] text-[#b91c1c] hover:bg-[#fdf2f2] text-[12px] font-medium disabled:opacity-35 cursor-pointer transition-colors"
                                 >
                                   -1
                                 </button>
-                                <span className="text-[12px] font-semibold text-[#171717] px-1.5 tabular-nums">
+                                <span className="text-[12px] font-semibold text-[#171717] px-2 tabular-nums">
                                   {eq.totalStock}
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => onAdjustTotalAsset(eq.id, 1)}
-                                  className="min-h-[30px] px-2.5 rounded-full bg-[#e9f2ed] text-[#143d33] hover:bg-[#d8eae0] text-[12px] font-semibold cursor-pointer transition-colors"
+                                  className="min-h-[28px] px-2.5 rounded-[6px] bg-[#e9f2ed] text-[#143d33] hover:bg-[#d8eae0] text-[12px] font-medium cursor-pointer transition-colors"
                                 >
                                   +1
                                 </button>
@@ -1867,17 +1866,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                           {/* Alur Perawatan & Afkir (Pipeline Tanpa Duplikasi) */}
                           {onUpdateCondition && (
-                            <div className="space-y-2.5 pt-2.5 border-t border-[#ece9e2]">
+                            <div className="space-y-3 pt-3 border-t border-[#ece9e2]">
                               <div className="space-y-1.5">
-                                <div className="text-[10.5px] font-medium text-[#78756e]">
+                                <div className="text-[11px] font-medium text-[#78756e]">
                                   Alur Kebersihan
                                 </div>
-                                <div className="grid grid-cols-3 gap-1.5 text-[11px] font-medium">
+                                <div className="grid grid-cols-3 gap-2 text-[11px] font-medium">
                                   <button
                                     type="button"
                                     disabled={eq.stockReady === 0}
                                     onClick={() => onUpdateCondition(eq, 'markDirtyToWash')}
-                                    className="min-h-[34px] px-2 rounded-[9px] bg-white border border-[#ece9e2] hover:bg-[#faf6eb] text-[#a16207] disabled:opacity-35 cursor-pointer transition-colors"
+                                    className="min-h-[36px] px-2 rounded-[8px] bg-white border border-[#ece9e2] hover:bg-[#faf6eb] text-[#a16207] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
                                     + Kotor
                                   </button>
@@ -1885,7 +1884,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     type="button"
                                     disabled={eq.stockDirty === 0}
                                     onClick={() => onUpdateCondition(eq, 'kotorToCuci')}
-                                    className="min-h-[34px] px-2 rounded-[9px] bg-white border border-[#ece9e2] hover:bg-[#f3f1ec] text-[#525252] disabled:opacity-35 cursor-pointer transition-colors"
+                                    className="min-h-[36px] px-2 rounded-[8px] bg-white border border-[#ece9e2] hover:bg-[#f3f1ec] text-[#525252] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
                                     Dicuci
                                   </button>
@@ -1893,7 +1892,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     type="button"
                                     disabled={(eq.stockWashing || 0) === 0}
                                     onClick={() => onUpdateCondition(eq, 'cuciToReady')}
-                                    className="min-h-[34px] px-2 rounded-[9px] bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] disabled:opacity-35 cursor-pointer transition-colors"
+                                    className="min-h-[36px] px-2 rounded-[8px] bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
                                     Ready
                                   </button>
@@ -1901,15 +1900,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
 
                               <div className="space-y-1.5">
-                                <div className="text-[10.5px] font-medium text-[#78756e]">
+                                <div className="text-[11px] font-medium text-[#78756e]">
                                   Alur Perbaikan
                                 </div>
-                                <div className="grid grid-cols-3 gap-1.5 text-[11px] font-medium">
+                                <div className="grid grid-cols-3 gap-2 text-[11px] font-medium">
                                   <button
                                     type="button"
                                     disabled={eq.stockReady + eq.stockDirty === 0}
                                     onClick={() => onUpdateCondition(eq, 'markDamagedToRepair')}
-                                    className="min-h-[34px] px-2 rounded-[9px] bg-white border border-[#ece9e2] hover:bg-[#fdf2f2] text-[#b91c1c] disabled:opacity-35 cursor-pointer transition-colors"
+                                    className="min-h-[36px] px-2 rounded-[8px] bg-white border border-[#ece9e2] hover:bg-[#fdf2f2] text-[#b91c1c] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
                                     + Rusak
                                   </button>
@@ -1917,7 +1916,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     type="button"
                                     disabled={eq.stockDamaged === 0}
                                     onClick={() => onUpdateCondition(eq, 'rusakToPerbaiki')}
-                                    className="min-h-[34px] px-2 rounded-[9px] bg-white border border-[#ece9e2] hover:bg-[#f3f1ec] text-[#525252] disabled:opacity-35 cursor-pointer transition-colors"
+                                    className="min-h-[36px] px-2 rounded-[8px] bg-white border border-[#ece9e2] hover:bg-[#f3f1ec] text-[#525252] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
                                     Servis
                                   </button>
@@ -1925,30 +1924,30 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     type="button"
                                     disabled={(eq.stockRepairing || 0) === 0}
                                     onClick={() => onUpdateCondition(eq, 'perbaikiToReady')}
-                                    className="min-h-[34px] px-2 rounded-[9px] bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] disabled:opacity-35 cursor-pointer transition-colors"
+                                    className="min-h-[36px] px-2 rounded-[8px] bg-[#e9f2ed] border border-[#cde0d6] text-[#143d33] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
                                     Ready
                                   </button>
                                 </div>
                               </div>
 
-                              <div className="grid grid-cols-2 gap-1.5 pt-1 text-[11px] font-medium">
+                              <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] font-medium">
                                 <button
                                   type="button"
                                   disabled
                                   title="Menunggu endpoint afkir backend"
-                                  className="min-h-[32px] px-2.5 rounded-[9px] bg-white/70 border border-dashed border-[#ded9ce] text-[#78756e] flex items-center justify-center gap-1 disabled:opacity-50 cursor-not-allowed"
+                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-white/70 border border-dashed border-[#ded9ce] text-[#78756e] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-not-allowed"
                                 >
-                                  <Trash2 className="w-3 h-3" />
+                                  <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
                                   <span>Afkir Kotor</span>
                                 </button>
                                 <button
                                   type="button"
                                   disabled
                                   title="Menunggu endpoint afkir backend"
-                                  className="min-h-[32px] px-2.5 rounded-[9px] bg-white/70 border border-dashed border-[#ded9ce] text-[#78756e] flex items-center justify-center gap-1 disabled:opacity-50 cursor-not-allowed"
+                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-white/70 border border-dashed border-[#ded9ce] text-[#78756e] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-not-allowed"
                                 >
-                                  <Trash2 className="w-3 h-3" />
+                                  <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
                                   <span>Afkir Rusak</span>
                                 </button>
                               </div>
