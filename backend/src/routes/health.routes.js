@@ -3,6 +3,15 @@ const router = express.Router();
 const { pool } = require('../config/database');
 const { success } = require('../utils/response');
 
+router.get('/', (req, res) => {
+  res.status(200).json({
+    message: 'Selamat datang di API Sabana Adventure',
+    status: 'UP',
+    version: '0.2.0',
+    health: '/api/v1/health'
+  });
+});
+
 router.get('/health', async (req, res, next) => {
   try {
     let dbStatus = 'disconnected';
