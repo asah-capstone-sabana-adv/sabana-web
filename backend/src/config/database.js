@@ -16,7 +16,8 @@ if (config.db.url) {
 
   if (config.db.ssl) {
     poolConfig.ssl = {
-      rejectUnauthorized: true
+      rejectUnauthorized: false,
+      minVersion: 'TLSv1.2'
     };
   }
 } else {
@@ -36,7 +37,8 @@ if (config.db.url) {
 
   if (config.db.ssl) {
     poolConfig.ssl = {
-      rejectUnauthorized: true
+      rejectUnauthorized: false,
+      minVersion: 'TLSv1.2'
     };
   }
 }
