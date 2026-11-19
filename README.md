@@ -95,6 +95,57 @@ Mayoritas operasional harian (cek stok, serah terima, pengembalian, dan rekap) d
 - **Install Prompt & Indikator Offline/Update**: Tersedia di tab **Profil -> Aplikasi PWA** (Android/Chrome/Edge prompt install otomatis & panduan Share -> Add to Home Screen untuk iOS Safari) serta banner status saat koneksi terputus atau ada pembaruan versi aplikasi.
 - **Catatan Pengujian PWA**: Service Worker aktif pada build produksi (`npm run preview --prefix frontend` atau saat deploy HTTPS), bukan di `vite dev` agar HMR tetap lancar.
 
+
+Rencana Implementasi PWA (Progressive Web App) — Sabana Adventure
+
+Dokumen ini merancang penerapan PWA untuk frontend/ (React 19 + Vite 8 + Tailwind v4) agar aplikasi Web Mobile & Desktop Sabana Adventure bisa di-install ke Home Screen (Android/iOS/Desktop), memuat aset statis secara cepat, dan tetap aman terhadap endpoint API autentikasi & transaksi stok.
+
+1. Tujuan & Batasan Teknis
+Installable App: Muncul prompt Install App / Add to Home Screen di Chrome/Edge/Android dan dukungan penuh Standalone Mode di iOS Safari (apple-mobile-web-app-capable).
+Keamanan Data Operasional:
+Request /api/v1/* (login, pesanan, stok, rekap) WAJIB Network-Only (tidak pernah di-cache oleh Service Worker) agar tidak terjadi stale stock/order atau kebocoran sesi JWT antar pegawai.
+Zero Peer-Dependency Conflict: Menggunakan Web App Manifest + Service Worker standar (public/sw.js) agar 100% kompatibel dengan Vite 8 tanpa risiko konflik peer dependency plugin pihak ketiga.
+Mode Gelap Default: theme_color dan background_color diselaraskan ke palet Warm Charcoal & Pine (#121413 & #143d33) agar splash screen tidak menyilaukan.
+2. Langkah Implementasi
+Fase 1: Ikon PWA & Web App Manifest
+Generate / Render Ikon PNG:
+frontend/public/icons/pwa-192x192.png (any)
+frontend/public/icons/pwa-512x512.png (any)
+frontend/public/icons/pwa-maskable-512x512.png (maskable, dengan safe-zone padding)
+frontend/public/icons/apple-touch-icon.png (180x180 untuk iOS Safari)
+(Dibuat dari aset vektor resmi sabana-logo.svg agar tajam dan konsisten).
+Buat manifest.webmanifest:
+name: "Sabana Adventure — Operasional Toko"
+short_name: "Sabana Adv"
+start_url: "/", scope: "/", display: "standalone"
+background_color: "#121413", theme_color: "#143d33"
+icons: SVG + PNG 192x192, 512x512, maskable 512x512
+Update index.html:
+Tambah <link rel="manifest" href="/manifest.webmanifest" />
+Tambah <meta name="theme-color" content="#121413" />
+Tambah meta iOS: apple-mobile-web-app-capable, apple-mobile-web-app-status-bar-style (black-translucent), apple-mobile-web-app-title, dan <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+Fase 2: Service Worker (sw.js) & Registrasi
+Buat frontend/public/sw.js:
+Cache versioning: sabana-static-v1 (otomatis membersihkan cache versi lama saat activate).
+Strategi Routing:
+/api/*: Network-Only (tidak di-cache sama sekali demi integritas stok & JWT).
+Navigasi HTML (mode === 'navigate'): Network-First dengan fallback cache index.html jika koneksi terputus total.
+Aset statis (/assets/*, /icons/*, /sabana-logo.svg, foto produk): Stale-While-Revalidate agar loading instan sekaligus tetap update di latar belakang.
+Mendukung pesan SKIP_WAITING agar user bisa langsung menerapkan versi aplikasi terbaru.
+Buat frontend/src/utils/pwa.ts + unit test pwa.test.ts:
+Registrasi Service Worker di production (import.meta.env.PROD, agar tidak mengganggu HMR Vite saat dev!).
+Hook/listener untuk beforeinstallprompt, deteksi mode standalone, deteksi online/offline, dan deteksi update Service Worker baru.
+Panggil registrasi di main.tsx.
+Fase 3: UI Install Prompt & Indikator Offline (shadcn/ui)
+Komponen InstallPwaPrompt / Banner di Profil & Header:
+Tombol "Pasang Aplikasi (PWA)" di tab Profil (MobileAppView.tsx) yang memicu prompt() saat beforeinstallprompt tersedia (atau menampilkan petunjuk singkat "Ketuk Share → Add to Home Screen" untuk iOS Safari).
+Indikator Offline & Update:
+Memakai komponen shadcn/ui Alert (alert.tsx) untuk menampilkan banner singkat ketika perangkat sedang Offline (menghindari kebingungan saat API gagal karena tidak ada internet) dan tombol "Muat Ulang Versi Baru" ketika ada update Service Worker.
+3. Rencana Verifikasi
+npm run lint --prefix frontend (tsc --noEmit): 0 error
+npm test --prefix frontend: seluruh unit test + test baru pwa.test.ts lulus.
+npm run build --prefix frontend: memastikan dist/manifest.webmanifest, dist/sw.js, dan dist/icons/* ikut ter-bundle bersih tanpa warning.
+Uji preview production (npm run preview --prefix frontend) di browser untuk memastikan manifest.webmanifest terbaca valid dan sw.js aktif tanpa error di DevTools Application tab.
 ## Pengujian
 
 Frontend:
