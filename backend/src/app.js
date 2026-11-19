@@ -14,8 +14,15 @@ app.use(helmet());
 app.use(cors());
 
 if (config.nodeEnv !== 'test') {
-  app.use(morgan(config.nodeEnv === 'development' ? 'dev' : 'combined'));
+  app.use(
+    morgan(config.nodeEnv === 'development' ? 'dev' : 'combined', {
+      skip: (req) => req.url.startsWith('/socket.io'),
+    })
+  );
 }
+
+// Tangani polling socket.io dari browser/watcher dev agar tidak memicu 404
+app.use('/socket.io', (req, res) => res.status(204).end());
 
 // Body Parser Middleware
 app.use(express.json({ limit: '10mb' }));
