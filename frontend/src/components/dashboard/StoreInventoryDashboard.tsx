@@ -83,6 +83,7 @@ import { OrderManagementModule } from './OrderManagementModule';
 import { ReturnConditionModal } from './ReturnConditionModal';
 import { MobileAppView } from '../mobile/MobileAppView';
 import { QuickOrderWidget } from './QuickOrderWidget';
+import { StockDistributionPieChart } from './StockDistributionPieChart';
 import {
   CollateralHandoverModal,
   type CollateralHandoverPayload,
@@ -2514,42 +2515,17 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       </div>
                     </div>
 
-                    {/* Distribusi Kondisi Aset Gudang (Live dari detailedStocks) */}
-                    <div className="pt-2 space-y-2.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-[#525252]">Komposisi kondisi seluruh unit gudang</span>
-                        <span className="font-mono text-[11px] font-medium text-[#143d33] tabular-nums">
-                          {overview.availabilityRate}% siap sewa ({overview.totalReady}/{overview.totalAsset} unit)
-                        </span>
-                      </div>
-                      <div className="h-3 w-full rounded-full bg-[#f0f0ec] overflow-hidden flex">
-                        <div
-                          className="bg-[#143d33] h-full"
-                          style={{ width: `${Math.round((overview.totalReady / Math.max(1, overview.totalAsset)) * 100)}%` }}
-                        />
-                        <div
-                          className="bg-[#a16207] h-full"
-                          style={{ width: `${Math.round(((overview.totalPrepared + overview.totalInUse) / Math.max(1, overview.totalAsset)) * 100)}%` }}
-                        />
-                        <div
-                          className="bg-[#b91c1c] h-full"
-                          style={{ width: `${Math.round((overview.totalMaintenance / Math.max(1, overview.totalAsset)) * 100)}%` }}
-                        />
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] text-[#525252] tabular-nums">
-                        <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-[8px] bg-[#143d33] shrink-0" />
-                          <span>Siap sewa: <strong className="text-[#171717]">{overview.totalReady} unit</strong></span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full bg-[#a16207] shrink-0" />
-                          <span>Disiapkan / disewa: <strong className="text-[#171717]">{overview.totalPrepared + overview.totalInUse} unit</strong></span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full bg-[#b91c1c] shrink-0" />
-                          <span>Cuci / servis: <strong className="text-[#171717]">{overview.totalMaintenance} unit</strong></span>
-                        </div>
-                      </div>
+                    {/* Distribusi Kondisi Aset Gudang (shadcn Pie Chart - Label) */}
+                    <div className="pt-2">
+                      <StockDistributionPieChart
+                        ready={overview.totalReady}
+                        inUse={overview.totalPrepared + overview.totalInUse}
+                        dirty={overview.totalDirty}
+                        washing={overview.totalWashing}
+                        damaged={overview.totalDamaged + overview.totalRepairing}
+                        totalAsset={overview.totalAsset}
+                        availabilityRate={overview.availabilityRate}
+                      />
                     </div>
 
                     {/* Top 5 Produk Paling Sering Disewa (Parity dengan Mobile Beranda) */}

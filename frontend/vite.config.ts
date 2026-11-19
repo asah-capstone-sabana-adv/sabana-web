@@ -24,6 +24,9 @@ export default defineConfig({
           if (id.includes('node_modules/lucide-react') || id.includes('node_modules/motion')) {
             return 'ui-vendor';
           }
+          if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-')) {
+            return 'charts-vendor';
+          }
           if (id.includes('node_modules/axios')) {
             return 'network-vendor';
           }

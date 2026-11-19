@@ -1,8 +1,8 @@
 # Progres Proyek Sabana Adventure
 
-Snapshot: **19 November 2026 (Malam)**
-Branch: `main` (merged PR #4–#26)
-Status: Target **Full-Stack (FE & BE) Minggu 1 DONE** — Integrasi live (`Frontend ↔ Backend Express ↔ TiDB Cloud sabana_db`) teruji tanpa shim, UI Web Mobile & Desktop lengkap (termasuk `/unslop` Kelola Stock, Profil Pegawai, dan Mode Gelap/Terang/Sistem), CI GitHub Actions aktif, dan **80/80 test lulus** dengan `vite build` **0 warning**.
+Snapshot: **20 November 2026 (Pagi)**
+Branch: `main` (merged PR #4–#28)
+Status: Target **Full-Stack (FE & BE) Minggu 1 DONE** — Integrasi live (`Frontend ↔ Backend Express ↔ TiDB Cloud sabana_db`) teruji tanpa shim, UI Web Mobile & Desktop lengkap (shadcn/ui, Recharts Pie & Bar Chart, `.glass3d` navbar, Mode Gelap default, dan PWA Standalone), CI GitHub Actions aktif, dan **82/82 test lulus** dengan `vite build` **0 warning**.
 
 ## Ringkasan Minggu 1
 
@@ -151,4 +151,9 @@ Perbaikan P0/P1 frontend terhadap `openapi.app.yaml`:
   - **PR #16–#20:** Sinkronisasi stok `Siap`/`Ambil` dari pesanan aktif (`syncDetailedStocksWithOrders`), desain ulang laci **Kelola** tanpa duplikasi, tombol ikon `PackagePlus` dengan tooltip `Tambah Alat`, serta `/unslop` halaman **Kelola Stock** (skala `4px`, *nested radius*, tag tabular).
   - **PR #21–#23:** `/unslop` halaman **Profil Pegawai** (hapus menu pelanggan/lacak resi, tambah **Edit Nama** tersimpan di sesi perangkat, dan footer copyright `Sabana Adventure · Penyewaan Alat Outdoor Yogyakarta` / `© 2026 Capstone Project Team A26-CS204`).
   - **PR #24–#26:** Penerapan **Mode Gelap / Terang / Sistem** Tahap 1 (fondasi `utils/theme.ts`, skrip anti-flash `index.html`, palet *Warm Charcoal & Pine*, kontrol di Profil Pegawai, `/unslop tema gelap`, & perbaikan kontras pop-up loading/toast).
+  - **PR #27–#28:** Integrasi komponen **shadcn/ui** (`Button`, `Input`, `Label`, `Card`, `Badge`, `Table`, `Select`, `Dialog`, `Sheet`, `DropdownMenu`, `Tooltip`, `Progress`, `Sonner`), upgrade LoginForm & tabel Product/Master Data + Desktop Theme Switcher, default **Mode Gelap**, navbar mobile `.glass3d` + kapsul highlight aktif, sticky Header/Hero Beranda, & perbaikan kontras Rekap Harian.
+  - **Update Lanjutan (20 November 2026):**
+    - Menambahkan komponen **shadcn/ui Chart** (`Recharts`) untuk `StockDistributionPieChart` (Master Data) dan `RevenueInsightBarChart` (Business Insight ala *Contribution History* + bento metric cards), serta `Alert` (`alert.tsx`) untuk banner status & notifikasi.
+    - Menyeragamkan tombol aksi **Kelola Pesanan** (`Batal`, `Siapkan`, `Serah Terima`, `Inspeksi Pengembalian`) di Mobile & Desktop dengan shadcn `Button`.
+    - Implementasi **PWA (Progressive Web App)**: `manifest.webmanifest`, ikon PNG (`192`, `512`, `maskable`, `apple-touch-icon`), `sw.js` (*Network-Only* untuk `/api/*`, *Stale-While-Revalidate* untuk aset statis), helper `utils/pwa.ts` + `pwa.test.ts` (**82/82 test lulus**), menu **Aplikasi PWA** di Profil, serta banner Offline/Update.
   - **Status BE & Issue #12:** Perbaikan Faris di `main` (`database.js`, `item.service.js`, `operational.service.js`, `order.service.js`, `auth.controller.js`, `validate.middleware.js`) sudah diverifikasi live **tanpa shim**; Issue #12 resmi ditutup.

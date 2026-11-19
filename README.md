@@ -84,6 +84,17 @@ Jangan pernah commit file `.env`.
 Kontrak lengkap ada di `sabana-docs/contracts/openapi.app.yaml`.
 Pemeriksaan kesehatan backend: `GET /health`.
 
+## PWA (Progressive Web App — Mobile-First)
+
+Mayoritas operasional harian (cek stok, serah terima, pengembalian, dan rekap) dilakukan pegawai langsung lewat **HP**. Karena itu, frontend dirancang mendukung **PWA (Standalone Mode)** agar tampilan penuh bisa dipakai langsung dari Home Screen perangkat dengan efisien dan efektif tanpa harus bolak-balik membuka web browser:
+
+- **Web App Manifest & Ikon**: `frontend/public/manifest.webmanifest` (`display: standalone`, `theme_color: #143d33`, `background_color: #121413`) beserta ikon PNG `192x192`, `512x512`, `maskable`, dan `apple-touch-icon` (`180x180`).
+- **Service Worker Aman Operasional (`frontend/public/sw.js`)**:
+  - Endpoint `/api/*` selalu **Network-Only** (tidak pernah di-cache agar stok, pesanan, dan token JWT selalu real-time).
+  - Navigasi halaman memakai **Network-First** dengan fallback cache `index.html`; aset statis & foto produk memakai **Stale-While-Revalidate**.
+- **Install Prompt & Indikator Offline/Update**: Tersedia di tab **Profil -> Aplikasi PWA** (Android/Chrome/Edge prompt install otomatis & panduan Share -> Add to Home Screen untuk iOS Safari) serta banner status saat koneksi terputus atau ada pembaruan versi aplikasi.
+- **Catatan Pengujian PWA**: Service Worker aktif pada build produksi (`npm run preview --prefix frontend` atau saat deploy HTTPS), bukan di `vite dev` agar HMR tetap lancar.
+
 ## Pengujian
 
 Frontend:
