@@ -6,6 +6,7 @@ import {
   Moon,
   Search,
   Package,
+  PackagePlus,
   Layers,
   User,
   CheckCircle2,
@@ -413,9 +414,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   onClick={onOpenAddModal}
                   aria-label="Tambah Alat"
                   title="Tambah Alat"
-                  className="group relative w-9 h-9 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="group relative w-9 h-9 rounded-[12px] bg-[#e9f2ed] hover:bg-[#dcebe3] text-[#143d33] border border-[#cde0d6] flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" />
+                  <PackagePlus className="w-[18px] h-[18px]" />
                   <span className="pointer-events-none absolute right-0 top-full mt-1.5 z-50 whitespace-nowrap rounded-[8px] bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                     Tambah Alat
                   </span>
