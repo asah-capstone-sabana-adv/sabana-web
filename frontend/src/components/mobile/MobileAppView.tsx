@@ -2224,10 +2224,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             {/* Footer Copyright */}
             <footer className="pt-2 pb-4 text-center space-y-0.5">
               <div className="text-[11px] font-medium text-[#78756e]">
-                Sabana Adventure &middot; Gudang Jombor Sleman
+                Sabana Adventure &middot; Penyewaan Alat Outdoor Yogyakarta
               </div>
               <div className="text-[11px] text-[#78756e]/80 tabular-nums">
-                &copy; 2026 @A26-CS204
+                &copy; 2026 Capstone Project Team A26-CS204
               </div>
             </footer>
           </div>
