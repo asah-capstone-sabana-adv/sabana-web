@@ -1,26 +1,24 @@
 # Progres Proyek Sabana Adventure
 
-Snapshot: **19 November 2026**
-Branch: `main` (merged PR #4 `backend/`, PR #5–#10 `frontend/`)
-Status: Integrasi Full-Stack (`Frontend ↔ Backend Express ↔ TiDB Cloud sabana_db`), sinkronisasi 48 item & 8 kategori resmi, 48 aset foto katalog studio unik (`#f3efe6`), penyelarasan UI/UX Desktop & Mobile, tipografi brand `SABANA ADVENTURE`, *full-width* search bar ala WhatsApp, dan halaman penuh Tambah Pesanan Mobile telah selesai dan lolos build/test (`76/76`).
+Snapshot: **19 November 2026 (Malam)**
+Branch: `main` (merged PR #4–#26)
+Status: Target **Full-Stack (FE & BE) Minggu 1 DONE** — Integrasi live (`Frontend ↔ Backend Express ↔ TiDB Cloud sabana_db`) teruji tanpa shim, UI Web Mobile & Desktop lengkap (termasuk `/unslop` Kelola Stock, Profil Pegawai, dan Mode Gelap/Terang/Sistem), CI GitHub Actions aktif, dan **80/80 test lulus** dengan `vite build` **0 warning**.
 
 ## Ringkasan Minggu 1
 
-**Kesiapan target Minggu 1: 72%**
-
-Frontend Minggu 1 telah lengkap secara UI/UX, kontrak API, katalog foto studio, serta teruji terhadap backend Express + TiDB Cloud `sabana_db`. Backend `backend/` sudah memiliki 11 modul route (PR #4) dengan 4 catatan perbaikan kompatibilitas TiDB/response envelope untuk tim BE, sementara layanan FastAPI `sabana-ai` dan pipeline `sabana-data` masih menunggu implementasi lanjutan.
+**Kesiapan target Minggu 1: 83%** (scope inti FE & BE Minggu 1 selesai; tersisa deployment publik, ekspor SQL DB oleh tim DS, dan implementasi `sabana-ai`)
 
 | Area | Bobot | Capaian | Kontribusi | Bukti |
 | --- | ---: | ---: | ---: | --- |
-| Frontend Minggu 1 | 25% | 98% | 24,50% | Desktop & Mobile penuh, 48 foto studio unik, font brand, WA search bar, 76/76 test lulus |
-| Backend API Minggu 1 | 30% | 75% | 22,50% | `backend/` (PR #4) memiliki 11 route module; 4 bug TiDB/response envelope dicatat untuk tim BE |
-| Database, migrasi, seed | 10% | 90% | 9,00% | TiDB Cloud `sabana_db` aktif dengan 48 item, 8 kategori, dan 6 akun staf terverifikasi |
-| Persiapan AI dan data | 15% | 20% | 3,00% | `sabana-data` berisi 750 synthetic WA orders; `sabana-ai` masih berupa dokumen desain |
-| Kontrak dan repo | 10% | 95% | 9,50% | `openapi.app.yaml` & `openapi.ai-service.yaml` sinkron, direktori rapi, PR #5–#10 merged |
-| Integrasi, CI, deployment, QA | 10% | 45% | 4,50% | Live Full-Stack smoke & Vite build lulus; CI minimal FE aktif; deployment produksi belum dikonfigurasi |
-| **Total** | **100%** |  | **73,00% -> 73%** |  |
+| Frontend Minggu 1 | 25% | 100% | 25,00% | Desktop & Mobile penuh, code-splitting 0 warning, `statusHistory`, sinkron `Siap`/`Ambil`, `/unslop` Stok & Profil, Mode Gelap/Terang/Sistem, 80/80 test lulus |
+| Backend API Minggu 1 | 30% | 95% | 28,50% | Seluruh 4 bug TiDB & response envelope (Issue #12) sudah dibereskan Faris dan teruji live tanpa shim (`auth`, `items`, `categories`, `stock-conditions`, `orders`, `recaps/daily`) |
+| Database, migrasi, seed | 10% | 90% | 9,00% | TiDB Cloud `sabana_db` aktif (48 item, 8 kategori, 6 akun); menunggu ekspor `schema.sql` & `seed.sql` dari tim DS (Akbar & Noufal) |
+| Persiapan AI dan data | 15% | 25% | 3,75% | `sabana-data` berisi 750 synthetic WA chats; `BE → Prism Mock AI` teruji end-to-end; `sabana-ai` FastAPI menunggu implementasi tim AI |
+| Kontrak dan repo | 10% | 100% | 10,00% | `openapi.app.yaml` & `openapi.ai-service.yaml` sinkron, direktori & logo/favicon rapi, Issue #12 closed, PR #4–#26 merged |
+| Integrasi, CI, deployment, QA | 10% | 70% | 7,00% | Live Full-Stack tanpa shim & Prism Mock AI lulus; GitHub Actions `Frontend CI` hijau; deployment publik menyusul |
+| **Total** | **100%** |  | **83,25% -> 83%** |  |
 
-> Catatan: Handoff 4 bug kompatibilitas TiDB Cloud pada `backend/src/` sudah dibuka di Issue [#12](https://github.com/asah-capstone-sabana-adv/sabana-web/issues/12) dan `docs/BACKEND_TIDB_HANDOFF.md`.
+> Catatan: Issue [#12](https://github.com/asah-capstone-sabana-adv/sabana-web/issues/12) telah **ditutup** setelah verifikasi live `backend/src/app.js` tanpa shim.
 
 ## Yang Selesai Pada Sinkronisasi Kontrak
 
@@ -87,10 +85,10 @@ Perbaikan P0/P1 frontend terhadap `openapi.app.yaml`:
 
 - `npm run lint --prefix frontend` (`tsc --noEmit`): lulus tanpa error.
 - `npm run test:contract --prefix frontend`: **10/10 test lulus** (9 skenario + parent).
-- `npm test --prefix frontend`: **76/76 test lulus** (unit test + contract smoke).
-- `npm run build --prefix frontend`: berhasil tanpa warning font `/fonts/nasalization`.
-- Peringatan build yang tersisa: ukuran chunk JS utama >500 kB (~690 kB) dan dynamic import mock yang juga diimpor statis.
-- Manual UI smoke di perangkat mobile & uji live mode pada clone bersih setelah perbaikan 4 bug `backend/` (Issue #12) masih perlu dijalankan.
+- `npm test --prefix frontend`: **80/80 test lulus** (unit test + contract smoke + `syncDetailedStocksWithOrders` + `authSession` + `theme`).
+- `npm run build --prefix frontend`: **sukses, 0 warning** (code-splitting chunk terbesar `mobile-view` ~244 kB, tanpa warning font/bundle).
+- Uji live `backend/src/app.js` terbaru di `main` **tanpa shim** ke TiDB Cloud: `GET /auth/me`, `GET /items`, `GET /items/categories`, `GET /stock-conditions`, `GET /orders`, `GET /orders/:id`, `GET /recaps/daily` semuanya **`200 OK`**.
+- Uji `POST /api/v1/chat-extractions` → **Prism Mock AI** (`openapi.ai-service.yaml` di port `8001`): **`200 OK`**.
 
 ## Sisa Pekerjaan Kontrak
 
@@ -146,5 +144,11 @@ Perbaikan P0/P1 frontend terhadap `openapi.app.yaml`:
   - `npm run build --prefix frontend`: **Sukses** (`vite build`).
 - **Perapian Direktori**:
   - Menghapus 7 file gambar uji coba/duplikat yang sudah tidak terpakai di `frontend/public/assets/products/` (`tenda_test.png`, `sleeping_bag_test.png`, `tenda.png`, `sleeping_bag.png`, `carrier.png`, `matras.png`, `kompor.jpg`), menyisakan tepat 48 file aset foto katalog studio `.jpg` yang aktif.
-- **Catatan Koordinasi BE (`backend/` milik Faris)**:
-  - Ditemukan 4 bug kompatibilitas TiDB / response envelope pada `backend/src/` saat uji live (`validate.middleware.js` export, `auth.controller.js` posisi argumen `success()`, `item.service.js` `SELECT DISTINCT ... ORDER BY`, dan `order.service.js` / `operational.service.js` `ONLY_FULL_GROUP_BY` + `dateStrings: ['DATE']`) yang sudah didokumentasikan untuk diperbaiki di sisi `backend/`.
+- **Catatan Update Sesi Malam (19 November 2026 — PR #13–#26):**
+  - **PR #13:** CI minimal `.github/workflows/frontend-ci.yml`, `docs/BACKEND_TIDB_HANDOFF.md`, sinkronisasi `PROGRESS.md` & `ROADMAP.md`, dan fix warning `@font-face` `Nasalization`.
+  - **PR #14:** Regenerasi 3 foto studio (`sekop_lipat.jpg`, `gaiter_sepatu.jpg`, `tiang_flysheet.jpg`).
+  - **PR #15:** *Code-splitting* (`vite build` 0 warning) & timeline `Riwayat Status` pada kartu pesanan Mobile.
+  - **PR #16–#20:** Sinkronisasi stok `Siap`/`Ambil` dari pesanan aktif (`syncDetailedStocksWithOrders`), desain ulang laci **Kelola** tanpa duplikasi, tombol ikon `PackagePlus` dengan tooltip `Tambah Alat`, serta `/unslop` halaman **Kelola Stock** (skala `4px`, *nested radius*, tag tabular).
+  - **PR #21–#23:** `/unslop` halaman **Profil Pegawai** (hapus menu pelanggan/lacak resi, tambah **Edit Nama** tersimpan di sesi perangkat, dan footer copyright `Sabana Adventure · Penyewaan Alat Outdoor Yogyakarta` / `© 2026 Capstone Project Team A26-CS204`).
+  - **PR #24–#26:** Penerapan **Mode Gelap / Terang / Sistem** Tahap 1 (fondasi `utils/theme.ts`, skrip anti-flash `index.html`, palet *Warm Charcoal & Pine*, kontrol di Profil Pegawai, `/unslop tema gelap`, & perbaikan kontras pop-up loading/toast).
+  - **Status BE & Issue #12:** Perbaikan Faris di `main` (`database.js`, `item.service.js`, `operational.service.js`, `order.service.js`, `auth.controller.js`, `validate.middleware.js`) sudah diverifikasi live **tanpa shim**; Issue #12 resmi ditutup.
