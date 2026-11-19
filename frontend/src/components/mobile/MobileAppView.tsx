@@ -362,7 +362,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   title={currentUser.name || currentUser.username}
                   className={`relative w-9 h-9 rounded-full text-[12px] font-semibold flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isBerandaHero
                     ? 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface)] text-[#143d33] dark:text-[#5cc494] shadow-sm'
-                    : 'bg-[#143d33] hover:bg-[#0f3129] text-white'
+                    : 'bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] text-white'
                     }`}
                 >
                   {(currentUser.name || currentUser.username || 'A')
@@ -389,7 +389,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   aria-label="Login Admin"
                   className={`min-h-[36px] px-4 py-1 rounded-full flex items-center gap-1.5 text-[12px] font-medium transition-colors cursor-pointer ${isBerandaHero
                     ? 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface)] text-[#143d33] dark:text-[#5cc494]'
-                    : 'bg-[#143d33] hover:bg-[#0f3129] text-white'
+                    : 'bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] text-white'
                     }`}
                 >
                   <LogIn className="w-3.5 h-3.5 shrink-0" />
@@ -456,7 +456,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   onClick={onOpenAddModal}
                   aria-label="Tambah Alat"
                   title="Tambah Alat"
-                  className="group relative w-9 h-9 rounded-[10px] bg-[var(--sabana-primary-light)] hover:bg-[#dcebe3] text-[#143d33] dark:text-[#5cc494] border border-[#cde0d6] dark:border-[#2d7a58]/40 flex items-center justify-center transition-colors cursor-pointer"
+                  className="group relative w-9 h-9 rounded-[10px] bg-[var(--sabana-primary-light)] hover:bg-[#dcebe3] dark:hover:bg-[#2d7a58]/30 text-[#143d33] dark:text-[#5cc494] border border-[#cde0d6] dark:border-[#2d7a58]/40 flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <PackagePlus className="w-4 h-4 stroke-[1.75]" />
                   <span className="pointer-events-none absolute right-0 top-full mt-2 z-50 whitespace-nowrap rounded-[8px] bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -777,7 +777,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <div className="w-full max-w-[20px] flex-1 flex items-end">
                                     <div
                                       title={`${dateStr}: ${formatRupiah(val)}`}
-                                      className={`w-full rounded-t-[5px] ${isMax ? 'bg-[#143d33]' : 'bg-[#d9e5df]'
+                                      className={`w-full rounded-t-[5px] ${isMax ? 'bg-[#143d33]' : 'bg-[#d9e5df] dark:bg-[#2a312e]'
                                         }`}
                                       style={{ height: `${heightPct}%` }}
                                     />
@@ -920,7 +920,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <div className="w-full max-w-[24px] flex-1 flex items-end">
                                   <div
                                     title={`${dateStr}: ${formatRupiah(val)}`}
-                                    className={`w-full rounded-t-[6px] transition-colors ${isMax ? 'bg-[#143d33]' : 'bg-[#d9e5df]'
+                                    className={`w-full rounded-t-[6px] transition-colors ${isMax ? 'bg-[#143d33]' : 'bg-[#d9e5df] dark:bg-[#2a312e]'
                                       }`}
                                     style={{ height: `${heightPct}%` }}
                                   />
@@ -1390,7 +1390,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                           {idx < lifecycleSteps.length - 1 && (
                             <div
-                              className={`flex-1 h-[2px] mb-7 rounded-full transition-colors ${selectedStepIdx > idx ? 'bg-[#143d33]' : 'bg-[#ece9e2]'
+                              className={`flex-1 h-[2px] mb-7 rounded-full transition-colors ${selectedStepIdx > idx ? 'bg-[#143d33]' : 'bg-[var(--sabana-border)]'
                                 }`}
                             />
                           )}
@@ -1590,14 +1590,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Disiapkan')}
-                              className="min-h-[40px] px-3.5 bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] hover:bg-[#dcebe3] text-[12px] font-semibold rounded-[10px] transition-colors cursor-pointer shrink-0"
+                              className="min-h-[40px] px-3.5 bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] hover:bg-[#dcebe3] dark:hover:bg-[#2d7a58]/30 text-[12px] font-semibold rounded-[10px] transition-colors cursor-pointer shrink-0"
                             >
                               Siapkan
                             </button>
                             <button
                               type="button"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
-                              className="flex-1 min-h-[40px] px-4 bg-[#143d33] hover:bg-[#0f3129] text-white text-[12px] font-semibold rounded-[10px] transition-colors cursor-pointer"
+                              className="flex-1 min-h-[40px] px-4 bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] text-white text-[12px] font-semibold rounded-[10px] transition-colors cursor-pointer"
                             >
                               Serah Terima
                             </button>
@@ -1616,7 +1616,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
-                              className="flex-1 min-h-[40px] px-4 bg-[#143d33] hover:bg-[#0f3129] text-white text-[12px] font-semibold rounded-[10px] transition-colors cursor-pointer"
+                              className="flex-1 min-h-[40px] px-4 bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] text-white text-[12px] font-semibold rounded-[10px] transition-colors cursor-pointer"
                             >
                               Serah Terima
                             </button>
@@ -1763,7 +1763,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     >
                       {/* Top Row: Studio Photo + Title & Price */}
                       <div className="flex items-center gap-3">
-                        <div className="w-14 h-14 rounded-[10px] overflow-hidden bg-[#f3efe6] border border-[var(--sabana-border)] shrink-0">
+                        <div className="w-14 h-14 rounded-[10px] overflow-hidden bg-[#f3efe6] dark:bg-[#e5dfd3] border border-[var(--sabana-border)] shrink-0">
                           <img
                             src={eq.imageUrl}
                             alt={eq.name}
@@ -1898,7 +1898,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => onAdjustTotalAsset(eq.id, 1)}
-                                  className="min-h-[28px] px-2.5 rounded-[6px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] hover:bg-[#d8eae0] text-[12px] font-medium cursor-pointer transition-colors"
+                                  className="min-h-[28px] px-2.5 rounded-[6px] bg-[var(--sabana-primary-light)] text-[#143d33] dark:text-[#5cc494] hover:bg-[#d8eae0] dark:hover:bg-[#2d7a58]/30 text-[12px] font-medium cursor-pointer transition-colors"
                                 >
                                   +1
                                 </button>
@@ -2089,7 +2089,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <button
                           type="submit"
                           disabled={profileNameDraft.trim().length < 2}
-                          className="min-h-[36px] px-4 py-1.5 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] text-white text-[12px] font-medium disabled:opacity-40 cursor-pointer transition-colors"
+                          className="min-h-[36px] px-4 py-1.5 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] text-white text-[12px] font-medium disabled:opacity-40 cursor-pointer transition-colors"
                         >
                           Simpan
                         </button>
@@ -2266,7 +2266,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <button
                     type="submit"
                     disabled={isLoggingIn}
-                    className="w-full min-h-[44px] bg-[#143d33] hover:bg-[#0f3129] text-white text-[14px] font-medium py-2.5 rounded-[10px] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full min-h-[44px] bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] text-white text-[14px] font-medium py-2.5 rounded-[10px] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>{isLoggingIn ? 'Memproses...' : 'Masuk'}</span>
                     {!isLoggingIn && <ArrowRight className="w-4 h-4 stroke-[1.75]" />}
@@ -2295,7 +2295,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <nav
         aria-label="Navigasi Utama Mobile"
-        className="fixed bottom-3 left-3 right-3 z-40 h-[62px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-full shadow-[0_8px_24px_rgba(23,23,23,0.08)]"
+        className="fixed bottom-3 left-3 right-3 z-40 h-[62px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-full shadow-[0_8px_24px_rgba(23,23,23,0.08)] dark:shadow-none"
       >
         <div className="grid grid-cols-5 h-full px-1 max-w-[520px] mx-auto items-center">
           {[
@@ -2335,7 +2335,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               onClick={() => openQuickOrder('ai-extract')}
               aria-label="Tambah Pesanan"
               title="Tambah Pesanan"
-              className="w-12 h-12 -mt-5 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white border-4 border-[#faf9f6] shadow-[0_6px_16px_rgba(20,61,51,0.28)] flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+              className="w-12 h-12 -mt-5 rounded-full bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] text-white border-4 border-[var(--sabana-bg)] shadow-sm dark:shadow-none flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
             >
               <Plus className="w-5 h-5 stroke-[2.2] text-white" />
             </button>
@@ -2479,7 +2479,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           setActiveTab('pesanan');
                           setIsReceiptCheckOpen(false);
                         }}
-                        className="min-h-[34px] px-3.5 py-1 rounded-full bg-[#143d33] hover:bg-[#0f3129] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="min-h-[34px] px-3.5 py-1 rounded-full bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <span>Kelola Pesanan</span>
                         <ArrowRight className="w-3 h-3" />

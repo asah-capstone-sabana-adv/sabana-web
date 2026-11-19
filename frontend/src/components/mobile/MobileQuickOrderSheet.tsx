@@ -392,7 +392,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
               disabled={isAiProcessing}
               onClick={handleRunExtract}
               aria-label="Ekstrak chat WhatsApp mobile"
-              className="w-full min-h-[42px] rounded-full bg-[#143d33] hover:bg-[#0f3129] disabled:opacity-50 text-white text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full min-h-[42px] rounded-full bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] disabled:opacity-50 text-white text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               {isAiProcessing ? (
                 <>
@@ -577,7 +577,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                                     type="button"
                                     disabled={stock.stockReady === 0}
                                     onClick={() => handleAddEquipment(stock, activeVar)}
-                                    className="px-3 py-1.5 rounded-full bg-[#143d33] disabled:bg-[#ece9e2] text-white text-[11px] font-medium shrink-0 cursor-pointer"
+                                    className="px-3 py-1.5 rounded-full bg-[#143d33] disabled:bg-[var(--sabana-border)] text-white text-[11px] font-medium shrink-0 cursor-pointer"
                                   >
                                     + Pilih
                                   </button>
@@ -679,7 +679,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       <button
                         type="button"
                         onClick={handleSaveBooking}
-                        className="min-h-[44px] px-4 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] text-white border border-white/20 text-[13px] font-medium flex items-center justify-center gap-1 cursor-pointer"
+                        className="min-h-[44px] px-4 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] text-white border border-white/20 text-[13px] font-medium flex items-center justify-center gap-1 cursor-pointer"
                       >
                         <span>Simpan Booking</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -920,7 +920,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                                 type="button"
                                 disabled={stock.stockReady === 0}
                                 onClick={() => handleAddEquipment(stock, activeVar)}
-                                className="px-3 py-1.5 rounded-full bg-[#143d33] disabled:bg-[#ece9e2] text-white text-[11px] font-medium shrink-0 cursor-pointer"
+                                className="px-3 py-1.5 rounded-full bg-[#143d33] disabled:bg-[var(--sabana-border)] text-white text-[11px] font-medium shrink-0 cursor-pointer"
                               >
                                 {stock.stockReady > 0 ? '+ Pilih' : 'Habis'}
                               </button>
@@ -1026,7 +1026,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                 <button
                   type="button"
                   onClick={handleConfirmWalkIn}
-                  className="min-h-[44px] px-4 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] text-white border border-white/20 text-[13px] font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-[8px] bg-[#143d33] hover:bg-[#0f3129] dark:bg-[#236b52] dark:hover:bg-[#2d7a58] text-white border border-white/20 text-[13px] font-medium flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Zap className="w-3.5 h-3.5 text-white" />
                   <span>Konfirmasi Walk-in</span>
