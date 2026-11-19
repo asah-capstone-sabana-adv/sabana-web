@@ -4,6 +4,7 @@ import {
   filterEquipmentList,
   getMaintenanceTotal,
   matchesQuickTab,
+  syncDetailedStocksWithOrders,
   transitionStockCondition,
   type OutdoorEquipment,
   type InventoryFilterState,
@@ -184,4 +185,25 @@ test('transitionStockCondition shifts dirty to ready correctly', () => {
   const updated = transitionStockCondition(item, 'markCleanToReady');
   assert.equal(updated.stockDirty, 0);
   assert.equal(updated.stockReady, 9);
+});
+
+test('syncDetailedStocksWithOrders populates Siap and Ambil from active orders when unsplit', () => {
+  const liveLikeStocks = [
+    { id: 'TND-01', stockReady: 10, stockPrepared: 0, stockInUse: 0 },
+    { id: 'SLB-01', stockReady: 5, stockPrepared: 1, stockInUse: 2 },
+  ];
+  const orders = [
+    { status: 'Disiapkan', items: [{ equipmentId: 'TND-01', qty: 2 }] },
+    { status: 'Diambil', items: [{ equipmentId: 'TND-01', qty: 3 }] },
+    { status: 'Diajukan', items: [{ equipmentId: 'TND-01', qty: 4 }] },
+    { status: 'Diambil', items: [{ equipmentId: 'SLB-01', qty: 2 }] },
+  ];
+
+  const synced = syncDetailedStocksWithOrders(liveLikeStocks, orders);
+  assert.equal(synced[0].stockPrepared, 2);
+  assert.equal(synced[0].stockInUse, 3);
+  assert.equal(synced[0].stockReady, 5);
+  assert.equal(synced[1].stockReady, 5);
+  assert.equal(synced[1].stockPrepared, 1);
+  assert.equal(synced[1].stockInUse, 2);
 });

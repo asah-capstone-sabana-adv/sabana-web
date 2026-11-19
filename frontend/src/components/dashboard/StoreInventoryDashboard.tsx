@@ -67,6 +67,7 @@ import {
   type OutdoorEquipment,
   type InventoryFilterState,
   filterEquipmentList,
+  syncDetailedStocksWithOrders,
 } from '../../utils/inventoryLogic';
 import {
   calculateRentalDays,
@@ -187,7 +188,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         inventoryApi.getDetailedStocks(),
       ]);
       setAllOrders(orders);
-      setDetailedStocks(stocks);
+      setDetailedStocks(syncDetailedStocksWithOrders(stocks, orders));
       setSelectedEquipmentId((current) =>
         stocks.some((stock) => stock.id === current) ? current : stocks[0]?.id || ''
       );
