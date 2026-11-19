@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @font-face {
   font-family: 'Nasalization';
@@ -50,6 +51,28 @@
   --sabana-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --sabana-duration-fast: 150ms;
   --sabana-duration-normal: 200ms;
+}
+
+:root[data-theme="dark"] {
+  --sabana-primary: #3d9970;
+  --sabana-primary-hover: #2d7a58;
+  --sabana-primary-light: rgba(45, 122, 88, 0.18);
+  --sabana-bg: #121413;
+  --sabana-surface: #191c1a;
+  --sabana-surface-muted: #222624;
+  --sabana-surface-segmented: #222624;
+  --sabana-ink: #f3f1ec;
+  --sabana-ink-secondary: #c5c2ba;
+  --sabana-muted: #918e86;
+  --sabana-border: #2a2f2c;
+  --sabana-border-subtle: rgba(243, 241, 236, 0.08);
+  --sabana-border-strong: rgba(243, 241, 236, 0.16);
+  --sabana-growth: #4ead82;
+  --sabana-amber: #eab308;
+  --sabana-amber-surface: rgba(161, 98, 7, 0.2);
+  --sabana-crimson: #f87171;
+  --sabana-crimson-surface: rgba(185, 28, 28, 0.2);
+  --sabana-gray: #918e86;
 }
 
 @layer base {
