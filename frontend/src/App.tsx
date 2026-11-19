@@ -4,7 +4,9 @@ import { PhoneMockup } from './components/PhoneMockup';
 import { LoginForm } from './components/LoginForm';
 import { SupportModal } from './components/SupportModal';
 import { ForgotPasswordModal } from './components/ForgotPasswordModal';
-import { Toast, type ToastType } from './components/common/Toast';
+import { Toaster } from './components/ui/sonner';
+import { Badge } from './components/ui/badge';
+import { toast } from 'sonner';
 import { authApi } from './api';
 import { readSession } from './utils/authSession';
 import type { StaffUser } from './types/auth';
@@ -27,16 +29,12 @@ export default function App() {
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
   const [forgotUsername, setForgotUsername] = useState('');
-  const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
 
   useEffect(() => {
     const handleUnauthorized = () => {
       setCurrentUser(null);
       setCurrentView('login');
-      setToast({
-        message: 'Sesi Anda telah berakhir. Silakan masuk kembali.',
-        type: 'error',
-      });
+      toast.error('Sesi Anda telah berakhir. Silakan masuk kembali.');
     };
 
     window.addEventListener('sabana:unauthorized', handleUnauthorized);
@@ -48,10 +46,7 @@ export default function App() {
   const handleLoginSuccess = (user: StaffUser) => {
     setCurrentUser(user);
     setCurrentView('dashboard');
-    setToast({
-      message: `Selamat datang kembali, ${user.name}`,
-      type: 'success',
-    });
+    toast.success(`Selamat datang kembali, ${user.name}`);
   };
 
   const handleLogout = async () => {
@@ -60,10 +55,7 @@ export default function App() {
     } catch {}
     setCurrentUser(null);
     setCurrentView('login');
-    setToast({
-      message: 'Anda telah keluar dari dashboard',
-      type: 'info',
-    });
+    toast.info('Anda telah keluar dari dashboard');
   };
 
   const handleOpenForgot = (username: string) => {
@@ -73,65 +65,64 @@ export default function App() {
 
   if (currentView === 'dashboard' && currentUser) {
     return (
-      <Suspense
-        fallback={
-          <div className="min-h-screen bg-[#faf9f6] flex items-center justify-center text-sm text-[#78756e]">
-            Memuat dashboard Sabana Adventure...
-          </div>
-        }
-      >
-        <StoreInventoryDashboard
-          onSwitchToLogin={handleLogout}
-          currentUser={{
-            username: currentUser.username,
-            name: currentUser.name,
-            role: 'Pegawai Toko',
-          }}
-          onLogin={(user) => {
-            setCurrentUser({
-              id: 'usr-jombor-01',
-              username: user.username ?? user.email ?? 'pegawai',
-              name: user.name,
-              role: 'staff',
-            });
-          }}
-          onLogout={handleLogout}
-        />
-      </Suspense>
+      <>
+        <Toaster position="top-right" richColors />
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-background flex items-center justify-center text-sm text-muted-foreground">
+              Memuat dashboard Sabana Adventure...
+            </div>
+          }
+        >
+          <StoreInventoryDashboard
+            onSwitchToLogin={handleLogout}
+            currentUser={{
+              username: currentUser.username,
+              name: currentUser.name,
+              role: 'Pegawai Toko',
+            }}
+            onLogin={(user) => {
+              setCurrentUser({
+                id: 'usr-jombor-01',
+                username: user.username ?? user.email ?? 'pegawai',
+                name: user.name,
+                role: 'staff',
+              });
+            }}
+            onLogout={handleLogout}
+          />
+        </Suspense>
+      </>
     );
   }
 
   return (
-    <div className="min-h-dvh w-full bg-[#f6f6f3] flex flex-col justify-center items-center p-0 lg:p-6 text-[#171717] font-sans">
-      <Toast
-        message={toast?.message || null}
-        type={toast?.type}
-        onClose={() => setToast(null)}
-      />
+    <div className="min-h-dvh w-full bg-background flex flex-col justify-center items-center p-0 lg:p-6 text-foreground font-sans">
+      <Toaster position="top-right" richColors />
 
-      <div className="w-full max-w-[1080px] min-h-dvh lg:min-h-[680px] bg-white border-0 lg:border lg:border-[#e5e5e0] lg:rounded-[16px] lg:shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden flex flex-col lg:flex-row">
+      <div className="w-full max-w-[1080px] min-h-dvh lg:min-h-[680px] bg-card border-0 lg:border lg:border-border lg:rounded-2xl lg:shadow-sm overflow-hidden flex flex-col lg:flex-row">
         {/* PANEL KIRI: Visual Ringkas (Desktop Only) */}
-        <div className="hidden lg:flex w-full lg:w-[52%] bg-[#f6f6f3] border-r border-[#e5e5e0] p-8 flex-col justify-between relative">
+        <div className="hidden lg:flex w-full lg:w-[52%] bg-muted/60 border-r border-border p-8 flex-col justify-between relative">
           <div className="flex items-center justify-between">
             <SabanaLogo variant="default" showSubtitle={false} />
-            <span className="sabana-tag">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#185c47]" />
+            <Badge variant="outline" className="gap-1.5 bg-card/80 px-2.5 py-1 text-xs font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
               <span>Jombor, Sleman</span>
-            </span>
+            </Badge>
           </div>
 
           <div className="my-auto flex flex-col items-center py-4">
             <PhoneMockup />
           </div>
 
-          <div className="flex items-center justify-between text-xs text-[#737373]">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>Sabana Adventure</span>
-            <span className="font-mono text-[11px] text-[#525252]">A26-CS204</span>
+            <span className="font-mono text-[11px]">A26-CS204</span>
           </div>
         </div>
 
         {/* PANEL KANAN: Form Login Pegawai */}
-        <div className="w-full lg:w-[48%] bg-white flex-1 flex flex-col justify-between relative">
+        <div className="w-full lg:w-[48%] bg-card flex-1 flex flex-col justify-between relative">
           <LoginForm
             onSuccessLogin={handleLoginSuccess}
             onOpenForgotPassword={handleOpenForgot}

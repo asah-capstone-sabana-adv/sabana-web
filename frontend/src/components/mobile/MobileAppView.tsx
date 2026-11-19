@@ -322,9 +322,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* 1. TOP BAR (Brand Header only on Beranda & Profil; Page Title on others) */}
       {/* ================================================================= */}
       <header
-        className={`z-30 h-[56px] px-4 flex items-center justify-between gap-2 ${isBerandaHero
-          ? 'absolute top-0 left-0 right-0 bg-transparent border-transparent'
-          : 'sticky top-0 bg-[var(--sabana-bg)]/95 border-b border-[var(--sabana-border)]'
+        className={`h-[56px] px-4 flex items-center justify-between gap-2 ${isBerandaHero
+          ? 'fixed top-0 left-0 right-0 z-20 bg-transparent border-transparent'
+          : 'sticky top-0 z-30 bg-[var(--sabana-bg)]/95 border-b border-[var(--sabana-border)]'
           }`}
       >
         {isBrandHeader ? (
@@ -555,8 +555,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
           return (
             <div className="-mx-4">
-              {/* Full-bleed Hero Banner */}
-              <div className="relative h-[220px] w-full bg-[#1a2420] overflow-hidden">
+              {/* Full-bleed Sticky Hero Banner (diam di atas saat discroll, tertutupi sheet) */}
+              <div className="sticky top-0 z-10 h-[220px] w-full bg-[#1a2420] overflow-hidden">
                 <img
                   src="/assets/hero-beranda.jpg"
                   alt=""
@@ -573,13 +573,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </div>
               </div>
 
-              {/* Overlapping Rounded Sheet */}
-              <div className="relative -mt-5 rounded-t-[24px] bg-[var(--sabana-bg)] pt-4 px-4 space-y-4">
-                {/* Text-Only Horizontal Tab Bar (Overview | Master Produk | Insight | Rekap Harian) */}
+              {/* Overlapping Rounded Sheet (menutupi Header & Hero saat scroll ke bawah) */}
+              <div className="relative z-30 -mt-5 rounded-t-[24px] bg-[var(--sabana-bg)] px-4 space-y-4 shadow-[0_-8px_24px_rgba(0,0,0,0.16)]">
+                {/* Sticky Horizontal Tab Bar (Overview | Master Produk | Insight | Rekap Harian) */}
                 <div
                   role="tablist"
                   aria-label="Sub-menu Beranda"
-                  className="flex items-center gap-5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none"
+                  className="sticky top-0 z-30 -mx-4 px-4 pt-4 bg-[var(--sabana-bg)] rounded-t-[24px] flex items-center gap-5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none"
                 >
                   {(
                     [
@@ -1153,7 +1153,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <div className="font-display text-[20px] font-semibold text-[#143d33] dark:text-[#5cc494] mt-0.5">
                           {dailyRecap.totalUnitsOut}
                         </div>
-                        <div className="text-[11px] text-[#3d8967]">Sedang Sewa</div>
+                        <div className="text-[11px] text-[#3d8967] dark:text-[#5cc494]">Sedang Sewa</div>
                       </div>
                       <div className="bg-[var(--sabana-amber-surface)] border border-[#e7d4a5] rounded-[12px] p-3">
                         <div className="text-[11px] text-[#a16207] dark:text-[#fbbf24] font-medium">Cuci/Servis</div>
@@ -1186,8 +1186,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 ? 'bg-[#b91c1c] text-white font-semibold'
                                 : 'bg-[#143d33] text-white font-semibold'
                               : isLate && dailyRecap.terlambat.length > 0
-                                ? 'bg-[var(--sabana-crimson-surface)] text-[#b91c1c] dark:text-[#f87171] border border-[#f5d0d0] hover:bg-[#fbe6e6]'
-                                : 'bg-[var(--sabana-surface-muted)] text-[#262626] hover:bg-[var(--sabana-surface-muted)]'
+                                ? 'bg-[var(--sabana-crimson-surface)] text-[#b91c1c] dark:text-[#f87171] border border-[#f5d0d0] dark:border-[#f87171]/30 hover:bg-[#fbe6e6] dark:hover:bg-[#b91c1c]/25'
+                                : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface)]'
                               }`}
                           >
                             {tab.label}
@@ -2295,14 +2295,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <nav
         aria-label="Navigasi Utama Mobile"
-        className="fixed bottom-3 left-3 right-3 z-40 h-[62px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-full shadow-[0_8px_24px_rgba(23,23,23,0.08)] dark:shadow-none"
+        className="fixed bottom-3 left-3 right-3 z-40 h-[62px] rounded-full glass3d"
       >
         <div className="grid grid-cols-5 h-full px-1 max-w-[520px] mx-auto items-center">
           {[
             { id: 'beranda' as const, label: 'Beranda', icon: Tent },
             { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
           ].map(({ id, label, icon: Icon, badge }) => {
-            const isActive = activeTab === id;
+            const isActive = activeTab === id && !isQuickOrderOpen;
             return (
               <button
                 key={id}
@@ -2311,19 +2311,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   setIsQuickOrderOpen(false);
                   setActiveTab(id);
                 }}
-                aria-current={isActive && !isQuickOrderOpen ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center h-full transition-colors duration-100 cursor-pointer ${isActive && !isQuickOrderOpen ? 'text-[#143d33] dark:text-[#5cc494] font-semibold' : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-                  }`}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative flex flex-col items-center justify-center h-[50px] mx-0.5 rounded-full transition-all duration-150 cursor-pointer ${
+                  isActive
+                    ? 'bg-black/[0.07] dark:bg-white/[0.12] text-[#143d33] dark:text-[#5cc494] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.22)]'
+                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                }`}
               >
                 <div className="relative">
-                  <Icon className={`w-5 h-5 ${isActive && !isQuickOrderOpen ? 'stroke-[2.2]' : 'stroke-[1.6]'}`} />
+                  <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.6]'}`} />
                   {badge && badge > 0 ? (
-                    <span className="absolute -top-1 -right-2 w-4 h-4 bg-[#143d33] text-white text-[11px] font-semibold rounded-full flex items-center justify-center tabular-nums">
+                    <span className="absolute -top-1 -right-2 w-4 h-4 bg-[#143d33] dark:bg-[#2d7a58] text-white text-[11px] font-semibold rounded-full flex items-center justify-center tabular-nums">
                       {badge}
                     </span>
                   ) : null}
                 </div>
-                <span className="text-[11px] mt-1 tracking-[0.1px] whitespace-nowrap">{label}</span>
+                <span className="text-[11px] mt-0.5 tracking-[0.1px] whitespace-nowrap">{label}</span>
               </button>
             );
           })}
@@ -2345,7 +2348,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             { id: 'stok' as const, label: 'Stok', icon: Layers },
             { id: 'profil' as const, label: 'Profil', icon: User },
           ].map(({ id, label, icon: Icon }) => {
-            const isActive = activeTab === id;
+            const isActive = activeTab === id && !isQuickOrderOpen;
             return (
               <button
                 key={id}
@@ -2354,12 +2357,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   setIsQuickOrderOpen(false);
                   setActiveTab(id);
                 }}
-                aria-current={isActive && !isQuickOrderOpen ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center h-full transition-colors duration-100 cursor-pointer ${isActive && !isQuickOrderOpen ? 'text-[#143d33] dark:text-[#5cc494] font-semibold' : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-                  }`}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative flex flex-col items-center justify-center h-[50px] mx-0.5 rounded-full transition-all duration-150 cursor-pointer ${
+                  isActive
+                    ? 'bg-black/[0.07] dark:bg-white/[0.12] text-[#143d33] dark:text-[#5cc494] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.22)]'
+                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                }`}
               >
-                <Icon className={`w-5 h-5 ${isActive && !isQuickOrderOpen ? 'stroke-[2.2]' : 'stroke-[1.6]'}`} />
-                <span className="text-[11px] mt-1 tracking-[0.1px] whitespace-nowrap">{label}</span>
+                <div className="relative">
+                  <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.6]'}`} />
+                </div>
+                <span className="text-[11px] mt-0.5 tracking-[0.1px] whitespace-nowrap">{label}</span>
               </button>
             );
           })}
