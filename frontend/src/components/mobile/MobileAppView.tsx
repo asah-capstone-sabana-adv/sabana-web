@@ -1705,13 +1705,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               ) : (
                 filteredEquipment.map((eq) => {
                   const isExpanded = expandedStockId === eq.id;
+                  const rentedCount = (eq.stockPrepared || 0) + eq.stockInUse;
+                  const washCount = eq.stockDirty + (eq.stockWashing || 0);
+                  const repairCount = eq.stockDamaged + (eq.stockRepairing || 0);
+                  const maintenanceCount = washCount + repairCount;
+
                   return (
                     <div
                       key={eq.id}
-                      className="bg-white border border-[#ece9e2] rounded-[16px] p-4 space-y-3"
+                      className="bg-white border border-[#ece9e2] rounded-[16px] p-3.5 transition-colors"
                     >
+                      {/* Top Row: Foto + Info Utama + Harga */}
                       <div className="flex items-center gap-3">
-                        <div className="w-16 h-16 rounded-[12px] overflow-hidden bg-[#f3f1ec] border border-[#ece9e2] shrink-0">
+                        <div className="w-14 h-14 rounded-[12px] overflow-hidden bg-[#f3efe6] border border-[#ece9e2] shrink-0">
                           <img
                             src={eq.imageUrl}
                             alt={eq.name}
@@ -1724,64 +1730,115 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[11px] text-[#78756e] truncate">
-                              {eq.brand} &middot; {eq.category}
+                              {eq.category}
                             </span>
                             <span className="text-[13px] font-semibold text-[#171717] tabular-nums shrink-0">
                               {formatRupiah(eq.rentalPricePerDay)}
                               <span className="text-[11px] font-normal text-[#78756e]">/hr</span>
                             </span>
                           </div>
-                          <h4 className="font-display text-[15px] font-medium text-[#171717] truncate mt-0.5">
+                          <h4 className="font-display text-[14.5px] font-semibold text-[#171717] truncate mt-0.5">
                             {eq.name}
                           </h4>
-                          <div className="text-[11px] text-[#78756e] tabular-nums mt-0.5">
-                            Total Aset: <strong className="text-[#171717]">{eq.totalStock} Unit</strong>
+                          <div className="text-[11px] text-[#78756e] truncate mt-0.5 tabular-nums">
+                            {eq.brand} &middot; Total {eq.totalStock} unit
                           </div>
                         </div>
                       </div>
 
-                      {/* Ringkasan Stok Minimalis */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] tabular-nums">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="px-2.5 py-1 rounded-full bg-[#e9f2ed] text-[#143d33] font-semibold">
+                      {/* Bottom Compact Row: Status Pills + Tombol Kelola */}
+                      <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-[#f3f1ec]">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#e9f2ed] text-[#143d33] font-semibold">
                             Ready {eq.stockReady}
                           </span>
-                          <span className="px-2.5 py-1 rounded-full bg-[#f3f1ec] text-[#525252] font-medium">
-                            Sewa {(eq.stockPrepared || 0) + eq.stockInUse}
-                          </span>
-                          {eq.stockDirty + (eq.stockWashing || 0) > 0 && (
-                            <span className="px-2.5 py-1 rounded-full bg-[#fef7e6] text-[#9a6b16] font-medium">
-                              Cuci {eq.stockDirty + (eq.stockWashing || 0)}
+                          {rentedCount > 0 && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#f3f1ec] text-[#525252] font-medium">
+                              Sewa {rentedCount}
                             </span>
                           )}
-                          {eq.stockDamaged + (eq.stockRepairing || 0) > 0 && (
-                            <span className="px-2.5 py-1 rounded-full bg-[#fdf2f2] text-[#b91c1c] font-medium">
-                              Rusak {eq.stockDamaged + (eq.stockRepairing || 0)}
+                          {washCount > 0 && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#fef7e6] text-[#9a6b16] font-medium">
+                              Cuci {washCount}
+                            </span>
+                          )}
+                          {repairCount > 0 && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#fdf2f2] text-[#b91c1c] font-medium">
+                              Rusak {repairCount}
                             </span>
                           )}
                         </div>
-                        <span className="text-[#78756e] font-medium">
-                          Total {eq.totalStock}
-                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => setExpandedStockId(isExpanded ? null : eq.id)}
+                          className={`min-h-[32px] px-3 py-1 rounded-full text-[11.5px] font-medium flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
+                            isExpanded
+                              ? 'bg-[#143d33] text-white'
+                              : 'bg-[#f8f7f4] hover:bg-[#efede7] text-[#143d33] border border-[#ece9e2]'
+                          }`}
+                        >
+                          <span>{isExpanded ? 'Tutup' : 'Kelola'}</span>
+                          {isExpanded ? (
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          )}
+                        </button>
                       </div>
 
-                      {/* Toggle Kelola Detail Kondisi & Aset */}
-                      <button
-                        type="button"
-                        onClick={() => setExpandedStockId(isExpanded ? null : eq.id)}
-                        className="w-full min-h-[38px] px-3.5 py-1.5 rounded-full bg-[#f8f7f4] hover:bg-[#f0eee8] border border-[#ece9e2] text-[12px] font-medium text-[#143d33] flex items-center justify-between cursor-pointer transition-colors"
-                      >
-                        <span>Kelola Stok &amp; Kondisi</span>
-                        {isExpanded ? (
-                          <ChevronUp className="w-4 h-4" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4" />
-                        )}
-                      </button>
-
-                      {/* Panel Laci Akordion Detail Kondisi & Total Aset */}
+                      {/* Panel Laci Akordion Detail Kondisi, Quick Actions & Total Aset */}
                       {isExpanded && (
-                        <div className="p-3.5 rounded-[12px] bg-[#faf9f6] border border-[#ece9e2] space-y-3">
+                        <div className="mt-3 p-3.5 rounded-[12px] bg-[#faf9f6] border border-[#ece9e2] space-y-3">
+                          {/* Quick Warehouse Actions Bar */}
+                          {onUpdateCondition && (
+                            <div className="grid grid-cols-3 gap-2 text-[11.5px] font-medium">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onUpdateCondition(eq, eq.stockDirty > 0 ? 'kotorToCuci' : 'markDirtyToWash')
+                                }
+                                disabled={eq.stockDirty === 0 && eq.stockReady === 0}
+                                className="min-h-[36px] py-1.5 px-2 rounded-[10px] bg-white hover:bg-[#faf6eb] text-[#a16207] border border-[#ece9e2] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
+                              >
+                                <RotateCw className="w-3.5 h-3.5" />
+                                <span>{eq.stockDirty > 0 ? 'Cuci' : 'Kotor'}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onUpdateCondition(
+                                    eq,
+                                    eq.stockDamaged > 0 ? 'rusakToPerbaiki' : 'markDamagedToRepair'
+                                  )
+                                }
+                                disabled={eq.stockDamaged === 0 && eq.stockReady + eq.stockDirty === 0}
+                                className="min-h-[36px] py-1.5 px-2 rounded-[10px] bg-white hover:bg-[#fdf2f2] text-[#b91c1c] border border-[#ece9e2] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
+                              >
+                                <Wrench className="w-3.5 h-3.5" />
+                                <span>Servis</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onUpdateCondition(
+                                    eq,
+                                    (eq.stockWashing || 0) > 0
+                                      ? 'cuciToReady'
+                                      : (eq.stockRepairing || 0) > 0
+                                        ? 'perbaikiToReady'
+                                        : 'markCleanToReady'
+                                  )
+                                }
+                                disabled={maintenanceCount === 0}
+                                className="min-h-[36px] py-1.5 px-2 rounded-[10px] bg-[#e9f2ed] hover:bg-[#d8eae0] text-[#143d33] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Siap Sewa</span>
+                              </button>
+                            </div>
+                          )}
+
                           {/* 8 Kondisi Detail */}
                           <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums">
                             <div className="p-1.5 rounded-[8px] bg-[#e9f2ed] text-[#143d33] font-semibold">
@@ -1911,61 +1968,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
                             </div>
                           )}
-                        </div>
-                      )}
-
-                      {/* Quick Warehouse Actions Bar */}
-                      {onUpdateCondition && (
-                        <div className="grid grid-cols-3 gap-2 text-[12px] font-medium">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateCondition(eq, eq.stockDirty > 0 ? 'kotorToCuci' : 'markDirtyToWash')
-                            }
-                            disabled={eq.stockDirty === 0 && eq.stockReady === 0}
-                            className="min-h-[40px] py-1.5 px-2 rounded-[10px] bg-white hover:bg-[#faf6eb] text-[#a16207] border border-[#ece9e2] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
-                          >
-                            <RotateCw className="w-3.5 h-3.5" />
-                            <span>{eq.stockDirty > 0 ? 'Cuci' : 'Kotor'}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateCondition(
-                                eq,
-                                eq.stockDamaged > 0 ? 'rusakToPerbaiki' : 'markDamagedToRepair'
-                              )
-                            }
-                            disabled={eq.stockDamaged === 0 && eq.stockReady + eq.stockDirty === 0}
-                            className="min-h-[40px] py-1.5 px-2 rounded-[10px] bg-white hover:bg-[#fdf2f2] text-[#b91c1c] border border-[#ece9e2] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
-                          >
-                            <Wrench className="w-3.5 h-3.5" />
-                            <span>Servis</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateCondition(
-                                eq,
-                                (eq.stockWashing || 0) > 0
-                                  ? 'cuciToReady'
-                                  : (eq.stockRepairing || 0) > 0
-                                    ? 'perbaikiToReady'
-                                    : 'markCleanToReady'
-                              )
-                            }
-                            disabled={
-                              (eq.stockWashing || 0) +
-                              (eq.stockRepairing || 0) +
-                              eq.stockDirty +
-                              eq.stockDamaged ===
-                              0
-                            }
-                            className="min-h-[40px] py-1.5 px-2 rounded-[10px] bg-[#e9f2ed] hover:bg-[#d8eae0] text-[#143d33] flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Siap Sewa</span>
-                          </button>
                         </div>
                       )}
                     </div>
