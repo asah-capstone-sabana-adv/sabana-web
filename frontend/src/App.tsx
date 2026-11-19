@@ -1,14 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { SabanaLogo } from './components/SabanaLogo';
 import { PhoneMockup } from './components/PhoneMockup';
 import { LoginForm } from './components/LoginForm';
 import { SupportModal } from './components/SupportModal';
 import { ForgotPasswordModal } from './components/ForgotPasswordModal';
-import { StoreInventoryDashboard } from './components/dashboard/StoreInventoryDashboard';
 import { Toast, type ToastType } from './components/common/Toast';
 import { authApi } from './api';
 import { readSession } from './utils/authSession';
 import type { StaffUser } from './types/auth';
+
+const StoreInventoryDashboard = lazy(() =>
+  import('./components/dashboard/StoreInventoryDashboard').then((mod) => ({
+    default: mod.StoreInventoryDashboard,
+  }))
+);
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<StaffUser | null>(
@@ -68,23 +73,31 @@ export default function App() {
 
   if (currentView === 'dashboard' && currentUser) {
     return (
-      <StoreInventoryDashboard
-        onSwitchToLogin={handleLogout}
-        currentUser={{
-          username: currentUser.username,
-          name: currentUser.name,
-          role: 'Pegawai Toko',
-        }}
-        onLogin={(user) => {
-          setCurrentUser({
-            id: 'usr-jombor-01',
-            username: user.username ?? user.email ?? 'pegawai',
-            name: user.name,
-            role: 'staff',
-          });
-        }}
-        onLogout={handleLogout}
-      />
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#faf9f6] flex items-center justify-center text-sm text-[#78756e]">
+            Memuat dashboard Sabana Adventure...
+          </div>
+        }
+      >
+        <StoreInventoryDashboard
+          onSwitchToLogin={handleLogout}
+          currentUser={{
+            username: currentUser.username,
+            name: currentUser.name,
+            role: 'Pegawai Toko',
+          }}
+          onLogin={(user) => {
+            setCurrentUser({
+              id: 'usr-jombor-01',
+              username: user.username ?? user.email ?? 'pegawai',
+              name: user.name,
+              role: 'staff',
+            });
+          }}
+          onLogout={handleLogout}
+        />
+      </Suspense>
     );
   }
 

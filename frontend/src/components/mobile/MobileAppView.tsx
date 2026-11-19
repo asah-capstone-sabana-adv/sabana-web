@@ -150,6 +150,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   );
   const [recapTab, setRecapTab] = useState<'disiapkan' | 'ambil' | 'kembali' | 'terlambat'>('disiapkan');
   const [expandedStockId, setExpandedStockId] = useState<string | null>(null);
+  const [expandedOrderHistoryId, setExpandedOrderHistoryId] = useState<string | null>(null);
 
   // Bottom Sheet 2-Tab "Tambah Pesanan"
   const [isQuickOrderOpen, setIsQuickOrderOpen] = useState(false);
@@ -1485,6 +1486,55 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             </div>
                           ))}
                         </div>
+
+                        {ord.statusHistory && ord.statusHistory.length > 0 && (
+                          <div className="pt-2 border-t border-[#ece9e2]">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedOrderHistoryId(
+                                  expandedOrderHistoryId === ord.id ? null : ord.id
+                                )
+                              }
+                              className="w-full flex items-center justify-between text-[11px] font-medium text-[#143d33] cursor-pointer py-0.5"
+                            >
+                              <span>Riwayat Status ({ord.statusHistory.length})</span>
+                              <ChevronDown
+                                className={`w-3.5 h-3.5 transition-transform ${
+                                  expandedOrderHistoryId === ord.id ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </button>
+                            {expandedOrderHistoryId === ord.id && (
+                              <div className="mt-2 space-y-2 pl-2 border-l border-[#d8d3c8]">
+                                {ord.statusHistory.map((entry, idx) => (
+                                  <div key={`${ord.id}-hist-${idx}`} className="relative pl-2.5 text-[11px]">
+                                    <span className="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-[#143d33]" />
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="font-semibold text-[#171717]">
+                                        {entry.status}
+                                      </span>
+                                      <span className="text-[10px] text-[#78756e] tabular-nums">
+                                        {entry.changedAt
+                                          ? new Date(entry.changedAt).toLocaleString('id-ID', {
+                                              day: '2-digit',
+                                              month: 'short',
+                                              hour: '2-digit',
+                                              minute: '2-digit',
+                                            })
+                                          : '-'}
+                                      </span>
+                                    </div>
+                                    <div className="text-[10px] text-[#525252]">
+                                      Oleh {entry.changedBy}
+                                      {entry.note ? ` · ${entry.note}` : ''}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2 pt-0.5">
