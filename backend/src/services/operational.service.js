@@ -16,6 +16,18 @@ const formatRecapOrder = (row) => {
     new Date().toISOString().slice(0, 10) > String(row.tanggal_kembali).slice(0, 10);
 
   return {
+    id_pesanan: row.id_pesanan,
+    sumber_pesanan: row.sumber_pesanan,
+    status_sewa: row.status_sewa,
+    nama_pelanggan: row.nama_pelanggan,
+    no_whatsapp: row.no_whatsapp,
+    asal_wilayah: row.asal_wilayah,
+    tanggal_ambil: String(row.tanggal_ambil).slice(0, 10),
+    tanggal_kembali: String(row.tanggal_kembali).slice(0, 10),
+    total_biaya: Math.round(Number(row.total_biaya)),
+    total_kuantitas: Number(row.total_quantity || 0),
+    jumlah_item: Number(row.items_count || 0),
+
     id: row.id_pesanan,
     source: row.sumber_pesanan,
     status: row.status_sewa,
@@ -190,6 +202,11 @@ const getStockConditions = async ({ page = 1, limit = 20, item_id, condition }) 
       if (c.qty > 0) {
         if (!condition || condition === c.condition) {
           flatList.push({
+            id_alat: item.id_alat,
+            nama_alat: item.nama_alat,
+            kondisi: c.condition,
+            jumlah: c.qty,
+
             item_id: item.id_alat,
             name: item.nama_alat,
             condition: c.condition,

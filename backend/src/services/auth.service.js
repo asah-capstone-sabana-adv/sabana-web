@@ -19,8 +19,11 @@ const mapPegawaiToUser = (pegawai) => {
   const savedName = typeof pegawai.nama === 'string' ? pegawai.nama.trim() : '';
 
   return {
+    id_pegawai: pegawai.id_pegawai,
     id: pegawai.id_pegawai,
+    email: pegawai.email,
     username: pegawai.email.includes('@') ? pegawai.email.split('@')[0] : pegawai.email,
+    nama: savedName || formatDisplayName(pegawai.email),
     name: savedName || formatDisplayName(pegawai.email),
     role: 'STAFF',
   };

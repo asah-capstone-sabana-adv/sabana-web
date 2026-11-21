@@ -64,14 +64,28 @@ const exportOrders = async ({ start_date, end_date }) => {
       itemMap.set(item.id_pesanan, []);
     }
     itemMap.get(item.id_pesanan).push({
+      id_alat: item.id_alat,
+      ukuran: item.ukuran,
+      jumlah_sewa: Number(item.jumlah_sewa),
+      subtotal: Math.round(Number(item.subtotal)),
+
       item_id: item.id_alat,
       size: item.ukuran,
       quantity: Number(item.jumlah_sewa),
-      subtotal: Math.round(Number(item.subtotal)),
     });
   });
 
   const exportedData = orders.map((o) => ({
+    id_pesanan: o.id_pesanan,
+    sumber_pesanan: o.sumber_pesanan,
+    status_sewa: o.status_sewa,
+    asal_wilayah: o.asal_wilayah,
+    metode_bayar: o.metode_bayar,
+    tanggal_ambil: String(o.tanggal_ambil).slice(0, 10),
+    tanggal_kembali: String(o.tanggal_kembali).slice(0, 10),
+    total_biaya: Math.round(Number(o.total_biaya)),
+    item_pesanan: itemMap.get(o.id_pesanan) || [],
+
     order_id: o.id_pesanan,
     source: o.sumber_pesanan,
     status: o.status_sewa,

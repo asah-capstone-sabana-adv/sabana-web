@@ -288,6 +288,20 @@ const getOrders = async ({
   const [rows] = await pool.query(selectQuery, [...params, Number(limit), Number(offset)]);
 
   const data = rows.map((r) => ({
+    id_pesanan: r.id_pesanan,
+    id_pelanggan: r.id_pelanggan,
+    nama_pelanggan: r.nama_pelanggan,
+    no_whatsapp: r.no_whatsapp,
+    asal_wilayah: r.asal_wilayah,
+    sumber_pesanan: r.sumber_pesanan,
+    status_sewa: r.status_sewa,
+    tanggal_booking: new Date(r.tanggal_booking).toISOString(),
+    tanggal_ambil: String(r.tanggal_ambil).slice(0, 10),
+    tanggal_kembali: String(r.tanggal_kembali).slice(0, 10),
+    total_biaya: Math.round(Number(r.total_biaya)),
+    total_kuantitas: Number(r.total_quantity),
+    jumlah_item: Number(r.items_count),
+
     id: r.id_pesanan,
     source: r.sumber_pesanan,
     status: r.status_sewa,
@@ -392,16 +406,42 @@ const getOrderById = async (orderId) => {
   const rentalDays = calculateRentalDays(order.tanggal_ambil, order.tanggal_kembali);
 
   const items = itemRows.map((item) => ({
+    id_item: item.id_item,
+    id_pesanan: orderId,
+    id_alat: item.id_alat,
+    nama_alat: item.nama_alat,
+    ukuran: item.ukuran,
+    jumlah_sewa: Number(item.jumlah_sewa),
+    subtotal: Math.round(Number(item.subtotal)),
+    catatan: item.catatan || null,
+
     id: item.id_item,
     item_id: item.id_alat,
     item_name: item.nama_alat,
     size: item.ukuran,
     quantity: Number(item.jumlah_sewa),
-    subtotal: Math.round(Number(item.subtotal)),
     note: item.catatan || null,
   }));
 
   return {
+    id_pesanan: order.id_pesanan,
+    id_pelanggan: order.id_pelanggan,
+    nama_pelanggan: order.nama_pelanggan,
+    no_whatsapp: order.no_whatsapp,
+    asal_wilayah: order.asal_wilayah,
+    sumber_pesanan: order.sumber_pesanan,
+    status_sewa: order.status_sewa,
+    tanggal_booking: new Date(order.tanggal_booking).toISOString(),
+    tanggal_ambil: String(order.tanggal_ambil).slice(0, 10),
+    tanggal_kembali: String(order.tanggal_kembali).slice(0, 10),
+    rental_days: rentalDays,
+    total_biaya: Math.round(Number(order.total_biaya)),
+    metode_bayar: order.metode_bayar,
+    catatan: order.catatan || null,
+    item_pesanan: items,
+    jaminan: collateralData,
+    riwayat_status: statusHistory,
+
     id: order.id_pesanan,
     customer_id: order.id_pelanggan,
     customer_name: order.nama_pelanggan,
@@ -411,7 +451,6 @@ const getOrderById = async (orderId) => {
     status: order.status_sewa,
     pickup_date: String(order.tanggal_ambil).slice(0, 10),
     return_date: String(order.tanggal_kembali).slice(0, 10),
-    rental_days: rentalDays,
     payment_method: order.metode_bayar,
     total_cost: Math.round(Number(order.total_biaya)),
     items,
@@ -427,21 +466,39 @@ const getOrderById = async (orderId) => {
 const createOrder = async (payload, user = {}) => {
   await initOrderSupportTables();
 
+  const inputItems = payload.items || payload.item_pesanan || [];
+  const normalizedItems = inputItems.map((i) => ({
+    item_id: i.id_alat || i.item_id,
+    id_alat: i.id_alat || i.item_id,
+    quantity: Number(i.jumlah_sewa !== undefined ? i.jumlah_sewa : i.quantity),
+    size: i.ukuran || i.size || 'ALL',
+    note: i.catatan !== undefined ? i.catatan : (i.note || null),
+  }));
+
+  const customerName = payload.nama_pelanggan || payload.customer_name;
+  const customerPhone = payload.no_whatsapp || payload.customer_phone;
+  const customerOrigin = payload.asal_wilayah || payload.customer_origin || 'JOGJA';
+  const pickupDate = payload.tanggal_ambil || payload.pickup_date;
+  const returnDate = payload.tanggal_kembali || payload.return_date;
+  const source = payload.sumber_pesanan || payload.source;
+  const paymentMethod = payload.metode_bayar || payload.payment_method;
+  const notes = payload.catatan !== undefined ? payload.catatan : payload.notes;
+
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
 
     const dbItemMap = await validateOrderItemsAndDates(
       connection,
-      payload.pickup_date,
-      payload.return_date,
-      payload.items
+      pickupDate,
+      returnDate,
+      normalizedItems
     );
 
-    const rentalDays = calculateRentalDays(payload.pickup_date, payload.return_date);
+    const rentalDays = calculateRentalDays(pickupDate, returnDate);
 
     let totalCost = 0;
-    const computedItems = payload.items.map((item) => {
+    const computedItems = normalizedItems.map((item) => {
       const dbItem = dbItemMap.get(item.item_id);
       const subtotal = calculateItemSubtotal(
         dbItem.harga_per_hari,
@@ -457,12 +514,12 @@ const createOrder = async (payload, user = {}) => {
     });
 
     const customerId = await findOrCreateCustomer(connection, {
-      name: payload.customer_name,
-      phone: payload.customer_phone,
-      origin: payload.customer_origin || 'JOGJA',
+      name: customerName,
+      phone: customerPhone,
+      origin: customerOrigin,
     });
 
-    const orderId = await generateOrderId(connection, payload.pickup_date);
+    const orderId = await generateOrderId(connection, pickupDate);
 
     await connection.query(
       `INSERT INTO pesanan (
@@ -473,12 +530,12 @@ const createOrder = async (payload, user = {}) => {
       [
         orderId,
         customerId,
-        payload.source,
-        payload.pickup_date,
-        payload.return_date,
+        source,
+        pickupDate,
+        returnDate,
         totalCost,
-        payload.payment_method,
-        payload.notes || null,
+        paymentMethod,
+        notes || null,
       ]
     );
 
@@ -500,7 +557,7 @@ const createOrder = async (payload, user = {}) => {
 
     const changedBy = user.username || 'pegawai1';
     const initNote =
-      payload.source === 'OFFLINE_WALKIN'
+      source === 'OFFLINE_WALKIN'
         ? 'Pesanan dibuat via walk-in'
         : 'Pesanan dibuat via draf chat AI';
 

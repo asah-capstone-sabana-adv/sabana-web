@@ -35,6 +35,7 @@ const getPublicItems = async ({ page = 1, limit = 20, category }) => {
   const selectQuery = `
     SELECT 
       a.id_alat,
+      a.id_kategori,
       a.nama_alat,
       k.nama_kategori,
       a.kapasitas_unit,
@@ -51,6 +52,16 @@ const getPublicItems = async ({ page = 1, limit = 20, category }) => {
   const [items] = await pool.query(selectQuery, [...params, Number(limit), Number(offset)]);
 
   const data = items.map((r) => ({
+    id_alat: r.id_alat,
+    id_kategori: r.id_kategori,
+    nama_alat: r.nama_alat,
+    nama_kategori: r.nama_kategori,
+    kapasitas_unit: r.kapasitas_unit || null,
+    harga_per_hari: Math.round(Number(r.harga_per_hari)),
+    harga_3hari: r.harga_3hari !== null ? Math.round(Number(r.harga_3hari)) : null,
+    stok_tersedia: Number(r.stok_tersedia !== undefined && r.stok_tersedia !== null ? r.stok_tersedia : r.total_stok),
+    total_stok: Number(r.total_stok),
+
     item_id: r.id_alat,
     name: r.nama_alat,
     category: r.nama_kategori,
@@ -81,7 +92,9 @@ const createPublicOrder = async (payload) => {
   );
 
   return {
+    id_pesanan: fullOrder.id_pesanan || fullOrder.id,
     id: fullOrder.id,
+    status_sewa: fullOrder.status_sewa || 'DIAJUKAN',
     status: 'DIAJUKAN',
   };
 };
