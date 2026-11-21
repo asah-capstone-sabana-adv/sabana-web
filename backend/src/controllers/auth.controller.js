@@ -27,11 +27,11 @@ const getMe = async (req, res, next) => {
 
 const updateMe = async (req, res, next) => {
   try {
+    const newName = req.body.nama || req.body.name;
     const user = await authService.updateProfile(req.user.id, {
-      name: req.body.name,
+      name: newName,
     });
-    return success(res, {
-      statusCode: 200,
+    return res.status(200).json({
       message: 'Profil berhasil diperbarui',
       data: user,
     });
