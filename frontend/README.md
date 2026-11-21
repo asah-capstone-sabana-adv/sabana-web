@@ -13,7 +13,9 @@ Bagian dari repo `sabana-web`; lihat [README root](../README.md) untuk gambaran 
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`)
 - **Icons**: Lucide React
 - **HTTP Client**: Axios (terpusat melalui `/api` proxy)
-- **Deployment**: Vercel
+- **Deployment**: Vercel (`vercel.json`, Root Directory = `frontend`, Mode A mock via env Vercel `VITE_USE_MOCK=true`)
+
+Panduan deploy: [`docs/VERCEL_DEPLOY.md`](../docs/VERCEL_DEPLOY.md).
 
 ---
 

@@ -94,6 +94,15 @@ Jangan pernah commit file `.env`.
 Kontrak lengkap ada di `sabana-docs/contracts/openapi.app.yaml`.
 Pemeriksaan kesehatan backend: `GET /health`.
 
+## Deploy (Vercel — Frontend)
+
+Frontend di-deploy ke Vercel dari folder `frontend/` (Root Directory = `frontend`).
+Minggu ini memakai **Mode A (mock)**: set `VITE_USE_MOCK=true` di Environment Variables Vercel (bukan file `.env` yang di-commit).
+
+Panduan lengkap: [`docs/VERCEL_DEPLOY.md`](docs/VERCEL_DEPLOY.md).
+
+Backend Express + TiDB **tidak** di-host di Vercel; menunggu patch P0 Fariz + host terpisah sebelum `VITE_USE_MOCK=false`.
+
 ## Pengujian
 
 Frontend:
