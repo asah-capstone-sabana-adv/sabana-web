@@ -14,23 +14,38 @@ router.get('/', (req, res) => {
 
 router.get('/health', async (req, res, next) => {
   try {
-    let dbStatus = 'disconnected';
+    let isDbConnected = false;
     try {
       await pool.query('SELECT 1');
-      dbStatus = 'connected';
+      isDbConnected = true;
     } catch (e) {
-      dbStatus = 'error';
+      isDbConnected = false;
     }
 
-    return success(res, {
+    const now = new Date().toISOString();
+
+    if (!isDbConnected) {
+      return res.status(503).json({
+        status: 'DOWN',
+        timestamp: now,
+        database: 'DISCONNECTED',
+        code: 'DATABASE_UNAVAILABLE',
+        message: 'Koneksi ke basis data terputus',
+      });
+    }
+
+    return res.status(200).json({
+      status: 'UP',
+      timestamp: now,
+      database: 'CONNECTED',
+      uptime_seconds: Math.floor(process.uptime()),
+      version: '0.2.0',
       message: 'Layanan API berjalan dengan baik',
       data: {
         status: 'UP',
-        timestamp: new Date().toISOString(),
-        uptime_seconds: Math.floor(process.uptime()),
-        database: dbStatus,
-        version: '0.2.0'
-      }
+        timestamp: now,
+        database: 'CONNECTED',
+      },
     });
   } catch (err) {
     next(err);
