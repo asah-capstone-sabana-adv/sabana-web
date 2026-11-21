@@ -217,14 +217,39 @@ const getStockConditions = async ({ page = 1, limit = 20, item_id, condition }) 
 };
 
 const VALID_CONDITION_TRANSITIONS = {
-  KOTOR: 'DICUCI',
-  DICUCI: 'READY',
-  RUSAK: 'DIPERBAIKI',
-  DIPERBAIKI: 'READY',
+  READY: ['KOTOR', 'RUSAK'],
+  KOTOR: ['DICUCI', 'AFKIR'],
+  DICUCI: ['READY'],
+  RUSAK: ['DIPERBAIKI', 'AFKIR'],
+  DIPERBAIKI: ['READY'],
+};
+
+let historyTableReady = false;
+
+const ensureStockHistoryTable = async () => {
+  if (historyTableReady) return;
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS riwayat_kondisi_stok (
+        id_riwayat INT AUTO_INCREMENT PRIMARY KEY,
+        id_alat VARCHAR(20) NOT NULL,
+        from_condition VARCHAR(20) NOT NULL,
+        to_condition VARCHAR(20) NOT NULL,
+        quantity INT NOT NULL,
+        note VARCHAR(255) NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_riwayat_kondisi_alat (id_alat, created_at)
+      )
+    `);
+    historyTableReady = true;
+  } catch (e) {
+    // Abaikan jika tidak memiliki izin DDL
+  }
 };
 
 const transitionStockCondition = async ({ item_id, from_condition, to_condition, quantity, note }) => {
-  if (VALID_CONDITION_TRANSITIONS[from_condition] !== to_condition) {
+  const allowedTargets = VALID_CONDITION_TRANSITIONS[from_condition] || [];
+  if (!allowedTargets.includes(to_condition)) {
     throw new AppError(
       422,
       `Perpindahan kondisi dari ${from_condition} ke ${to_condition} tidak diizinkan`,
@@ -232,16 +257,7 @@ const transitionStockCondition = async ({ item_id, from_condition, to_condition,
     );
   }
 
-  const [rows] = await pool.query(
-    'SELECT id_alat, stok_tersedia, stok_kotor, stok_dicuci, stok_rusak, stok_diperbaiki FROM alat WHERE id_alat = ? LIMIT 1',
-    [item_id]
-  );
-
-  if (!rows || rows.length === 0) {
-    throw new AppError(404, `Alat dengan kode ${item_id} tidak ditemukan`, 'NOT_FOUND');
-  }
-
-  const item = rows[0];
+  await ensureStockHistoryTable();
 
   const colMap = {
     KOTOR: 'stok_kotor',
@@ -251,41 +267,131 @@ const transitionStockCondition = async ({ item_id, from_condition, to_condition,
     READY: 'stok_tersedia',
   };
 
-  const fromCol = colMap[from_condition];
-  const currentFromQty = Number(item[fromCol]);
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
 
-  if (currentFromQty < quantity) {
-    throw new AppError(
-      422,
-      `Jumlah unit kondisi ${from_condition} (${currentFromQty}) tidak mencukupi untuk dipindahkan sebesar ${quantity}`,
-      'INSUFFICIENT_STOCK_FOR_TRANSITION'
+    const [rows] = await connection.query(
+      'SELECT id_alat, total_stok, stok_tersedia, stok_kotor, stok_dicuci, stok_rusak, stok_diperbaiki FROM alat WHERE id_alat = ? LIMIT 1 FOR UPDATE',
+      [item_id]
     );
+
+    if (!rows || rows.length === 0) {
+      throw new AppError(404, `Alat dengan kode ${item_id} tidak ditemukan`, 'NOT_FOUND');
+    }
+
+    const item = rows[0];
+    const fromCol = colMap[from_condition];
+    const currentFromQty = Number(item[fromCol]);
+
+    if (currentFromQty < quantity) {
+      throw new AppError(
+        422,
+        `Jumlah unit kondisi ${from_condition} (${currentFromQty}) tidak mencukupi untuk dipindahkan sebesar ${quantity}`,
+        'INSUFFICIENT_STOCK_FOR_TRANSITION'
+      );
+    }
+
+    const newFromQty = currentFromQty - quantity;
+    let newToQty = 0;
+
+    if (to_condition === 'AFKIR') {
+      const newTotalStock = Math.max(0, Number(item.total_stok) - quantity);
+      await connection.query(
+        `UPDATE alat SET ${fromCol} = ?, total_stok = ? WHERE id_alat = ?`,
+        [newFromQty, newTotalStock, item_id]
+      );
+      newToQty = newTotalStock;
+    } else {
+      const toCol = colMap[to_condition];
+      newToQty = Number(item[toCol]) + quantity;
+      await connection.query(
+        `UPDATE alat SET ${fromCol} = ?, ${toCol} = ? WHERE id_alat = ?`,
+        [newFromQty, newToQty, item_id]
+      );
+    }
+
+    if (historyTableReady) {
+      await connection.query(
+        `INSERT INTO riwayat_kondisi_stok (id_alat, from_condition, to_condition, quantity, note)
+         VALUES (?, ?, ?, ?, ?)`,
+        [item_id, from_condition, to_condition, quantity, note || null]
+      );
+    }
+
+    await connection.commit();
+
+    return {
+      item_id,
+      from_condition,
+      to_condition,
+      quantity,
+      new_from_quantity: newFromQty,
+      new_to_quantity: newToQty,
+    };
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+};
+
+const getStockConditionHistory = async ({ page = 1, limit = 20, item_id }) => {
+  await ensureStockHistoryTable();
+
+  if (!historyTableReady) {
+    return {
+      data: [],
+      pagination: {
+        page: Number(page),
+        limit: Number(limit),
+        total_items: 0,
+        total_pages: 1,
+      },
+    };
   }
 
-  const newFromQty = currentFromQty - quantity;
-  let newToQty = 0;
+  const pageNum = Math.max(1, Number(page));
+  const limitNum = Math.max(1, Number(limit));
+  const offset = (pageNum - 1) * limitNum;
 
-  if (to_condition === 'READY') {
-    // Pengurangan stok tidak siap pakai otomatis menaikkan stok_tersedia
-    await pool.query(`UPDATE alat SET ${fromCol} = ? WHERE id_alat = ?`, [newFromQty, item_id]);
-    const [updatedRows] = await pool.query('SELECT stok_tersedia FROM alat WHERE id_alat = ?', [item_id]);
-    newToQty = Number(updatedRows[0].stok_tersedia);
-  } else {
-    const toCol = colMap[to_condition];
-    newToQty = Number(item[toCol]) + quantity;
-    await pool.query(
-      `UPDATE alat SET ${fromCol} = ?, ${toCol} = ? WHERE id_alat = ?`,
-      [newFromQty, newToQty, item_id]
-    );
-  }
+  const whereClause = item_id ? 'WHERE r.id_alat = ?' : '';
+  const filterParams = item_id ? [item_id] : [];
+
+  const [countRows] = await pool.query(
+    `SELECT COUNT(*) AS total FROM riwayat_kondisi_stok r ${whereClause}`,
+    filterParams
+  );
+  const totalItems = Number(countRows[0]?.total || 0);
+
+  const [rows] = await pool.query(
+    `SELECT r.id_riwayat, r.id_alat, a.nama_alat, r.from_condition, r.to_condition, r.quantity, r.note, r.created_at
+     FROM riwayat_kondisi_stok r
+     LEFT JOIN alat a ON r.id_alat = a.id_alat
+     ${whereClause}
+     ORDER BY r.created_at DESC, r.id_riwayat DESC
+     LIMIT ? OFFSET ?`,
+    [...filterParams, limitNum, offset]
+  );
 
   return {
-    item_id,
-    from_condition,
-    to_condition,
-    quantity,
-    new_from_quantity: newFromQty,
-    new_to_quantity: newToQty,
+    data: rows.map((r) => ({
+      id: r.id_riwayat,
+      item_id: r.id_alat,
+      name: r.nama_alat || r.id_alat,
+      from_condition: r.from_condition,
+      to_condition: r.to_condition,
+      quantity: Number(r.quantity),
+      note: r.note || null,
+      created_at: new Date(r.created_at).toISOString(),
+    })),
+    pagination: {
+      page: pageNum,
+      limit: limitNum,
+      total_items: totalItems,
+      total_pages: Math.ceil(totalItems / limitNum) || 1,
+    },
   };
 };
 
@@ -294,4 +400,5 @@ module.exports = {
   getStockSummary,
   getStockConditions,
   transitionStockCondition,
+  getStockConditionHistory,
 };

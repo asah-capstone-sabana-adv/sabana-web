@@ -792,8 +792,8 @@ const recordItemConditions = async (orderId, records) => {
           [record.quantity, record.order_item_id]
         );
         await connection.query(
-          'UPDATE alat SET stok_kotor = stok_kotor + ? WHERE id_alat = ?',
-          [record.quantity, item.id_alat]
+          'UPDATE alat SET stok_kotor = stok_kotor + ?, stok_tersedia = GREATEST(0, stok_tersedia - ?) WHERE id_alat = ?',
+          [record.quantity, record.quantity, item.id_alat]
         );
       } else if (record.condition === 'RUSAK') {
         await connection.query(
@@ -801,8 +801,8 @@ const recordItemConditions = async (orderId, records) => {
           [record.quantity, record.order_item_id]
         );
         await connection.query(
-          'UPDATE alat SET stok_rusak = stok_rusak + ? WHERE id_alat = ?',
-          [record.quantity, item.id_alat]
+          'UPDATE alat SET stok_rusak = stok_rusak + ?, stok_tersedia = GREATEST(0, stok_tersedia - ?) WHERE id_alat = ?',
+          [record.quantity, record.quantity, item.id_alat]
         );
       }
     }

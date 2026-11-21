@@ -400,4 +400,28 @@ test('contract smoke: login, session, items, orders, and walk-in', async (t) => 
       }
     );
   });
+
+  await t.test('supports READY -> KOTOR / RUSAK transitions and stock conservation', async () => {
+    const dirtyResult = await inventoryApi.transitionCondition('TND-01', 'READY', 'KOTOR', 1);
+    assert.equal(dirtyResult.from_condition, 'READY');
+    assert.equal(dirtyResult.to_condition, 'KOTOR');
+    assert.equal(dirtyResult.quantity, 1);
+
+    const washResult = await inventoryApi.transitionCondition('TND-01', 'KOTOR', 'DICUCI', 1);
+    assert.equal(washResult.to_condition, 'DICUCI');
+
+    const readyResult = await inventoryApi.transitionCondition('TND-01', 'DICUCI', 'READY', 1);
+    assert.equal(readyResult.to_condition, 'READY');
+    assert.equal(readyResult.new_to_quantity, dirtyResult.new_from_quantity + 1);
+
+    await assert.rejects(
+      () => inventoryApi.transitionCondition('TND-01', 'READY', 'DICUCI', 1),
+      (error: unknown) => {
+        assert.ok(error instanceof ApiRequestError);
+        assert.equal(error.status, 422);
+        assert.equal(error.code, 'INVALID_CONDITION_TRANSITION');
+        return true;
+      }
+    );
+  });
 });

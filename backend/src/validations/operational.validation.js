@@ -25,7 +25,7 @@ const transitionStockConditionSchema = {
     from_condition: Joi.string().valid('READY', 'KOTOR', 'DICUCI', 'RUSAK', 'DIPERBAIKI').required().messages({
       'any.required': 'Kondisi asal (from_condition) wajib diisi',
     }),
-    to_condition: Joi.string().valid('READY', 'KOTOR', 'DICUCI', 'RUSAK', 'DIPERBAIKI').required().messages({
+    to_condition: Joi.string().valid('READY', 'KOTOR', 'DICUCI', 'RUSAK', 'DIPERBAIKI', 'AFKIR').required().messages({
       'any.required': 'Kondisi tujuan (to_condition) wajib diisi',
     }),
     quantity: Joi.number().integer().min(1).required().messages({
@@ -36,8 +36,17 @@ const transitionStockConditionSchema = {
   }),
 };
 
+const getStockConditionHistorySchema = {
+  query: Joi.object({
+    page: Joi.number().integer().min(1).default(1),
+    limit: Joi.number().integer().min(1).max(100).default(20),
+    item_id: Joi.string().max(20).optional(),
+  }),
+};
+
 module.exports = {
   getDailyRecapSchema,
   getStockConditionsSchema,
   transitionStockConditionSchema,
+  getStockConditionHistorySchema,
 };

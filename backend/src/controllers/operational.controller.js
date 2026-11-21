@@ -43,9 +43,19 @@ const transitionStockCondition = async (req, res, next) => {
   }
 };
 
+const getStockConditionHistory = async (req, res, next) => {
+  try {
+    const result = await operationalService.getStockConditionHistory(req.query);
+    return res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getDailyRecap,
   getStockSummary,
   getStockConditions,
   transitionStockCondition,
+  getStockConditionHistory,
 };

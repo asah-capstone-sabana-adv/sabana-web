@@ -403,6 +403,83 @@ export async function startContractServer(): Promise<ContractServer> {
         return;
       }
 
+      if (record.method === 'POST' && path === '/stock-conditions/transitions') {
+        const input = body as {
+          item_id: string;
+          from_condition: string;
+          to_condition: string;
+          quantity: number;
+        };
+        const allowed: Record<string, string[]> = {
+          READY: ['KOTOR', 'RUSAK'],
+          KOTOR: ['DICUCI', 'AFKIR'],
+          DICUCI: ['READY'],
+          RUSAK: ['DIPERBAIKI', 'AFKIR'],
+          DIPERBAIKI: ['READY'],
+        };
+        if (!(allowed[input.from_condition] || []).includes(input.to_condition)) {
+          sendError(
+            res,
+            422,
+            'INVALID_CONDITION_TRANSITION',
+            `Perpindahan kondisi dari ${input.from_condition} ke ${input.to_condition} tidak diizinkan`
+          );
+          return;
+        }
+        const fromEntry = CONDITIONS.find(
+          (entry) =>
+            entry.item_id === input.item_id && entry.condition === input.from_condition
+        );
+        if (!fromEntry || fromEntry.quantity < input.quantity) {
+          sendError(
+            res,
+            422,
+            'INSUFFICIENT_STOCK_FOR_TRANSITION',
+            'Jumlah unit kondisi tidak mencukupi'
+          );
+          return;
+        }
+        fromEntry.quantity -= input.quantity;
+        let newToQty = 0;
+        if (input.to_condition === 'AFKIR') {
+          const item = ITEMS.find((entry) => entry.item_id === input.item_id);
+          if (item) {
+            item.total_stock = Math.max(0, item.total_stock - input.quantity);
+            newToQty = item.total_stock;
+          }
+        } else {
+          let toEntry = CONDITIONS.find(
+            (entry) =>
+              entry.item_id === input.item_id && entry.condition === input.to_condition
+          );
+          if (!toEntry) {
+            toEntry = {
+              item_id: input.item_id,
+              name: fromEntry.name,
+              condition: input.to_condition as StockConditionItemDTO['condition'],
+              quantity: 0,
+              updated_at: new Date().toISOString(),
+            };
+            CONDITIONS.push(toEntry);
+          }
+          toEntry.quantity += input.quantity;
+          newToQty = toEntry.quantity;
+        }
+        sendData(
+          res,
+          {
+            item_id: input.item_id,
+            from_condition: input.from_condition,
+            to_condition: input.to_condition,
+            quantity: input.quantity,
+            new_from_quantity: fromEntry.quantity,
+            new_to_quantity: newToQty,
+          },
+          'Transisi kondisi alat berhasil disimpan'
+        );
+        return;
+      }
+
       if (record.method === 'GET' && path === '/orders') {
         const limit = Number(record.query.limit || 20);
         sendPaginated(res, orders.map(toSummary), { limit });
