@@ -21,14 +21,32 @@ const StoreInventoryDashboard = lazy(() =>
   }))
 );
 
+const CustomerCatalogPage = lazy(() =>
+  import('./components/catalog/CustomerCatalogPage').then((mod) => ({
+    default: mod.CustomerCatalogPage,
+  }))
+);
+
+function isCatalogPath(): boolean {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname.toLowerCase();
+  return (
+    path === '/katalog' ||
+    path === '/catalog' ||
+    path.startsWith('/katalog/') ||
+    path.startsWith('/catalog/')
+  );
+}
+
 export default function App() {
   const [currentUser, setCurrentUser] = useState<StaffUser | null>(
     () => readSession()?.user ?? null
   );
 
-  const [currentView, setCurrentView] = useState<'dashboard' | 'login'>(() =>
-    readSession()?.token ? 'dashboard' : 'login'
-  );
+  const [currentView, setCurrentView] = useState<'dashboard' | 'login' | 'catalog'>(() => {
+    if (isCatalogPath()) return 'catalog';
+    return readSession()?.token ? 'dashboard' : 'login';
+  });
 
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
@@ -58,6 +76,23 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const handlePopState = () => {
+      if (isCatalogPath()) {
+        setCurrentView('catalog');
+      } else if (readSession()?.token) {
+        setCurrentView('dashboard');
+      } else {
+        setCurrentView('login');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+
+  useEffect(() => {
     const handleUnauthorized = () => {
       setCurrentUser(null);
       setCurrentView('login');
@@ -73,6 +108,9 @@ export default function App() {
   const handleLoginSuccess = (user: StaffUser) => {
     setCurrentUser(user);
     setCurrentView('dashboard');
+    if (window.location.pathname !== '/') {
+      window.history.pushState(null, '', '/');
+    }
     toast.success(`Selamat datang kembali, ${user.name}`);
   };
 
@@ -82,12 +120,29 @@ export default function App() {
     } catch {}
     setCurrentUser(null);
     setCurrentView('login');
+    if (window.location.pathname !== '/') {
+      window.history.pushState(null, '', '/');
+    }
     toast.info('Anda telah keluar dari dashboard');
   };
 
   const handleOpenForgot = (username: string) => {
     setForgotUsername(username);
     setIsForgotOpen(true);
+  };
+
+  const navigateToCatalog = () => {
+    if (window.location.pathname !== '/katalog') {
+      window.history.pushState(null, '', '/katalog');
+    }
+    setCurrentView('catalog');
+  };
+
+  const navigateToLogin = () => {
+    if (window.location.pathname !== '/') {
+      window.history.pushState(null, '', '/');
+    }
+    setCurrentView('login');
   };
 
   const pwaBanner = (isOffline || swUpdateReg) && (
@@ -119,6 +174,24 @@ export default function App() {
       ) : null}
     </div>
   );
+
+  if (currentView === 'catalog') {
+    return (
+      <>
+        <Toaster position="top-right" richColors />
+        {pwaBanner}
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-[#faf9f6] flex items-center justify-center text-sm text-[#78756e]">
+              Memuat katalog Sabana Adventure...
+            </div>
+          }
+        >
+          <CustomerCatalogPage onNavigateToLogin={navigateToLogin} />
+        </Suspense>
+      </>
+    );
+  }
 
   if (currentView === 'dashboard' && currentUser) {
     return (
@@ -186,6 +259,7 @@ export default function App() {
             onSuccessLogin={handleLoginSuccess}
             onOpenForgotPassword={handleOpenForgot}
             onOpenSupport={() => setIsSupportOpen(true)}
+            onOpenCatalog={navigateToCatalog}
           />
         </div>
       </div>

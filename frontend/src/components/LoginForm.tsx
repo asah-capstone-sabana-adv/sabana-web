@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Lock, Eye, EyeOff, ArrowRight, KeyRound, Check, AlertCircle, Loader2, Sun, Moon } from 'lucide-react';
+import { User, Lock, Eye, EyeOff, ArrowRight, KeyRound, Check, AlertCircle, Loader2, Sun, Moon, ShoppingBag } from 'lucide-react';
 import { SabanaLogo } from './SabanaLogo';
 import { validateLoginForm, type LoginFormErrors } from '../utils/rentalAuth';
 import { authApi } from '../api';
@@ -22,12 +22,14 @@ interface LoginFormProps {
   onSuccessLogin: (user: StaffUser) => void;
   onOpenForgotPassword: (username: string) => void;
   onOpenSupport: () => void;
+  onOpenCatalog?: () => void;
 }
 
 export const LoginForm: React.FC<LoginFormProps> = ({
   onSuccessLogin,
   onOpenForgotPassword,
   onOpenSupport,
+  onOpenCatalog,
 }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -226,7 +228,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             </button>
           </div>
 
-          <div className="pt-1">
+          <div className="pt-1 flex flex-col gap-2">
             <Button
               type="submit"
               size="lg"
@@ -245,6 +247,19 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 </>
               )}
             </Button>
+
+            {onOpenCatalog && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={onOpenCatalog}
+                className="w-full gap-2 border-border/80 hover:bg-accent/60"
+              >
+                <ShoppingBag className="size-4 text-primary" />
+                <span>Buka Katalog Pelanggan</span>
+              </Button>
+            )}
           </div>
         </form>
       </div>
