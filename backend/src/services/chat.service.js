@@ -4,6 +4,15 @@ const { pool } = require('../config/database');
 const env = require('../config/env');
 const { AppError } = require('../utils/response');
 
+const getJakartaTodayDate = () => {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+};
+
 const getActiveCatalogSnapshot = async () => {
   let hasActiveCol = false;
   try {
@@ -65,6 +74,7 @@ const extractChatOrder = async (chatText) => {
 
   const payload = {
     chat_text: chatText,
+    today: getJakartaTodayDate(),
     catalog_version: catalogVersion,
     catalog,
   };
@@ -83,7 +93,20 @@ const extractChatOrder = async (chatText) => {
       );
     }
 
-    return response.data.data;
+    const rawData = response.data.data;
+    if (rawData.draft && Array.isArray(rawData.draft.items)) {
+      rawData.draft.items = rawData.draft.items.map((item) => ({
+        ...item,
+        size: item.attribute || 'ALL',
+        attribute: item.attribute || null,
+        flags: item.flags || [],
+      }));
+    }
+    if (rawData.draft && !rawData.draft.warnings) {
+      rawData.draft.warnings = [];
+    }
+
+    return rawData;
   } catch (error) {
     if (error instanceof AppError) {
       throw error;
@@ -113,6 +136,16 @@ const extractChatOrder = async (chatText) => {
             'Layanan microservice AI saat ini sedang tidak dapat dijangkau',
             'AI_UNAVAILABLE'
           );
+        }
+        if (status === 502) {
+          const errCode = error.response.data?.code;
+          if (errCode === 'OUTPUT_INVALID') {
+            throw new AppError(
+              502,
+              'Keluaran model AI tidak sesuai skema. Silakan isi draf pesanan secara manual.',
+              'AI_OUTPUT_INVALID'
+            );
+          }
         }
         if (status === 422) {
           throw new AppError(
