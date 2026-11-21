@@ -25,6 +25,21 @@ const getMe = async (req, res, next) => {
   }
 };
 
+const updateMe = async (req, res, next) => {
+  try {
+    const user = await authService.updateProfile(req.user.id, {
+      name: req.body.name,
+    });
+    return success(res, {
+      statusCode: 200,
+      message: 'Profil berhasil diperbarui',
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const logout = async (req, res, next) => {
   try {
     return res.status(200).json({
@@ -38,5 +53,6 @@ const logout = async (req, res, next) => {
 module.exports = {
   login,
   getMe,
+  updateMe,
   logout,
 };

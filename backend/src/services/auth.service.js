@@ -15,9 +15,20 @@ const formatDisplayName = (email) => {
     .join(' ');
 };
 
+const mapPegawaiToUser = (pegawai) => {
+  const savedName = typeof pegawai.nama === 'string' ? pegawai.nama.trim() : '';
+
+  return {
+    id: pegawai.id_pegawai,
+    username: pegawai.email.includes('@') ? pegawai.email.split('@')[0] : pegawai.email,
+    name: savedName || formatDisplayName(pegawai.email),
+    role: 'STAFF',
+  };
+};
+
 const login = async (username, password) => {
   const query = `
-    SELECT id_pegawai, email, password_hash
+    SELECT id_pegawai, email, nama, password_hash
     FROM pegawai
     WHERE email = ? OR email LIKE ?
     LIMIT 1
@@ -47,23 +58,16 @@ const login = async (username, password) => {
     expiresIn: expiresInSeconds,
   });
 
-  const user = {
-    id: pegawai.id_pegawai,
-    username: pegawai.email.includes('@') ? pegawai.email.split('@')[0] : pegawai.email,
-    name: formatDisplayName(pegawai.email),
-    role: 'STAFF',
-  };
-
   return {
     token,
     expires_in: expiresInSeconds,
-    user,
+    user: mapPegawaiToUser(pegawai),
   };
 };
 
 const getProfile = async (userId) => {
   const query = `
-    SELECT id_pegawai, email
+    SELECT id_pegawai, email, nama
     FROM pegawai
     WHERE id_pegawai = ?
     LIMIT 1
@@ -74,17 +78,29 @@ const getProfile = async (userId) => {
     throw new AppError(401, 'Sesi tidak valid atau staf tidak ditemukan', 'UNAUTHORIZED');
   }
 
-  const pegawai = rows[0];
+  return mapPegawaiToUser(rows[0]);
+};
 
-  return {
-    id: pegawai.id_pegawai,
-    username: pegawai.email.includes('@') ? pegawai.email.split('@')[0] : pegawai.email,
-    name: formatDisplayName(pegawai.email),
-    role: 'STAFF',
-  };
+const updateProfile = async (userId, { name }) => {
+  const trimmedName = name.trim();
+  const [result] = await pool.query(
+    `
+      UPDATE pegawai
+      SET nama = ?
+      WHERE id_pegawai = ?
+    `,
+    [trimmedName, userId]
+  );
+
+  if (!result || result.affectedRows === 0) {
+    throw new AppError(401, 'Sesi tidak valid atau staf tidak ditemukan', 'UNAUTHORIZED');
+  }
+
+  return getProfile(userId);
 };
 
 module.exports = {
   login,
   getProfile,
+  updateProfile,
 };
