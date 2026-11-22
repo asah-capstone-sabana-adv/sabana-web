@@ -679,12 +679,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     src={slide.src}
                     alt={slide.alt}
                     aria-hidden={idx !== heroSlideIndex}
-                    className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${
+                    className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 saturate-[0.62] contrast-[0.85] brightness-[0.84] ${
                       idx === heroSlideIndex ? 'opacity-100' : 'opacity-0'
                     }`}
                   />
                 ))}
-                <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-[#080D0A]/85" />
+                <div className="absolute inset-0 bg-[#0B120E]/20" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-[#080D0A]/88" />
                 <div className="relative z-10 h-full flex items-end justify-between gap-3 px-5 pb-12">
                   <div className="min-w-0">
                     <span className="inline-block text-[10px] font-semibold tracking-wider uppercase text-[#C7CBB8] mb-1">
@@ -880,7 +881,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </div>
 
                           {/* Micro Sparkline 7 Hari */}
-                          <div className="h-7 flex items-end gap-1 pt-1" aria-hidden="true">
+                          <div className="w-full h-7 flex items-end gap-1 pt-1" aria-hidden="true">
                             {trendEntries.length === 0 ? (
                               <div className="w-full h-1.5 rounded-full bg-[var(--sabana-surface-muted)] my-auto" />
                             ) : (
@@ -890,8 +891,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 return (
                                   <div
                                     key={dateKey}
-                                    className={`flex-1 rounded-t-[3px] ${
-                                      isLast ? 'bg-[var(--sabana-growth)]' : 'bg-[var(--sabana-primary)]/70'
+                                    className={`flex-1 min-w-[4px] rounded-t-[3px] ${
+                                      isLast ? 'bg-[var(--sabana-growth)]' : 'bg-[var(--sabana-ink-secondary)]/45'
                                     }`}
                                     style={{ height: `${hPct}%` }}
                                   />
@@ -1051,6 +1052,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       recordedRevenue={overview.recordedRevenue}
                       activeOrderCount={overview.activeOrderCount}
                       topCategoryLabel={topEquipment ? `${topEquipment.category} · ${topEquipment.name}` : 'Tenda & Carrier'}
+                      compact
                     />
 
                     <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 grid grid-cols-2 gap-2 text-[11px]">
