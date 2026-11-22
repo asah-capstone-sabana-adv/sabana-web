@@ -331,18 +331,18 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
     >
       {/* Top Storefront Header */}
       <header className="bg-white dark:bg-[#191c1a] border-b border-[#ece9e2] dark:border-[#2a2f2c] shrink-0">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-[60px] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-[58px] sm:h-[60px] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 overflow-hidden">
             <SabanaLogo variant="default" showSubtitle={true} subtitle="Basecamp Jombor, Sleman" />
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
               title={isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
-              className="w-9 h-9 rounded-full bg-[#f3f1ec] dark:bg-[#222624] hover:bg-[#e9e6df] dark:hover:bg-[#2a2f2c] text-[#171717] dark:text-[#f3f1ec] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#f3f1ec] dark:bg-[#222624] hover:bg-[#e9e6df] dark:hover:bg-[#2a2f2c] text-[#171717] dark:text-[#f3f1ec] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#78756e] dark:text-[#918e86]" />}
             </button>
@@ -350,21 +350,23 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('check-resi')}
-              className={`h-9 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 border transition-colors cursor-pointer ${
+              aria-label="Cek status resi booking"
+              title="Cek Resi"
+              className={`hidden sm:flex h-9 px-3 rounded-full text-[12px] font-semibold items-center gap-1.5 border transition-colors cursor-pointer shrink-0 ${
                 activeTab === 'check-resi'
                   ? 'bg-[#143d33] dark:bg-[#2d7a58] text-white border-[#143d33] dark:border-[#2d7a58]'
                   : 'bg-[#faf9f6] dark:bg-[#222624] text-[#143d33] dark:text-[#4ead82] border-[#ece9e2] dark:border-[#2a2f2c] hover:bg-[#f3f1ec] dark:hover:bg-[#2a2f2c]'
               }`}
             >
               <ReceiptText className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Cek Resi</span>
+              <span>Cek Resi</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsCheckoutOpen(true)}
               aria-label="Buka keranjang booking"
-              className="relative h-9 px-3.5 rounded-full bg-[#143d33] dark:bg-[#2d7a58] hover:bg-[#0f3129] dark:hover:bg-[#246246] text-white text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums"
+              className="relative h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-[#143d33] dark:bg-[#2d7a58] hover:bg-[#0f3129] dark:hover:bg-[#246246] text-white text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums shrink-0"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Keranjang</span>
@@ -378,7 +380,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               onClick={onClose}
               aria-label="Tutup Katalog"
               title="Tutup Katalog"
-              className="w-9 h-9 rounded-full bg-[#f3f1ec] dark:bg-[#222624] hover:bg-[#e9e6df] dark:hover:bg-[#2a2f2c] text-[#171717] dark:text-[#f3f1ec] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#f3f1ec] dark:bg-[#222624] hover:bg-[#e9e6df] dark:hover:bg-[#2a2f2c] text-[#171717] dark:text-[#f3f1ec] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
