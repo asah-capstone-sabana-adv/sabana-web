@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Package,
   MessageSquarePlus,
@@ -482,6 +482,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   const [rawChatInput, setRawChatInput] = useState(SAMPLE_CHATS[0].text);
   const [originalAiChatText, setOriginalAiChatText] = useState<string>(SAMPLE_CHATS[0].text);
   const [isAiProcessing, setIsAiProcessing] = useState(false);
+  const desktopAiTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    const el = desktopAiTextareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 220)}px`;
+  }, [rawChatInput, activeTab, activeModule]);
   const [isManualAddOpen, setIsManualAddOpen] = useState(false);
   const [manualAddSearchQuery, setManualAddSearchQuery] = useState('');
   const [manualSelectedVariants, setManualSelectedVariants] = useState<Record<string, string>>({});
@@ -1727,6 +1735,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         </div>
                         <div className="flex items-end gap-2.5 p-2.5 rounded-[18px] bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border-strong)] focus-within:border-[var(--sabana-primary)] focus-within:shadow-[0_0_0_3px_rgba(199,203,184,0.12)] transition-all">
                           <textarea
+                            ref={desktopAiTextareaRef}
                             id="wa-chat-input"
                             rows={2}
                             value={rawChatInput}
@@ -1738,7 +1747,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                               }
                             }}
                             placeholder="Tempel pesan WhatsApp dari pelanggan di sini (misal: 'Halo kak, mau sewa 1 tenda dome 4p dan 2 carrier atas nama Budi tgl 15-18 Nov...')"
-                            className="flex-1 bg-transparent px-2 py-1 text-[13px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] resize-none focus:outline-none leading-[1.45]"
+                            className="flex-1 bg-transparent px-2 py-1 text-[13px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] resize-none focus:outline-none leading-[1.45] max-h-[220px] overflow-y-auto transition-[height] duration-150"
                           />
                           <button
                             type="button"
