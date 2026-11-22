@@ -46,6 +46,10 @@ import {
 } from '../../utils/pwa';
 import { updateSessionUserName } from '../../utils/authSession';
 import {
+  stepOrderedTab,
+  useHorizontalSwipe,
+} from '../../utils/swipeNavigation';
+import {
   type ThemePreference,
   readThemePreference,
   saveThemePreference,
@@ -160,6 +164,40 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'beranda' | 'pesanan' | 'stok' | 'profil'>('beranda');
   const [berandaTab, setBerandaTab] = useState<'all' | 'master' | 'insight' | 'rekap'>('all');
+
+  const MOBILE_PRIMARY_TABS = ['beranda', 'pesanan', 'stok', 'profil'] as const;
+  const BERANDA_SUB_TABS = ['all', 'master', 'insight', 'rekap'] as const;
+
+  const handleSwipeNextTab = () => {
+    if (activeTab === 'beranda') {
+      const nextSub = stepOrderedTab(BERANDA_SUB_TABS, berandaTab, 'next');
+      if (nextSub) {
+        setBerandaTab(nextSub);
+        return;
+      }
+    }
+    const nextMain = stepOrderedTab(MOBILE_PRIMARY_TABS, activeTab, 'next');
+    if (nextMain) {
+      setActiveTab(nextMain);
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleSwipePrevTab = () => {
+    if (activeTab === 'beranda') {
+      const prevSub = stepOrderedTab(BERANDA_SUB_TABS, berandaTab, 'prev');
+      if (prevSub) {
+        setBerandaTab(prevSub);
+        return;
+      }
+    }
+    const prevMain = stepOrderedTab(MOBILE_PRIMARY_TABS, activeTab, 'prev');
+    if (prevMain) {
+      setActiveTab(prevMain);
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const [orderSearchQuery, setOrderSearchQuery] = useState('');
   const [stockSearchQuery, setStockSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -176,6 +214,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   // Bottom Sheet 2-Tab "Tambah Pesanan"
   const [isQuickOrderOpen, setIsQuickOrderOpen] = useState(false);
   const [quickOrderInitialTab, setQuickOrderInitialTab] = useState<'ai-extract' | 'manual-walkin'>('ai-extract');
+
+  const mainSwipeHandlers = useHorizontalSwipe({
+    onSwipeNext: handleSwipeNextTab,
+    onSwipePrev: handleSwipePrevTab,
+    enabled: !isQuickOrderOpen && !isReceiptCheckOpen,
+  });
 
   // Mobile Profile Login State (when logged out)
   const [loginUsername, setLoginUsername] = useState(
@@ -521,7 +565,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {/* 2. MAIN WORKSPACE CONTENT                                         */}
       {/* ================================================================= */}
-      <main className={`flex-1 pb-24 px-4 space-y-4 ${isBerandaHero ? 'pt-0' : 'pt-3.5'}`}>
+      <main
+        {...mainSwipeHandlers}
+        className={`flex-1 pb-24 px-4 space-y-4 ${isBerandaHero ? 'pt-0' : 'pt-3.5'}`}
+      >
         {isQuickOrderOpen ? (
           <MobileQuickOrderSheet
             isOpen={isQuickOrderOpen}
