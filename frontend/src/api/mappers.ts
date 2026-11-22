@@ -1,4 +1,5 @@
 import type { AuthData, ContractUser } from './contracts';
+import { sanitizeImageUrl } from '../utils/safeUrl';
 import type {
   ChatExtractionDataDTO,
   CollateralTypeDTO,
@@ -412,7 +413,7 @@ export function toDetailedStockItem(
     description:
       presentation?.description ||
       'Peralatan rental outdoor Sabana Adventure dengan kontrol kebersihan gudang.',
-    imageUrl: presentation?.imageUrl || '/assets/products/tenda_catalog.jpg',
+    imageUrl: sanitizeImageUrl(item.image_url, presentation?.imageUrl),
     isActive: item.is_active,
   };
 }
@@ -467,6 +468,7 @@ export function toPublicItemDTO(item: ItemDTO): PublicItemDTO {
     capacity: item.capacity,
     price_per_day: item.price_per_day,
     price_3day: item.price_3day,
+    ...(item.image_url !== undefined ? { image_url: item.image_url } : {}),
     available_stock: item.available_stock,
   };
 }
@@ -509,7 +511,7 @@ export function toPublicDetailedStockItem(
     description:
       presentation?.description ||
       'Peralatan rental outdoor Sabana Adventure dengan kontrol kebersihan dan kualitas gudang.',
-    imageUrl: presentation?.imageUrl || '/assets/products/tenda_catalog.jpg',
+    imageUrl: sanitizeImageUrl(item.image_url, presentation?.imageUrl),
     isActive: true,
   };
 }

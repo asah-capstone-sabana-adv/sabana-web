@@ -23,18 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sabana Adv" />
-  <script>
-    (function () {
-      try {
-        var pref = localStorage.getItem('sabana_theme') || 'dark';
-        var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        var resolved = isDark ? 'dark' : 'light';
-        document.documentElement.dataset.theme = resolved;
-        if (isDark) document.documentElement.classList.add('dark');
-        document.documentElement.style.colorScheme = resolved;
-      } catch (e) { }
-    })();
-  </script>
+  <script src="/theme-init.js"></script>
 </head>
 
 <body>

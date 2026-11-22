@@ -7,6 +7,7 @@ import {
   resolveItemPresentation,
 } from '../data/catalogPresentation';
 import { toDetailedStockItem, toStockConditionItems, toStockSummary } from './mappers';
+import { sanitizeImageUrl } from '../utils/safeUrl';
 import type {
   ItemConditionDTO,
   ItemCreateInput,
@@ -85,7 +86,7 @@ function toEquipment(item: ItemDTO, presentation?: Partial<DetailedStockItem>): 
     totalStock: item.total_stock,
     pricePerDay: item.price_per_day,
     isActive: item.is_active,
-    imageUrl: presentation?.imageUrl,
+    imageUrl: sanitizeImageUrl(item.image_url, presentation?.imageUrl),
     description: presentation?.description,
     createdAt: item.created_at,
     updatedAt: item.updated_at,

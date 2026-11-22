@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|icons/|sabana|favicon|manifest|sw\\.js).*)",
+      "source": "/((?!assets/|icons/|sabana|favicon|manifest|sw\\.js|theme-init\\.js).*)",
       "destination": "/index.html"
     }
   ],
@@ -13,6 +13,10 @@
     {
       "source": "/(.*)",
       "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://sabana-backend-6g1z.onrender.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        },
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
@@ -28,11 +32,15 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
         }
       ]
     },
     {
-      "source": "/(sw\\.js|manifest\\.webmanifest)",
+      "source": "/(sw\\.js|theme-init\\.js|manifest\\.webmanifest)",
       "headers": [
         {
           "key": "Cache-Control",

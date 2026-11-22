@@ -1,7 +1,8 @@
-const CACHE_VERSION = 'sabana-static-v1';
+const CACHE_VERSION = 'sabana-static-v2';
 const APP_SHELL_URLS = [
   '/',
   '/index.html',
+  '/theme-init.js',
   '/manifest.webmanifest',
   '/favicon-sabana.svg',
   '/sabana-logo.svg',
