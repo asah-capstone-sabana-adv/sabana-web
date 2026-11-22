@@ -349,7 +349,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       {/* TAB 1: EKSTRAKSI WA AI (Futuristic LLM Chat Thread + Bottom Dock) */}
       {/* =============================================================== */}
       {sheetTab === 'ai-extract' && (
-        <div className="flex flex-col min-h-[calc(100dvh-11.5rem)] justify-between gap-3">
+        <div className="flex flex-col min-h-[calc(100dvh-15.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] justify-between gap-3">
           {/* Top Scrollable Chat Thread */}
           <div className="flex-1 space-y-3">
             {!hasExtracted && !isAiProcessing && (
@@ -672,8 +672,8 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
             )}
           </div>
 
-          {/* Bottom-Pinned LLM Chat Composer */}
-          <div className="sticky bottom-0 z-20 -mx-4 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] bg-[var(--sabana-bg)]/90 backdrop-blur-xl border-t border-[var(--sabana-border)] space-y-2">
+          {/* Bottom-Pinned LLM Chat Composer (duduk tepat di atas bottom nav PWA) */}
+          <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 -mx-4 px-4 pt-2 pb-2 bg-[var(--sabana-bg)]/92 backdrop-blur-xl border-t border-[var(--sabana-border)] space-y-2">
             <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
               {sampleChats.map((sample, idx) => (
                 <button
