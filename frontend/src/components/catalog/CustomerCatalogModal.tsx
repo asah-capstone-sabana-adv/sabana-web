@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   X,
   ShoppingBag,
@@ -35,6 +35,7 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import { formatRupiah } from '../../utils/rentalAuth';
+import { HERO_SLIDES } from '../../utils/heroSlides';
 import {
   calculateRentalDays,
   getDefaultRentalDates,
@@ -578,49 +579,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 </div>
               </div>
 
-              {/* Hero Editorial Card Havenly Style (Compact Overlay Banner with Admin Hero Image) */}
-              <section className="relative rounded-[22px] overflow-hidden min-h-[175px] sm:min-h-[195px] flex flex-col justify-end p-5 sm:p-6 border border-[var(--sabana-border)] shadow-sm group">
-                <img
-                  src="/assets/hero-beranda.jpg"
-                  alt="Sabana Adventure Basecamp Jombor"
-                  className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#080D0A]/90 via-[#080D0A]/60 to-[#080D0A]/25" />
-
-                <div className="relative z-10 space-y-2 max-w-sm sm:max-w-md text-[#F5F6F2]">
-                  <h1 className="font-display text-[18px] sm:text-[22px] font-bold leading-tight tracking-tight drop-shadow-xs">
-                    Crafted for Adventure.<br />Made for Your Journey.
-                  </h1>
-                  <p className="text-[11px] sm:text-[12px] text-[#C7CBB8] leading-normal line-clamp-2">
-                    Sewa perlengkapan mendaki terawat &amp; higienis di Basecamp Jombor, Sleman.
-                  </p>
-                  <div className="pt-1 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setCurrentView('catalog-full')}
-                      className="h-8 px-4 rounded-full bg-[#F5F6F2] text-[#0F1F17] hover:bg-[#C7CBB8] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-                    >
-                      <span>Explore Collection</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCurrentView('check-resi')}
-                      className="h-8 px-3 rounded-full bg-black/45 hover:bg-black/65 text-[#F5F6F2] border border-white/20 text-[11px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer backdrop-blur-xs"
-                    >
-                      <ReceiptText className="w-3 h-3" />
-                      <span>Cek Resi</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Dot pagination indicator Havenly style */}
-                <div className="absolute bottom-3 right-4 flex items-center gap-1 z-10">
-                  <span className="w-4 h-1.5 rounded-full bg-[#F5F6F2] shadow-xs" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
-                </div>
-              </section>
+              {/* Hero Editorial Card Havenly Style (Auto-Slide 3 Tema Sabana) */}
+              <CustomerHeroCarousel
+                onExplore={() => setCurrentView('catalog-full')}
+                onCheckResi={() => setCurrentView('check-resi')}
+              />
 
               {/* Shop by Category Havenly Section */}
               <section className="space-y-3.5">
@@ -1795,5 +1758,98 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
         </div>
       )}
     </div>
+  );
+};
+
+interface CustomerHeroCarouselProps {
+  onExplore: () => void;
+  onCheckResi: () => void;
+}
+
+const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
+  onExplore,
+  onCheckResi,
+}) => {
+  const [slideIndex, setSlideIndex] = useState(0);
+
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const current = HERO_SLIDES[slideIndex];
+
+  return (
+    <section className="relative rounded-[22px] overflow-hidden min-h-[185px] sm:min-h-[205px] flex flex-col justify-end p-5 sm:p-6 border border-[var(--sabana-border)] shadow-sm group bg-[#080D0A]">
+      {HERO_SLIDES.map((slide, idx) => (
+        <img
+          key={slide.id}
+          src={slide.src}
+          alt={slide.alt}
+          aria-hidden={idx !== slideIndex}
+          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 group-hover:scale-105 ${
+            idx === slideIndex ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      ))}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#080D0A]/92 via-[#080D0A]/62 to-[#080D0A]/25" />
+
+      <div className="relative z-10 space-y-2 max-w-sm sm:max-w-md text-[#F5F6F2]">
+        <span className="inline-block text-[10px] font-semibold tracking-wider uppercase text-[#C7CBB8]">
+          {current.eyebrow}
+        </span>
+        <h1 className="font-display text-[18px] sm:text-[22px] font-bold leading-tight tracking-tight drop-shadow-xs">
+          {current.headline}
+        </h1>
+        <p className="text-[11px] sm:text-[12px] text-[#C7CBB8] leading-normal line-clamp-2">
+          {current.subline}
+        </p>
+        <div className="pt-1 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onExplore}
+            className="h-8 px-4 rounded-full bg-[#C7CBB8] text-[#080D0A] hover:bg-[#F5F6F2] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+          >
+            <span>Explore Collection</span>
+            <ArrowRight className="w-3 h-3" />
+          </button>
+          <button
+            type="button"
+            onClick={onCheckResi}
+            className="h-8 px-3 rounded-full bg-black/45 hover:bg-black/65 text-[#F5F6F2] border border-white/20 text-[11px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer backdrop-blur-xs"
+          >
+            <ReceiptText className="w-3 h-3" />
+            <span>Cek Resi</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Dot pagination indicator */}
+      <div className="absolute bottom-3.5 right-4 flex items-center gap-1.5 z-10" role="tablist" aria-label="Slide Hero Katalog">
+        {HERO_SLIDES.map((slide, idx) => (
+          <button
+            key={slide.id}
+            type="button"
+            aria-label={`Tampilkan slide ${idx + 1}: ${slide.eyebrow}`}
+            aria-selected={idx === slideIndex}
+            onClick={() => setSlideIndex(idx)}
+            className={`h-1.5 rounded-full transition-all cursor-pointer ${
+              idx === slideIndex
+                ? 'w-4 bg-[#C7CBB8] shadow-xs'
+                : 'w-1.5 bg-white/40 hover:bg-white/70'
+            }`}
+          />
+        ))}
+      </div>
+    </section>
   );
 };
