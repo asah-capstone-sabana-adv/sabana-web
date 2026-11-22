@@ -1,10 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import { CustomerCatalogModal } from './CustomerCatalogModal';
-import { inventoryApi } from '../../api/inventory';
-import { ordersApi } from '../../api/orders';
-import { syncDetailedStocksWithOrders } from '../../utils/inventoryLogic';
+import { publicApi } from '../../api/public';
+import { toPublicDetailedStockItem } from '../../api/mappers';
+import { resolveItemPresentation } from '../../data/catalogPresentation';
 import type { DetailedStockItem, OrderRecord } from '../../utils/systemDiagramLogic';
 import { Loader2 } from 'lucide-react';
+
+const RECENT_PUBLIC_ORDERS_KEY = 'sabana_public_recent_orders_v1';
+
+function readRecentPublicOrders(): OrderRecord[] {
+  try {
+    const raw = localStorage.getItem(RECENT_PUBLIC_ORDERS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as OrderRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentPublicOrders(orders: OrderRecord[]): void {
+  try {
+    localStorage.setItem(RECENT_PUBLIC_ORDERS_KEY, JSON.stringify(orders.slice(0, 20)));
+  } catch {
+    // Ignore storage quota errors in private browsing modes
+  }
+}
 
 interface CustomerCatalogPageProps {
   onNavigateToLogin: () => void;
@@ -14,7 +35,7 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
   onNavigateToLogin,
 }) => {
   const [stockItems, setStockItems] = useState<DetailedStockItem[]>([]);
-  const [allOrders, setAllOrders] = useState<OrderRecord[]>([]);
+  const [allOrders, setAllOrders] = useState<OrderRecord[]>(() => readRecentPublicOrders());
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -22,12 +43,11 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const [stocks, orders] = await Promise.all([
-        inventoryApi.getDetailedStocks(),
-        ordersApi.getOrders(),
-      ]);
-      setStockItems(syncDetailedStocksWithOrders(stocks, orders));
-      setAllOrders(orders);
+      const publicItems = await publicApi.getItems();
+      const mapped = publicItems.map((item) =>
+        toPublicDetailedStockItem(item, resolveItemPresentation(item))
+      );
+      setStockItems(mapped);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Gagal memuat katalog alat outdoor.';
       setErrorMessage(msg);
@@ -41,7 +61,11 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
   }, []);
 
   const handleAddNewOrder = (newOrder: OrderRecord) => {
-    setAllOrders((prev) => [newOrder, ...prev]);
+    setAllOrders((prev) => {
+      const next = [newOrder, ...prev.filter((o) => o.id !== newOrder.id)];
+      saveRecentPublicOrders(next);
+      return next;
+    });
   };
 
   if (isLoading) {
