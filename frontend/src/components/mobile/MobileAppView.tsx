@@ -66,6 +66,7 @@ import {
 import { type OutdoorEquipment } from '../../utils/inventoryLogic';
 import { getDefaultRentalDates } from '../../utils/dashboardLogic';
 import { formatRupiah } from '../../utils/rentalAuth';
+import { HERO_SLIDES } from '../../utils/heroSlides';
 import {
   MobileQuickOrderSheet,
   type MobileSampleChatOption,
@@ -164,6 +165,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'beranda' | 'pesanan' | 'stok' | 'profil'>('beranda');
   const [berandaTab, setBerandaTab] = useState<'all' | 'master' | 'insight' | 'rekap'>('all');
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setHeroSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const MOBILE_PRIMARY_TABS = ['beranda', 'pesanan', 'stok', 'profil'] as const;
   const BERANDA_SUB_TABS = ['all', 'master', 'insight', 'rekap'] as const;
@@ -655,21 +671,45 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
           return (
             <div className="-mx-4">
-              {/* Full-bleed Sticky Hero Banner (diam di atas saat discroll, tertutupi sheet) */}
+              {/* Full-bleed Sticky Hero Auto-Slide Banner (diam di atas saat discroll, tertutupi sheet) */}
               <div className="sticky top-0 z-10 h-[calc(220px+env(safe-area-inset-top))] w-full bg-[#080D0A] overflow-hidden">
-                <img
-                  src="/assets/hero-beranda.jpg"
-                  alt=""
-                  aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover object-center"
-                />
+                {HERO_SLIDES.map((slide, idx) => (
+                  <img
+                    key={slide.id}
+                    src={slide.src}
+                    alt={slide.alt}
+                    aria-hidden={idx !== heroSlideIndex}
+                    className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${
+                      idx === heroSlideIndex ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                ))}
                 <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-[#080D0A]/85" />
-                <div className="relative z-10 h-full flex flex-col justify-end px-5 pb-12">
-                  <h1 className="font-display text-[24px] leading-[1.16] font-medium tracking-[-0.02em] text-[#F5F6F2] max-w-[240px]">
-                    Alat Terawat,
-                    <br />
-                    Sewa Terkendali
-                  </h1>
+                <div className="relative z-10 h-full flex items-end justify-between gap-3 px-5 pb-12">
+                  <div className="min-w-0">
+                    <span className="inline-block text-[10px] font-semibold tracking-wider uppercase text-[#C7CBB8] mb-1">
+                      {HERO_SLIDES[heroSlideIndex].eyebrow}
+                    </span>
+                    <h1 className="font-display text-[22px] leading-[1.16] font-medium tracking-[-0.02em] text-[#F5F6F2] max-w-[245px]">
+                      {HERO_SLIDES[heroSlideIndex].headline}
+                    </h1>
+                  </div>
+                  <div className="flex items-center gap-1.5 pb-1 shrink-0" role="tablist" aria-label="Slide Hero Beranda">
+                    {HERO_SLIDES.map((slide, idx) => (
+                      <button
+                        key={slide.id}
+                        type="button"
+                        aria-label={`Tampilkan slide ${idx + 1}: ${slide.eyebrow}`}
+                        aria-selected={idx === heroSlideIndex}
+                        onClick={() => setHeroSlideIndex(idx)}
+                        className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                          idx === heroSlideIndex
+                            ? 'w-4 bg-[#C7CBB8]'
+                            : 'w-1.5 bg-white/40 hover:bg-white/70'
+                        }`}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
 
