@@ -123,6 +123,19 @@ export type StockConditionsResponse = ApiResponse<StockConditionItemDTO[]>;
 export type StockSummaryResponse = ApiResponse<StockSummaryDataDTO>;
 export type StockTransitionResponse = ApiResponse<StockTransitionDataDTO>;
 
+export interface StockConditionHistoryDTO {
+  id: number;
+  item_id: string;
+  name?: string | null;
+  from_condition: ItemConditionDTO;
+  to_condition: StockTransitionTargetDTO;
+  quantity: number;
+  note?: string | null;
+  created_at: string;
+}
+
+export type StockConditionHistoryResponse = PaginatedResponse<StockConditionHistoryDTO>;
+
 export interface OrderItemDTO {
   id: number;
   item_id: string;

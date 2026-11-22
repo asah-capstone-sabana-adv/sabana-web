@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Maximize2,
   Star,
@@ -12,9 +12,12 @@ import {
   ChevronDown,
   ChevronUp,
   ArrowRight,
+  Clock,
 } from 'lucide-react';
 import type { OutdoorEquipment } from '../../utils/inventoryLogic';
 import { formatRupiah } from '../../utils/rentalAuth';
+import { inventoryApi } from '../../api/inventory';
+import type { StockConditionHistoryDTO } from '../../api/contracts';
 
 interface DetailDrawerProps {
   item: OutdoorEquipment | null;
@@ -42,6 +45,28 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
 }) => {
   const [activeAccordion, setActiveAccordion] = useState<string>('description');
   const [saveToast, setSaveToast] = useState(false);
+  const [conditionHistory, setConditionHistory] = useState<StockConditionHistoryDTO[]>([]);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+
+  useEffect(() => {
+    if (!item || activeAccordion !== 'history') return;
+    let active = true;
+    setIsLoadingHistory(true);
+    inventoryApi
+      .getStockConditionHistory(item.id, 8)
+      .then((rows) => {
+        if (active) setConditionHistory(rows);
+      })
+      .catch(() => {
+        if (active) setConditionHistory([]);
+      })
+      .finally(() => {
+        if (active) setIsLoadingHistory(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [item?.id, activeAccordion]);
 
   if (!item) {
     return (
@@ -389,6 +414,58 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
                   <span>Perawatan (kotor/cuci/servis)</span>
                   <span className="font-semibold text-[var(--sabana-amber)]">{maintenanceCount} unit</span>
                 </div>
+              </div>
+            )}
+          </div>
+
+          <div className="glass-card rounded-[10px] overflow-hidden">
+            <button
+              onClick={() =>
+                setActiveAccordion(activeAccordion === 'history' ? '' : 'history')
+              }
+              className="w-full p-2.5 bg-[var(--sabana-surface-muted)] flex items-center justify-between font-medium text-[var(--sabana-ink)] text-left cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                <Clock className="w-3.5 h-3.5 stroke-[1.5] text-[var(--sabana-muted)]" />
+                <span>Riwayat kondisi terbaru</span>
+              </span>
+              {activeAccordion === 'history' ? (
+                <ChevronUp className="w-4 h-4 stroke-[1.5] text-[var(--sabana-muted)]" />
+              ) : (
+                <ChevronDown className="w-4 h-4 stroke-[1.5] text-[var(--sabana-muted)]" />
+              )}
+            </button>
+
+            {activeAccordion === 'history' && (
+              <div className="p-3 bg-[var(--sabana-surface)] text-[11px] text-[var(--sabana-ink-secondary)] space-y-2 tabular-nums">
+                {isLoadingHistory ? (
+                  <div className="text-[var(--sabana-muted)]">Memuat riwayat kondisi...</div>
+                ) : conditionHistory.length === 0 ? (
+                  <div className="text-[var(--sabana-muted)]">
+                    Belum ada catatan perpindahan kondisi untuk alat ini.
+                  </div>
+                ) : (
+                  conditionHistory.map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--sabana-border)] last:border-b-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-medium text-[var(--sabana-ink)]">
+                          {entry.from_condition} &rarr; {entry.to_condition} ({entry.quantity} unit)
+                        </div>
+                        {entry.note && (
+                          <div className="text-[10px] text-[var(--sabana-muted)] truncate">
+                            {entry.note}
+                          </div>
+                        )}
+                      </div>
+                      <span className="text-[10px] text-[var(--sabana-muted)] shrink-0">
+                        {entry.created_at.slice(0, 10)}
+                      </span>
+                    </div>
+                  ))
+                )}
               </div>
             )}
           </div>

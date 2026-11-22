@@ -15,6 +15,8 @@ import type {
   ItemListResponse,
   ItemResponse,
   ItemUpdateInput,
+  StockConditionHistoryDTO,
+  StockConditionHistoryResponse,
   StockConditionItemDTO,
   StockSummaryResponse,
   StockTransitionDataDTO,
@@ -94,19 +96,36 @@ function toEquipment(item: ItemDTO, presentation?: Partial<DetailedStockItem>): 
   };
 }
 
+async function fetchAllItemsByActiveState(isActive: boolean): Promise<ItemDTO[]> {
+  const firstPage = await apiClient.get<ItemListResponse>('/items', {
+    params: { page: 1, limit: 100, is_active: isActive },
+  });
+  const items = [...firstPage.data.data];
+  const totalPages = firstPage.data.pagination?.total_pages ?? 1;
+  if (totalPages > 1) {
+    const restPages = await Promise.all(
+      Array.from({ length: totalPages - 1 }, (_, idx) =>
+        apiClient.get<ItemListResponse>('/items', {
+          params: { page: idx + 2, limit: 100, is_active: isActive },
+        })
+      )
+    );
+    for (const res of restPages) {
+      items.push(...res.data.data);
+    }
+  }
+  return items;
+}
+
 async function loadItems(): Promise<ItemDTO[]> {
   if (isMockInventory()) {
     return mockInventoryApi.getItems();
   }
   const [active, inactive] = await Promise.all([
-    apiClient.get<ItemListResponse>('/items', {
-      params: { limit: 100, is_active: true },
-    }),
-    apiClient.get<ItemListResponse>('/items', {
-      params: { limit: 100, is_active: false },
-    }),
+    fetchAllItemsByActiveState(true),
+    fetchAllItemsByActiveState(false),
   ]);
-  return [...active.data.data, ...inactive.data.data];
+  return [...active, ...inactive];
 }
 
 async function loadConditions(): Promise<StockConditionItemDTO[]> {
@@ -265,5 +284,21 @@ export const inventoryApi = {
       to_condition: to,
       quantity,
     });
+  },
+
+  async getStockConditionHistory(
+    itemId: string,
+    limit = 8
+  ): Promise<StockConditionHistoryDTO[]> {
+    if (isMockInventory()) {
+      return [];
+    }
+    const res = await apiClient.get<StockConditionHistoryResponse>(
+      '/stock-conditions/history',
+      {
+        params: { item_id: itemId, limit },
+      }
+    );
+    return res.data.data || [];
   },
 };

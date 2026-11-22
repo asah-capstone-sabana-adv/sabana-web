@@ -406,6 +406,23 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                       </div>
                     )}
 
+                    {/* Status History Timeline */}
+                    {ord.statusHistory && ord.statusHistory.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--sabana-muted)] tabular-nums">
+                        <span className="font-medium text-[var(--sabana-ink-secondary)]">Riwayat:</span>
+                        {ord.statusHistory.map((hist, idx) => (
+                          <span
+                            key={`${hist.status}-${hist.changedAt}-${idx}`}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)]"
+                          >
+                            <span className="font-medium text-[var(--sabana-ink)]">{hist.status}</span>
+                            <span>&middot;</span>
+                            <span>{hist.changedAt.slice(0, 10)}</span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
                     {/* Action Transition Buttons */}
                     <div className="pt-2.5 border-t border-[var(--sabana-border)] flex flex-wrap items-center justify-between gap-2">
                       <div className="text-[11px] text-[var(--sabana-muted)]">

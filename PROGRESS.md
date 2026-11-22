@@ -12,7 +12,7 @@ Production Live:
 
 | Learning Path | Fokus Utama | Capaian Saat Ini | Kesiapan |
 | --- | --- | --- | --- |
-| **FS (Full-Stack: FE & BE)** | Web App Desktop, PWA Mobile-First, REST API Express, TiDB Integration, CI & Deploy | Live produksi end-to-end (`Vercel ↔ Render ↔ TiDB Cloud`), 93/93 unit & contract tests lolos, 0 error TypeScript, `vite build` bersih | **92%** |
+| **FS (Full-Stack: FE & BE)** | Web App Desktop, PWA Mobile-First, REST API Express, TiDB Integration, CI & Deploy | Frontend **100% selesai** (live di Vercel, 93/93 tests lolos, pagination >100 item, riwayat status & kondisi stok, `toggle-active`, PWA standalone); Backend live di Render ↔ TiDB Cloud | **96%** |
 | **DS (Data Science & Database)** | Skema & Seed DB, Data Dictionary, Kualitas Dataset & Insight Bisnis | TiDB Cloud `sabana_db` aktif (48 item, 8 kategori, 6 akun, data transaksi live), dataset chat sintetis tersedia di `sabana-data` | **65%** |
 | **AI (Artificial Intelligence)** | Ekstraksi Order Chat WhatsApp (FastAPI `/v1/extract-order`) | Kontrak `openapi.ai-service.yaml` & proxy BE `/api/v1/chat-extractions` siap; FE sudah memakai fallback parser lokal saat service AI belum aktif/timeout | **40%** |
 
@@ -37,19 +37,20 @@ Production Live:
   - `npm test --prefix frontend`: **93 / 93 tests lulus** (unit tests + contract HTTP smoke tests + PWA/theme/swipe/order validation).
   - `npm run build --prefix frontend`: **Sukses** (`vite build`).
 
+- **Penyelesaian Akhir Frontend (100% FE Done)**:
+  - **Pagination > 100 item** pada `loadItems` (`inventory.ts`) agar seluruh halaman item aktif & nonaktif terbaca otomatis.
+  - **Riwayat Status Pesanan** (`statusHistory`) ditampilkan pada kartu pesanan Desktop (`OrderManagementModule.tsx`), sejajar dengan tampilan Mobile.
+  - **Riwayat Kondisi Stok** (`GET /api/v1/stock-conditions/history`) ditampilkan pada accordion **Riwayat kondisi terbaru** di `DetailDrawer.tsx`.
+  - **Quick Action `toggle-active`** pada `EquipmentCard` terhubung penuh ke `inventoryApi.toggleActive`.
+
 ### Apa yang Harus Dilakukan Selanjutnya oleh Tim FS
-1. **Lengkapi Sisa Edge-Case Kontrak Frontend**:
-   - **Pagination > 100 item** di `loadItems` (`frontend/src/api/inventory.ts`) agar daftar tidak terpotong jika katalog melebihi 100 item.
-   - **Tampilan Riwayat Kondisi & Status**: tampilkan `status_history` pada detail pesanan desktop (`OrderManagementModule`) serta `GET /api/v1/stock-conditions/history` pada laci detail stok.
-   - **Nonaktifkan Alat (`toggle-active`)**: sambungkan quick action nonaktifkan alat pada `EquipmentCard` langsung ke `inventoryApi.toggleItemActive`.
-   - **Invalidasi Katalog AI (`catalog_version`)**: teruskan `meta.catalog_version` jika diperlukan saat sinkronisasi katalog terbaru.
-2. **Hardening Backend Express & Stabilitas Render**:
+1. **Hardening Backend Express & Stabilitas Render**:
    - **Konfigurasi `AI_SERVICE_URL` & `AI_API_KEY`** di environment Render Backend begitu service FastAPI `sabana-ai` dideploy.
    - **Optimasi Cold-Start & Transaksi Atomik**: pastikan endpoint pengembalian (`PATCH /orders/:id/status` + `POST /orders/:id/condition-records`) aman terhadap kegagalan parsial (pertimbangkan endpoint/transaksi atomik di backend), serta pantau latensi *cold-start* Render.
    - **Backend CI & Test**: isi script test otomatis pada `.github/workflows/backend-ci.yml` agar setiap PR yang menyentuh `backend/` tervalidasi otomatis.
-3. **Docker Compose & Integrasi Bersama**:
+2. **Docker Compose & Integrasi Bersama**:
    - Uji `backend/Dockerfile` dan siapkan `frontend/Dockerfile` untuk skenario `docker compose up` bersama `sabana-ai` di repo `sabana-docs/integration`.
-4. **QA End-to-End Lintas Perangkat**:
+3. **QA End-to-End Lintas Perangkat**:
    - Uji manual menyeluruh di PWA (iOS Safari & Android Chrome) dan Desktop pada 3 viewport (`360px`, `768px`, `1280px`) untuk seluruh alur: Katalog Publik → Pesanan Masuk → Serah Terima + Jaminan → Pengembalian + Kondisi → Hapus Unit Kotor/Rusak.
 
 ---
