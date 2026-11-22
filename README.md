@@ -33,12 +33,6 @@ sabana-web/
 │  ├─ Dockerfile                      # Container image backend Express
 │  ├─ package.json                    # Dependensi & script backend
 │  └─ .env.example                    # Template variabel lingkungan backend
-├─ docs/                              # Dokumentasi arsitektur, deploy, & handoff
-│  ├─ BACKEND_TIDB_HANDOFF.md         # Catatan sinkronisasi & kompatibilitas TiDB Cloud
-│  ├─ DESIGN.md                       # Panduan sistem desain & palet Sabana
-│  ├─ Diagram sistem.pdf              # Diagram alur operasional sistem rental
-│  ├─ ROADMAP.md                      # Roadmap integrasi FE/BE/AI bertahap
-│  └─ VERCEL_DEPLOY.md                # Panduan deploy frontend Vercel & environment variables
 ├─ frontend/                          # React + TypeScript + Vite + Tailwind CSS v4 + PWA
 │  ├─ public/                         # Aset statis, PWA manifest, service worker, & foto produk
 │  │  ├─ assets/products/             # 48 foto produk katalog studio (.jpg)
