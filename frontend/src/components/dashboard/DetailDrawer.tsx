@@ -257,7 +257,7 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
             <button
               type="button"
               onClick={() => onUpdateCondition('markDamagedToRepair')}
-              disabled={item.stockReady + item.stockDirty === 0}
+              disabled={item.stockReady === 0}
               className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium glass-crimson-tint hover:brightness-110 text-[var(--sabana-crimson)] flex items-center justify-center gap-1 transition-all disabled:opacity-40 cursor-pointer"
             >
               <Wrench className="w-3 h-3 stroke-[1.5]" />
@@ -302,20 +302,20 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
 
             <button
               type="button"
-              disabled
-              title="Menunggu endpoint afkir backend"
-              className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-muted)] transition-colors disabled:opacity-40 cursor-not-allowed"
+              onClick={() => onUpdateCondition('afkirKotor')}
+              disabled={item.stockDirty === 0}
+              className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-crimson-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-crimson)] transition-colors disabled:opacity-40 cursor-pointer"
             >
-              Afkir Kotor
+              Hapus Unit Kotor
             </button>
 
             <button
               type="button"
-              disabled
-              title="Menunggu endpoint afkir backend"
-              className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-muted)] transition-colors disabled:opacity-40 cursor-not-allowed"
+              onClick={() => onUpdateCondition('afkirRusak')}
+              disabled={item.stockDamaged === 0}
+              className="px-2.5 py-1.5 rounded-[8px] text-[11px] font-medium bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-crimson-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-crimson)] transition-colors disabled:opacity-40 cursor-pointer"
             >
-              Afkir Rusak
+              Hapus Unit Rusak
             </button>
           </div>
         </div>

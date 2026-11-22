@@ -302,18 +302,23 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     | 'afkirKotor'
     | 'afkirRusak';
 
+  const isConditionUpdatingRef = useRef(false);
+
   const applyUnifiedConditionUpdate = async (
     targetId: string,
     action: UnifiedConditionAction
   ) => {
+    if (isConditionUpdatingRef.current) return;
     const current = detailedStocks.find((s) => s.id === targetId);
     if (!current) return;
 
-    if (action === 'afkirKotor' || action === 'afkirRusak') {
-      showToast(
-        'error',
-        'Aksi afkir belum tersedia sampai endpoint backend tersedia.'
-      );
+    if (action === 'afkirKotor' && current.stockDirty <= 0) {
+      showToast('error', `Stok Kotor ${current.name} kosong.`);
+      return;
+    }
+
+    if (action === 'afkirRusak' && current.stockDamaged <= 0) {
+      showToast('error', `Stok Rusak ${current.name} kosong.`);
       return;
     }
 
@@ -325,7 +330,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     if (action === 'markDamagedToRepair' && current.stockReady <= 0) {
       showToast(
         'error',
-        `Unit Ready ${current.name} kosong. Pindahkan ke Kotor atau perbaiki stok terlebih dahulu.`
+        `Unit Ready ${current.name} kosong.`
       );
       return;
     }
@@ -333,7 +338,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     const apiTransitions: Partial<
       Record<
         UnifiedConditionAction,
-        { from: 'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI'; to: 'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI' }
+        {
+          from: 'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI';
+          to: 'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI' | 'AFKIR';
+        }
       >
     > = {
       markDirtyToWash: { from: 'READY', to: 'KOTOR' },
@@ -342,10 +350,13 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       cuciToReady: { from: 'DICUCI', to: 'READY' },
       rusakToPerbaiki: { from: 'RUSAK', to: 'DIPERBAIKI' },
       perbaikiToReady: { from: 'DIPERBAIKI', to: 'READY' },
+      afkirKotor: { from: 'KOTOR', to: 'AFKIR' },
+      afkirRusak: { from: 'RUSAK', to: 'AFKIR' },
     };
 
     const transition = apiTransitions[action];
     if (transition) {
+      isConditionUpdatingRef.current = true;
       try {
         await inventoryApi.transitionCondition(
           targetId,
@@ -356,13 +367,17 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         await refreshDashboardData({ silent: true });
         showToast(
           'success',
-          `Status kondisi ${current.name} diperbarui & tersinkron ke seluruh modul.`
+          transition.to === 'AFKIR'
+            ? `1 unit ${current.name} dihapus dari total stok.`
+            : `Status kondisi ${current.name} diperbarui & tersinkron ke seluruh modul.`
         );
       } catch (error) {
         showToast(
           'error',
           error instanceof Error ? error.message : 'Gagal memindahkan kondisi stok.'
         );
+      } finally {
+        isConditionUpdatingRef.current = false;
       }
       return;
     }
@@ -395,6 +410,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         return;
       }
 
+      isConditionUpdatingRef.current = true;
       try {
         for (const [from, to] of steps) {
           await inventoryApi.transitionCondition(targetId, from, to, 1);
@@ -409,6 +425,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           'error',
           error instanceof Error ? error.message : 'Gagal memindahkan kondisi stok.'
         );
+      } finally {
+        isConditionUpdatingRef.current = false;
       }
     }
   };
@@ -1344,8 +1362,24 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   setSelectedEquipmentId(item.id);
                   if (action === 'maintenance') {
                     applyUnifiedConditionUpdate(item.id, 'markDirtyToWash');
+                  } else if (action === 'wash') {
+                    if (item.stockDirty > 0) {
+                      applyUnifiedConditionUpdate(item.id, 'kotorToCuci');
+                    } else if ((item.stockWashing || 0) > 0) {
+                      applyUnifiedConditionUpdate(item.id, 'cuciToReady');
+                    } else {
+                      applyUnifiedConditionUpdate(item.id, 'markDirtyToWash');
+                    }
+                  } else if (action === 'repair') {
+                    if (item.stockDamaged > 0) {
+                      applyUnifiedConditionUpdate(item.id, 'rusakToPerbaiki');
+                    } else if ((item.stockRepairing || 0) > 0) {
+                      applyUnifiedConditionUpdate(item.id, 'perbaikiToReady');
+                    } else {
+                      applyUnifiedConditionUpdate(item.id, 'markDamagedToRepair');
+                    }
                   } else {
-                    showToast('success', `Aksi cepat "${action}" untuk ${item.name}`);
+                    showToast('success', `Detail ${item.name} dibuka di panel kanan.`);
                   }
                 }}
                 onSyncNotify={() => showToast('success', 'Data stok tersinkronisasi di seluruh modul.')}

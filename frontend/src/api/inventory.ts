@@ -19,6 +19,7 @@ import type {
   StockSummaryResponse,
   StockTransitionDataDTO,
   StockTransitionInput,
+  StockTransitionTargetDTO,
 } from './contracts';
 import { EQUIPMENT_CATEGORIES } from '../types/inventory';
 import type {
@@ -255,7 +256,7 @@ export const inventoryApi = {
   async transitionCondition(
     itemId: string,
     from: ItemConditionDTO,
-    to: ItemConditionDTO,
+    to: StockTransitionTargetDTO,
     quantity = 1
   ) {
     return this.transitionStockCondition({

@@ -1986,7 +1986,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <div className="grid grid-cols-3 gap-2 text-[11px] font-medium">
                                   <button
                                     type="button"
-                                    disabled={eq.stockReady + eq.stockDirty === 0}
+                                    disabled={eq.stockReady === 0}
                                     onClick={() => onUpdateCondition(eq, 'markDamagedToRepair')}
                                     className="min-h-[36px] px-2 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-crimson-surface)] text-[var(--sabana-crimson)] disabled:opacity-35 cursor-pointer transition-colors"
                                   >
@@ -2014,21 +2014,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] font-medium">
                                 <button
                                   type="button"
-                                  disabled
-                                  title="Menunggu endpoint afkir backend"
-                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-[var(--sabana-surface)] border border-dashed border-[var(--sabana-border)] text-[var(--sabana-muted)] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-not-allowed"
+                                  disabled={eq.stockDirty === 0}
+                                  onClick={() => onUpdateCondition(eq, 'afkirKotor')}
+                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-[var(--sabana-surface)] hover:bg-[var(--sabana-crimson-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-crimson)] flex items-center justify-center gap-1.5 disabled:opacity-35 cursor-pointer transition-colors"
                                 >
                                   <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                  <span>Afkir Kotor</span>
+                                  <span>Hapus Unit Kotor</span>
                                 </button>
                                 <button
                                   type="button"
-                                  disabled
-                                  title="Menunggu endpoint afkir backend"
-                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-[var(--sabana-surface)] border border-dashed border-[var(--sabana-border)] text-[var(--sabana-muted)] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-not-allowed"
+                                  disabled={eq.stockDamaged === 0}
+                                  onClick={() => onUpdateCondition(eq, 'afkirRusak')}
+                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-[var(--sabana-surface)] hover:bg-[var(--sabana-crimson-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-crimson)] flex items-center justify-center gap-1.5 disabled:opacity-35 cursor-pointer transition-colors"
                                 >
                                   <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                  <span>Afkir Rusak</span>
+                                  <span>Hapus Unit Rusak</span>
                                 </button>
                               </div>
                             </div>

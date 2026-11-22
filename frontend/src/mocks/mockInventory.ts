@@ -291,13 +291,14 @@ export const mockInventoryApi = {
 
   async transitionStockCondition(input: StockTransitionInput): Promise<StockTransitionDataDTO> {
     await sleep(SIMULATED_DELAY);
-    const allowed: Record<string, ItemConditionDTO> = {
-      KOTOR: 'DICUCI',
-      DICUCI: 'READY',
-      RUSAK: 'DIPERBAIKI',
-      DIPERBAIKI: 'READY',
+    const allowed: Record<string, string[]> = {
+      READY: ['KOTOR', 'RUSAK'],
+      KOTOR: ['DICUCI', 'AFKIR'],
+      DICUCI: ['READY'],
+      RUSAK: ['DIPERBAIKI', 'AFKIR'],
+      DIPERBAIKI: ['READY'],
     };
-    if (allowed[input.from_condition] !== input.to_condition) {
+    if (!allowed[input.from_condition]?.includes(input.to_condition)) {
       throw new Error(
         `Transisi kondisi ${input.from_condition} ke ${input.to_condition} tidak didukung kontrak.`
       );
@@ -316,6 +317,18 @@ export const mockInventoryApi = {
 
     source.quantity -= input.quantity;
     source.updated_at = nowIso();
+    if (input.to_condition === 'AFKIR') {
+      item.total_stock = Math.max(0, item.total_stock - input.quantity);
+      return {
+        item_id: input.item_id,
+        from_condition: input.from_condition,
+        to_condition: input.to_condition,
+        quantity: input.quantity,
+        new_from_quantity: source.quantity,
+        new_to_quantity: item.total_stock,
+      };
+    }
+
     let target = mockConditions.find(
       (entry) =>
         entry.item_id === input.item_id && entry.condition === input.to_condition
