@@ -122,7 +122,7 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
       <CardFooter className="flex-col gap-2 text-xs pt-2">
         <div className="flex items-center gap-2 leading-none font-medium text-foreground tabular-nums">
           <span>{availabilityRate}% unit siap disewa hari ini</span>
-          <TrendingUp className="h-3.5 w-3.5 text-primary" />
+          <TrendingUp className="h-3.5 w-3.5 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
         </div>
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 leading-none text-muted-foreground tabular-nums">
           <span>Ready {ready}</span>

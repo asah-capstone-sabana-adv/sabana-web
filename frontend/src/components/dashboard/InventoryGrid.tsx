@@ -165,7 +165,7 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
                   onClick={handleSync}
                   aria-label="Sinkronkan Stok"
                 >
-                  <RotateCw className={`size-4 ${syncDone ? 'text-primary' : ''}`} />
+                  <RotateCw className={`size-4 ${syncDone ? 'text-[var(--sabana-growth)] dark:text-[#C7CBB8]' : ''}`} />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Sinkronkan Stok</TooltipContent>
@@ -216,7 +216,7 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
                     onClick={() => onUpdateFilters({ ...filters, quickTab: tab.id })}
                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                       isActive
-                        ? 'bg-card text-primary shadow-xs'
+                        ? 'bg-card dark:bg-[var(--sabana-surface-accent)] text-primary dark:text-[#F5F6F2] shadow-xs'
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -233,7 +233,7 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
                 onClick={() => setViewMode('grid')}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   viewMode === 'grid'
-                    ? 'bg-card text-foreground shadow-xs'
+                    ? 'bg-card dark:bg-[var(--sabana-surface-accent)] text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -245,7 +245,7 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
                 onClick={() => setViewMode('table')}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   viewMode === 'table'
-                    ? 'bg-card text-foreground shadow-xs'
+                    ? 'bg-card dark:bg-[var(--sabana-surface-accent)] text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >

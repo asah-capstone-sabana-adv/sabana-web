@@ -28,15 +28,15 @@ export const Button: React.FC<ButtonProps> = ({
 
   const variantClasses = {
     primary:
-      'bg-[#185c47] hover:bg-[#134938] text-white border border-[#134938] active:scale-[0.99]',
+      'bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border border-transparent active:scale-[0.99]',
     secondary:
-      'bg-[#edf4f0] hover:bg-[#dfebe4] text-[#185c47] border border-[#185c47]/20 active:scale-[0.99]',
+      'bg-[var(--sabana-primary-light)] hover:bg-[var(--sabana-surface-accent)] text-[#1E3A2E] dark:text-[#C7CBB8] border border-[var(--sabana-border)] active:scale-[0.99]',
     outline:
-      'bg-white hover:bg-[#f6f6f3] text-[#171717] border border-[#e5e5e0] active:scale-[0.99]',
+      'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] border border-[var(--sabana-border)] active:scale-[0.99]',
     danger:
-      'bg-[#b91c1c] hover:bg-[#991b1b] text-white border border-[#991b1b] active:scale-[0.99]',
+      'bg-[#b91c1c] hover:bg-[#991b1b] text-white border border-transparent active:scale-[0.99]',
     ghost:
-      'bg-transparent hover:bg-black/5 text-[#525252] active:scale-[0.99]',
+      'bg-transparent hover:bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)] active:scale-[0.99]',
   };
 
   return (

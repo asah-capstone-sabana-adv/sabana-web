@@ -119,12 +119,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             className="w-full mb-5 px-3 py-2 rounded-lg bg-muted/70 hover:bg-accent border border-border hover:border-primary/30 flex items-center justify-between text-xs transition-colors cursor-pointer active:scale-[0.99]"
           >
             <span className="flex items-center gap-2 text-muted-foreground">
-              <KeyRound className="w-3.5 h-3.5 stroke-[1.5] text-primary shrink-0" />
+              <KeyRound className="w-3.5 h-3.5 stroke-[1.5] text-[var(--sabana-growth)] dark:text-[#C7CBB8] shrink-0" />
               <span>
                 Demo: <strong className="font-mono font-medium text-foreground">admin1</strong>
               </span>
             </span>
-            <span className="font-medium text-primary flex items-center gap-1">
+            <span className="font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8] flex items-center gap-1">
               {demoApplied ? (
                 <>
                   <Check className="w-3.5 h-3.5" />
@@ -222,7 +222,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <button
               type="button"
               onClick={() => onOpenForgotPassword(username)}
-              className="text-[13px] font-medium text-primary hover:underline transition-colors cursor-pointer min-h-[36px] flex items-center"
+              className="text-[13px] font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8] hover:underline transition-colors cursor-pointer min-h-[36px] flex items-center"
             >
               Lupa sandi?
             </button>
@@ -256,7 +256,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 onClick={onOpenCatalog}
                 className="w-full gap-2 border-border/80 hover:bg-accent/60"
               >
-                <ShoppingBag className="size-4 text-primary" />
+                <ShoppingBag className="size-4 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
                 <span>Buka Katalog Pelanggan</span>
               </Button>
             )}
@@ -271,7 +271,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           <button
             type="button"
             onClick={onOpenSupport}
-            className="font-medium text-primary hover:underline cursor-pointer"
+            className="font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8] hover:underline cursor-pointer"
           >
             Hubungi Bantuan
           </button>

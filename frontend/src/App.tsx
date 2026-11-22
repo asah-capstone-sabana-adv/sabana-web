@@ -158,7 +158,7 @@ export default function App() {
         </Alert>
       ) : swUpdateReg ? (
         <Alert className="shadow-lg backdrop-blur-md flex items-center justify-between gap-3">
-          <RefreshCw className="text-primary" />
+          <RefreshCw className="text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
           <div className="col-start-2 flex-1 min-w-0">
             <AlertTitle className="text-xs">Pembaruan Tersedia</AlertTitle>
             <AlertDescription>Versi terbaru Sabana Adventure siap dipakai.</AlertDescription>
@@ -242,7 +242,7 @@ export default function App() {
           <div className="flex items-center justify-between">
             <SabanaLogo variant="default" showSubtitle={false} />
             <Badge variant="outline" className="gap-1.5 bg-card/80 px-2.5 py-1 text-xs font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)]" />
               <span>Jombor, Sleman</span>
             </Badge>
           </div>
