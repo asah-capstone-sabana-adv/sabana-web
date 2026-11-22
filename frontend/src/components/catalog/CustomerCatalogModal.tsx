@@ -767,14 +767,14 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           )}
 
           {/* ===================================================================== */}
-          {/* VIEW 2: DETAIL PRODUK (Havenly Screen 2)                               */}
+          {/* VIEW 2: DETAIL PRODUK (Compact Editorial Layout)                       */}
           {/* ===================================================================== */}
           {currentView === 'product-detail' && selectedProduct && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-                {/* Foto Produk Besar & Badge */}
-                <div className="md:col-span-6 space-y-3">
-                  <div className="aspect-[4/3] sm:aspect-square w-full rounded-[24px] bg-[var(--sabana-surface-muted)] overflow-hidden relative border border-[var(--sabana-border)] shadow-sm flex items-center justify-center">
+            <div className="max-w-3xl mx-auto">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start">
+                {/* Foto Produk Compact */}
+                <div className="md:col-span-5">
+                  <div className="h-[215px] sm:h-[280px] md:h-[330px] w-full rounded-[20px] bg-[var(--sabana-surface-muted)] overflow-hidden relative border border-[var(--sabana-border)] shadow-xs flex items-center justify-center">
                     <img
                       src={selectedProduct.imageUrl || '/assets/products/tenda_catalog.jpg'}
                       alt={selectedProduct.name}
@@ -783,13 +783,13 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
                       }}
                     />
-                    <div className="absolute top-3 left-3 flex gap-2">
+                    <div className="absolute top-2.5 left-2.5">
                       {selectedProduct.stockReady > 0 ? (
-                        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--sabana-surface)]/90 backdrop-blur-md text-[var(--sabana-growth)] dark:text-[#C7CBB8] border border-[var(--sabana-border)] shadow-xs">
+                        <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--sabana-surface)]/90 backdrop-blur-md text-[var(--sabana-growth)] dark:text-[#C7CBB8] border border-[var(--sabana-border)] shadow-xs">
                           Ready {selectedProduct.stockReady} Unit
                         </span>
                       ) : (
-                        <span className="px-3 py-1 rounded-full text-xs font-semibold glass-crimson-tint text-[var(--sabana-crimson)]">
+                        <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold glass-crimson-tint text-[var(--sabana-crimson)]">
                           Habis
                         </span>
                       )}
@@ -797,56 +797,55 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </div>
                 </div>
 
-                {/* Deskripsi & Kontrol Pemesanan */}
-                <div className="md:col-span-6 space-y-5">
-                  <div className="border-b border-[var(--sabana-border)] pb-4">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
-                      {selectedProduct.brand} &bull; {selectedProduct.category}
-                    </div>
-                    <div className="flex items-start justify-between gap-3 mt-1">
-                      <h1 className="font-display text-[22px] sm:text-[26px] font-bold text-[var(--sabana-ink)] leading-tight">
+                {/* Info, Varian, Strip Fitur, Quantity & CTA */}
+                <div className="md:col-span-7 space-y-3.5">
+                  {/* Title & Price 1 Baris */}
+                  <div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <h1 className="font-display text-[20px] sm:text-[23px] font-bold text-[var(--sabana-ink)] leading-snug">
                         {selectedProduct.name}
                       </h1>
                       <div className="text-right shrink-0">
-                        <div className="text-xl sm:text-2xl font-bold text-[var(--sabana-ink)] tabular-nums">
+                        <span className="text-[18px] sm:text-[20px] font-bold text-[var(--sabana-ink)] tabular-nums">
                           {formatRupiah(selectedProduct.rentalPricePerDay)}
-                        </div>
-                        <div className="text-xs text-[var(--sabana-muted)]">per hari</div>
+                        </span>
+                        <span className="text-[11px] text-[var(--sabana-muted)] ml-0.5">/hr</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 mt-2 text-xs text-[var(--sabana-muted)]">
-                      <div className="flex items-center text-[var(--sabana-amber)]">
-                        <Star className="w-3.5 h-3.5 fill-current" />
-                        <span className="font-bold text-[var(--sabana-ink)] ml-1">4.9</span>
-                      </div>
-                      <span>&bull;</span>
-                      <span>Terawat &amp; Teruji di Lapangan</span>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-[var(--sabana-muted)]">
+                      <span className="inline-flex items-center text-[var(--sabana-amber)] font-semibold">
+                        <Star className="w-3.5 h-3.5 fill-current mr-1" />
+                        <span className="text-[var(--sabana-ink)]">4.9</span>
+                      </span>
+                      <span>&middot;</span>
+                      <span>{selectedProduct.brand}</span>
+                      <span>&middot;</span>
+                      <span>{selectedProduct.category}</span>
                     </div>
                   </div>
 
-                  {/* Deskripsi Singkat */}
+                  {/* Deskripsi Ringkas + Spec Pills */}
                   <div className="space-y-2">
-                    <h4 className="text-xs font-semibold text-[var(--sabana-ink)]">Deskripsi Perlengkapan</h4>
-                    <p className="text-xs sm:text-[13px] text-[var(--sabana-ink-secondary)] leading-relaxed">
+                    <p className="text-xs text-[var(--sabana-ink-secondary)] leading-relaxed line-clamp-3">
                       {selectedProduct.description ||
-                        'Perlengkapan sewa resmi dari Sabana Adventure. Setiap unit telah dicuci bersih, dicek kelengkapan jahitan, pasak, dan framenya sehingga siap langsung digunakan di jalur pendakian.'}
+                        'Perlengkapan sewa resmi Sabana Adventure. Setiap unit dicuci bersih serta dicek kelengkapan jahitan, pasak, dan framenya sebelum siap disewa.'}
                     </p>
                     {selectedProduct.specifications && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
+                      <div className="flex flex-wrap gap-1.5">
                         {selectedProduct.specifications.capacity && (
-                          <span className="px-2.5 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[11px] text-[var(--sabana-muted)]">
-                            Kapasitas: <strong className="text-[var(--sabana-ink)]">{selectedProduct.specifications.capacity}</strong>
+                          <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[10px] text-[var(--sabana-muted)]">
+                            Kapasitas <strong className="text-[var(--sabana-ink)]">{selectedProduct.specifications.capacity}</strong>
                           </span>
                         )}
                         {selectedProduct.specifications.weight && (
-                          <span className="px-2.5 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[11px] text-[var(--sabana-muted)]">
-                            Berat: <strong className="text-[var(--sabana-ink)]">{selectedProduct.specifications.weight}</strong>
+                          <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[10px] text-[var(--sabana-muted)]">
+                            Berat <strong className="text-[var(--sabana-ink)]">{selectedProduct.specifications.weight}</strong>
                           </span>
                         )}
                         {selectedProduct.specifications.material && (
-                          <span className="px-2.5 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[11px] text-[var(--sabana-muted)]">
-                            Material: <strong className="text-[var(--sabana-ink)]">{selectedProduct.specifications.material}</strong>
+                          <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[10px] text-[var(--sabana-muted)]">
+                            Material <strong className="text-[var(--sabana-ink)]">{selectedProduct.specifications.material}</strong>
                           </span>
                         )}
                       </div>
@@ -855,11 +854,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
                   {/* Varian Warna / Ukuran jika ada */}
                   {selectedProduct.variants && selectedProduct.variants.length > 0 && (
-                    <div className="space-y-2">
-                      <div className="text-xs font-semibold text-[var(--sabana-ink)]">
-                        Pilihan Varian / Ukuran:
+                    <div className="space-y-1.5">
+                      <div className="text-[11px] font-semibold text-[var(--sabana-ink)]">
+                        Pilih Varian
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-1.5">
                         {selectedProduct.variants.map((v) => {
                           const activeVar = getActiveVariant(selectedProduct);
                           const isPicked = activeVar === v;
@@ -870,7 +869,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                               onClick={() =>
                                 setSelectedVariants((prev) => ({ ...prev, [selectedProduct.id]: v }))
                               }
-                              className={`px-3.5 py-1.5 rounded-[10px] text-xs font-semibold border transition-all cursor-pointer ${
+                              className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
                                 isPicked
                                   ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] border-transparent shadow-xs'
                                   : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
@@ -884,46 +883,51 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     </div>
                   )}
 
-                  {/* Feature Badges Havenly Style */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
-                    <div className="p-3 rounded-[12px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-center space-y-1">
-                      <Shield className="w-4 h-4 mx-auto text-[var(--sabana-growth)]" />
-                      <div className="text-[10px] font-semibold text-[var(--sabana-ink-secondary)]">Bersih &amp; Higienis</div>
+                  {/* Strip 4 Ikon Jaminan Horizontal Compact */}
+                  <div className="grid grid-cols-4 gap-1.5 py-2.5 border-y border-[var(--sabana-border)] text-center">
+                    <div className="flex flex-col items-center gap-1">
+                      <Shield className="w-4 h-4 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
+                      <span className="text-[10px] leading-tight text-[var(--sabana-ink-secondary)]">Bersih &amp; Higienis</span>
                     </div>
-                    <div className="p-3 rounded-[12px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-center space-y-1">
-                      <Tent className="w-4 h-4 mx-auto text-[var(--sabana-growth)]" />
-                      <div className="text-[10px] font-semibold text-[var(--sabana-ink-secondary)]">Waterproof Test</div>
+                    <div className="flex flex-col items-center gap-1">
+                      <Tent className="w-4 h-4 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
+                      <span className="text-[10px] leading-tight text-[var(--sabana-ink-secondary)]">Waterproof Test</span>
                     </div>
-                    <div className="p-3 rounded-[12px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-center space-y-1">
-                      <Clock className="w-4 h-4 mx-auto text-[var(--sabana-growth)]" />
-                      <div className="text-[10px] font-semibold text-[var(--sabana-ink-secondary)]">Cepat &amp; Praktis</div>
+                    <div className="flex flex-col items-center gap-1">
+                      <Clock className="w-4 h-4 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
+                      <span className="text-[10px] leading-tight text-[var(--sabana-ink-secondary)]">Siap Pakai</span>
                     </div>
-                    <div className="p-3 rounded-[12px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-center space-y-1">
-                      <CheckCircle className="w-4 h-4 mx-auto text-[var(--sabana-growth)]" />
-                      <div className="text-[10px] font-semibold text-[var(--sabana-ink-secondary)]">Jaminan Unit</div>
+                    <div className="flex flex-col items-center gap-1">
+                      <CheckCircle className="w-4 h-4 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
+                      <span className="text-[10px] leading-tight text-[var(--sabana-ink-secondary)]">Jaminan Unit</span>
                     </div>
                   </div>
 
-                  {/* Stepper & Add to Cart Sticky Button */}
-                  <div className="pt-4 border-t border-[var(--sabana-border)] flex items-center gap-3">
-                    <div className="flex items-center gap-2 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-full p-1 shadow-xs">
-                      <button
-                        type="button"
-                        onClick={() => setDetailSelectedQty((q) => Math.max(1, q - 1))}
-                        className="w-8 h-8 rounded-full bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-ink)] flex items-center justify-center cursor-pointer transition-colors"
-                      >
-                        <Minus className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="font-semibold text-sm tabular-nums w-8 text-center text-[var(--sabana-ink)]">
-                        {detailSelectedQty}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setDetailSelectedQty((q) => q + 1)}
-                        className="w-8 h-8 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] flex items-center justify-center cursor-pointer transition-colors"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                      </button>
+                  {/* Quantity Row + Full-Width Pill CTA */}
+                  <div className="space-y-3 pt-0.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[var(--sabana-ink)]">Jumlah Sewa</span>
+                      <div className="flex items-center gap-1.5 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-full p-0.5 shadow-xs">
+                        <button
+                          type="button"
+                          aria-label="Kurangi jumlah"
+                          onClick={() => setDetailSelectedQty((q) => Math.max(1, q - 1))}
+                          className="w-7 h-7 rounded-full hover:bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="font-semibold text-xs tabular-nums w-7 text-center text-[var(--sabana-ink)]">
+                          {detailSelectedQty}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Tambah jumlah"
+                          onClick={() => setDetailSelectedQty((q) => q + 1)}
+                          className="w-7 h-7 rounded-full hover:bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
 
                     <button
@@ -933,7 +937,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         showInlineAlert(`Ditambahkan: ${detailSelectedQty}x ${selectedProduct.name}`);
                       }}
                       disabled={selectedProduct.stockReady <= 0}
-                      className="flex-1 min-h-[46px] px-6 py-2.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-surface-muted)] disabled:text-[var(--sabana-muted)] text-[var(--sabana-on-primary)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md hover:shadow-lg"
+                      className="w-full min-h-[46px] px-6 py-2.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-surface-muted)] disabled:text-[var(--sabana-muted)] text-[var(--sabana-on-primary)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
                     >
                       <ShoppingBag className="w-4 h-4" />
                       <span>
