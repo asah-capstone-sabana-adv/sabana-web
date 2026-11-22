@@ -35,6 +35,7 @@ export type OrderSourceDTO = 'OFFLINE_WALKIN' | 'CHAT_AI' | 'KATALOG_ONLINE';
 export type PaymentMethodDTO = 'TUNAI' | 'TRANSFER' | 'QRIS';
 export type CustomerOriginDTO = 'JOGJA' | 'LUAR_JOGJA';
 export type ItemConditionDTO = 'READY' | 'KOTOR' | 'DICUCI' | 'RUSAK' | 'DIPERBAIKI';
+export type StockTransitionTargetDTO = ItemConditionDTO | 'AFKIR';
 export type CollateralTypeDTO = 'KTP' | 'SIM' | 'KTM' | 'KARTU_PELAJAR';
 export type CollateralStatusDTO = 'DITAHAN' | 'DIKEMBALIKAN';
 
@@ -104,7 +105,7 @@ export interface StockConditionItemDTO {
 export interface StockTransitionInput {
   item_id: string;
   from_condition: ItemConditionDTO;
-  to_condition: ItemConditionDTO;
+  to_condition: StockTransitionTargetDTO;
   quantity: number;
   note?: string;
 }
@@ -112,7 +113,7 @@ export interface StockTransitionInput {
 export interface StockTransitionDataDTO {
   item_id: string;
   from_condition: ItemConditionDTO;
-  to_condition: ItemConditionDTO;
+  to_condition: StockTransitionTargetDTO;
   quantity: number;
   new_from_quantity: number;
   new_to_quantity: number;
