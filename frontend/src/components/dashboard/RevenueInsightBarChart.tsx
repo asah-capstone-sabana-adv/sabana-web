@@ -99,7 +99,7 @@ export const RevenueInsightBarChart: React.FC<RevenueInsightBarChartProps> = ({
         ) : (
           <ChartContainer
             config={chartConfig}
-            className={compact ? 'h-[165px] w-full' : 'h-[205px] w-full'}
+            className={compact ? 'aspect-auto h-[175px] min-h-[175px] w-full' : 'aspect-auto h-[205px] min-h-[205px] w-full'}
           >
             <BarChart accessibilityLayer data={chartData} margin={{ top: 6, left: 2, right: 2 }}>
               <CartesianGrid vertical={false} strokeDasharray="3 3" strokeOpacity={0.35} />

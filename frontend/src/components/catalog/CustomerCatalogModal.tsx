@@ -1790,11 +1790,12 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
           src={slide.src}
           alt={slide.alt}
           aria-hidden={idx !== slideIndex}
-          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 group-hover:scale-105 ${
+          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 saturate-[0.62] contrast-[0.85] brightness-[0.84] group-hover:scale-105 ${
             idx === slideIndex ? 'opacity-100' : 'opacity-0'
           }`}
         />
       ))}
+      <div className="absolute inset-0 bg-[#0B120E]/20" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#080D0A]/92 via-[#080D0A]/62 to-[#080D0A]/25" />
 
       <div className="relative z-10 space-y-2 max-w-sm sm:max-w-md text-[#F5F6F2]">
