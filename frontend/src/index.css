@@ -366,3 +366,95 @@
     z-index: 6;
   }
 }
+
+/* ========================================================================= */
+/* SABANA SPLASH INTRO ANIMATIONS                                            */
+/* ========================================================================= */
+@keyframes sabanaEmblemRise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sabanaPeakReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(42px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sabanaWordmarkReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+    letter-spacing: 0.14em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sabanaRingPulse {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.75);
+  }
+  45% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.28);
+  }
+}
+
+@keyframes sabanaProgressFill {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.sabana-splash-emblem {
+  animation: sabanaEmblemRise 650ms var(--sabana-ease) both;
+}
+
+.sabana-peak {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: sabanaPeakReveal 620ms var(--sabana-ease) both;
+}
+
+.sabana-peak-1 { animation-delay: 120ms; }
+.sabana-peak-2 { animation-delay: 200ms; }
+.sabana-peak-3 { animation-delay: 260ms; }
+.sabana-peak-4 { animation-delay: 320ms; }
+.sabana-peak-5 { animation-delay: 380ms; }
+
+.sabana-splash-wordmark {
+  animation: sabanaWordmarkReveal 650ms var(--sabana-ease) 360ms both;
+}
+
+.sabana-splash-ring {
+  animation: sabanaRingPulse 1700ms var(--sabana-ease) 100ms infinite;
+}
+
+.sabana-splash-ring-delayed {
+  animation: sabanaRingPulse 1700ms var(--sabana-ease) 550ms infinite;
+}
+
+.sabana-splash-progress {
+  animation: sabanaProgressFill 1700ms cubic-bezier(0.35, 0, 0.25, 1) forwards;
+}

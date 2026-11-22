@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { SabanaLogo } from './components/SabanaLogo';
+import { SplashIntro } from './components/SplashIntro';
 import { PhoneMockup } from './components/PhoneMockup';
 import { LoginForm } from './components/LoginForm';
 import { SupportModal } from './components/SupportModal';
@@ -178,11 +179,12 @@ export default function App() {
   if (currentView === 'catalog') {
     return (
       <>
+        <SplashIntro />
         <Toaster position="top-right" richColors />
         {pwaBanner}
         <Suspense
           fallback={
-            <div className="min-h-screen bg-[#faf9f6] flex items-center justify-center text-sm text-[#78756e]">
+            <div className="min-h-screen bg-background flex items-center justify-center text-sm text-muted-foreground">
               Memuat katalog Sabana Adventure...
             </div>
           }
@@ -196,6 +198,7 @@ export default function App() {
   if (currentView === 'dashboard' && currentUser) {
     return (
       <>
+        <SplashIntro />
         <Toaster position="top-right" richColors />
         {pwaBanner}
         <Suspense
@@ -229,6 +232,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh w-full bg-background flex flex-col justify-center items-center p-0 lg:p-6 text-foreground font-sans">
+      <SplashIntro />
       <Toaster position="top-right" richColors />
       {pwaBanner}
 
