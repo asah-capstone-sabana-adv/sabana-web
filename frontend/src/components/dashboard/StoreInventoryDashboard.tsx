@@ -1358,7 +1358,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 filters={inventoryFilters}
                 onUpdateFilters={setInventoryFilters}
                 onOpenAddModal={() => setIsAddModalOpen(true)}
-                onQuickAction={(action, item) => {
+                onQuickAction={async (action, item) => {
                   setSelectedEquipmentId(item.id);
                   if (action === 'maintenance') {
                     applyUnifiedConditionUpdate(item.id, 'markDirtyToWash');
@@ -1377,6 +1377,20 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       applyUnifiedConditionUpdate(item.id, 'perbaikiToReady');
                     } else {
                       applyUnifiedConditionUpdate(item.id, 'markDamagedToRepair');
+                    }
+                  } else if (action === 'toggle-active') {
+                    try {
+                      const updated = await inventoryApi.toggleActive(item.id);
+                      await refreshDashboardData({ silent: true });
+                      showToast(
+                        'success',
+                        `${item.name} ${updated.isActive ? 'diaktifkan kembali' : 'dinonaktifkan dari katalog'}.`
+                      );
+                    } catch (error) {
+                      showToast(
+                        'error',
+                        error instanceof Error ? error.message : 'Gagal mengubah status aktif alat.'
+                      );
                     }
                   } else {
                     showToast('success', `Detail ${item.name} dibuka di panel kanan.`);
