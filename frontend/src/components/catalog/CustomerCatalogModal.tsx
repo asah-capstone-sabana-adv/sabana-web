@@ -167,10 +167,31 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
         return;
       }
       const prev = stepOrderedTab(CATALOG_PRIMARY_VIEWS, currentView, 'prev');
-      if (prev) navigateToView(prev);
+      if (prev) {
+        navigateToView(prev);
+      } else {
+        onClose();
+      }
     },
     enabled: !isCheckoutOpen && !isFilterModalOpen && !createdOrder,
   });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isCheckoutOpen && !isFilterModalOpen && !createdOrder) {
+        if (currentView === 'product-detail') {
+          navigateToView('catalog-full');
+        } else if (currentView !== 'home') {
+          navigateToView('home');
+        } else {
+          onClose();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isCheckoutOpen, isFilterModalOpen, createdOrder, currentView, onClose]);
 
   if (!isOpen) return null;
 
@@ -531,16 +552,6 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               <span className="px-1.5 py-0.5 rounded-full bg-white/95 dark:bg-[#080D0A]/75 text-[#1E3A2E] dark:text-[#C7CBB8] text-[11px] font-semibold leading-none">
                 {totalCartQty}
               </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Tutup Katalog"
-              title="Tutup Katalog"
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            >
-              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
