@@ -27,7 +27,7 @@ export const Toast: React.FC<ToastProps> = ({
   if (!message) return null;
 
   const bgStyles = {
-    success: 'bg-[var(--sabana-primary)] text-[#F5F6F2] border-[var(--sabana-primary-hover)]/40',
+    success: 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] border-[var(--sabana-primary-hover)]/40',
     error: 'bg-[#B91C1C] text-[#F5F6F2] border-[#E57373]/40',
     info: 'bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)] border-[var(--sabana-border-strong)]',
   };

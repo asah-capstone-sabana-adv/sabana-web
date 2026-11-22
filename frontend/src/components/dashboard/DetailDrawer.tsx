@@ -71,7 +71,7 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
   return (
     <aside className="w-full lg:w-80 xl:w-[340px] glass-panel rounded-[16px] p-5 pb-20 flex flex-col justify-between h-full overflow-y-auto relative shrink-0">
       {saveToast && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-[var(--sabana-primary)] border border-[var(--sabana-border-strong)] shadow-[0_8px_20px_rgba(0,0,0,0.3)] text-[#F5F6F2] text-xs px-3.5 py-1.5 rounded-[8px] z-50 flex items-center gap-1.5 whitespace-nowrap">
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-[var(--sabana-primary)] border border-[var(--sabana-border-strong)] shadow-[0_8px_20px_rgba(0,0,0,0.3)] text-[var(--sabana-on-primary)] text-xs px-3.5 py-1.5 rounded-[8px] z-50 flex items-center gap-1.5 whitespace-nowrap">
           <CheckCircle2 className="w-3.5 h-3.5 stroke-[1.5]" />
           <span>Perubahan stok tersimpan</span>
         </div>
@@ -399,7 +399,7 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
       <div className="pt-4 mt-4 border-t border-[var(--sabana-border)]">
         <button
           onClick={handleSave}
-          className="w-full min-h-[40px] px-4 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border border-transparent font-medium text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          className="w-full min-h-[40px] px-4 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent font-medium text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
           <span>Simpan Perubahan Stok</span>
           <ArrowRight className="w-4 h-4 stroke-[1.5]" />

@@ -254,7 +254,7 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
             <button
               type="submit"
               disabled={!isValid || isSubmitting}
-              className="min-h-[38px] px-4 py-2 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-50 text-[#F5F6F2] border border-transparent font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[38px] px-4 py-2 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-50 text-[var(--sabana-on-primary)] border border-transparent font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4 stroke-[1.5]" />
               <span>{isSubmitting ? 'Menyimpan...' : 'Selesaikan Pengembalian'}</span>

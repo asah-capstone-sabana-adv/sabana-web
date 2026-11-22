@@ -23,6 +23,7 @@
   /* Semantic Color Roles (Sabana Obsidian & Alpine — Apple HIG System) */
   --sabana-primary: #1E3A2E;
   --sabana-primary-hover: #0F1F17;
+  --sabana-on-primary: #F5F6F2;
   --sabana-primary-light: #E6ECE3;
   --sabana-bg: #F5F6F1;
   --sabana-surface: #FFFFFF;
@@ -58,8 +59,9 @@
 
 :root[data-theme="dark"] {
   /* Apple HIG 4-Tier Dark Elevation Ladder built on Sabana 6-Color Palette */
-  --sabana-primary: #3E5A3F;
+  --sabana-primary: #C7CBB8;
   --sabana-primary-hover: #6B7F67;
+  --sabana-on-primary: #080D0A;
   --sabana-primary-light: rgba(30, 58, 46, 0.55);
   --sabana-bg: #080D0A;
   --sabana-surface: #0F1F17;
@@ -280,7 +282,7 @@
 
 :root[data-theme="dark"] {
   --popover: var(--sabana-surface-elevated);
-  --primary-foreground: #F5F6F2;
+  --primary-foreground: var(--sabana-on-primary);
   --accent-foreground: #C7CBB8;
   --destructive-foreground: #080D0A;
   --chart-1: #3E5A3F;

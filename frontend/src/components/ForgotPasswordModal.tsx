@@ -69,7 +69,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             </p>
             <button
               onClick={handleReset}
-              className="w-full min-h-[40px] py-2 px-4 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] rounded-[8px] text-xs font-medium transition-colors cursor-pointer"
+              className="w-full min-h-[40px] py-2 px-4 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] rounded-[8px] text-xs font-medium transition-colors cursor-pointer"
             >
               Kembali ke Halaman Login
             </button>
@@ -123,7 +123,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="min-h-[38px] px-4 py-2 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-60 text-[#F5F6F2] text-xs font-medium rounded-[8px] flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="min-h-[38px] px-4 py-2 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-60 text-[var(--sabana-on-primary)] text-xs font-medium rounded-[8px] flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>
