@@ -62,7 +62,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
       role="status"
       aria-label="Memuat Sabana Adventure"
       onClick={dismiss}
-      className={`fixed inset-0 z-[100] h-dvh w-screen overflow-hidden bg-[#0F1F17] text-[#F2F4EC] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-all duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed inset-0 z-[100] h-dvh w-screen overflow-hidden bg-[#080D0A] text-[#F5F6F2] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-all duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
@@ -72,7 +72,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 44%, rgba(62, 90, 63, 0.34) 0%, rgba(30, 58, 46, 0.22) 38%, rgba(15, 31, 23, 0.96) 76%)',
+            'radial-gradient(circle at 50% 44%, rgba(62, 90, 63, 0.28) 0%, rgba(15, 31, 23, 0.65) 42%, rgba(8, 13, 10, 0.98) 78%)',
         }}
       />
 

@@ -45,7 +45,7 @@ export const SabanaLogo: React.FC<SabanaLogoProps> = ({
               <span className="font-sabana-brand font-normal">SABANA</span>
               <span
                 className={`font-sabana-subtitle font-bold ${
-                  isLight ? 'text-[#d5be9e]' : 'text-[#8b6f47] dark:text-[#d5be9e]'
+                  isLight ? 'text-[#C7CBB8]' : 'text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
                 }`}
               >
                 <span className="hidden xs:inline">ADVENTURE</span>

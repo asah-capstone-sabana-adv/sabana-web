@@ -70,14 +70,14 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F4F5F0] dark:bg-[#0F1F17] flex flex-col items-center justify-center gap-3 text-[#0F1F17] dark:text-[#F2F4EC] font-sans">
+      <div className="min-h-screen bg-[var(--sabana-bg)] flex flex-col items-center justify-center gap-3 text-[var(--sabana-ink)] font-sans">
         <img
           src="/sabana-logo.svg"
           alt="Sabana Adventure"
           className="w-12 h-12 rounded-[12px] shadow-sm animate-pulse"
         />
-        <div className="flex items-center gap-2 text-sm text-[#5F685B] dark:text-[#C7CBB8]">
-          <Loader2 className="w-4 h-4 animate-spin text-[#1E3A2E] dark:text-[#6B7F67]" />
+        <div className="flex items-center gap-2 text-sm text-[var(--sabana-muted)]">
+          <Loader2 className="w-4 h-4 animate-spin text-[var(--sabana-growth)]" />
           <span>Memuat katalog perlengkapan Sabana Adventure...</span>
         </div>
       </div>
@@ -86,26 +86,26 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
 
   if (errorMessage && stockItems.length === 0) {
     return (
-      <div className="min-h-screen bg-[#F4F5F0] dark:bg-[#0F1F17] flex flex-col items-center justify-center p-6 text-center text-[#0F1F17] dark:text-[#F2F4EC] font-sans">
+      <div className="min-h-screen bg-[var(--sabana-bg)] flex flex-col items-center justify-center p-6 text-center text-[var(--sabana-ink)] font-sans">
         <img
           src="/sabana-logo.svg"
           alt="Sabana Adventure"
           className="w-12 h-12 rounded-[12px] shadow-sm mb-4 opacity-80"
         />
-        <h2 className="text-lg font-semibold text-[#0F1F17] dark:text-[#F2F4EC] mb-1">Katalog Sedang Tidak Tersedia</h2>
-        <p className="text-sm text-[#5F685B] dark:text-[#C7CBB8] max-w-md mb-6">{errorMessage}</p>
+        <h2 className="text-lg font-semibold text-[var(--sabana-ink)] mb-1">Katalog Sedang Tidak Tersedia</h2>
+        <p className="text-sm text-[var(--sabana-muted)] max-w-md mb-6">{errorMessage}</p>
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => void loadData()}
-            className="px-4 py-2 rounded-full bg-[#1E3A2E] dark:bg-[#3E5A3F] text-white text-xs font-semibold hover:bg-[#0F1F17] dark:hover:bg-[#6B7F67] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] text-xs font-semibold transition-colors cursor-pointer"
           >
             Coba Lagi
           </button>
           <button
             type="button"
             onClick={onNavigateToLogin}
-            className="px-4 py-2 rounded-full bg-white dark:bg-[#1E3A2E] border border-[#C7CBB8] dark:border-[#3D4337] text-[#0F1F17] dark:text-[#F2F4EC] text-xs font-semibold hover:bg-[#E6E9DF] dark:hover:bg-[#3D4337] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] text-xs font-semibold hover:bg-[var(--sabana-surface-muted)] transition-colors cursor-pointer"
           >
             Masuk Pegawai
           </button>
