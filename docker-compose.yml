@@ -1,0 +1,33 @@
+services:
+  # Backend REST API Sabana Adventure
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sabana-backend
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      NODE_ENV: development
+      PORT: 8000
+      DB_HOST: gateway01.ap-southeast-1.prod.aws.tidbcloud.com
+      DB_PORT: 4000
+      DB_USER: 8V3QTFXqGkrWd2j.root
+      DB_PASSWORD: hcCre3XoqxXPEGbV
+      DB_NAME: sabana_db
+      DB_SSL: "true"
+      JWT_SECRET: sabana_jwt_secret_local_dev_2026
+      AI_SERVICE_URL: http://ai-service:8001
+      AI_API_KEY: dev_ai_key
+  # Microservice AI untuk ekstraksi chat
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: sabana-ai-service
+    restart: always
+    ports:
+      - "8001:8001"
+    environment:
+      PORT: 8001
