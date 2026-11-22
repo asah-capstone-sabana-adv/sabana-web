@@ -17,25 +17,25 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-[13px] font-medium text-[#171717]"
+            className="block text-[13px] font-medium text-[var(--sabana-ink)]"
           >
             {label}
-            {props.required && <span className="text-[#b91c1c] ml-1">*</span>}
+            {props.required && <span className="text-[var(--sabana-crimson)] ml-1">*</span>}
           </label>
         )}
         <div className="relative flex items-center">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#737373]">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--sabana-muted)]">
               {leftIcon}
             </div>
           )}
           <input
             id={inputId}
             ref={ref}
-            className={`w-full min-h-[42px] text-[14px] px-3.5 py-2 rounded-[8px] bg-white border border-[#e5e5e0] text-[#171717] placeholder:text-[#737373] transition-[border-color,background-color] duration-150 focus:outline-none focus:border-[#185c47] disabled:bg-[#f6f6f3] disabled:cursor-not-allowed ${
+            className={`w-full min-h-[42px] text-[14px] px-3.5 py-2 rounded-[8px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] placeholder:text-[var(--sabana-muted)] transition-[border-color,background-color] duration-150 focus:outline-none focus:border-[var(--sabana-primary)] focus:bg-[var(--sabana-surface)] disabled:opacity-60 disabled:cursor-not-allowed ${
               leftIcon ? 'pl-10' : ''
             } ${rightIcon ? 'pr-11' : ''} ${
-              error ? 'border-[#b91c1c] bg-[#fef2f2]/60 focus:border-[#b91c1c]' : ''
+              error ? 'border-[var(--sabana-crimson)] bg-[var(--sabana-crimson-surface)] focus:border-[var(--sabana-crimson)]' : ''
             } ${className}`}
             {...props}
           />
@@ -46,10 +46,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
         </div>
         {error && (
-          <p className="text-xs text-[#b91c1c] font-medium mt-1 pl-0.5">{error}</p>
+          <p className="text-xs text-[var(--sabana-crimson)] font-medium mt-1 pl-0.5">{error}</p>
         )}
         {helperText && !error && (
-          <p className="text-xs text-[#525252] mt-1 pl-0.5">{helperText}</p>
+          <p className="text-xs text-[var(--sabana-ink-secondary)] mt-1 pl-0.5">{helperText}</p>
         )}
       </div>
     );

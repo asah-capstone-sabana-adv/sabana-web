@@ -16,10 +16,63 @@ Mayoritas operasional harian (cek stok, serah terima, pengembalian, dan rekap) d
 
 ```text
 sabana-web/
-├─ frontend/   # React + Vite + Tailwind CSS
-├─ backend/    # Express API (ditambahkan tim back-end)
-├─ README.md
-└─ .env.example
+├─ .github/workflows/                 # GitHub Actions CI & auto-verify PR
+│  ├─ frontend-ci.yml                 # Lint (tsc), unit/contract tests, & vite build
+│  └─ backend-ci.yml                  # Verifikasi modul Express backend
+├─ backend/                           # Express API + Joi validation + TiDB Cloud (MySQL)
+│  ├─ src/
+│  │  ├─ config/                      # Koneksi pool database (TiDB SSL) & env loader
+│  │  ├─ controllers/                 # Handler HTTP (auth, items, orders, chat, insight, public, dll.)
+│  │  ├─ middlewares/                 # JWT auth, API key, Joi validator, & global error handler
+│  │  ├─ routes/                      # 11 modul route REST API (/api/v1/*)
+│  │  ├─ services/                    # Business logic, transaksi stok/pesanan, & proxy AI
+│  │  ├─ utils/                       # Helper response envelope & AppError
+│  │  ├─ validations/                 # Skema validasi Joi per endpoint
+│  │  ├─ app.js                       # Konfigurasi Express app, CORS, & routing
+│  │  └─ server.js                    # Entrypoint HTTP server
+│  ├─ Dockerfile                      # Container image backend Express
+│  ├─ package.json                    # Dependensi & script backend
+│  └─ .env.example                    # Template variabel lingkungan backend
+├─ docs/                              # Dokumentasi arsitektur, deploy, & handoff
+│  ├─ BACKEND_TIDB_HANDOFF.md         # Catatan sinkronisasi & kompatibilitas TiDB Cloud
+│  ├─ DESIGN.md                       # Panduan sistem desain & palet Sabana
+│  ├─ Diagram sistem.pdf              # Diagram alur operasional sistem rental
+│  ├─ ROADMAP.md                      # Roadmap integrasi FE/BE/AI bertahap
+│  └─ VERCEL_DEPLOY.md                # Panduan deploy frontend Vercel & environment variables
+├─ frontend/                          # React + TypeScript + Vite + Tailwind CSS v4 + PWA
+│  ├─ public/                         # Aset statis, PWA manifest, service worker, & foto produk
+│  │  ├─ assets/products/             # 48 foto produk katalog studio (.jpg)
+│  │  ├─ icons/                       # Ikon PWA (192x192, 512x512, maskable, apple-touch-icon)
+│  │  ├─ manifest.webmanifest         # Konfigurasi PWA standalone mode
+│  │  ├─ sw.js                        # Service Worker (Network-Only /api/*, SWR aset statis)
+│  │  ├─ theme-init.js                # Skrip anti-flash tema gelap/terang/sistem
+│  │  ├─ sabana-logo.svg              # Logo resmi Sabana Adventure
+│  │  └─ favicon-sabana.svg           # Favicon aplikasi
+│  ├─ src/
+│  │  ├─ api/                         # HTTP client Axios, DTO contracts, mappers, & contract smoke tests
+│  │  ├─ components/
+│  │  │  ├─ catalog/                  # Katalog publik pelanggan (CustomerCatalogPage & Modal)
+│  │  │  ├─ common/                   # Komponen bersama (Button, Input, Toast, CollateralHandoverModal)
+│  │  │  ├─ dashboard/                # Modul admin desktop (InventoryGrid, DetailDrawer, OrderManagement, Charts)
+│  │  │  ├─ mobile/                   # Tampilan PWA Mobile-First (MobileAppView & MobileQuickOrderSheet)
+│  │  │  ├─ ui/                       # Primitif shadcn/ui (Button, Card, Chart, Dialog, Sheet, Table, dll.)
+│  │  │  ├─ LoginForm.tsx             # Halaman masuk pegawai + akses katalog publik
+│  │  │  ├─ SplashIntro.tsx           # Animasi pembuka aplikasi
+│  │  │  └─ SabanaLogo.tsx            # Komponen logo brand
+│  │  ├─ data/                        # Metadata presentasi katalog (deskripsi, spesifikasi, foto)
+│  │  ├─ lib/                         # Utility helper shadcn/ui (cn)
+│  │  ├─ mocks/                       # Mock data & parser chat lokal (mode dev / fallback AI)
+│  │  ├─ types/                       # Definisi tipe TypeScript domain (auth, chat, inventory, order)
+│  │  ├─ utils/                       # Logika bisnis, validasi order, label kontrak, tema, swipe, & PWA
+│  │  ├─ App.tsx                      # Root router & state auth/session
+│  │  ├─ index.css                    # Design tokens Tailwind v4, palet dark/light, & glassmorphism
+│  │  └─ main.tsx                     # Entrypoint React & registrasi Service Worker
+│  ├─ vercel.json                     # Header keamanan CSP/OWASP, SPA rewrite, & cache rules PWA
+│  ├─ vite.config.ts                  # Konfigurasi Vite, manual chunks, & proxy /api
+│  ├─ package.json                    # Dependensi & script lint/test/build frontend
+│  └─ .env.example                    # Template VITE_API_URL & VITE_USE_MOCK
+├─ PROGRESS.md                        # Laporan progres lintas Learning Path (FS, DS, AI)
+└─ README.md                          # Dokumentasi utama repositori
 ```
 
 ## Cara menjalankan
@@ -96,12 +149,11 @@ Pemeriksaan kesehatan backend: `GET /health`.
 
 ## Deploy (Vercel — Frontend)
 
-Frontend di-deploy ke Vercel dari folder `frontend/` (Root Directory = `frontend`).
-Minggu ini memakai **Mode A (mock)**: set `VITE_USE_MOCK=true` di Environment Variables Vercel (bukan file `.env` yang di-commit).
+Frontend di-deploy ke Vercel dari folder `frontend/` (`https://sabana-adventure.vercel.app`) dan terhubung langsung ke backend Express di Render (`https://sabana-backend-6g1z.onrender.com/api/v1`) dengan `VITE_USE_MOCK=false`.
 
 Panduan lengkap: [`docs/VERCEL_DEPLOY.md`](docs/VERCEL_DEPLOY.md).
 
-Backend Express + TiDB **tidak** di-host di Vercel; menunggu patch P0 Fariz + host terpisah sebelum `VITE_USE_MOCK=false`.
+Backend Express + TiDB **tidak** di-host di Vercel, melainkan berjalan terpisah di Render (`backend/`).
 
 ## Pengujian
 

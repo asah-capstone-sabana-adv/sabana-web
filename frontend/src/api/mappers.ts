@@ -1,4 +1,5 @@
 import type { AuthData, ContractUser } from './contracts';
+import { sanitizeImageUrl } from '../utils/safeUrl';
 import type {
   ChatExtractionDataDTO,
   CollateralTypeDTO,
@@ -412,7 +413,7 @@ export function toDetailedStockItem(
     description:
       presentation?.description ||
       'Peralatan rental outdoor Sabana Adventure dengan kontrol kebersihan gudang.',
-    imageUrl: presentation?.imageUrl || '/assets/products/tenda_catalog.jpg',
+    imageUrl: sanitizeImageUrl(item.image_url, presentation?.imageUrl),
     isActive: item.is_active,
   };
 }
@@ -467,6 +468,50 @@ export function toPublicItemDTO(item: ItemDTO): PublicItemDTO {
     capacity: item.capacity,
     price_per_day: item.price_per_day,
     price_3day: item.price_3day,
+    ...(item.image_url !== undefined ? { image_url: item.image_url } : {}),
     available_stock: item.available_stock,
+  };
+}
+
+export function toPublicDetailedStockItem(
+  item: PublicItemDTO,
+  presentation?: Partial<DetailedStockItem>
+): DetailedStockItem {
+  const available = Math.max(0, Number(item.available_stock) || 0);
+  const specifications = {
+    weight: '1.5 kg',
+    material: 'Outdoor Grade Ripstop',
+    ...presentation?.specifications,
+    ...(item.capacity && !presentation?.specifications?.capacity
+      ? { capacity: item.capacity }
+      : {}),
+  };
+
+  return {
+    id: item.item_id,
+    name: item.name,
+    category: presentation?.category || item.category || 'Furnitur & Aksesori',
+    brand: presentation?.brand || 'Sabana Gear',
+    rentalPricePerDay: item.price_per_day,
+    price3Day: item.price_3day ?? undefined,
+    totalStock: available,
+    stockReady: available,
+    stockPrepared: 0,
+    stockInUse: 0,
+    stockDirty: 0,
+    stockWashing: 0,
+    stockDamaged: 0,
+    stockRepairing: 0,
+    stockDiscarded: 0,
+    variants: presentation?.variants,
+    badge: presentation?.badge || 'Siap',
+    rating: presentation?.rating ?? 4.8,
+    totalRentedCount: presentation?.totalRentedCount ?? 0,
+    specifications,
+    description:
+      presentation?.description ||
+      'Peralatan rental outdoor Sabana Adventure dengan kontrol kebersihan dan kualitas gudang.',
+    imageUrl: sanitizeImageUrl(item.image_url, presentation?.imageUrl),
+    isActive: true,
   };
 }

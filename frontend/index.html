@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sabana Adventure</title>
   <meta name="description"
     content="Admin dashboard Sabana Adventure untuk manajemen rental alat outdoor dan camping." />
@@ -18,23 +18,12 @@
   <link rel="icon" type="image/svg+xml" href="/favicon-sabana.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#121413" />
+  <meta name="theme-color" content="#080D0A" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sabana Adv" />
-  <script>
-    (function () {
-      try {
-        var pref = localStorage.getItem('sabana_theme') || 'dark';
-        var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        var resolved = isDark ? 'dark' : 'light';
-        document.documentElement.dataset.theme = resolved;
-        if (isDark) document.documentElement.classList.add('dark');
-        document.documentElement.style.colorScheme = resolved;
-      } catch (e) { }
-    })();
-  </script>
+  <script src="/theme-init.js"></script>
 </head>
 
 <body>

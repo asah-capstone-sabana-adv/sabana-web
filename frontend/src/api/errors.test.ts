@@ -36,3 +36,15 @@ test('normalizeAxiosError falls back to the axios message for network errors', (
   assert.equal(normalized.code, undefined);
   assert.equal(normalized.status, undefined);
 });
+
+test('normalizeAxiosError translates axios timeout into friendly Indonesian message', () => {
+  const error = {
+    code: 'ECONNABORTED',
+    message: 'timeout of 15000ms exceeded',
+  } as AxiosError;
+
+  const normalized = normalizeAxiosError(error);
+
+  assert.match(normalized.message, /Server sedang bangun/i);
+  assert.equal(normalized.code, 'TIMEOUT');
+});

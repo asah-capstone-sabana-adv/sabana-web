@@ -13,7 +13,7 @@ const buttonVariants = cva(
         outline: 'border border-border bg-card text-foreground shadow-xs hover:bg-muted',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-muted hover:text-foreground',
-        link: 'text-primary underline-offset-4 hover:underline',
+        link: 'text-primary dark:text-[#C7CBB8] underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-9 px-4 py-2',

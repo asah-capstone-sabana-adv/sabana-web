@@ -1,10 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import { CustomerCatalogModal } from './CustomerCatalogModal';
-import { inventoryApi } from '../../api/inventory';
-import { ordersApi } from '../../api/orders';
-import { syncDetailedStocksWithOrders } from '../../utils/inventoryLogic';
+import { publicApi } from '../../api/public';
+import { toPublicDetailedStockItem } from '../../api/mappers';
+import { resolveItemPresentation } from '../../data/catalogPresentation';
 import type { DetailedStockItem, OrderRecord } from '../../utils/systemDiagramLogic';
-import { Tent, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+
+const RECENT_PUBLIC_ORDERS_KEY = 'sabana_public_recent_orders_v1';
+
+function readRecentPublicOrders(): OrderRecord[] {
+  try {
+    const raw = localStorage.getItem(RECENT_PUBLIC_ORDERS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as OrderRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentPublicOrders(orders: OrderRecord[]): void {
+  try {
+    localStorage.setItem(RECENT_PUBLIC_ORDERS_KEY, JSON.stringify(orders.slice(0, 20)));
+  } catch {
+    // Ignore storage quota errors in private browsing modes
+  }
+}
 
 interface CustomerCatalogPageProps {
   onNavigateToLogin: () => void;
@@ -14,7 +35,7 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
   onNavigateToLogin,
 }) => {
   const [stockItems, setStockItems] = useState<DetailedStockItem[]>([]);
-  const [allOrders, setAllOrders] = useState<OrderRecord[]>([]);
+  const [allOrders, setAllOrders] = useState<OrderRecord[]>(() => readRecentPublicOrders());
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -22,12 +43,11 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const [stocks, orders] = await Promise.all([
-        inventoryApi.getDetailedStocks(),
-        ordersApi.getOrders(),
-      ]);
-      setStockItems(syncDetailedStocksWithOrders(stocks, orders));
-      setAllOrders(orders);
+      const publicItems = await publicApi.getItems();
+      const mapped = publicItems.map((item) =>
+        toPublicDetailedStockItem(item, resolveItemPresentation(item))
+      );
+      setStockItems(mapped);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Gagal memuat katalog alat outdoor.';
       setErrorMessage(msg);
@@ -41,17 +61,23 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
   }, []);
 
   const handleAddNewOrder = (newOrder: OrderRecord) => {
-    setAllOrders((prev) => [newOrder, ...prev]);
+    setAllOrders((prev) => {
+      const next = [newOrder, ...prev.filter((o) => o.id !== newOrder.id)];
+      saveRecentPublicOrders(next);
+      return next;
+    });
   };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#faf9f6] flex flex-col items-center justify-center gap-3 text-[#171717] font-sans">
-        <div className="w-12 h-12 rounded-2xl bg-[#143d33] text-white flex items-center justify-center shadow-md animate-pulse">
-          <Tent className="w-6 h-6 stroke-[1.75]" />
-        </div>
-        <div className="flex items-center gap-2 text-sm text-[#78756e]">
-          <Loader2 className="w-4 h-4 animate-spin text-[#143d33]" />
+      <div className="min-h-screen bg-[var(--sabana-bg)] flex flex-col items-center justify-center gap-3 text-[var(--sabana-ink)] font-sans">
+        <img
+          src="/sabana-logo.svg"
+          alt="Sabana Adventure"
+          className="w-12 h-12 rounded-[12px] shadow-sm animate-pulse"
+        />
+        <div className="flex items-center gap-2 text-sm text-[var(--sabana-muted)]">
+          <Loader2 className="w-4 h-4 animate-spin text-[var(--sabana-growth)]" />
           <span>Memuat katalog perlengkapan Sabana Adventure...</span>
         </div>
       </div>
@@ -60,24 +86,26 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
 
   if (errorMessage && stockItems.length === 0) {
     return (
-      <div className="min-h-screen bg-[#faf9f6] flex flex-col items-center justify-center p-6 text-center text-[#171717] font-sans">
-        <div className="w-12 h-12 rounded-2xl bg-[#fef2f2] border border-[#f2cfcf] text-[#b44646] flex items-center justify-center mb-4">
-          <Tent className="w-6 h-6 stroke-[1.75]" />
-        </div>
-        <h2 className="text-lg font-semibold text-[#171717] mb-1">Katalog Sedang Tidak Tersedia</h2>
-        <p className="text-sm text-[#78756e] max-w-md mb-6">{errorMessage}</p>
+      <div className="min-h-screen bg-[var(--sabana-bg)] flex flex-col items-center justify-center p-6 text-center text-[var(--sabana-ink)] font-sans">
+        <img
+          src="/sabana-logo.svg"
+          alt="Sabana Adventure"
+          className="w-12 h-12 rounded-[12px] shadow-sm mb-4 opacity-80"
+        />
+        <h2 className="text-lg font-semibold text-[var(--sabana-ink)] mb-1">Katalog Sedang Tidak Tersedia</h2>
+        <p className="text-sm text-[var(--sabana-muted)] max-w-md mb-6">{errorMessage}</p>
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => void loadData()}
-            className="px-4 py-2 rounded-full bg-[#143d33] text-white text-xs font-semibold hover:bg-[#0f3129] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] text-xs font-semibold transition-colors cursor-pointer"
           >
             Coba Lagi
           </button>
           <button
             type="button"
             onClick={onNavigateToLogin}
-            className="px-4 py-2 rounded-full bg-white border border-[#ece9e2] text-xs font-semibold hover:bg-[#f3f1ec] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] text-xs font-semibold hover:bg-[var(--sabana-surface-muted)] transition-colors cursor-pointer"
           >
             Masuk Pegawai
           </button>

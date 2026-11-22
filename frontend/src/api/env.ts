@@ -23,7 +23,7 @@ export function getEnv(key: string, fallback: string = ''): string {
 }
 
 export const isMockMode = (): boolean => {
-  const val = getEnv('VITE_USE_MOCK', 'true');
+  const val = getEnv('VITE_USE_MOCK', 'false');
   return val === 'true';
 };
 

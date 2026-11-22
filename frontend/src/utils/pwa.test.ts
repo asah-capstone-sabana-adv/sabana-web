@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isIosSafariUserAgent, canPromptInstall, triggerInstallPrompt } from './pwa';
+import {
+  isIosSafariUserAgent,
+  canPromptInstall,
+  triggerInstallPrompt,
+  isChunkLoadError,
+} from './pwa';
 
 test('isIosSafariUserAgent detects iOS Safari and excludes Chrome/Firefox on iOS', () => {
   const iosSafari =
@@ -19,4 +24,12 @@ test('triggerInstallPrompt returns unavailable when no deferred prompt exists', 
   assert.equal(canPromptInstall(), false);
   const result = await triggerInstallPrompt();
   assert.equal(result, 'unavailable');
+});
+
+test('isChunkLoadError detects stale Vite dynamic import failures', () => {
+  assert.equal(
+    isChunkLoadError(new Error('Failed to fetch dynamically imported module: /assets/foo.js')),
+    true
+  );
+  assert.equal(isChunkLoadError(new Error('Network request failed')), false);
 });
