@@ -77,6 +77,12 @@ export function registerServiceWorker(isProd: boolean): void {
     navigator.serviceWorker
       .register('/sw.js')
       .then((registration) => {
+        if (registration.waiting && navigator.serviceWorker.controller) {
+          window.dispatchEvent(
+            new CustomEvent('sabana:sw-update', { detail: registration })
+          );
+        }
+
         registration.addEventListener('updatefound', () => {
           const nextWorker = registration.installing;
           if (!nextWorker) return;
@@ -87,6 +93,12 @@ export function registerServiceWorker(isProd: boolean): void {
               );
             }
           });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            void registration.update();
+          }
         });
       })
       .catch(() => {
