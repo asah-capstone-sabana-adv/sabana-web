@@ -450,7 +450,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       {/* ========================================================================= */}
       {/* 1. TOP HEADER (Havenly Style with Theme Toggle & Back in Detail)           */}
       {/* ========================================================================= */}
-      <header className="bg-white dark:bg-[#191c1a] border-b border-[#ece9e2] dark:border-[#2a2f2c] shrink-0 sticky top-0 z-20">
+      <header className="bg-white dark:bg-[#191c1a] border-b border-[#ece9e2] dark:border-[#2a2f2c] shrink-0 sticky top-0 z-20 pt-[env(safe-area-inset-top)]">
         <div className="max-w-5xl mx-auto px-3 sm:px-6 h-[58px] sm:h-[60px] flex items-center justify-between gap-2">
           {currentView === 'product-detail' ? (
             <div className="flex items-center gap-2">
@@ -1387,7 +1387,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       {/* ========================================================================= */}
       <nav
         aria-label="Navigasi Katalog Pelanggan"
-        className="bg-white dark:bg-[#191c1a] border-t border-[#ece9e2] dark:border-[#2a2f2c] px-4 py-2 flex items-center justify-around shrink-0 z-20"
+        className="bg-white dark:bg-[#191c1a] border-t border-[#ece9e2] dark:border-[#2a2f2c] px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around shrink-0 z-20"
       >
         <button
           type="button"

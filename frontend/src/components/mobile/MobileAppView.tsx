@@ -386,9 +386,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* 1. TOP BAR (Brand Header only on Beranda & Profil; Page Title on others) */}
       {/* ================================================================= */}
       <header
-        className={`h-[56px] px-4 flex items-center justify-between gap-2 ${isBerandaHero
+        className={`pt-[env(safe-area-inset-top)] min-h-[calc(56px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 ${isBerandaHero
           ? 'fixed top-0 left-0 right-0 z-20 bg-transparent border-transparent'
-          : 'sticky top-0 z-30 bg-[var(--sabana-bg)]/95 border-b border-[var(--sabana-border)]'
+          : 'sticky top-0 z-30 bg-[var(--sabana-bg)] border-b border-[var(--sabana-border)]'
           }`}
       >
         {isBrandHeader ? (
@@ -535,7 +535,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
       {/* Mobile Floating Alert Toast Notification */}
       {toast && (
-        <div className="fixed top-[58px] left-4 right-4 z-50 md:hidden pointer-events-none">
+        <div className="fixed top-[calc(58px+env(safe-area-inset-top))] left-4 right-4 z-50 md:hidden pointer-events-none">
           <Alert
             role="status"
             variant={
@@ -567,7 +567,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <main
         {...mainSwipeHandlers}
-        className={`flex-1 pb-24 px-4 space-y-4 ${isBerandaHero ? 'pt-0' : 'pt-3.5'}`}
+        className={`flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${isBerandaHero ? 'pt-0' : 'pt-3.5'}`}
       >
         {isQuickOrderOpen ? (
           <MobileQuickOrderSheet
@@ -622,7 +622,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           return (
             <div className="-mx-4">
               {/* Full-bleed Sticky Hero Banner (diam di atas saat discroll, tertutupi sheet) */}
-              <div className="sticky top-0 z-10 h-[220px] w-full bg-[#1a2420] overflow-hidden">
+              <div className="sticky top-0 z-10 h-[calc(220px+env(safe-area-inset-top))] w-full bg-[#1a2420] overflow-hidden">
                 <img
                   src="/assets/hero-beranda.jpg"
                   alt=""
@@ -2109,7 +2109,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <nav
         aria-label="Navigasi Utama Mobile"
-        className="fixed bottom-3 left-3 right-3 z-40 h-[62px] rounded-full glass3d"
+        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-40 h-[62px] rounded-full glass3d"
       >
         <div className="grid grid-cols-5 h-full px-1 max-w-[520px] mx-auto items-center">
           {[
