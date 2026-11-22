@@ -12,7 +12,7 @@ import {
   MoreHorizontal,
   Eye,
   Wrench,
-  Sparkles,
+  Droplets,
 } from 'lucide-react';
 import type { OutdoorEquipment, InventoryFilterState } from '../../utils/inventoryLogic';
 import { matchesQuickTab } from '../../utils/inventoryLogic';
@@ -367,7 +367,7 @@ export const InventoryGrid: React.FC<InventoryGridProps> = ({
                             {onQuickAction && (
                               <>
                                 <DropdownMenuItem onClick={() => onQuickAction('wash', item)}>
-                                  <Sparkles className="size-4" />
+                                  <Droplets className="size-4" />
                                   <span>Tandai Cuci / Bersih</span>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => onQuickAction('repair', item)}>

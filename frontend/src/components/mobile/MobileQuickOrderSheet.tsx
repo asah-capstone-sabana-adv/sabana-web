@@ -10,7 +10,6 @@ import {
   PenLine,
   User,
   Package,
-  Zap,
   ArrowRight,
   Search,
   ChevronDown,
@@ -362,12 +361,12 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
           <div className="flex-1 space-y-3">
             {!hasExtracted && !isAiProcessing && (
               <div className="sabana-ai-bubble-in rounded-[20px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] p-5 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border-strong)] text-[#C7CBB8] flex items-center justify-center mx-auto sabana-ai-orb">
-                  <Zap className="w-5 h-5" />
+                <div className="w-11 h-11 rounded-[14px] bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border-strong)] text-[#C7CBB8] flex items-center justify-center mx-auto">
+                  <MessageSquarePlus className="w-5 h-5 stroke-[1.75]" />
                 </div>
-                <div className="space-y-1">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[10px] font-semibold tracking-wider uppercase text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)] animate-pulse" />
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)]" />
                     <span>Sabana AI Extractor</span>
                   </div>
                   <h3 className="font-display text-[16px] font-semibold text-[var(--sabana-ink)]">
@@ -397,12 +396,9 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                 <div className="h-1.5 w-full rounded-full bg-[var(--sabana-surface-muted)] overflow-hidden relative">
                   <div className="absolute inset-y-0 w-1/2 rounded-full bg-gradient-to-r from-transparent via-[#C7CBB8] to-transparent sabana-ai-scan-beam" />
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] text-[var(--sabana-muted)]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)] animate-bounce" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)] animate-bounce [animation-delay:120ms]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)] animate-bounce [animation-delay:240ms]" />
-                  <span className="ml-1">Mencocokkan stok gudang</span>
-                </div>
+                <p className="text-[11px] text-[var(--sabana-muted)]">
+                  Mencocokkan stok gudang...
+                </p>
               </div>
             )}
 
@@ -671,7 +667,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       onClick={handleConfirmWalkIn}
                       className="min-h-[44px] px-4 rounded-[10px] glass-card text-[var(--sabana-ink)] hover:bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[13px] font-medium flex items-center justify-center gap-1 cursor-pointer transition-colors"
                     >
-                      <Zap className="w-3.5 h-3.5 text-[var(--sabana-growth)]" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[var(--sabana-growth)]" />
                       <span>Langsung Diambil</span>
                     </button>
                   </div>
@@ -1054,7 +1050,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                 onClick={handleConfirmWalkIn}
                 className="min-h-[44px] px-4 rounded-[10px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent text-[13px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
               >
-                <Zap className="w-3.5 h-3.5 text-[var(--sabana-on-primary)]" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[var(--sabana-on-primary)]" />
                 <span>Konfirmasi Walk-in</span>
               </button>
               <button

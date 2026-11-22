@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   RotateCw,
   ArrowRight,
-  Zap,
+  Store,
   MessageSquareText,
   ShoppingBag,
   ExternalLink,
@@ -315,7 +315,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                         <span className="text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] flex items-center gap-1">
                           {ord.source === 'katalog-online' && <ShoppingBag className="w-3 h-3 stroke-[1.5] text-[var(--sabana-muted)]" />}
                           {ord.source === 'chat-ai' && <MessageSquareText className="w-3 h-3 stroke-[1.5] text-[var(--sabana-growth)]" />}
-                          {ord.source === 'offline-walkin' && <Zap className="w-3 h-3 stroke-[1.5] text-[var(--sabana-amber)]" />}
+                          {ord.source === 'offline-walkin' && <Store className="w-3 h-3 stroke-[1.5] text-[var(--sabana-amber)]" />}
                           <span>{ORDER_SOURCE_LABELS[ord.source]}</span>
                         </span>
 

@@ -29,7 +29,6 @@ import {
   ArrowLeft,
   SlidersHorizontal,
   Star,
-  Sparkles,
   ChevronRight,
   Home,
   CheckCircle,
