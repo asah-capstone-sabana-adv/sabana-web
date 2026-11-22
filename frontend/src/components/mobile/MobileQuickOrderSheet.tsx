@@ -82,6 +82,14 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
   );
 
   const extractedCardRef = useRef<HTMLDivElement>(null);
+  const aiTextareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const el = aiTextareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+  }, [rawChatInput, sheetTab]);
 
   useEffect(() => {
     if (isOpen) {
@@ -692,12 +700,13 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
 
             <div className="flex items-end gap-2 p-2 rounded-[20px] bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border-strong)] focus-within:border-[var(--sabana-primary)] focus-within:shadow-[0_0_0_3px_rgba(199,203,184,0.12)] transition-all">
               <textarea
+                ref={aiTextareaRef}
                 rows={2}
                 aria-label="Tempel percakapan WhatsApp mobile"
                 value={rawChatInput}
                 onChange={(e) => setRawChatInput(e.target.value)}
                 placeholder="Tempel chat WhatsApp pelanggan di sini..."
-                className="flex-1 bg-transparent px-2 py-1 text-[13px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] resize-none focus:outline-none leading-[1.4]"
+                className="flex-1 bg-transparent px-2 py-1 text-[13px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] resize-none focus:outline-none leading-[1.45] max-h-[200px] overflow-y-auto transition-[height] duration-150"
               />
               <button
                 type="button"
