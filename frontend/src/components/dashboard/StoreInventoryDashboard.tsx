@@ -39,9 +39,18 @@ import {
   PenLine,
   Sun,
   Monitor,
+  Download,
+  Pencil,
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '../ui/dialog';
 import { Input as ShadcnInput } from '../ui/input';
 import {
   Select,
@@ -83,6 +92,13 @@ import { ReturnConditionModal } from './ReturnConditionModal';
 import { MobileAppView } from '../mobile/MobileAppView';
 import { QuickOrderWidget } from './QuickOrderWidget';
 import { StockDistributionPieChart } from './StockDistributionPieChart';
+import { RevenueInsightBarChart } from './RevenueInsightBarChart';
+import { updateSessionUserName } from '../../utils/authSession';
+import {
+  isStandaloneDisplayMode,
+  subscribeInstallPrompt,
+  triggerInstallPrompt,
+} from '../../utils/pwa';
 import {
   CollateralHandoverModal,
   type CollateralHandoverPayload,
@@ -187,6 +203,27 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   // Customer Catalog Portal Modal State (Diagram Page 1 & 2)
   const [isCustomerCatalogOpen, setIsCustomerCatalogOpen] = useState(false);
   const [themePref, setThemePref] = useState<ThemePreference>(() => readThemePreference());
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [profileNameDraft, setProfileNameDraft] = useState('');
+  const [canInstallPwa, setCanInstallPwa] = useState(false);
+  const isStandalonePwa = useMemo(() => isStandaloneDisplayMode(), []);
+
+  useEffect(() => subscribeInstallPrompt(setCanInstallPwa), []);
+
+  const handleSaveDesktopProfileName = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = profileNameDraft.trim();
+    if (trimmed.length < 2 || !currentUser) return;
+    updateSessionUserName(trimmed);
+    onLogin?.({
+      username: currentUser.username || currentUser.email || 'pegawai',
+      name: trimmed,
+      role: currentUser.role,
+    });
+    setIsEditingProfile(false);
+    showToast('success', 'Nama profil diperbarui di sesi perangkat.');
+  };
 
   const handleSelectTheme = (nextTheme: ThemePreference) => {
     saveThemePreference(nextTheme);
@@ -1158,12 +1195,21 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
             <span className="sm:hidden">Katalog</span>
           </Button>
 
-          <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-border">
+          <button
+            type="button"
+            onClick={() => {
+              setProfileNameDraft(currentUser?.name || '');
+              setIsEditingProfile(false);
+              setIsProfileModalOpen(true);
+            }}
+            title="Profil Pegawai & Pengaturan"
+            className="hidden sm:flex items-center gap-2 pl-3 pr-2.5 py-1.5 rounded-full border border-transparent hover:border-border hover:bg-muted/60 transition-colors cursor-pointer"
+          >
             <span className="w-2 h-2 rounded-full bg-[var(--sabana-growth)]" />
             <span className="text-[12px] font-medium text-foreground">
               {currentUser?.name || 'Petugas Gudang'}
             </span>
-          </div>
+          </button>
 
           {(onLogout || onSwitchToLogin) && (
             <Button
@@ -2657,22 +2703,47 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     );
                   })()}
 
-                  {/* Top 5 & Distribusi Kondisi Ringkas (1 Baris Compact) */}
-                  <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
-                    <div className="xl:col-span-5">
-                      <StockDistributionPieChart
-                        ready={overview.totalReady}
-                        inUse={overview.totalPrepared + overview.totalInUse}
-                        dirty={overview.totalDirty}
-                        washing={overview.totalWashing}
-                        damaged={overview.totalDamaged + overview.totalRepairing}
-                        totalAsset={overview.totalAsset}
-                        availabilityRate={overview.availabilityRate}
-                        compact
-                      />
-                    </div>
+                  {/* Top 5, Business Insight Chart & Distribusi Kondisi Ringkas */}
+                  {(() => {
+                    const revenueByDate = new Map<string, number>();
+                    allOrders
+                      .filter((o) => o.status !== 'Batal')
+                      .forEach((o) => {
+                        const key = o.pickupDate || 'Lainnya';
+                        revenueByDate.set(key, (revenueByDate.get(key) || 0) + o.totalAmount);
+                      });
+                    const desktopTrendEntries = Array.from(revenueByDate.entries())
+                      .sort(([a], [b]) => a.localeCompare(b))
+                      .slice(-7);
+                    const topCat = topRentedItems[0];
 
-                    <div className="xl:col-span-7 p-4 rounded-[16px] glass-card flex flex-col justify-between gap-3">
+                    return (
+                      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
+                        <div className="xl:col-span-6">
+                          <RevenueInsightBarChart
+                            trendEntries={desktopTrendEntries}
+                            totalActiveRevenue={overview.totalActiveRevenue}
+                            recordedRevenue={overview.recordedRevenue}
+                            activeOrderCount={overview.activeOrderCount}
+                            topCategoryLabel={topCat ? `${topCat.category} · ${topCat.name}` : 'Tenda & Carrier'}
+                            compact
+                          />
+                        </div>
+
+                        <div className="xl:col-span-6">
+                          <StockDistributionPieChart
+                            ready={overview.totalReady}
+                            inUse={overview.totalPrepared + overview.totalInUse}
+                            dirty={overview.totalDirty}
+                            washing={overview.totalWashing}
+                            damaged={overview.totalDamaged + overview.totalRepairing}
+                            totalAsset={overview.totalAsset}
+                            availabilityRate={overview.availabilityRate}
+                            compact
+                          />
+                        </div>
+
+                        <div className="xl:col-span-12 p-4 rounded-[16px] glass-card flex flex-col justify-between gap-3">
                       <div className="flex items-center justify-between gap-2">
                         <div>
                           <h2 className="font-display text-[14px] font-semibold text-[var(--sabana-ink)]">
@@ -2734,6 +2805,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       </div>
                     </div>
                   </div>
+                    );
+                  })()}
 
                   {/* Tabel Master Data Stok per Kategori (shadcn Table + Select + Input) */}
                   <div className="space-y-2.5">
@@ -3225,6 +3298,146 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           onConfirm={handleConfirmHandover}
         />
       )}
+
+      {/* Desktop Profil Pegawai & Pengaturan Modal (Parity dengan Tab Profil Mobile) */}
+      <Dialog open={isProfileModalOpen} onOpenChange={setIsProfileModalOpen}>
+        <DialogContent className="sm:max-w-md bg-[var(--sabana-surface)] border-[var(--sabana-border)]">
+          <DialogHeader>
+            <DialogTitle className="font-display text-[17px]">Profil Pegawai &amp; Pengaturan</DialogTitle>
+            <DialogDescription className="text-xs">
+              Identitas akun sesi perangkat, tema tampilan, dan status aplikasi PWA.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 pt-1">
+            <div className="p-3.5 rounded-[14px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-display text-[15px] font-semibold flex items-center justify-center shrink-0">
+                  {(currentUser?.name || 'SA')
+                    .split(' ')
+                    .map((p) => p[0])
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .join('')
+                    .toUpperCase()}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-display text-[15px] font-semibold text-[var(--sabana-ink)] truncate">
+                    {currentUser?.name || 'Petugas Gudang'}
+                  </div>
+                  <div className="text-[11px] text-[var(--sabana-muted)] truncate">
+                    {currentUser?.role || 'Staff'} &middot; {currentUser?.username || currentUser?.email || 'pegawai'}
+                  </div>
+                </div>
+                {currentUser && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileNameDraft(currentUser.name);
+                      setIsEditingProfile((prev) => !prev);
+                    }}
+                    className="min-h-[30px] px-2.5 py-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-ink)] flex items-center gap-1 cursor-pointer hover:bg-[var(--sabana-surface-accent)]"
+                  >
+                    <Pencil className="w-3 h-3" />
+                    <span>{isEditingProfile ? 'Batal' : 'Edit'}</span>
+                  </button>
+                )}
+              </div>
+
+              {isEditingProfile && (
+                <form onSubmit={handleSaveDesktopProfileName} className="space-y-2 pt-2 border-t border-[var(--sabana-border)]">
+                  <label htmlFor="desktop-profile-name" className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)]">
+                    Nama tampilan
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="desktop-profile-name"
+                      type="text"
+                      required
+                      minLength={2}
+                      value={profileNameDraft}
+                      onChange={(e) => setProfileNameDraft(e.target.value)}
+                      className="flex-1 min-h-[36px] px-3 py-1.5 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border-strong)] text-xs text-[var(--sabana-ink)] focus:outline-none focus:border-[var(--sabana-primary-hover)]"
+                    />
+                    <Button type="submit" size="sm" disabled={profileNameDraft.trim().length < 2}>
+                      Simpan
+                    </Button>
+                  </div>
+                </form>
+              )}
+
+              <div className="pt-2 border-t border-[var(--sabana-border)] flex items-center justify-between text-[11px]">
+                <span className="text-[var(--sabana-muted)]">
+                  Outlet: <strong className="font-medium text-[var(--sabana-ink)]">Gudang Jombor Sleman</strong>
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)]" />
+                  <span>Aktif</span>
+                </span>
+              </div>
+            </div>
+
+            <div className="rounded-[14px] border border-[var(--sabana-border)] divide-y divide-[var(--sabana-border)] text-xs">
+              <div className="p-3 flex items-center justify-between gap-2">
+                <span className="font-medium text-[var(--sabana-ink)]">Tema Tampilan</span>
+                <div className="inline-flex items-center p-0.5 rounded-[8px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)]">
+                  {([
+                    { id: 'light' as const, label: 'Terang' },
+                    { id: 'dark' as const, label: 'Gelap' },
+                    { id: 'system' as const, label: 'Sistem' },
+                  ]).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleSelectTheme(opt.id)}
+                      className={`px-2.5 py-1 rounded-[6px] text-[11px] font-medium cursor-pointer transition-colors ${
+                        themePref === opt.id
+                          ? 'bg-[var(--sabana-surface-accent)] text-[var(--sabana-ink)]'
+                          : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {(isStandalonePwa || canInstallPwa) && (
+                <div className="p-3 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Download className="w-4 h-4 text-[var(--sabana-growth)] shrink-0" />
+                    <div className="min-w-0">
+                      <div className="font-medium text-[var(--sabana-ink)]">Aplikasi PWA</div>
+                      <div className="text-[11px] text-[var(--sabana-muted)] truncate">
+                        {isStandalonePwa ? 'Terpasang sebagai aplikasi' : 'Pasang ke perangkat desktop'}
+                      </div>
+                    </div>
+                  </div>
+                  {canInstallPwa && !isStandalonePwa && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={async () => {
+                        const outcome = await triggerInstallPrompt();
+                        if (outcome === 'accepted') {
+                          showToast('success', 'Sabana Adventure berhasil dipasang!');
+                        }
+                      }}
+                    >
+                      Pasang
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="text-center text-[10px] text-[var(--sabana-muted)] space-y-0.5">
+              <div>Sabana Adventure &middot; Penyewaan Alat Outdoor Yogyakarta</div>
+              <div>&copy; 2026 Capstone Project Team A26-CS204</div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
