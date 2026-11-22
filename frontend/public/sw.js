@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'sabana-static-v2';
+const CACHE_VERSION = 'sabana-static-v3';
 const APP_SHELL_URLS = [
   '/',
   '/index.html',
@@ -14,7 +14,8 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL_URLS)).catch(() => undefined)
   );
-  self.skipWaiting();
+  // Jangan panggil skipWaiting() di sini agar tab yang sedang aktif tidak putus mendadak.
+  // Update diaktifkan saat user menekan "Muat Ulang" (message SKIP_WAITING) atau semua tab ditutup.
 });
 
 self.addEventListener('activate', (event) => {
