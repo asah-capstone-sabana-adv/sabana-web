@@ -8,7 +8,7 @@ import type { LoginPayload, LoginResult, StaffUser } from '../types/auth';
 
 export const authApi = {
   async login(payload: LoginPayload): Promise<LoginResult> {
-    const { rememberMe = true, ...credentials } = payload;
+    const { rememberMe = false, ...credentials } = payload;
 
     let data: AuthData;
     if (isMockAuth()) {

@@ -183,7 +183,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   );
   const [loginPassword, setLoginPassword] = useState('sabana2026!');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
+  const [rememberMe, setRememberMe] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginSuccessToast, setLoginSuccessToast] = useState(false);
 

@@ -47,6 +47,7 @@ export interface ItemDTO {
   available_stock: number;
   price_per_day: number;
   price_3day?: number | null;
+  image_url?: string | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -283,6 +284,7 @@ export interface PublicItemDTO {
   capacity?: string | null;
   price_per_day: number;
   price_3day?: number | null;
+  image_url?: string | null;
   available_stock: number;
 }
 
