@@ -195,7 +195,7 @@ export const CollateralHandoverModal: React.FC<
           <button
             type="submit"
             disabled={isSubmitting}
-            className="min-h-[38px] px-4 py-2 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-50 text-[#F5F6F2] font-medium text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="min-h-[38px] px-4 py-2 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-50 text-[var(--sabana-on-primary)] font-medium text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <CheckCircle2 className="w-4 h-4 stroke-[1.5]" />
             <span>{isSubmitting ? 'Menyimpan...' : 'Konfirmasi Serah Terima'}</span>

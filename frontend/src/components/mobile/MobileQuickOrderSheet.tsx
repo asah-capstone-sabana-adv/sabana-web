@@ -302,7 +302,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
             }}
             className={`min-h-[38px] px-3 rounded-full text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
               sheetTab === 'ai-extract'
-                ? 'bg-[var(--sabana-primary)] text-[#F5F6F2] font-semibold shadow-xs'
+                ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] font-semibold shadow-xs'
                 : 'text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)]'
             }`}
           >
@@ -317,7 +317,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
             onClick={() => setSheetTab('manual-walkin')}
             className={`min-h-[38px] px-3 rounded-full text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
               sheetTab === 'manual-walkin'
-                ? 'bg-[var(--sabana-primary)] text-[#F5F6F2] font-semibold shadow-xs'
+                ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] font-semibold shadow-xs'
                 : 'text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)]'
             }`}
           >
@@ -392,16 +392,16 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
               disabled={isAiProcessing}
               onClick={handleRunExtract}
               aria-label="Ekstrak chat WhatsApp mobile"
-              className="w-full min-h-[42px] rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-50 text-[#F5F6F2] text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full min-h-[42px] rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-50 text-[var(--sabana-on-primary)] text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               {isAiProcessing ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-[#F5F6F2]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[var(--sabana-on-primary)]" />
                   <span>Mengekstrak Pesan...</span>
                 </>
               ) : (
                 <>
-                  <SendHorizontal className="w-4 h-4 text-[#F5F6F2]" />
+                  <SendHorizontal className="w-4 h-4 text-[var(--sabana-on-primary)]" />
                   <span>Ekstrak Chat dengan AI</span>
                 </>
               )}
@@ -577,7 +577,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                                     type="button"
                                     disabled={stock.stockReady === 0}
                                     onClick={() => handleAddEquipment(stock, activeVar)}
-                                    className="px-3 py-1.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-control-muted)] disabled:text-[var(--sabana-muted)] text-[#F5F6F2] text-[11px] font-medium shrink-0 cursor-pointer transition-colors"
+                                    className="px-3 py-1.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-control-muted)] disabled:text-[var(--sabana-muted)] text-[var(--sabana-on-primary)] text-[11px] font-medium shrink-0 cursor-pointer transition-colors"
                                   >
                                     + Pilih
                                   </button>
@@ -679,7 +679,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       <button
                         type="button"
                         onClick={handleSaveBooking}
-                        className="min-h-[44px] px-4 rounded-[10px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border border-transparent text-[13px] font-medium flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                        className="min-h-[44px] px-4 rounded-[10px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent text-[13px] font-medium flex items-center justify-center gap-1 cursor-pointer transition-colors"
                       >
                         <span>Simpan Booking</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -920,7 +920,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                                 type="button"
                                 disabled={stock.stockReady === 0}
                                 onClick={() => handleAddEquipment(stock, activeVar)}
-                                className="px-3 py-1.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-control-muted)] disabled:text-[var(--sabana-muted)] text-[#F5F6F2] text-[11px] font-medium shrink-0 cursor-pointer transition-colors"
+                                className="px-3 py-1.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-control-muted)] disabled:text-[var(--sabana-muted)] text-[var(--sabana-on-primary)] text-[11px] font-medium shrink-0 cursor-pointer transition-colors"
                               >
                                 {stock.stockReady > 0 ? '+ Pilih' : 'Habis'}
                               </button>
@@ -1026,9 +1026,9 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                 <button
                   type="button"
                   onClick={handleConfirmWalkIn}
-                  className="min-h-[44px] px-4 rounded-[10px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border border-transparent text-[13px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="min-h-[44px] px-4 rounded-[10px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent text-[13px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
-                  <Zap className="w-3.5 h-3.5 text-[#F5F6F2]" />
+                  <Zap className="w-3.5 h-3.5 text-[var(--sabana-on-primary)]" />
                   <span>Konfirmasi Walk-in</span>
                 </button>
                 <button

@@ -523,7 +523,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               type="button"
               onClick={() => setIsCheckoutOpen(true)}
               aria-label="Buka keranjang booking"
-              className="relative h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums shrink-0"
+              className="relative h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums shrink-0"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Keranjang</span>
@@ -654,7 +654,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         }}
                         className="flex flex-col items-center gap-2 p-3 rounded-[16px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:border-[var(--sabana-border-strong)] transition-all cursor-pointer group shadow-2xs"
                       >
-                        <div className="w-11 h-11 rounded-full bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] group-hover:bg-[var(--sabana-primary)] group-hover:text-[#F5F6F2] flex items-center justify-center transition-colors">
+                        <div className="w-11 h-11 rounded-full bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] group-hover:bg-[var(--sabana-primary)] group-hover:text-[var(--sabana-on-primary)] flex items-center justify-center transition-colors">
                           <Icon className="w-5 h-5 stroke-[1.6]" />
                         </div>
                         <span className="text-[11px] font-medium text-[var(--sabana-ink)] text-center leading-tight truncate w-full">
@@ -791,7 +791,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                             </div>
                             <div className="text-[10px] text-[var(--sabana-muted)]">per hari</div>
                           </div>
-                          <span className="w-7 h-7 rounded-full bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] group-hover:bg-[var(--sabana-primary)] group-hover:text-[#F5F6F2] flex items-center justify-center transition-colors">
+                          <span className="w-7 h-7 rounded-full bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] group-hover:bg-[var(--sabana-primary)] group-hover:text-[var(--sabana-on-primary)] flex items-center justify-center transition-colors">
                             <Plus className="w-3.5 h-3.5" />
                           </span>
                         </div>
@@ -909,7 +909,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                               }
                               className={`px-3.5 py-1.5 rounded-[10px] text-xs font-semibold border transition-all cursor-pointer ${
                                 isPicked
-                                  ? 'bg-[var(--sabana-primary)] text-[#F5F6F2] border-transparent shadow-xs'
+                                  ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] border-transparent shadow-xs'
                                   : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
                               }`}
                             >
@@ -957,7 +957,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setDetailSelectedQty((q) => q + 1)}
-                        className="w-8 h-8 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] flex items-center justify-center cursor-pointer transition-colors"
+                        className="w-8 h-8 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] flex items-center justify-center cursor-pointer transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -970,7 +970,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         showInlineAlert(`Ditambahkan: ${detailSelectedQty}x ${selectedProduct.name}`);
                       }}
                       disabled={selectedProduct.stockReady <= 0}
-                      className="flex-1 min-h-[46px] px-6 py-2.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-surface-muted)] disabled:text-[var(--sabana-muted)] text-[#F5F6F2] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md hover:shadow-lg"
+                      className="flex-1 min-h-[46px] px-6 py-2.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-surface-muted)] disabled:text-[var(--sabana-muted)] text-[var(--sabana-on-primary)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md hover:shadow-lg"
                     >
                       <ShoppingBag className="w-4 h-4" />
                       <span>
@@ -1033,7 +1033,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       onClick={() => setSelectedCategory(cat.id)}
                       className={`h-9 px-4 rounded-full text-xs font-semibold whitespace-nowrap border transition-all cursor-pointer shrink-0 ${
                         isActive
-                          ? 'bg-[var(--sabana-primary)] text-[#F5F6F2] border-transparent shadow-xs'
+                          ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] border-transparent shadow-xs'
                           : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
                       }`}
                     >
@@ -1129,7 +1129,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                             </div>
                             <div className="text-[10px] text-[var(--sabana-muted)]">per hari</div>
                           </div>
-                          <span className="w-7 h-7 rounded-full bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] group-hover:bg-[var(--sabana-primary)] group-hover:text-[#F5F6F2] flex items-center justify-center transition-colors">
+                          <span className="w-7 h-7 rounded-full bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] group-hover:bg-[var(--sabana-primary)] group-hover:text-[var(--sabana-on-primary)] flex items-center justify-center transition-colors">
                             <Plus className="w-3.5 h-3.5" />
                           </span>
                         </div>
@@ -1167,7 +1167,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   />
                   <button
                     onClick={() => handleSearchResi()}
-                    className="px-5 py-2.5 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] rounded-full text-xs font-semibold transition-colors cursor-pointer"
+                    className="px-5 py-2.5 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] rounded-full text-xs font-semibold transition-colors cursor-pointer"
                   >
                     Cek Resi
                   </button>
@@ -1227,7 +1227,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                             : searchedOrder.status === 'Disiapkan'
                             ? 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
                             : searchedOrder.status === 'Diambil'
-                            ? 'bg-[var(--sabana-primary)] text-[#F5F6F2] border-transparent'
+                            ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] border-transparent'
                             : searchedOrder.status === 'Dikembalikan'
                             ? 'bg-[var(--sabana-control-muted)] text-[var(--sabana-ink-secondary)] border-[var(--sabana-border)]'
                             : 'glass-crimson-tint text-[var(--sabana-crimson)]'
@@ -1259,7 +1259,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                             key={step}
                             className={`p-2 rounded-[10px] border transition-colors ${
                               isCurrent
-                                ? 'bg-[var(--sabana-primary)] text-[#F5F6F2] border-transparent'
+                                ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] border-transparent'
                                 : isPast
                                 ? 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
                                 : 'bg-[var(--sabana-surface)] text-[var(--sabana-muted)] border-[var(--sabana-border)]'
@@ -1373,7 +1373,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
             <button
               type="button"
               onClick={() => setIsCheckoutOpen(true)}
-              className="min-h-[40px] px-5 py-2 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] text-[12px] font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+              className="min-h-[40px] px-5 py-2 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] text-[12px] font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
             >
               <span>Checkout Booking</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -1436,7 +1436,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           <div className="relative">
             <ShoppingBag className="w-5 h-5 stroke-[1.8]" />
             {totalCartQty > 0 && (
-              <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[var(--sabana-primary)] text-[#F5F6F2] text-[11px] font-semibold flex items-center justify-center tabular-nums leading-none">
+              <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] text-[11px] font-semibold flex items-center justify-center tabular-nums leading-none">
                 {totalCartQty}
               </span>
             )}
@@ -1476,7 +1476,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       onClick={() => setSelectedCategory(cat.id)}
                       className={`px-3 py-1.5 rounded-[8px] text-[11px] font-medium border text-left truncate transition-colors cursor-pointer ${
                         selectedCategory === cat.id
-                          ? 'bg-[var(--sabana-primary)] text-[#F5F6F2] border-transparent'
+                          ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] border-transparent'
                           : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)] border-[var(--sabana-border)] hover:text-[var(--sabana-ink)]'
                       }`}
                     >
@@ -1516,7 +1516,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsFilterModalOpen(false)}
-                className="flex-1 py-2 rounded-[10px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] text-xs font-semibold cursor-pointer transition-colors"
+                className="flex-1 py-2 rounded-[10px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] text-xs font-semibold cursor-pointer transition-colors"
               >
                 Terapkan
               </button>
@@ -1721,7 +1721,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2.5 rounded-[10px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-60 disabled:cursor-not-allowed text-[#F5F6F2] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  className="px-5 py-2.5 rounded-[10px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-60 disabled:cursor-not-allowed text-[var(--sabana-on-primary)] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
                 >
                   <span>{isSubmitting ? 'Memproses...' : 'Ajukan Booking'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1786,7 +1786,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   setSearchResiCode(resi);
                   handleSearchResi(resi);
                 }}
-                className="flex-1 py-2.5 px-3 rounded-[10px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] font-semibold text-xs transition-colors cursor-pointer shadow-sm"
+                className="flex-1 py-2.5 px-3 rounded-[10px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] font-semibold text-xs transition-colors cursor-pointer shadow-sm"
               >
                 Lacak Resi &rarr;
               </button>

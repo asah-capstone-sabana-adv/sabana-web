@@ -235,7 +235,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ isOpen, onClose, onA
             </button>
             <button
               type="submit"
-              className="min-h-[38px] px-4 py-2 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border border-transparent text-xs font-medium rounded-[8px] flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[38px] px-4 py-2 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent text-xs font-medium rounded-[8px] flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Plus className="w-4 h-4 stroke-[1.75]" />
               <span>Tambah ke Stok</span>

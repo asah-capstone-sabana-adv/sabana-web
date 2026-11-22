@@ -113,7 +113,7 @@ export const PhoneMockup: React.FC = () => {
               </p>
               <div className="mt-2 flex items-center justify-between pt-1.5 border-t border-[var(--sabana-border)]">
                 <span className="text-[9px] text-[var(--sabana-muted)] font-medium">Status: Diajukan</span>
-                <span className="text-[9px] bg-[var(--sabana-primary)] text-[#F5F6F2] font-medium px-2 py-0.5 rounded-[5px]">
+                <span className="text-[9px] bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] font-medium px-2 py-0.5 rounded-[5px]">
                   Periksa draf
                 </span>
               </div>

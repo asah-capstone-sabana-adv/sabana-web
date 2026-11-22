@@ -206,7 +206,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={onOpenCustomerCatalog}
-                className="px-3.5 min-h-[36px] rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border border-transparent text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-3.5 min-h-[36px] rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <ShoppingBag className="w-3.5 h-3.5 stroke-[1.5]" />
                 <span>Katalog Online</span>
@@ -550,7 +550,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
             <div className="flex flex-col gap-2 pt-1">
               <button
                 onClick={onSwitchToModuleA}
-                className="w-full min-h-[38px] px-3.5 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border border-transparent font-medium text-xs flex items-center justify-between cursor-pointer transition-colors"
+                className="w-full min-h-[38px] px-3.5 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent font-medium text-xs flex items-center justify-between cursor-pointer transition-colors"
               >
                 <span>Chat AI &amp; Offline Walk-in</span>
                 <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />

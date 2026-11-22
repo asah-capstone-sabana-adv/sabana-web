@@ -424,7 +424,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                       type="button"
                                       disabled={stock.stockReady === 0}
                                       onClick={() => onAddItem(stock, activeVar)}
-                                      className="px-2 py-1 rounded-[6px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-control-muted)] disabled:text-[var(--sabana-muted)] text-[#F5F6F2] text-[10px] font-semibold shrink-0 cursor-pointer transition-colors"
+                                      className="px-2 py-1 rounded-[6px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-control-muted)] disabled:text-[var(--sabana-muted)] text-[var(--sabana-on-primary)] text-[10px] font-semibold shrink-0 cursor-pointer transition-colors"
                                     >
                                       + Tambah
                                     </button>
@@ -527,7 +527,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                         <button
                           type="button"
                           onClick={onSaveBookingDraft}
-                          className="min-h-[38px] px-3 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border border-transparent text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                          className="min-h-[38px] px-3 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                         >
                           <span>Simpan Booking</span>
                           <ArrowRight className="w-3 h-3" />
@@ -579,12 +579,12 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                     onClick={onRunAiExtract}
                     aria-label="Ekstrak chat WhatsApp"
                     title="Ekstrak Chat WhatsApp"
-                    className="w-9 h-9 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-50 text-[#F5F6F2] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                    className="w-9 h-9 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-50 text-[var(--sabana-on-primary)] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                   >
                     {isAiProcessing ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-[#F5F6F2]" />
+                      <Loader2 className="w-4 h-4 animate-spin text-[var(--sabana-on-primary)]" />
                     ) : (
-                      <SendHorizontal className="w-4 h-4 text-[#F5F6F2]" />
+                      <SendHorizontal className="w-4 h-4 text-[var(--sabana-on-primary)]" />
                     )}
                   </button>
                 </div>
@@ -837,7 +837,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                     type="button"
                                     disabled={stock.stockReady === 0}
                                     onClick={() => onAddItem(stock, activeVar)}
-                                    className="px-2.5 py-1 rounded-[6px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-control-muted)] disabled:text-[var(--sabana-muted)] text-[#F5F6F2] text-[10px] font-semibold shrink-0 cursor-pointer transition-colors"
+                                    className="px-2.5 py-1 rounded-[6px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-control-muted)] disabled:text-[var(--sabana-muted)] text-[var(--sabana-on-primary)] text-[10px] font-semibold shrink-0 cursor-pointer transition-colors"
                                   >
                                     {stock.stockReady > 0 ? '+ Pilih' : 'Habis'}
                                   </button>
@@ -945,9 +945,9 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                   <button
                     type="button"
                     onClick={onConfirmDirectWalkIn}
-                    className="min-h-[40px] px-3 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border border-transparent text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                    className="min-h-[40px] px-3 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                   >
-                    <Zap className="w-3.5 h-3.5 text-[#F5F6F2]" />
+                    <Zap className="w-3.5 h-3.5 text-[var(--sabana-on-primary)]" />
                     <span>Konfirmasi Walk-in</span>
                   </button>
                   <button
@@ -973,12 +973,12 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
           aria-expanded={isOpen}
           aria-label={isOpen ? 'Tutup widget Tambah Pesanan' : 'Tambah Pesanan'}
           title="Tambah Pesanan"
-          className="w-14 h-14 rounded-[14px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] border border-[var(--sabana-border-strong)] text-[#F5F6F2] shadow-[0_12px_32px_rgba(0,0,0,0.35)] flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer relative"
+          className="w-14 h-14 rounded-[14px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] border border-[var(--sabana-border-strong)] text-[var(--sabana-on-primary)] shadow-[0_12px_32px_rgba(0,0,0,0.35)] flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer relative"
         >
           {isOpen ? (
-            <X className="w-6 h-6 text-[#F5F6F2]" />
+            <X className="w-6 h-6 text-[var(--sabana-on-primary)]" />
           ) : (
-            <MessageSquarePlus className="w-6 h-6 text-[#F5F6F2]" />
+            <MessageSquarePlus className="w-6 h-6 text-[var(--sabana-on-primary)]" />
           )}
           {!isOpen && activeDraftBadgeCount > 0 && (
             <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[var(--sabana-amber)] text-[#080D0A] text-[10px] font-bold flex items-center justify-center tabular-nums border-2 border-[var(--sabana-bg)]">

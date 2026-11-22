@@ -1463,16 +1463,16 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           <button
                             onClick={handleRunAiExtract}
                             disabled={isAiProcessing}
-                            className="px-5 min-h-[40px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border border-transparent rounded-full text-[13px] font-semibold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                            className="px-5 min-h-[40px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent rounded-full text-[13px] font-semibold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                           >
                             {isAiProcessing ? (
                               <>
-                                <Loader2 className="w-4 h-4 animate-spin text-[#F5F6F2]" />
+                                <Loader2 className="w-4 h-4 animate-spin text-[var(--sabana-on-primary)]" />
                                 <span>Sedang Mengekstrak Pesan dengan AI...</span>
                               </>
                             ) : (
                               <>
-                                <MessageSquarePlus className="w-4 h-4 stroke-[1.5] text-[#F5F6F2]" />
+                                <MessageSquarePlus className="w-4 h-4 stroke-[1.5] text-[var(--sabana-on-primary)]" />
                                 <span>Ekstrak Chat dengan AI</span>
                               </>
                             )}
@@ -1914,7 +1914,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           </span>
                           <button
                             onClick={() => setIsManualAddOpen(true)}
-                            className="px-4 py-1.5 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] font-semibold text-[12px] flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="px-4 py-1.5 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] font-semibold text-[12px] flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Tambah Barang Manual</span>
@@ -2088,9 +2088,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 <div className="pt-4 border-t border-[var(--sabana-border)] space-y-2">
                   <button
                     onClick={handleConfirmDirect}
-                    className="w-full min-h-[42px] px-4 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border border-transparent font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full min-h-[42px] px-4 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
-                    <Zap className="w-4 h-4 text-[#F5F6F2]" />
+                    <Zap className="w-4 h-4 text-[var(--sabana-on-primary)]" />
                     <span>Konfirmasi Booking Direct (Walk-in)</span>
                   </button>
 
@@ -2291,7 +2291,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                 <button
                                   type="button"
                                   onClick={() => void handleMobileUpdateOrderStatus(ord.id, 'Diambil')}
-                                  className="px-2.5 py-1 rounded-[6px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] text-[11px] font-semibold cursor-pointer transition-colors"
+                                  className="px-2.5 py-1 rounded-[6px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] text-[11px] font-semibold cursor-pointer transition-colors"
                                 >
                                   Serah Terima
                                 </button>
@@ -2300,7 +2300,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                 <button
                                   type="button"
                                   onClick={() => setMobileInspectingOrder(ord)}
-                                  className="px-2.5 py-1 rounded-[6px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] text-[11px] font-semibold cursor-pointer transition-colors"
+                                  className="px-2.5 py-1 rounded-[6px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] text-[11px] font-semibold cursor-pointer transition-colors"
                                 >
                                   Cek Kembali
                                 </button>
@@ -2392,7 +2392,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                 <div className="pt-3 border-t border-[var(--sabana-border)]">
                   <button
                     onClick={() => setActiveModule('orders')}
-                    className="w-full min-h-[42px] px-4 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full min-h-[42px] px-4 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
                     <span>Buka Antrean Pesanan</span>
@@ -2871,7 +2871,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           <button
                             onClick={() => handleStockFlowTransition('cuciToReady')}
                             disabled={selectedStockItem.stockWashing === 0}
-                            className="py-1.5 px-2.5 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
+                            className="py-1.5 px-2.5 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
                           >
                             Dicuci &rarr; Ready
                           </button>
@@ -2895,7 +2895,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           <button
                             onClick={() => handleStockFlowTransition('perbaikiToReady')}
                             disabled={selectedStockItem.stockRepairing === 0}
-                            className="py-1.5 px-2.5 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
+                            className="py-1.5 px-2.5 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] text-[11px] font-semibold rounded-full transition-colors disabled:opacity-40 cursor-pointer"
                           >
                             Diperbaiki &rarr; Ready
                           </button>
@@ -2933,9 +2933,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   <div className="pt-3 border-t border-[var(--sabana-border)]">
                     <button
                       onClick={() => showToast('success', `Status kondisi ${selectedStockItem.name} tersinkronisasi di seluruh modul.`)}
-                      className="w-full min-h-[42px] px-4 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border border-transparent font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="w-full min-h-[42px] px-4 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[#F5F6F2]" />
+                      <CheckCircle2 className="w-4 h-4 text-[var(--sabana-on-primary)]" />
                       <span>Sinkronkan Status Aset</span>
                     </button>
                   </div>
@@ -3045,7 +3045,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         type="button"
                         disabled={stockItem.stockReady === 0}
                         onClick={() => handleAddManualItem(stockItem, activeVar)}
-                        className="px-3.5 py-1.5 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-control-muted)] disabled:text-[var(--sabana-muted)] text-[#F5F6F2] text-[11px] font-semibold shrink-0 cursor-pointer transition-colors"
+                        className="px-3.5 py-1.5 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-control-muted)] disabled:text-[var(--sabana-muted)] text-[var(--sabana-on-primary)] text-[11px] font-semibold shrink-0 cursor-pointer transition-colors"
                       >
                         {stockItem.stockReady > 0 ? '+ Pilih' : 'Habis'}
                       </button>

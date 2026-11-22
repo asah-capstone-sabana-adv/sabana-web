@@ -98,7 +98,7 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
           <button
             type="button"
             onClick={() => void loadData()}
-            className="px-4 py-2 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] text-xs font-semibold transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] text-xs font-semibold transition-colors cursor-pointer"
           >
             Coba Lagi
           </button>

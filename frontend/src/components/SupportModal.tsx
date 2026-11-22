@@ -48,7 +48,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
             className="flex items-center justify-between p-3.5 rounded-[12px] glass-emerald-tint hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-ink)] transition-colors group"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-[8px] bg-[var(--sabana-primary)] text-[#F5F6F2] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-[8px] bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] flex items-center justify-center">
                 <MessageCircle className="w-4 h-4 stroke-[1.5]" />
               </div>
               <div>
@@ -92,7 +92,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
         <div className="mt-5 pt-4 border-t border-[var(--sabana-border)] flex justify-end">
           <button
             onClick={onClose}
-            className="min-h-[38px] px-4 py-2 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] rounded-[8px] text-xs font-medium transition-colors cursor-pointer"
+            className="min-h-[38px] px-4 py-2 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] rounded-[8px] text-xs font-medium transition-colors cursor-pointer"
           >
             Tutup
           </button>
