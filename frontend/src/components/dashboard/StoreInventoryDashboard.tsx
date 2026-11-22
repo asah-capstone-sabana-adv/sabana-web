@@ -1433,56 +1433,52 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
 
                   {/* ========================================================= */}
-                  {/* TAB 1: EKSTRAKSI CHAT AI                                  */}
+                  {/* TAB 1: EKSTRAKSI CHAT AI (Futuristic LLM Chat Layout)     */}
                   {/* ========================================================= */}
                   {activeTab === 'ai-extract' && (
-                    <div className="space-y-4">
-                      {/* Textarea Percakapan WA Pelanggan */}
-                      <div className="space-y-2">
-                        <label
-                          htmlFor="wa-chat-input"
-                          className="text-[12px] font-semibold text-[var(--sabana-ink)] flex items-center justify-between"
-                        >
-                          <span className="flex items-center gap-1.5">
-                            <MessageSquarePlus className="w-3.5 h-3.5 text-[var(--sabana-growth)]" />
-                            <span>Tempel Percakapan WhatsApp Pelanggan</span>
-                          </span>
-                          <span className="text-[11px] text-[var(--sabana-muted)] font-normal">
-                            Format chat santai & teks bebas didukung
-                          </span>
-                        </label>
-                        <textarea
-                          id="wa-chat-input"
-                          rows={5}
-                          value={rawChatInput}
-                          onChange={(e) => setRawChatInput(e.target.value)}
-                          placeholder="Tempel pesan WhatsApp dari pelanggan di sini (misal: 'Halo kak, mau sewa 1 tenda dome 4p dan 2 carrier atas nama Budi tgl 15-18 Nov...')"
-                          className="w-full text-[13px] p-4 rounded-[14px] glass-input focus:outline-none focus:border-[var(--sabana-primary-hover)] leading-[1.5] transition-colors"
-                        />
-                        <div className="flex justify-end">
-                          <button
-                            onClick={handleRunAiExtract}
-                            disabled={isAiProcessing}
-                            className="px-5 min-h-[40px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent rounded-full text-[13px] font-semibold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
-                          >
-                            {isAiProcessing ? (
-                              <>
-                                <Loader2 className="w-4 h-4 animate-spin text-[var(--sabana-on-primary)]" />
-                                <span>Sedang Mengekstrak Pesan dengan AI...</span>
-                              </>
-                            ) : (
-                              <>
-                                <MessageSquarePlus className="w-4 h-4 stroke-[1.5] text-[var(--sabana-on-primary)]" />
-                                <span>Ekstrak Chat dengan AI</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
+                    <div className="flex flex-col justify-between gap-4 min-h-[460px]">
+                      {/* Thread Area */}
+                      <div className="space-y-4">
+                        {!hasAiExtracted && !isAiProcessing && (
+                          <div className="sabana-ai-bubble-in p-8 rounded-[18px] border border-[var(--sabana-border)] bg-[var(--sabana-surface-muted)]/60 text-center space-y-3">
+                            <div className="w-12 h-12 rounded-2xl bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border-strong)] text-[#C7CBB8] flex items-center justify-center mx-auto sabana-ai-orb">
+                              <Zap className="w-5 h-5" />
+                            </div>
+                            <div className="space-y-1">
+                              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[10px] font-semibold tracking-wider uppercase text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)] animate-pulse" />
+                                <span>Sabana AI Extractor</span>
+                              </div>
+                              <div className="text-[15px] font-semibold text-[var(--sabana-ink)]">
+                                Siap Mengekstrak Percakapan WhatsApp
+                              </div>
+                              <p className="text-[12px] text-[var(--sabana-muted)] max-w-md mx-auto">
+                                Tempel chat pelanggan di kolom bawah seperti chat ke AI untuk mengisi nama, kontak, tanggal sewa, serta daftar alat secara otomatis.
+                              </p>
+                            </div>
+                          </div>
+                        )}
 
-                      {/* TAMPILKAN SETELAH TOMBOL DIEKSTRAK (hasAiExtracted === true) */}
-                      {hasAiExtracted ? (
-                        <div className="space-y-4 pt-1">
+                        {(isAiProcessing || hasAiExtracted) && rawChatInput.trim() && (
+                          <div className="sabana-ai-bubble-in ml-auto max-w-[78%] rounded-[18px] rounded-br-[4px] bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border-strong)] px-4 py-3 text-[12px] text-[var(--sabana-ink)] whitespace-pre-line leading-relaxed shadow-xs">
+                            {rawChatInput.trim()}
+                          </div>
+                        )}
+
+                        {isAiProcessing && (
+                          <div className="sabana-ai-bubble-in mr-auto max-w-[78%] rounded-[18px] rounded-bl-[4px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] p-4 space-y-2.5">
+                            <div className="flex items-center gap-2 text-[12px] font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                              <span>Sabana AI sedang mengekstrak entitas &amp; mencocokkan stok...</span>
+                            </div>
+                            <div className="h-1.5 w-full rounded-full bg-[var(--sabana-surface)] overflow-hidden relative">
+                              <div className="absolute inset-y-0 w-1/2 rounded-full bg-gradient-to-r from-transparent via-[#C7CBB8] to-transparent sabana-ai-scan-beam" />
+                            </div>
+                          </div>
+                        )}
+
+                        {hasAiExtracted && !isAiProcessing && (
+                          <div className="space-y-4 pt-1 sabana-ai-bubble-in">
                           {/* Form Draf Hasil Ekstraksi AI (Pre-filled) */}
                           <div className="p-4 rounded-[14px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] space-y-3">
                             <div className="flex items-center justify-between border-b border-[var(--sabana-border)] pb-2">
@@ -1720,20 +1716,51 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                             </div>
                           </div>
                         </div>
-                      ) : (
-                        /* Placeholder panduan sebelum tombol ekstrak ditekan */
-                        <div className="p-6 rounded-[14px] border border-dashed border-[var(--sabana-border)] bg-[var(--sabana-surface-muted)] text-center space-y-2">
-                          <div className="w-10 h-10 rounded-full glass-emerald-tint text-[var(--sabana-growth)] flex items-center justify-center mx-auto">
-                            <MessageSquarePlus className="w-4 h-4" />
-                          </div>
-                          <div className="text-[13px] font-semibold text-[var(--sabana-ink)]">
-                            Siap Mengekstrak Percakapan WhatsApp
-                          </div>
-                          <p className="text-[12px] text-[var(--sabana-muted)] max-w-md mx-auto">
-                            Klik tombol <strong className="text-[var(--sabana-ink-secondary)]">"Ekstrak Chat dengan AI"</strong> di atas untuk mengidentifikasi nama pemesan, kontak, tanggal rental, serta peralatan outdoor yang diminta.
-                          </p>
+                        )}
+                      </div>
+
+                      {/* Bottom-Pinned LLM Chat Composer (Desktop) */}
+                      <div className="shrink-0 pt-3 border-t border-[var(--sabana-border)] space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--sabana-muted)]">
+                          <span>Tempel chat WhatsApp pelanggan lalu kirim ke Sabana AI</span>
+                          <span className="hidden sm:inline">Ctrl + Enter untuk kirim</span>
                         </div>
-                      )}
+                        <div className="flex items-end gap-2.5 p-2.5 rounded-[18px] bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border-strong)] focus-within:border-[var(--sabana-primary)] focus-within:shadow-[0_0_0_3px_rgba(199,203,184,0.12)] transition-all">
+                          <textarea
+                            id="wa-chat-input"
+                            rows={2}
+                            value={rawChatInput}
+                            onChange={(e) => setRawChatInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !isAiProcessing) {
+                                e.preventDefault();
+                                void handleRunAiExtract();
+                              }
+                            }}
+                            placeholder="Tempel pesan WhatsApp dari pelanggan di sini (misal: 'Halo kak, mau sewa 1 tenda dome 4p dan 2 carrier atas nama Budi tgl 15-18 Nov...')"
+                            className="flex-1 bg-transparent px-2 py-1 text-[13px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] resize-none focus:outline-none leading-[1.45]"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleRunAiExtract}
+                            disabled={isAiProcessing || !rawChatInput.trim()}
+                            aria-label="Ekstrak Chat dengan AI"
+                            className="h-10 px-4 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] rounded-full text-[12px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-45 shrink-0"
+                          >
+                            {isAiProcessing ? (
+                              <>
+                                <Loader2 className="w-4 h-4 animate-spin text-[var(--sabana-on-primary)]" />
+                                <span>Memindai...</span>
+                              </>
+                            ) : (
+                              <>
+                                <MessageSquarePlus className="w-4 h-4 text-[var(--sabana-on-primary)]" />
+                                <span>Ekstrak AI</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   )}
 

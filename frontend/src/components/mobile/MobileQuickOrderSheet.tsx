@@ -346,82 +346,60 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       </div>
 
       {/* =============================================================== */}
-      {/* TAB 1: EKSTRAKSI WA AI                                          */}
+      {/* TAB 1: EKSTRAKSI WA AI (Futuristic LLM Chat Thread + Bottom Dock) */}
       {/* =============================================================== */}
       {sheetTab === 'ai-extract' && (
-        <div className="space-y-3.5">
-          {/* Input Chat WA */}
-          <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold text-[var(--sabana-ink)]">
-                Tempel Chat WhatsApp Pelanggan
-              </span>
-              <span className="text-[11px] text-[var(--sabana-muted)]">Contoh cepat</span>
-            </div>
-
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
-              {sampleChats.map((sample, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    setRawChatInput(sample.text);
-                    onShowToast?.('success', `Contoh "${sample.label}" dimuat.`);
-                  }}
-                  className="px-3 py-1.5 rounded-[8px] bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-                >
-                  {sample.label}
-                </button>
-              ))}
-            </div>
-
-            <textarea
-              rows={4}
-              aria-label="Tempel percakapan WhatsApp mobile"
-              value={rawChatInput}
-              onChange={(e) => setRawChatInput(e.target.value)}
-              placeholder="Tempel chat WhatsApp pelanggan di sini..."
-              className="w-full bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] focus:border-[var(--sabana-primary-hover)] focus:bg-[var(--sabana-surface-elevated)] rounded-[12px] p-3 text-[13px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] resize-none focus:outline-none leading-[1.45] transition-colors"
-            />
-
-            <button
-              type="button"
-              disabled={isAiProcessing}
-              onClick={handleRunExtract}
-              aria-label="Ekstrak chat WhatsApp mobile"
-              className="w-full min-h-[42px] rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-50 text-[var(--sabana-on-primary)] text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              {isAiProcessing ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-[var(--sabana-on-primary)]" />
-                  <span>Mengekstrak Pesan...</span>
-                </>
-              ) : (
-                <>
-                  <SendHorizontal className="w-4 h-4 text-[var(--sabana-on-primary)]" />
-                  <span>Ekstrak Chat dengan AI</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {!hasExtracted && (
-              <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 text-[13px] text-[var(--sabana-ink-secondary)] leading-[1.45]">
-                Tempel pesan WhatsApp pelanggan di atas atau ketuk salah satu contoh chat cepat
-                untuk mengekstrak draf pesanan secara otomatis.
+        <div className="flex flex-col min-h-[calc(100dvh-11.5rem)] justify-between gap-3">
+          {/* Top Scrollable Chat Thread */}
+          <div className="flex-1 space-y-3">
+            {!hasExtracted && !isAiProcessing && (
+              <div className="sabana-ai-bubble-in rounded-[20px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] p-5 text-center space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border-strong)] text-[#C7CBB8] flex items-center justify-center mx-auto sabana-ai-orb">
+                  <Zap className="w-5 h-5" />
+                </div>
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[10px] font-semibold tracking-wider uppercase text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)] animate-pulse" />
+                    <span>Sabana AI Extractor</span>
+                  </div>
+                  <h3 className="font-display text-[16px] font-semibold text-[var(--sabana-ink)]">
+                    Tempel Chat WhatsApp di Bawah
+                  </h3>
+                  <p className="text-[12px] text-[var(--sabana-muted)] leading-relaxed max-w-xs mx-auto">
+                    AI otomatis mengenali nama penyewa, kontak, tanggal sewa, jaminan, dan daftar alat.
+                  </p>
+                </div>
               </div>
             )}
 
-            {hasExtracted && (
-              <div className="space-y-3">
-                {rawChatInput.trim() && (
-                  <div className="ml-auto max-w-[92%] glass-emerald-tint text-[var(--sabana-ink)] rounded-[16px] px-3.5 py-2.5 text-[12px] leading-[1.45] whitespace-pre-line">
-                    {rawChatInput.trim().length > 140
-                      ? `${rawChatInput.trim().slice(0, 140)}...`
-                      : rawChatInput.trim()}
-                  </div>
-                )}
+            {(isAiProcessing || hasExtracted) && rawChatInput.trim() && (
+              <div className="sabana-ai-bubble-in ml-auto max-w-[90%] bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] rounded-[18px] rounded-br-[4px] px-3.5 py-2.5 text-[12px] leading-[1.45] whitespace-pre-line shadow-xs">
+                {rawChatInput.trim().length > 160
+                  ? `${rawChatInput.trim().slice(0, 160)}...`
+                  : rawChatInput.trim()}
+              </div>
+            )}
+
+            {isAiProcessing && (
+              <div className="sabana-ai-bubble-in mr-auto max-w-[92%] rounded-[18px] rounded-bl-[4px] bg-[var(--sabana-surface)] border border-[var(--sabana-border-strong)] p-3.5 space-y-2.5 overflow-hidden relative">
+                <div className="flex items-center gap-2 text-[12px] font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                  <span>Memindai entitas chat WhatsApp...</span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-[var(--sabana-surface-muted)] overflow-hidden relative">
+                  <div className="absolute inset-y-0 w-1/2 rounded-full bg-gradient-to-r from-transparent via-[#C7CBB8] to-transparent sabana-ai-scan-beam" />
+                </div>
+                <div className="flex items-center gap-1.5 text-[11px] text-[var(--sabana-muted)]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)] animate-bounce" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)] animate-bounce [animation-delay:120ms]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)] animate-bounce [animation-delay:240ms]" />
+                  <span className="ml-1">Mencocokkan stok gudang</span>
+                </div>
+              </div>
+            )}
+
+            {hasExtracted && !isAiProcessing && (
+              <div className="space-y-3 sabana-ai-bubble-in">
 
                 <div
                   ref={extractedCardRef}
@@ -692,6 +670,50 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Bottom-Pinned LLM Chat Composer */}
+          <div className="sticky bottom-0 z-20 -mx-4 px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] bg-[var(--sabana-bg)]/90 backdrop-blur-xl border-t border-[var(--sabana-border)] space-y-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+              {sampleChats.map((sample, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setRawChatInput(sample.text);
+                    onShowToast?.('success', `Contoh "${sample.label}" dimuat.`);
+                  }}
+                  className="px-2.5 py-1 rounded-full bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-[10px] font-medium text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                >
+                  {sample.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-end gap-2 p-2 rounded-[20px] bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border-strong)] focus-within:border-[var(--sabana-primary)] focus-within:shadow-[0_0_0_3px_rgba(199,203,184,0.12)] transition-all">
+              <textarea
+                rows={2}
+                aria-label="Tempel percakapan WhatsApp mobile"
+                value={rawChatInput}
+                onChange={(e) => setRawChatInput(e.target.value)}
+                placeholder="Tempel chat WhatsApp pelanggan di sini..."
+                className="flex-1 bg-transparent px-2 py-1 text-[13px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] resize-none focus:outline-none leading-[1.4]"
+              />
+              <button
+                type="button"
+                disabled={isAiProcessing || !rawChatInput.trim()}
+                onClick={handleRunExtract}
+                aria-label="Ekstrak chat WhatsApp mobile"
+                title="Ekstrak Chat dengan AI"
+                className="w-10 h-10 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-45 text-[var(--sabana-on-primary)] flex items-center justify-center shrink-0 transition-all cursor-pointer active:scale-95 shadow-xs"
+              >
+                {isAiProcessing ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-[var(--sabana-on-primary)]" />
+                ) : (
+                  <SendHorizontal className="w-4 h-4 text-[var(--sabana-on-primary)]" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
       )}
