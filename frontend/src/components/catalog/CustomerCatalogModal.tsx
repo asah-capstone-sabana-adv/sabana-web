@@ -567,15 +567,15 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           {/* ===================================================================== */}
           {currentView === 'home' && (
             <div className="space-y-7">
-              {/* Search Bar Havenly Style */}
+              {/* Search Bar Minimalist 1 Baris */}
               <div
                 onClick={() => setCurrentView('catalog-full')}
                 className="relative cursor-pointer group"
               >
-                <Search className="w-4 h-4 text-[var(--sabana-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none group-hover:text-[var(--sabana-ink)] transition-colors" />
-                <div className="w-full min-h-[46px] pl-10 pr-10 py-2.5 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] group-hover:border-[var(--sabana-border-strong)] rounded-full text-[13px] text-[var(--sabana-muted)] flex items-center justify-between transition-colors shadow-xs">
-                  <span>Cari tenda dome, carrier 60L, kompor, matras...</span>
-                  <SlidersHorizontal className="w-4 h-4 text-[var(--sabana-muted)]" />
+                <Search className="w-4 h-4 text-[var(--sabana-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none group-hover:text-[var(--sabana-ink)] transition-colors" />
+                <div className="w-full h-10 pl-9 pr-3.5 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] group-hover:border-[var(--sabana-border-strong)] rounded-full text-[12px] text-[var(--sabana-muted)] flex items-center justify-between gap-2 transition-colors shadow-xs">
+                  <span className="truncate whitespace-nowrap">Cari tenda, carrier, kompor...</span>
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--sabana-muted)] shrink-0" />
                 </div>
               </div>
 
