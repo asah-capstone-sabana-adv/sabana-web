@@ -11,7 +11,6 @@ import {
   PenLine,
   User,
   Package,
-  Zap,
   ArrowRight,
   Search,
   ChevronDown,
@@ -537,7 +536,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                           onClick={onConfirmDirectWalkIn}
                           className="min-h-[38px] px-3 rounded-[8px] glass-card hover:bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                         >
-                          <Zap className="w-3 h-3 text-[var(--sabana-growth)]" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[var(--sabana-growth)]" />
                           <span>Langsung Diambil</span>
                         </button>
                       </div>
@@ -947,7 +946,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                     onClick={onConfirmDirectWalkIn}
                     className="min-h-[40px] px-3 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                   >
-                    <Zap className="w-3.5 h-3.5 text-[var(--sabana-on-primary)]" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--sabana-on-primary)]" />
                     <span>Konfirmasi Walk-in</span>
                   </button>
                   <button

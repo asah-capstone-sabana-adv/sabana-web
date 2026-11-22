@@ -24,7 +24,6 @@ import {
   FileText,
   Search,
   Check,
-  Zap,
   Flame,
   Moon,
   Compass,
@@ -1449,12 +1448,12 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       <div className="space-y-4">
                         {!hasAiExtracted && !isAiProcessing && (
                           <div className="sabana-ai-bubble-in p-8 rounded-[18px] border border-[var(--sabana-border)] bg-[var(--sabana-surface-muted)]/60 text-center space-y-3">
-                            <div className="w-12 h-12 rounded-2xl bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border-strong)] text-[#C7CBB8] flex items-center justify-center mx-auto sabana-ai-orb">
-                              <Zap className="w-5 h-5" />
+                            <div className="w-11 h-11 rounded-[14px] bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border-strong)] text-[#C7CBB8] flex items-center justify-center mx-auto">
+                              <MessageSquarePlus className="w-5 h-5 stroke-[1.75]" />
                             </div>
-                            <div className="space-y-1">
-                              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[10px] font-semibold tracking-wider uppercase text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)] animate-pulse" />
+                            <div className="space-y-1.5">
+                              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)]" />
                                 <span>Sabana AI Extractor</span>
                               </div>
                               <div className="text-[15px] font-semibold text-[var(--sabana-ink)]">
@@ -2126,7 +2125,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     onClick={handleConfirmDirect}
                     className="w-full min-h-[42px] px-4 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
-                    <Zap className="w-4 h-4 text-[var(--sabana-on-primary)]" />
+                    <CheckCircle2 className="w-4 h-4 text-[var(--sabana-on-primary)]" />
                     <span>Konfirmasi Booking Direct (Walk-in)</span>
                   </button>
 
