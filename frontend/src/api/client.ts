@@ -28,7 +28,7 @@ function emitServerEvent(name: 'sabana:server-recovering' | 'sabana:server-recov
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 45000,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',

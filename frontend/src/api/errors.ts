@@ -25,15 +25,18 @@ export function normalizeAxiosError(error: AxiosError): ApiRequestError {
   const data = error.response?.data;
   const body = isRecord(data) ? data : undefined;
   const message = typeof body?.message === 'string' ? body.message : undefined;
-  const fallback =
-    typeof data === 'string' && data.trim().length > 0
+  const isTimeout =
+    error.code === 'ECONNABORTED' || /timeout of \d+ms exceeded/i.test(error.message || '');
+  const fallback = isTimeout
+    ? 'Server sedang bangun atau koneksi lambat. Tunggu beberapa detik lalu coba lagi.'
+    : typeof data === 'string' && data.trim().length > 0
       ? data
       : typeof body?.detail === 'string'
         ? body.detail
         : error.message;
 
   return new ApiRequestError(message || fallback || 'Terjadi kesalahan pada server.', {
-    code: typeof body?.code === 'string' ? body.code : undefined,
+    code: typeof body?.code === 'string' ? body.code : isTimeout ? 'TIMEOUT' : undefined,
     status: error.response?.status,
     details: body?.details,
   });
