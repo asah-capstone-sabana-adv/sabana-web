@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   X,
   ShoppingBag,
@@ -55,6 +55,10 @@ import {
   resolveTheme,
   saveThemePreference,
 } from '../../utils/theme';
+import {
+  stepOrderedTab,
+  useHorizontalSwipe,
+} from '../../utils/swipeNavigation';
 import type { PaymentMethod } from '../../types/order';
 import {
   type DetailedStockItem,
@@ -83,6 +87,16 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
   // Navigation View Mode: 'home' (Havenly screen 1), 'catalog-full' (Havenly screen 3), 'product-detail' (Havenly screen 2), 'check-resi'
   const [currentView, setCurrentView] = useState<CatalogViewMode>('home');
   const [selectedProduct, setSelectedProduct] = useState<DetailedStockItem | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const navigateToView = (view: CatalogViewMode) => {
+    setCurrentView(view);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const CATALOG_PRIMARY_VIEWS = ['home', 'catalog-full', 'check-resi'] as const;
 
   // Wishlist state (per item ID)
   const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
@@ -139,6 +153,23 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
   // Inline non-blocking feedback banner
   const [inlineAlert, setInlineAlert] = useState<string | null>(null);
+
+  const catalogSwipeHandlers = useHorizontalSwipe({
+    onSwipeNext: () => {
+      if (currentView === 'product-detail') return;
+      const next = stepOrderedTab(CATALOG_PRIMARY_VIEWS, currentView, 'next');
+      if (next) navigateToView(next);
+    },
+    onSwipePrev: () => {
+      if (currentView === 'product-detail') {
+        navigateToView('catalog-full');
+        return;
+      }
+      const prev = stepOrderedTab(CATALOG_PRIMARY_VIEWS, currentView, 'prev');
+      if (prev) navigateToView(prev);
+    },
+    enabled: !isCheckoutOpen && !isFilterModalOpen && !createdOrder,
+  });
 
   if (!isOpen) return null;
 
@@ -517,7 +548,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       {/* ========================================================================= */}
       {/* 2. MAIN SCROLLABLE STOREFRONT CONTENT                                     */}
       {/* ========================================================================= */}
-      <div className="flex-1 overflow-y-auto pb-24 md:pb-12">
+      <div
+        ref={scrollContainerRef}
+        {...catalogSwipeHandlers}
+        className="flex-1 overflow-y-auto pb-24 md:pb-12"
+      >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-6">
           {inlineAlert && (
             <div className="p-3.5 rounded-[12px] bg-[#fef2f2] dark:bg-rose-950/40 border border-[#f2cfcf] dark:border-rose-900/40 text-[#b44646] dark:text-rose-300 text-xs font-medium flex items-center gap-2 shadow-xs">
