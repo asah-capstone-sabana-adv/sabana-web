@@ -676,117 +676,290 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   })}
                 </div>
 
-                {/* TAB OVERVIEW: RINGKASAN + DIAGRAM (Master Data + Insight + Rekap Harian) */}
+                {/* TAB OVERVIEW: COMPACT BENTO COMMAND CENTER (Master + Insight + Rekap langsung terlihat) */}
                 {berandaTab === 'all' && (() => {
+                  const totalAssetSafe = Math.max(1, overview.totalAsset);
+                  const pctReady = Math.round((overview.totalReady / totalAssetSafe) * 100);
+                  const pctInUse = Math.round((stokDisewa / totalAssetSafe) * 100);
+                  const pctMaint = Math.max(0, 100 - pctReady - pctInUse);
+                  const maintenanceCount = overview.totalDirty + overview.totalWashing + stokRusak;
+
                   const totalRecapCount = Math.max(
                     1,
                     dailyRecap.disiapkan.length +
-                    dailyRecap.ambil.length +
-                    dailyRecap.kembali.length +
-                    dailyRecap.terlambat.length
+                      dailyRecap.ambil.length +
+                      dailyRecap.kembali.length +
+                      dailyRecap.terlambat.length
                   );
+                  const maxTrendVal = Math.max(1, ...trendEntries.map(([, val]) => val));
+                  const urgentRecapOrders = [
+                    ...dailyRecap.terlambat.map((o) => ({ order: o, urgent: true })),
+                    ...dailyRecap.disiapkan.map((o) => ({ order: o, urgent: false })),
+                  ].slice(0, 2);
+
                   return (
                     <div className="space-y-3">
-                      {/* Ringkasan 1: Master Data Produk (shadcn Pie Chart - Label) */}
-                      <StockDistributionPieChart
-                        ready={overview.totalReady}
-                        inUse={stokDisewa}
-                        dirty={overview.totalDirty}
-                        washing={overview.totalWashing}
-                        damaged={stokRusak}
-                        totalAsset={overview.totalAsset}
-                        availabilityRate={overview.availabilityRate}
-                        compact
-                        onDetailClick={() => setBerandaTab('master')}
-                      />
-
-                      {/* Ringkasan 2: Business Insight (shadcn Bar Chart - Active) */}
-                      <RevenueInsightBarChart
-                        trendEntries={trendEntries}
-                        totalActiveRevenue={overview.totalActiveRevenue}
-                        recordedRevenue={overview.recordedRevenue}
-                        activeOrderCount={overview.activeOrderCount}
-                        topCategoryLabel={topEquipment ? topEquipment.category : 'Tenda & Carrier'}
-                        compact
-                        onDetailClick={() => setBerandaTab('insight')}
-                      />
-
-                      {/* Ringkasan 3: Rekap Harian + Diagram Proporsi Jadwal */}
-                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3">
+                      {/* 1. MASTER STOK COMPACT BAR (Beda dengan Pie Chart di tab Master Produk) */}
+                      <div className="rounded-[16px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] p-3.5 space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-9 h-9 rounded-[10px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] flex items-center justify-center shrink-0">
-                              <Calendar className="w-4 h-4 stroke-[1.7]" />
-                            </div>
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-7 h-7 rounded-[8px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] flex items-center justify-center shrink-0">
+                              <Layers className="w-3.5 h-3.5 stroke-[1.8]" />
+                            </span>
                             <div className="min-w-0">
-                              <h3 className="text-[14px] font-semibold text-[var(--sabana-ink)] truncate">
-                                Rekap Harian Toko
-                              </h3>
-                              <p className="text-[11px] text-[var(--sabana-muted)] tabular-nums truncate">
-                                Tanggal {selectedRecapDate} &middot; {dailyRecap.terlambat.length} terlambat
-                              </p>
+                              <div className="text-[11px] font-medium text-[var(--sabana-muted)] leading-none">
+                                Master Stok Alat
+                              </div>
+                              <div className="flex items-baseline gap-1.5 mt-1 tabular-nums">
+                                <span className="font-display text-[19px] font-semibold text-[var(--sabana-ink)] leading-none">
+                                  {overview.availabilityRate}%
+                                </span>
+                                <span className="text-[11px] text-[var(--sabana-ink-secondary)] truncate">
+                                  siap ({overview.totalReady}/{overview.totalAsset} unit)
+                                </span>
+                              </div>
                             </div>
                           </div>
                           <button
                             type="button"
-                            onClick={() => setBerandaTab('rekap')}
-                            className="px-2.5 py-1 rounded-[8px] bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] text-[11px] font-semibold text-[var(--sabana-ink)] inline-flex items-center gap-0.5 shrink-0 cursor-pointer transition-colors"
+                            onClick={() => setBerandaTab('master')}
+                            className="px-2.5 py-1 rounded-full bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] text-[11px] font-semibold text-[var(--sabana-ink)] inline-flex items-center gap-0.5 shrink-0 cursor-pointer transition-colors"
                           >
-                            <span>Detail</span>
+                            <span>Master</span>
                             <ChevronRight className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-2 text-center text-[11px] tabular-nums">
-                          <div className="p-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)]">
-                            <div className="text-[var(--sabana-muted)]">Siap/Ambil</div>
-                            <div className="font-semibold text-[var(--sabana-ink)] text-[14px] mt-0.5">
-                              {dailyRecap.totalPreparedOrders}
-                            </div>
-                          </div>
-                          <div className="p-2 rounded-[10px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
-                            <div>Di Luar</div>
-                            <div className="font-semibold text-[14px] mt-0.5">
-                              {dailyRecap.totalUnitsOut}
-                            </div>
-                          </div>
-                          <div className="p-2 rounded-[10px] glass-amber-tint text-[var(--sabana-amber)]">
-                            <div>Terlambat</div>
-                            <div className="font-semibold text-[14px] mt-0.5">
-                              {dailyRecap.terlambat.length}
-                            </div>
-                          </div>
+                        {/* Segmented Proportional Bar */}
+                        <div className="h-2 w-full rounded-full bg-[var(--sabana-surface-muted)] overflow-hidden flex gap-0.5">
+                          {pctReady > 0 && (
+                            <div
+                              className="bg-[var(--sabana-growth)] h-full rounded-full transition-all"
+                              style={{ width: `${pctReady}%` }}
+                            />
+                          )}
+                          {pctInUse > 0 && (
+                            <div
+                              className="bg-[var(--sabana-primary)] h-full rounded-full transition-all"
+                              style={{ width: `${pctInUse}%` }}
+                            />
+                          )}
+                          {pctMaint > 0 && (
+                            <div
+                              className="bg-[var(--sabana-amber)] h-full rounded-full transition-all"
+                              style={{ width: `${pctMaint}%` }}
+                            />
+                          )}
                         </div>
 
-                        {/* Diagram Proporsi 4 Jadwal Rekap */}
-                        <div className="space-y-1.5">
-                          <div className="h-2 w-full rounded-full bg-[var(--sabana-surface-muted)] overflow-hidden flex">
-                            <div
-                              className="bg-[var(--sabana-growth)] h-full"
-                              style={{ width: `${Math.round((dailyRecap.disiapkan.length / totalRecapCount) * 100)}%` }}
-                            />
-                            <div
-                              className="bg-[var(--sabana-primary)] h-full"
-                              style={{ width: `${Math.round((dailyRecap.ambil.length / totalRecapCount) * 100)}%` }}
-                            />
-                            <div
-                              className="bg-[var(--sabana-muted)] h-full"
-                              style={{ width: `${Math.round((dailyRecap.kembali.length / totalRecapCount) * 100)}%` }}
-                            />
-                            <div
-                              className="bg-[var(--sabana-crimson)] h-full"
-                              style={{ width: `${Math.round((dailyRecap.terlambat.length / totalRecapCount) * 100)}%` }}
-                            />
-                          </div>
-                          <div className="flex items-center justify-between text-[11px] text-[var(--sabana-muted)] tabular-nums">
-                            <span>Siap {dailyRecap.disiapkan.length}</span>
-                            <span>Ambil {dailyRecap.ambil.length}</span>
-                            <span>Kembali {dailyRecap.kembali.length}</span>
-                            <span className={dailyRecap.terlambat.length > 0 ? 'text-[var(--sabana-crimson)] font-semibold' : ''}>
-                              Telat {dailyRecap.terlambat.length}
+                        <div className="grid grid-cols-3 gap-1.5 text-[11px] tabular-nums">
+                          <div className="px-2 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] flex items-center justify-between">
+                            <span className="text-[var(--sabana-muted)] flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)]" />
+                              Siap
                             </span>
+                            <span className="font-semibold text-[var(--sabana-ink)]">{overview.totalReady}</span>
+                          </div>
+                          <div className="px-2 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] flex items-center justify-between">
+                            <span className="text-[var(--sabana-muted)] flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-primary)]" />
+                              Sewa
+                            </span>
+                            <span className="font-semibold text-[var(--sabana-ink)]">{stokDisewa}</span>
+                          </div>
+                          <div className="px-2 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] flex items-center justify-between">
+                            <span className="text-[var(--sabana-muted)] flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-amber)]" />
+                              Rawat
+                            </span>
+                            <span className="font-semibold text-[var(--sabana-amber)]">{maintenanceCount}</span>
                           </div>
                         </div>
+                      </div>
+
+                      {/* 2. BENTO 2-KOLOM: INSIGHT + REKAP HARIAN (Langsung terlihat di layar awal) */}
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {/* Bento A: Business Insight */}
+                        <button
+                          type="button"
+                          onClick={() => setBerandaTab('insight')}
+                          className="text-left rounded-[16px] bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] p-3.5 flex flex-col justify-between gap-2.5 cursor-pointer transition-colors"
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-[11px] font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] flex items-center gap-1">
+                              <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                              <span>Insight</span>
+                            </span>
+                            <ChevronRight className="w-3.5 h-3.5 text-[var(--sabana-muted)] shrink-0" />
+                          </div>
+
+                          <div className="min-w-0">
+                            <div className="font-display text-[16px] font-semibold text-[var(--sabana-ink)] tabular-nums truncate">
+                              {formatRupiah(overview.totalActiveRevenue)}
+                            </div>
+                            <div className="text-[10px] text-[var(--sabana-muted)] tabular-nums truncate mt-0.5">
+                              Lunas {formatRupiah(overview.recordedRevenue)}
+                            </div>
+                          </div>
+
+                          {/* Micro Sparkline 7 Hari */}
+                          <div className="h-7 flex items-end gap-1 pt-1" aria-hidden="true">
+                            {trendEntries.length === 0 ? (
+                              <div className="w-full h-1.5 rounded-full bg-[var(--sabana-surface-muted)] my-auto" />
+                            ) : (
+                              trendEntries.map(([dateKey, val], idx) => {
+                                const hPct = Math.max(20, Math.round((val / maxTrendVal) * 100));
+                                const isLast = idx === trendEntries.length - 1;
+                                return (
+                                  <div
+                                    key={dateKey}
+                                    className={`flex-1 rounded-t-[3px] ${
+                                      isLast ? 'bg-[var(--sabana-growth)]' : 'bg-[var(--sabana-primary)]/70'
+                                    }`}
+                                    style={{ height: `${hPct}%` }}
+                                  />
+                                );
+                              })
+                            )}
+                          </div>
+
+                          <div className="text-[10px] text-[var(--sabana-ink-secondary)] truncate border-t border-[var(--sabana-border)] pt-1.5">
+                            Top: <strong className="font-semibold text-[var(--sabana-ink)]">{topEquipment ? topEquipment.category : 'Tenda'}</strong>
+                          </div>
+                        </button>
+
+                        {/* Bento B: Rekap Harian */}
+                        <button
+                          type="button"
+                          onClick={() => setBerandaTab('rekap')}
+                          className="text-left rounded-[16px] bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] p-3.5 flex flex-col justify-between gap-2.5 cursor-pointer transition-colors"
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-[11px] font-semibold text-[var(--sabana-ink-secondary)] flex items-center gap-1">
+                              <Calendar className="w-3.5 h-3.5 text-[var(--sabana-growth)] shrink-0" />
+                              <span>Rekap</span>
+                            </span>
+                            {dailyRecap.terlambat.length > 0 ? (
+                              <span className="px-1.5 py-0.5 rounded-full glass-crimson-tint text-[9px] font-semibold text-[var(--sabana-crimson)] tabular-nums">
+                                {dailyRecap.terlambat.length} telat
+                              </span>
+                            ) : (
+                              <ChevronRight className="w-3.5 h-3.5 text-[var(--sabana-muted)] shrink-0" />
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-1.5 tabular-nums">
+                            <div className="p-1.5 rounded-[8px] bg-[var(--sabana-surface-muted)]">
+                              <div className="text-[10px] text-[var(--sabana-muted)] leading-none">Siap/Ambil</div>
+                              <div className="font-display text-[15px] font-semibold text-[var(--sabana-ink)] mt-1 leading-none">
+                                {dailyRecap.totalPreparedOrders}
+                              </div>
+                            </div>
+                            <div className="p-1.5 rounded-[8px] glass-emerald-tint">
+                              <div className="text-[10px] text-[var(--sabana-growth)] dark:text-[#C7CBB8] leading-none">Di Luar</div>
+                              <div className="font-display text-[15px] font-semibold text-[var(--sabana-ink)] mt-1 leading-none">
+                                {dailyRecap.totalUnitsOut}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Mini Progress Jadwal */}
+                          <div className="space-y-1">
+                            <div className="h-1.5 w-full rounded-full bg-[var(--sabana-surface-muted)] overflow-hidden flex">
+                              <div
+                                className="bg-[var(--sabana-growth)] h-full"
+                                style={{ width: `${Math.round((dailyRecap.disiapkan.length / totalRecapCount) * 100)}%` }}
+                              />
+                              <div
+                                className="bg-[var(--sabana-primary)] h-full"
+                                style={{ width: `${Math.round((dailyRecap.ambil.length / totalRecapCount) * 100)}%` }}
+                              />
+                              <div
+                                className="bg-[var(--sabana-muted)] h-full"
+                                style={{ width: `${Math.round((dailyRecap.kembali.length / totalRecapCount) * 100)}%` }}
+                              />
+                              <div
+                                className="bg-[var(--sabana-crimson)] h-full"
+                                style={{ width: `${Math.round((dailyRecap.terlambat.length / totalRecapCount) * 100)}%` }}
+                              />
+                            </div>
+                            <div className="text-[10px] text-[var(--sabana-muted)] tabular-nums truncate">
+                              {selectedRecapDate} &middot; {dailyRecap.kembali.length} retur
+                            </div>
+                          </div>
+                        </button>
+                      </div>
+
+                      {/* 3. ANTREAN AKTIF HARI INI (Direct Jump ke Pesanan / Rekap) */}
+                      <div className="rounded-[16px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] p-3.5 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[12px] font-semibold text-[var(--sabana-ink)]">
+                            Antrean Operasional ({dailyRecap.disiapkan.length + dailyRecap.terlambat.length})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('pesanan')}
+                            className="text-[11px] font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] hover:underline cursor-pointer"
+                          >
+                            Semua Pesanan &rarr;
+                          </button>
+                        </div>
+
+                        {urgentRecapOrders.length === 0 ? (
+                          <div className="py-2 px-3 rounded-[10px] bg-[var(--sabana-surface-muted)] text-[11px] text-[var(--sabana-muted)] flex items-center justify-between">
+                            <span>Semua jadwal hari ini terkendali.</span>
+                            <button
+                              type="button"
+                              onClick={() => openQuickOrder('ai-extract')}
+                              className="text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold cursor-pointer"
+                            >
+                              + Pesanan
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="divide-y divide-[var(--sabana-border)]">
+                            {urgentRecapOrders.map(({ order, urgent }) => (
+                              <button
+                                key={order.id}
+                                type="button"
+                                onClick={() => {
+                                  setOrderSearchQuery(order.receiptCode);
+                                  setOrderFilter('Semua');
+                                  setActiveTab('pesanan');
+                                }}
+                                className="w-full py-2 first:pt-1 last:pb-0.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:opacity-85 transition-opacity"
+                              >
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-[10px] font-mono font-semibold text-[var(--sabana-ink-secondary)]">
+                                      {order.receiptCode}
+                                    </span>
+                                    <span
+                                      className={`px-1.5 py-0.5 rounded-[5px] text-[9px] font-semibold ${
+                                        urgent
+                                          ? 'glass-crimson-tint text-[var(--sabana-crimson)]'
+                                          : 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
+                                      }`}
+                                    >
+                                      {urgent ? 'Terlambat' : order.status}
+                                    </span>
+                                  </div>
+                                  <div className="text-[12px] font-medium text-[var(--sabana-ink)] truncate mt-0.5">
+                                    {order.customerName} &middot; {order.items.length} item
+                                  </div>
+                                </div>
+                                <div className="text-right shrink-0">
+                                  <div className="text-[11px] font-semibold text-[var(--sabana-ink)] tabular-nums">
+                                    {formatRupiah(order.totalAmount)}
+                                  </div>
+                                  <div className="text-[10px] text-[var(--sabana-muted)] tabular-nums">
+                                    {order.pickupDate}
+                                  </div>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
