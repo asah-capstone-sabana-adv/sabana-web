@@ -13,16 +13,35 @@ import { WifiOff, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { authApi } from './api';
 import { readSession } from './utils/authSession';
-import { applyServiceWorkerUpdate } from './utils/pwa';
+import { applyServiceWorkerUpdate, isChunkLoadError } from './utils/pwa';
 import type { StaffUser } from './types/auth';
 
-const StoreInventoryDashboard = lazy(() =>
+function lazyWithChunkRecovery<T extends React.ComponentType<any>>(
+  loader: () => Promise<{ default: T }>
+) {
+  return lazy(async () => {
+    try {
+      return await loader();
+    } catch (error) {
+      if (typeof window !== 'undefined' && isChunkLoadError(error)) {
+        const key = 'sabana_chunk_reload_once';
+        if (!window.sessionStorage.getItem(key)) {
+          window.sessionStorage.setItem(key, '1');
+          window.location.reload();
+        }
+      }
+      throw error;
+    }
+  });
+}
+
+const StoreInventoryDashboard = lazyWithChunkRecovery(() =>
   import('./components/dashboard/StoreInventoryDashboard').then((mod) => ({
     default: mod.StoreInventoryDashboard,
   }))
 );
 
-const CustomerCatalogPage = lazy(() =>
+const CustomerCatalogPage = lazyWithChunkRecovery(() =>
   import('./components/catalog/CustomerCatalogPage').then((mod) => ({
     default: mod.CustomerCatalogPage,
   }))
@@ -56,6 +75,7 @@ export default function App() {
     typeof navigator !== 'undefined' ? !navigator.onLine : false
   );
   const [swUpdateReg, setSwUpdateReg] = useState<ServiceWorkerRegistration | null>(null);
+  const [isServerRecovering, setIsServerRecovering] = useState(false);
 
   useEffect(() => {
     const handleOnline = () => setIsOffline(false);
@@ -64,15 +84,21 @@ export default function App() {
       const custom = event as CustomEvent<ServiceWorkerRegistration>;
       if (custom.detail) setSwUpdateReg(custom.detail);
     };
+    const handleServerRecovering = () => setIsServerRecovering(true);
+    const handleServerRecovered = () => setIsServerRecovering(false);
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
     window.addEventListener('sabana:sw-update', handleSwUpdate);
+    window.addEventListener('sabana:server-recovering', handleServerRecovering);
+    window.addEventListener('sabana:server-recovered', handleServerRecovered);
 
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener('sabana:sw-update', handleSwUpdate);
+      window.removeEventListener('sabana:server-recovering', handleServerRecovering);
+      window.removeEventListener('sabana:server-recovered', handleServerRecovered);
     };
   }, []);
 
@@ -146,14 +172,22 @@ export default function App() {
     setCurrentView('login');
   };
 
-  const pwaBanner = (isOffline || swUpdateReg) && (
-    <div className="fixed bottom-20 left-4 right-4 z-50 md:bottom-4 md:left-auto md:right-4 md:max-w-sm">
+  const pwaBanner = (isOffline || swUpdateReg || isServerRecovering) && (
+    <div className="fixed bottom-20 left-4 right-4 z-50 md:bottom-4 md:left-auto md:right-4 md:max-w-sm space-y-2">
       {isOffline ? (
         <Alert variant="destructive" className="shadow-lg backdrop-blur-md">
           <WifiOff />
           <AlertTitle className="text-xs">Koneksi Terputus</AlertTitle>
           <AlertDescription>
             Anda sedang offline. Perubahan stok &amp; pesanan butuh koneksi internet.
+          </AlertDescription>
+        </Alert>
+      ) : isServerRecovering ? (
+        <Alert className="shadow-lg backdrop-blur-md">
+          <RefreshCw className="animate-spin text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
+          <AlertTitle className="text-xs">Menghubungkan Ulang ke Server</AlertTitle>
+          <AlertDescription>
+            Server sedang pembaruan singkat. Data Anda tetap aman, mencoba ulang otomatis...
           </AlertDescription>
         </Alert>
       ) : swUpdateReg ? (

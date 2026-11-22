@@ -96,8 +96,32 @@ export function registerServiceWorker(isProd: boolean): void {
 }
 
 export function applyServiceWorkerUpdate(registration: ServiceWorkerRegistration): void {
-  if (registration.waiting) {
+  if (typeof window === 'undefined') return;
+
+  if (registration.waiting && 'serviceWorker' in navigator) {
+    let reloaded = false;
+    const reloadOnce = () => {
+      if (reloaded) return;
+      reloaded = true;
+      window.location.reload();
+    };
+
+    navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
     registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+    setTimeout(reloadOnce, 1200);
+    return;
   }
+
   window.location.reload();
+}
+
+export function isChunkLoadError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const msg = `${error.name} ${error.message}`.toLowerCase();
+  return (
+    msg.includes('failed to fetch dynamically imported module') ||
+    msg.includes('importing a module script failed') ||
+    msg.includes('loading chunk') ||
+    msg.includes('chunkloaderror')
+  );
 }
