@@ -1504,135 +1504,121 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       )}
 
       {/* ========================================================================= */}
-      {/* 6. CHECKOUT MODAL                                                         */}
+      {/* 6. CHECKOUT MODAL (Minimalist & Compact)                                  */}
       {/* ========================================================================= */}
       {isCheckoutOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-sm"
+          className="fixed inset-0 z-60 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm"
         >
-          <div className="bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] rounded-[20px] max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[var(--sabana-border)] pb-3.5">
-              <div>
-                <h3 className="font-display text-[16px] font-semibold text-[var(--sabana-ink)]">
-                  Konfirmasi Pengajuan Booking
-                </h3>
-                <p className="text-xs text-[var(--sabana-muted)]">
-                  Lengkapi data pemesan untuk menerbitkan kode resi.
-                </p>
-              </div>
+          <div className="bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] rounded-t-[22px] sm:rounded-[20px] max-w-md w-full p-4 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-5 space-y-3 max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--sabana-border)] pb-2.5">
+              <h3 className="font-display text-[15px] font-semibold text-[var(--sabana-ink)]">
+                Ajukan Booking
+              </h3>
               <button
+                type="button"
                 onClick={() => setIsCheckoutOpen(false)}
-                aria-label="Tutup form konfirmasi booking"
-                className="w-8 h-8 rounded-full bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] flex items-center justify-center cursor-pointer transition-colors"
+                aria-label="Tutup form booking"
+                className="w-7 h-7 rounded-full bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] flex items-center justify-center cursor-pointer transition-colors"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <div className="p-4 bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] rounded-[14px] text-xs space-y-2">
-              <div className="font-semibold text-[var(--sabana-ink)] flex items-center justify-between">
-                <span>Item Terpilih ({cart.length} Jenis)</span>
-                <span className="text-[var(--sabana-growth)] dark:text-[#C7CBB8] tabular-nums">{rentalDays} Hari</span>
-              </div>
-              <ul className="divide-y divide-[var(--sabana-border)] max-h-36 overflow-y-auto pr-1">
-                {cart.map((c) => (
-                  <li key={`${c.item.id}-${c.variant || 'default'}`} className="py-2 flex justify-between items-center text-[11px]">
-                    <span className="font-medium text-[var(--sabana-ink-secondary)]">
-                      {c.qty}x {c.item.name}{c.variant ? ` (${c.variant})` : ''}
-                    </span>
-                    <span className="tabular-nums text-[var(--sabana-ink)] font-semibold">
-                      {formatRupiah(c.item.rentalPricePerDay * c.qty * rentalDays)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <div className="pt-2.5 border-t border-[var(--sabana-border)] flex justify-between font-semibold text-xs">
-                <span className="text-[var(--sabana-ink)]">Total Estimasi</span>
-                <span className="text-[var(--sabana-growth)] dark:text-[#C7CBB8] tabular-nums text-sm font-bold">
+            {/* Ringkasan Item Super Compact */}
+            <div className="px-3 py-2.5 bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] rounded-[12px] text-xs space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[var(--sabana-ink-secondary)] font-medium truncate">
+                  {cart.length} item &middot; {rentalDays} hari
+                </span>
+                <span className="text-[var(--sabana-growth)] dark:text-[#C7CBB8] tabular-nums font-bold text-[13px] shrink-0">
                   {formatRupiah(cartTotalAmount)}
                 </span>
               </div>
+              <div className="text-[11px] text-[var(--sabana-muted)] truncate">
+                {cart.map((c) => `${c.qty}x ${c.item.name}`).join(', ')}
+              </div>
             </div>
 
-            <form onSubmit={handleSubmitBooking} className="space-y-3.5 text-xs">
+            <form onSubmit={handleSubmitBooking} className="space-y-2.5 text-xs">
               <div>
-                <label className="block font-semibold text-[var(--sabana-ink-secondary)] mb-1.5">
-                  Nama Lengkap Pemesan <span className="text-[var(--sabana-crimson)]">*</span>
+                <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
+                  Nama Pemesan <span className="text-[var(--sabana-crimson)]">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Contoh: Rian Anggara"
-                  className="w-full px-3.5 py-2.5 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-xs transition-colors focus:outline-none focus:border-[var(--sabana-primary-hover)]"
+                  placeholder="Nama lengkap"
+                  className="w-full px-3 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-xs transition-colors focus:outline-none focus:border-[var(--sabana-primary-hover)]"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold text-[var(--sabana-ink-secondary)] mb-1.5">
-                    No. WhatsApp Aktif <span className="text-[var(--sabana-crimson)]">*</span>
+                  <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
+                    No. WhatsApp <span className="text-[var(--sabana-crimson)]">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="0812-xxxx-xxxx"
-                    className="w-full px-3.5 py-2.5 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] font-mono text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                    placeholder="0812..."
+                    className="w-full px-3 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] font-mono text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[var(--sabana-ink-secondary)] mb-1.5">
-                    Asal Kota / Domisili <span className="text-[var(--sabana-crimson)]">*</span>
+                  <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
+                    Asal Kota <span className="text-[var(--sabana-crimson)]">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={customerOrigin}
                     onChange={(e) => setCustomerOrigin(e.target.value)}
-                    placeholder="Contoh: Sleman / Jogja"
-                    className="w-full px-3.5 py-2.5 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                    placeholder="Sleman / Jogja"
+                    className="w-full px-3 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold text-[var(--sabana-ink-secondary)] mb-1.5">
-                    Tanggal Ambil
+                  <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
+                    Tgl Ambil
                   </label>
                   <input
                     type="date"
                     required
                     value={pickupDate}
                     onChange={(e) => setPickupDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs tabular-nums focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                    className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs tabular-nums focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[var(--sabana-ink-secondary)] mb-1.5">
-                    Tanggal Kembali
+                  <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
+                    Tgl Kembali
                   </label>
                   <input
                     type="date"
                     required
                     value={returnDate}
                     onChange={(e) => setReturnDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs tabular-nums focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                    className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs tabular-nums focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold text-[var(--sabana-ink-secondary)] mb-1.5">
-                    Metode Pembayaran <span className="text-[var(--sabana-crimson)]">*</span>
+                  <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
+                    Pembayaran <span className="text-[var(--sabana-crimson)]">*</span>
                   </label>
                   <select
                     required
@@ -1640,18 +1626,18 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     onChange={(e) =>
                       setPaymentMethod(e.target.value as PaymentMethod | '')
                     }
-                    className="w-full px-3.5 py-2.5 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                    className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                   >
-                    <option value="" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Pilih metode...</option>
+                    <option value="" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Pilih...</option>
                     <option value="Tunai" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Tunai</option>
-                    <option value="Transfer" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Transfer Bank</option>
+                    <option value="Transfer" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Transfer</option>
                     <option value="QRIS" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">QRIS</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[var(--sabana-ink-secondary)] mb-1.5">
-                    Jenis Jaminan Identitas
+                  <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
+                    Jaminan
                   </label>
                   <select
                     value={guaranteeType || ''}
@@ -1660,48 +1646,42 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         (e.target.value || undefined) as GuaranteeType | undefined
                       )
                     }
-                    className="w-full px-3.5 py-2.5 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                    className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                   >
-                    <option value="" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Dipilih saat serah terima...</option>
-                    <option value="KTP" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">KTP Asli</option>
-                    <option value="SIM" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">SIM A/C Asli</option>
-                    <option value="KTM" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Kartu Mahasiswa (KTM)</option>
+                    <option value="" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Saat ambil...</option>
+                    <option value="KTP" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">KTP</option>
+                    <option value="SIM" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">SIM</option>
+                    <option value="KTM" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">KTM</option>
                     <option value="Kartu Pelajar" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Kartu Pelajar</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-[var(--sabana-ink-secondary)] mb-1.5">
-                  Catatan Tambahan (Opsional)
-                </label>
                 <input
                   type="text"
+                  aria-label="Catatan tambahan opsional"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Permintaan khusus pasak, catatan ambil, dll."
-                  className="w-full px-3.5 py-2.5 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                  placeholder="Catatan tambahan (opsional)..."
+                  className="w-full px-3 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                 />
               </div>
 
-              <div className="p-3 glass-amber-tint rounded-[12px] text-[11px] text-[var(--sabana-amber)] leading-relaxed">
-                <strong>Catatan:</strong> Pesanan akan berstatus <strong>Diajukan</strong> dan menerbitkan kode resi untuk diverifikasi staf toko saat pengambilan.
-              </div>
-
-              <div className="pt-2 flex justify-end gap-2">
+              <div className="pt-1 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setIsCheckoutOpen(false)}
-                  className="px-4 py-2.5 rounded-[10px] bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] font-semibold transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-full bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] font-semibold transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2.5 rounded-[10px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-60 disabled:cursor-not-allowed text-[var(--sabana-on-primary)] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  className="flex-1 py-2.5 px-5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-60 disabled:cursor-not-allowed text-[var(--sabana-on-primary)] font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
                 >
-                  <span>{isSubmitting ? 'Memproses...' : 'Ajukan Booking'}</span>
+                  <span>{isSubmitting ? 'Memproses...' : `Ajukan • ${formatRupiah(cartTotalAmount)}`}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
