@@ -2403,120 +2403,180 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           )}
 
           {/* =================================================================== */}
-          {/* CASE 3: MODUL C (OVERVIEW STOK & BUSINESS INSIGHT DS - DINAMIS)     */}
+          {/* CASE 3: MODUL C (COMPACT COMMAND OVERVIEW: MASTER + INSIGHT + REKAP) */}
           {/* =================================================================== */}
           {activeModule === 'module-c' && (
             <>
-              {/* Kolom Tengah (Master Data Produk & Insight Data Science) */}
-              <section className="flex-1 glass-panel rounded-[16px] p-6 overflow-y-auto flex flex-col justify-between">
-                <div className="space-y-5">
-                  {/* Top Bar Modul C */}
-                  <div className="flex items-center justify-between pb-3.5 border-b border-[var(--sabana-border)]">
+              {/* Kolom Tengah (Compact Bento Command Center + Master Data Produk) */}
+              <section className="flex-1 glass-panel rounded-[16px] p-5 overflow-y-auto flex flex-col justify-between">
+                <div className="space-y-4">
+                  {/* Top Bar Compact */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--sabana-border)]">
                     <div>
-                      <h1 className="font-display text-[22px] font-semibold text-[var(--sabana-ink)] tracking-[-0.02em]">
-                        Overview Stok &amp; Business Insight
+                      <h1 className="font-display text-[20px] font-semibold text-[var(--sabana-ink)] tracking-[-0.02em]">
+                        Overview Operasional &amp; Insight
                       </h1>
                       <p className="text-[12px] text-[var(--sabana-muted)] mt-0.5">
-                        Master data produk real-time per kondisi dan ringkasan pendapatan serta forecasting sewa.
+                        Ringkasan langsung Master Stok, Business Insight, dan Rekap Harian dalam satu layar.
                       </p>
                     </div>
 
-                    <div className="text-[11px] text-[var(--sabana-muted)] font-medium px-3 py-1 rounded-[8px] glass-card">
-                      Inventory Analytics
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setActiveModule('module-b')}
+                        className="text-[11px] font-semibold px-3 py-1.5 rounded-full bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] transition-colors cursor-pointer"
+                      >
+                        Buka Rekap Harian &rarr;
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveModule('inventory')}
+                        className="text-[11px] font-semibold px-3 py-1.5 rounded-full glass-emerald-tint hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] transition-colors cursor-pointer"
+                      >
+                        Inventaris Lengkap
+                      </button>
                     </div>
                   </div>
 
-                  {/* 3 Metric Cards Ringkasan Stok Real-time (Live dari detailedStocks) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-4 rounded-[16px] glass-card">
-                      <div className="text-[11px] font-semibold text-[var(--sabana-muted)]">
-                        Total Aset Keseluruhan
-                      </div>
-                      <div className="font-display text-[26px] font-semibold text-[var(--sabana-ink)] mt-1 tabular-nums">
-                        {overview.totalAsset}{' '}
-                        <span className="text-[12px] font-normal text-[var(--sabana-muted)]">Unit</span>
-                      </div>
-                      <div className="text-[11px] text-[var(--sabana-ink-secondary)] mt-0.5 tabular-nums">
-                        {detailedStocks.length} Produk Aktif &bull; {overview.totalDiscarded} Afkir
-                      </div>
-                    </div>
+                  {/* COMPACT 3-PILLAR BENTO GRID (Master + Insight + Rekap Langsung Terlihat) */}
+                  {(() => {
+                    const totalAssetSafe = Math.max(1, overview.totalAsset);
+                    const pctReady = Math.round((overview.totalReady / totalAssetSafe) * 100);
+                    const pctInUse = Math.round(((overview.totalPrepared + overview.totalInUse) / totalAssetSafe) * 100);
+                    const pctMaint = Math.max(0, 100 - pctReady - pctInUse);
+                    return (
+                      <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
+                        {/* Pillar 1: Master Stok (Segmented Progress & 4 Status) */}
+                        <div className="p-4 rounded-[16px] glass-card flex flex-col justify-between gap-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="text-[11px] font-semibold text-[var(--sabana-muted)]">
+                                Master Stok ({detailedStocks.length} Produk)
+                              </div>
+                              <div className="flex items-baseline gap-1.5 mt-1 tabular-nums">
+                                <span className="font-display text-[24px] font-semibold text-[var(--sabana-ink)] leading-none">
+                                  {overview.availabilityRate}%
+                                </span>
+                                <span className="text-[11px] text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-medium">
+                                  Siap ({overview.totalReady}/{overview.totalAsset})
+                                </span>
+                              </div>
+                            </div>
+                            <span className="w-8 h-8 rounded-[10px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] flex items-center justify-center shrink-0">
+                              <Layers className="w-4 h-4" />
+                            </span>
+                          </div>
 
-                    <div className="p-4 rounded-[16px] glass-emerald-tint">
-                      <div className="text-[11px] font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
-                        Ready Siap Disewa
-                      </div>
-                      <div className="font-display text-[26px] font-semibold text-[var(--sabana-ink)] mt-1 tabular-nums">
-                        {overview.totalReady}{' '}
-                        <span className="text-[12px] font-normal text-[var(--sabana-growth)]">Unit</span>
-                      </div>
-                      <div className="text-[11px] text-[var(--sabana-ink-secondary)] mt-0.5 tabular-nums">
-                        Tingkat ketersediaan {overview.availabilityRate}% &bull; {overview.totalPrepared} Disiapkan
-                      </div>
-                    </div>
+                          <div className="space-y-2">
+                            <div className="h-2 w-full rounded-full bg-[var(--sabana-surface-muted)] overflow-hidden flex gap-0.5">
+                              {pctReady > 0 && (
+                                <div className="bg-[var(--sabana-growth)] h-full rounded-full" style={{ width: `${pctReady}%` }} />
+                              )}
+                              {pctInUse > 0 && (
+                                <div className="bg-[var(--sabana-primary)] h-full rounded-full" style={{ width: `${pctInUse}%` }} />
+                              )}
+                              {pctMaint > 0 && (
+                                <div className="bg-[var(--sabana-amber)] h-full rounded-full" style={{ width: `${pctMaint}%` }} />
+                              )}
+                            </div>
+                            <div className="grid grid-cols-3 gap-1.5 text-[11px] tabular-nums">
+                              <div className="px-2 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] flex items-center justify-between">
+                                <span className="text-[var(--sabana-muted)]">Siap</span>
+                                <span className="font-semibold text-[var(--sabana-ink)]">{overview.totalReady}</span>
+                              </div>
+                              <div className="px-2 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] flex items-center justify-between">
+                                <span className="text-[var(--sabana-muted)]">Sewa</span>
+                                <span className="font-semibold text-[var(--sabana-ink)]">{overview.totalInUse}</span>
+                              </div>
+                              <div className="px-2 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] flex items-center justify-between">
+                                <span className="text-[var(--sabana-muted)]">Rawat</span>
+                                <span className="font-semibold text-[var(--sabana-amber)]">{overview.totalMaintenance}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
 
-                    <div className="p-4 rounded-[16px] glass-amber-tint">
-                      <div className="text-[11px] font-semibold text-[var(--sabana-amber)]">
-                        Sedang Disewa (Diambil)
-                      </div>
-                      <div className="font-display text-[26px] font-semibold text-[var(--sabana-amber)] mt-1 tabular-nums">
-                        {overview.totalInUse}{' '}
-                        <span className="text-[12px] font-normal">Unit</span>
-                      </div>
-                      <div className="text-[11px] text-[var(--sabana-amber)] mt-0.5 tabular-nums">
-                        {overview.totalMaintenance} Unit dalam Kotor/Cuci/Rusak/Servis
-                      </div>
-                    </div>
-                  </div>
+                        {/* Pillar 2: Business Insight (Pendapatan + Top Demand) */}
+                        <div className="p-4 rounded-[16px] glass-card flex flex-col justify-between gap-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="text-[11px] font-semibold text-[var(--sabana-muted)]">
+                                Business Insight ({overview.activeOrderCount} Order Aktif)
+                              </div>
+                              <div className="font-display text-[22px] font-semibold text-[var(--sabana-ink)] mt-1 tabular-nums truncate">
+                                {formatRupiah(overview.totalActiveRevenue)}
+                              </div>
+                            </div>
+                            <span className="w-8 h-8 rounded-[10px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] flex items-center justify-center shrink-0">
+                              <TrendingUp className="w-4 h-4" />
+                            </span>
+                          </div>
 
-                  {/* Business Insight: Pendapatan, Pengeluaran & Demand Forecasting (Diagram Page 3 & 5) */}
-                  <div className="p-4 rounded-[18px] glass-card space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <TrendingUp className="w-4 h-4 text-[var(--sabana-growth)]" />
-                          <h2 className="font-display text-[15px] font-semibold text-[var(--sabana-ink)]">
-                            Business Insight: Forecasting Sewa, Pendapatan &amp; Pengeluaran
-                          </h2>
+                          <div className="space-y-1.5 text-[11px]">
+                            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[8px] bg-[var(--sabana-surface-muted)] tabular-nums">
+                              <span className="text-[var(--sabana-muted)]">Lunas Kasir</span>
+                              <span className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                                {formatRupiah(overview.recordedRevenue)}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[8px] bg-[var(--sabana-surface-muted)] gap-2">
+                              <span className="text-[var(--sabana-muted)] shrink-0">Terlaris</span>
+                              <span className="font-semibold text-[var(--sabana-ink)] truncate">
+                                {topRentedItems[0]?.name || 'Menunggu data'}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                        <p className="text-[11px] text-[var(--sabana-muted)] mt-0.5">
-                          Ringkasan pendapatan pesanan aktif dan proyeksi lonjakan sewa akhir pekan.
-                        </p>
+
+                        {/* Pillar 3: Rekap Harian Live (Siap/Ambil, Di Luar, Terlambat) */}
+                        <div className="p-4 rounded-[16px] glass-card flex flex-col justify-between gap-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="text-[11px] font-semibold text-[var(--sabana-muted)]">
+                                Rekap Harian ({selectedRecapDate})
+                              </div>
+                              <div className="flex items-baseline gap-2 mt-1 tabular-nums">
+                                <span className="font-display text-[24px] font-semibold text-[var(--sabana-ink)] leading-none">
+                                  {dailyRecap.totalPreparedOrders}
+                                </span>
+                                <span className="text-[11px] text-[var(--sabana-ink-secondary)]">
+                                  perlu disiapkan
+                                </span>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setActiveModule('module-b')}
+                              title="Buka Rekap Harian"
+                              className="w-8 h-8 rounded-[10px] bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                            >
+                              <Calendar className="w-4 h-4" />
+                            </button>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-1.5 text-center text-[11px] tabular-nums">
+                            <div className="p-1.5 rounded-[8px] bg-[var(--sabana-surface-muted)]">
+                              <div className="text-[10px] text-[var(--sabana-muted)]">Ambil</div>
+                              <div className="font-semibold text-[var(--sabana-ink)]">{dailyRecap.ambil.length}</div>
+                            </div>
+                            <div className="p-1.5 rounded-[8px] glass-emerald-tint">
+                              <div className="text-[10px] text-[var(--sabana-growth)] dark:text-[#C7CBB8]">Di Luar</div>
+                              <div className="font-semibold text-[var(--sabana-ink)]">{dailyRecap.totalUnitsOut}</div>
+                            </div>
+                            <div className={`p-1.5 rounded-[8px] ${dailyRecap.terlambat.length > 0 ? 'glass-crimson-tint text-[var(--sabana-crimson)]' : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-muted)]'}`}>
+                              <div className="text-[10px]">Telat</div>
+                              <div className="font-semibold">{dailyRecap.terlambat.length}</div>
+                            </div>
+                          </div>
+                        </div>
                       </div>
+                    );
+                  })()}
 
-                      <span className="text-[11px] font-semibold px-3 py-1 rounded-full glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
-                        Analitik Data Science
-                      </span>
-                    </div>
-
-                    {/* Pendapatan vs Pengeluaran */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="p-3.5 rounded-[14px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)]">
-                        <div className="text-[11px] font-semibold text-[var(--sabana-muted)]">
-                          Pendapatan Sewa ({overview.activeOrderCount} Pesanan Aktif)
-                        </div>
-                        <div className="font-display text-[20px] font-semibold text-[var(--sabana-ink)] mt-0.5 tabular-nums">
-                          {formatRupiah(overview.totalActiveRevenue)}
-                        </div>
-                        <div className="text-[11px] text-[var(--sabana-ink-secondary)] mt-0.5 tabular-nums">
-                          Lunas tercatat kasir: <strong className="text-[var(--sabana-growth)]">{formatRupiah(overview.recordedRevenue)}</strong>
-                        </div>
-                      </div>
-
-                      <div className="p-3.5 rounded-[14px] bg-[var(--sabana-surface-muted)] border border-dashed border-[var(--sabana-border-strong)]">
-                        <div className="text-[11px] font-semibold text-[var(--sabana-muted)]">
-                          Pengeluaran Operasional
-                        </div>
-                        <div className="text-[14px] font-semibold text-[var(--sabana-amber)] mt-1">
-                          Belum Tersedia
-                        </div>
-                        <div className="text-[11px] text-[var(--sabana-muted)] mt-0.5">
-                          {overview.expenseNote} (menunggu integrasi modul biaya / DS)
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Distribusi Kondisi Aset Gudang (shadcn Pie Chart - Label) */}
-                    <div className="pt-2">
+                  {/* Top 5 & Distribusi Kondisi Ringkas (1 Baris Compact) */}
+                  <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
+                    <div className="xl:col-span-5">
                       <StockDistributionPieChart
                         ready={overview.totalReady}
                         inUse={overview.totalPrepared + overview.totalInUse}
@@ -2525,46 +2585,71 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                         damaged={overview.totalDamaged + overview.totalRepairing}
                         totalAsset={overview.totalAsset}
                         availabilityRate={overview.availabilityRate}
+                        compact
                       />
                     </div>
 
-                    {/* Top 5 Produk Paling Sering Disewa (Parity dengan Mobile Beranda) */}
-                    {topRentedItems.length > 0 && (
-                      <div className="pt-3 border-t border-[var(--sabana-border)] space-y-2">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-[var(--sabana-ink-secondary)]">Top 5 peralatan paling diminati</span>
-                          <span className="text-[11px] text-[var(--sabana-muted)]">Berdasarkan frekuensi sewa</span>
+                    <div className="xl:col-span-7 p-4 rounded-[16px] glass-card flex flex-col justify-between gap-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <h2 className="font-display text-[14px] font-semibold text-[var(--sabana-ink)]">
+                            Top 5 Peralatan Paling Diminati
+                          </h2>
+                          <p className="text-[11px] text-[var(--sabana-muted)]">
+                            Klik item untuk inspeksi kondisi &amp; aset di panel kanan
+                          </p>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
-                          {topRentedItems.map((item, idx) => {
-                            const maxRent = Math.max(1, topRentedItems[0]?.totalRentedCount || 1);
-                            const pct = Math.max(18, Math.round(((item.totalRentedCount || 0) / maxRent) * 100));
-                            return (
-                              <button
-                                key={item.id}
-                                type="button"
-                                onClick={() => setSelectedStockItemId(item.id)}
-                                className="p-2.5 rounded-[10px] bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] text-left space-y-1.5 transition-colors cursor-pointer"
-                              >
-                                <div className="flex items-center justify-between text-[10px] text-[var(--sabana-muted)] tabular-nums">
-                                  <span>#{idx + 1}</span>
-                                  <span className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8]">{item.totalRentedCount || 0}x</span>
-                                </div>
-                                <div className="text-[11px] font-semibold text-[var(--sabana-ink)] line-clamp-1">
-                                  {item.name}
-                                </div>
-                                <div className="h-1.5 w-full rounded-full bg-[var(--sabana-bg)] overflow-hidden">
-                                  <div
-                                    className={idx === 0 ? 'bg-[var(--sabana-growth)] h-full rounded-full' : 'bg-[var(--sabana-muted)]/60 h-full rounded-full'}
-                                    style={{ width: `${pct}%` }}
-                                  />
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
+                        <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                          Live Demand
+                        </span>
                       </div>
-                    )}
+
+                      <div className="space-y-2">
+                        {topRentedItems.map((item, idx) => {
+                          const maxRent = Math.max(1, topRentedItems[0]?.totalRentedCount || 1);
+                          const pct = Math.max(14, Math.round(((item.totalRentedCount || 0) / maxRent) * 100));
+                          const isSelected = selectedStockItem?.id === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => setSelectedStockItemId(item.id)}
+                              className={`w-full p-2 rounded-[10px] border text-left transition-colors cursor-pointer space-y-1 ${
+                                isSelected
+                                  ? 'bg-[var(--sabana-surface-accent)] border-[var(--sabana-primary-hover)]/45'
+                                  : 'bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-elevated)] border-[var(--sabana-border)]'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2 text-[11px]">
+                                <span className="font-semibold text-[var(--sabana-ink)] truncate">
+                                  #{idx + 1} {item.name}
+                                </span>
+                                <span className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] tabular-nums shrink-0">
+                                  {item.totalRentedCount || 0}x sewa &middot; Siap {item.stockReady}
+                                </span>
+                              </div>
+                              <div className="h-1.5 w-full rounded-full bg-[var(--sabana-bg)] overflow-hidden">
+                                <div
+                                  className={idx === 0 ? 'bg-[var(--sabana-growth)] h-full rounded-full' : 'bg-[var(--sabana-primary)] h-full rounded-full'}
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="pt-2 border-t border-[var(--sabana-border)] flex items-center justify-between text-[11px] text-[var(--sabana-muted)]">
+                        <span>Pengeluaran: {overview.expenseNote}</span>
+                        <button
+                          type="button"
+                          onClick={() => setActiveModule('orders')}
+                          className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] hover:underline cursor-pointer"
+                        >
+                          Kelola Pesanan &rarr;
+                        </button>
+                      </div>
+                    </div>
                   </div>
 
                   {/* Tabel Master Data Stok per Kategori (shadcn Table + Select + Input) */}
