@@ -517,49 +517,47 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 </div>
               </div>
 
-              {/* Hero Editorial Card Havenly Style */}
-              <section className="relative rounded-[24px] overflow-hidden bg-gradient-to-br from-[#f3f1ec] via-[#ece9e2] to-[#e4e0d5] dark:from-[#191c1a] dark:via-[#1e2220] dark:to-[#141615] border border-[#ece9e2] dark:border-[#2a2f2c] p-6 sm:p-9 shadow-sm">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                  <div className="md:col-span-7 space-y-3.5">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 dark:bg-[#222624] border border-[#ece9e2] dark:border-[#2e3430] text-[11px] font-semibold text-[#143d33] dark:text-[#4ead82] shadow-xs">
-                      <Sparkles className="w-3 h-3" />
-                      Sewa Alat Outdoor Terawat
-                    </span>
-                    <h1 className="font-display text-[24px] sm:text-[30px] font-bold text-[#171717] dark:text-[#f3f1ec] leading-[1.2] tracking-tight">
-                      Crafted for Adventure.<br className="hidden sm:inline" /> Ready for the Summit.
-                    </h1>
-                    <p className="text-[13px] text-[#525252] dark:text-[#c5c2ba] leading-relaxed max-w-md">
-                      Peralatan mendaki higienis, lolos uji waterproof, dan dicek langsung di Basecamp Jombor, Sleman sebelum berangkat.
-                    </p>
-                    <div className="pt-1 flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setCurrentView('catalog-full')}
-                        className="min-h-[42px] px-5 py-2.5 rounded-full bg-[#143d33] dark:bg-[#2d7a58] hover:bg-[#0f3129] dark:hover:bg-[#246246] text-white text-[12px] font-semibold inline-flex items-center gap-2 transition-all cursor-pointer shadow-sm hover:shadow"
-                      >
-                        <span>Jelajahi Katalog</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCurrentView('check-resi')}
-                        className="min-h-[42px] px-4 py-2.5 rounded-full bg-white dark:bg-[#222624] hover:bg-[#faf9f6] dark:hover:bg-[#2a2f2c] border border-[#ece9e2] dark:border-[#2a2f2c] text-[#171717] dark:text-[#f3f1ec] text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <ReceiptText className="w-3.5 h-3.5 text-[#143d33] dark:text-[#4ead82]" />
-                        <span>Cek Resi</span>
-                      </button>
-                    </div>
-                  </div>
+              {/* Hero Editorial Card Havenly Style (Compact Overlay Banner with Admin Hero Image) */}
+              <section className="relative rounded-[22px] overflow-hidden min-h-[175px] sm:min-h-[195px] flex flex-col justify-end p-5 sm:p-6 border border-[#ece9e2] dark:border-[#2a2f2c] shadow-sm group">
+                <img
+                  src="/assets/hero-beranda.jpg"
+                  alt="Sabana Adventure Basecamp Jombor"
+                  className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/25 dark:from-black/90 dark:via-black/65 dark:to-black/35" />
 
-                  <div className="md:col-span-5">
-                    <div className="aspect-[4/3] w-full rounded-[18px] overflow-hidden border border-[#ece9e2] dark:border-[#2a2f2c] bg-white dark:bg-[#121413] shadow-md">
-                      <img
-                        src="/assets/products/tenda_catalog.jpg"
-                        alt="Perlengkapan camping Sabana Adventure"
-                        className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
+                <div className="relative z-10 space-y-2 max-w-sm sm:max-w-md text-white">
+                  <h1 className="font-display text-[18px] sm:text-[22px] font-bold leading-tight tracking-tight drop-shadow-xs">
+                    Crafted for Adventure.<br />Made for Your Journey.
+                  </h1>
+                  <p className="text-[11px] sm:text-[12px] text-white/80 leading-normal line-clamp-2">
+                    Sewa perlengkapan mendaki terawat & higienis di Basecamp Jombor, Sleman.
+                  </p>
+                  <div className="pt-1 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentView('catalog-full')}
+                      className="h-8 px-4 rounded-full bg-white text-[#143d33] hover:bg-[#f3f1ec] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                    >
+                      <span>Explore Collection</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentView('check-resi')}
+                      className="h-8 px-3 rounded-full bg-black/40 hover:bg-black/60 text-white border border-white/20 text-[11px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer backdrop-blur-xs"
+                    >
+                      <ReceiptText className="w-3 h-3" />
+                      <span>Cek Resi</span>
+                    </button>
                   </div>
+                </div>
+
+                {/* Dot pagination indicator Havenly style */}
+                <div className="absolute bottom-3 right-4 flex items-center gap-1 z-10">
+                  <span className="w-4 h-1.5 rounded-full bg-white shadow-xs" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
                 </div>
               </section>
 
