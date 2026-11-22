@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Tent,
   Compass,
@@ -167,12 +167,30 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   const MOBILE_PRIMARY_TABS = ['beranda', 'pesanan', 'stok', 'profil'] as const;
   const BERANDA_SUB_TABS = ['all', 'master', 'insight', 'rekap'] as const;
+  const STOK_CATEGORIES = [
+    null,
+    'Tenda',
+    'Alat Tidur',
+    'Carrier & Tas',
+    'Sepatu & Pakaian',
+    'Masak & Makan',
+    'Penerangan',
+    'Shelter & Camp',
+    'Furnitur & Aksesori',
+  ] as const;
 
   const handleSwipeNextTab = () => {
     if (activeTab === 'beranda') {
       const nextSub = stepOrderedTab(BERANDA_SUB_TABS, berandaTab, 'next');
       if (nextSub) {
         setBerandaTab(nextSub);
+        return;
+      }
+    }
+    if (activeTab === 'stok') {
+      const nextCat = stepOrderedTab(STOK_CATEGORIES, selectedCategory, 'next');
+      if (nextCat !== null) {
+        setSelectedCategory(nextCat);
         return;
       }
     }
@@ -191,6 +209,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         return;
       }
     }
+    if (activeTab === 'stok') {
+      const currentIdx = STOK_CATEGORIES.indexOf(
+        selectedCategory as (typeof STOK_CATEGORIES)[number]
+      );
+      if (currentIdx > 0) {
+        setSelectedCategory(STOK_CATEGORIES[currentIdx - 1]);
+        return;
+      }
+    }
     const prevMain = stepOrderedTab(MOBILE_PRIMARY_TABS, activeTab, 'prev');
     if (prevMain) {
       setActiveTab(prevMain);
@@ -201,6 +228,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [orderSearchQuery, setOrderSearchQuery] = useState('');
   const [stockSearchQuery, setStockSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const stockCategoryTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    if (activeTab !== 'stok') return;
+    const key = selectedCategory || 'all';
+    const el = stockCategoryTabRefs.current[key];
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }, [activeTab, selectedCategory]);
   const [isReceiptCheckOpen, setIsReceiptCheckOpen] = useState(false);
   const [receiptCheckQuery, setReceiptCheckQuery] = useState('');
   const [orderFilter, setOrderFilter] = useState<'Semua' | OrderStatus>('Semua');
@@ -1639,26 +1676,34 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               )}
             </div>
 
-            {/* Category Tabs (Text-only underline tabs matching Beranda) */}
-            <div className="-mx-4 px-4 flex items-center gap-5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none">
-              {([null, 'Tenda', 'Alat Tidur', 'Carrier & Tas', 'Sepatu & Pakaian', 'Masak & Makan', 'Penerangan', 'Shelter & Camp', 'Furnitur & Aksesori'] as const).map(
-                (cat) => {
-                  const isActive = selectedCategory === cat;
-                  return (
-                    <button
-                      key={cat || 'all'}
-                      type="button"
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${isActive
-                        ? 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-medium'
-                        : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-normal'
-                        }`}
-                    >
-                      {cat || 'Semua'}
-                    </button>
-                  );
-                }
-              )}
+            {/* Category Tabs (Text-only underline tabs matching Beranda + swipe-synced) */}
+            <div
+              role="tablist"
+              aria-label="Kategori Stok Alat"
+              className="-mx-4 px-4 flex items-center gap-5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none touch-pan-x"
+            >
+              {STOK_CATEGORIES.map((cat) => {
+                const isActive = selectedCategory === cat;
+                const tabKey = cat || 'all';
+                return (
+                  <button
+                    key={tabKey}
+                    ref={(el) => {
+                      stockCategoryTabRefs.current[tabKey] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${isActive
+                      ? 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-medium'
+                      : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-normal'
+                      }`}
+                  >
+                    {cat || 'Semua'}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Indikator Pencarian / Filter Aktif di Stok */}
