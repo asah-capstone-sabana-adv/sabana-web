@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { User, Lock, Eye, EyeOff, ArrowRight, KeyRound, Check, AlertCircle, Loader2, Sun, Moon, ShoppingBag } from 'lucide-react';
 import { SabanaLogo } from './SabanaLogo';
 import { validateLoginForm, type LoginFormErrors } from '../utils/rentalAuth';
 import { authApi } from '../api';
+import { API_BASE_URL } from '../api/client';
 import { isMockAuth } from '../api/env';
 import type { StaffUser } from '../types/auth';
 import { Button } from './ui/button';
@@ -43,6 +44,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     () => resolveTheme(readThemePreference(), getSystemPrefersDark()) === 'dark'
   );
   const showDemoAccount = isMockAuth();
+
+  // Hangatkan backend Render secara senyap saat halaman login dibuka agar login tidak kena cold-start timeout
+  useEffect(() => {
+    if (showDemoAccount || typeof fetch !== 'function') return;
+    const controller = new AbortController();
+    void fetch(`${API_BASE_URL}/public/items`, {
+      method: 'GET',
+      signal: controller.signal,
+    }).catch(() => undefined);
+    return () => controller.abort();
+  }, [showDemoAccount]);
 
   const toggleQuickTheme = () => {
     const next = isDark ? 'light' : 'dark';
