@@ -6,10 +6,12 @@ import {
   toDetailedStockItem,
   toLoginResult,
   toOrderRecord,
+  toPublicDetailedStockItem,
   toPublicItemDTO,
   toStaffUser,
   toStockSummary,
 } from './mappers';
+import { resolveItemPresentation } from '../data/catalogPresentation';
 
 test('toStaffUser maps contract user fields into the UI model', () => {
   const user = toStaffUser({
@@ -213,4 +215,24 @@ test('toPublicItemDTO strips internal stock fields', () => {
   });
   assert.ok(!('total_stock' in publicItem));
   assert.ok(!('is_active' in publicItem));
+});
+
+test('toPublicDetailedStockItem enriches PublicItemDTO with catalogPresentation metadata', () => {
+  const dto = {
+    item_id: 'TND-04',
+    name: 'Tenda Tendaki Borneo / Java 4',
+    category: 'Tenda',
+    capacity: '4 Orang',
+    price_per_day: 40000,
+    price_3day: 60000,
+    available_stock: 9,
+  };
+  const presentation = resolveItemPresentation(dto);
+  const detailed = toPublicDetailedStockItem(dto, presentation);
+
+  assert.equal(detailed.id, 'TND-04');
+  assert.equal(detailed.stockReady, 9);
+  assert.equal(detailed.imageUrl, '/assets/products/tenda_catalog.jpg');
+  assert.equal(detailed.brand, 'Tendaki');
+  assert.ok((detailed.variants?.length ?? 0) > 0);
 });

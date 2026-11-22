@@ -42,9 +42,9 @@ import {
 } from '../../utils/dashboardLogic';
 import { validateOrderDraft } from '../../utils/orderValidation';
 import { publicApi } from '../../api/public';
-import { ordersApi } from '../../api/orders';
 import {
   toCustomerOriginDTO,
+  toOrderStatus,
   toPaymentMethodDTO,
 } from '../../api/mappers';
 import { SabanaLogo } from '../SabanaLogo';
@@ -287,10 +287,36 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
         notes: validation.data.notes?.trim() || undefined,
       });
 
-      const newOrder = await ordersApi.getOrderById(created.id);
-      if (!newOrder) {
-        throw new Error('Pesanan berhasil dibuat tetapi detail pesanan belum tersedia.');
-      }
+      const nowIso = new Date().toISOString();
+      const newOrder: OrderRecord = {
+        id: created.id,
+        receiptCode: created.id,
+        customerName: validation.data.customerName,
+        customerPhone: validation.data.customerPhone,
+        customerOrigin: validation.data.customerOrigin,
+        pickupDate: validation.data.pickupDate,
+        returnDate: validation.data.returnDate,
+        rentalDays,
+        paymentMethod: validation.data.paymentMethod,
+        guaranteeType: validation.data.guaranteeType,
+        notes: validation.data.notes?.trim() || undefined,
+        items: validation.data.items.map((item, idx) => ({
+          id: `${created.id}-${idx + 1}`,
+          equipmentId: item.equipmentId,
+          name: item.name,
+          variant: item.variant,
+          size: item.variant || 'ALL',
+          qty: item.qty,
+          pricePerDay: item.pricePerDay,
+          subtotal: item.pricePerDay * item.qty * rentalDays,
+        })),
+        totalAmount: cartTotalAmount,
+        status: toOrderStatus(created.status) || 'Diajukan',
+        source: 'katalog-online',
+        paymentRecorded: false,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
 
       onAddNewOrder(newOrder);
       setCreatedOrder(newOrder);
@@ -802,11 +828,31 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </div>
 
                   {/* Deskripsi Singkat */}
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <h4 className="text-xs font-semibold text-[#171717] dark:text-[#f3f1ec]">Deskripsi Perlengkapan</h4>
                     <p className="text-xs sm:text-[13px] text-[#525252] dark:text-[#c5c2ba] leading-relaxed">
-                      Perlengkapan sewa resmi dari Sabana Adventure. Setiap unit telah dicuci bersih, dicek kelengkapan jahitan, pasak, dan framenya sehingga siap langsung digunakan di jalur pendakian tanpa khawatir bocor.
+                      {selectedProduct.description ||
+                        'Perlengkapan sewa resmi dari Sabana Adventure. Setiap unit telah dicuci bersih, dicek kelengkapan jahitan, pasak, dan framenya sehingga siap langsung digunakan di jalur pendakian.'}
                     </p>
+                    {selectedProduct.specifications && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {selectedProduct.specifications.capacity && (
+                          <span className="px-2.5 py-1 rounded-[8px] bg-[#f3f1ec] dark:bg-[#222624] border border-[#ece9e2] dark:border-[#2a2f2c] text-[11px] text-[#525252] dark:text-[#c5c2ba]">
+                            Kapasitas: <strong className="text-[#171717] dark:text-[#f3f1ec]">{selectedProduct.specifications.capacity}</strong>
+                          </span>
+                        )}
+                        {selectedProduct.specifications.weight && (
+                          <span className="px-2.5 py-1 rounded-[8px] bg-[#f3f1ec] dark:bg-[#222624] border border-[#ece9e2] dark:border-[#2a2f2c] text-[11px] text-[#525252] dark:text-[#c5c2ba]">
+                            Berat: <strong className="text-[#171717] dark:text-[#f3f1ec]">{selectedProduct.specifications.weight}</strong>
+                          </span>
+                        )}
+                        {selectedProduct.specifications.material && (
+                          <span className="px-2.5 py-1 rounded-[8px] bg-[#f3f1ec] dark:bg-[#222624] border border-[#ece9e2] dark:border-[#2a2f2c] text-[11px] text-[#525252] dark:text-[#c5c2ba]">
+                            Material: <strong className="text-[#171717] dark:text-[#f3f1ec]">{selectedProduct.specifications.material}</strong>
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Varian Warna / Ukuran jika ada */}
@@ -1092,21 +1138,23 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </button>
                 </div>
 
-                <div className="pt-1 flex items-center gap-2 flex-wrap">
-                  <span className="text-[11px] text-[#78756e] dark:text-[#918e86]">Contoh Resi:</span>
-                  {allOrders.slice(0, 4).map((ord) => (
-                    <button
-                      key={ord.id}
-                      onClick={() => {
-                        setSearchResiCode(ord.receiptCode);
-                        handleSearchResi(ord.receiptCode);
-                      }}
-                      className="px-3 py-1 rounded-[8px] bg-[#f3f1ec] dark:bg-[#222624] border border-[#ece9e2] dark:border-[#2a2f2c] hover:border-[#143d33] dark:hover:border-[#4ead82] text-[#171717] dark:text-[#f3f1ec] text-[11px] font-mono font-semibold transition-colors cursor-pointer"
-                    >
-                      {ord.receiptCode}
-                    </button>
-                  ))}
-                </div>
+                {allOrders.length > 0 && (
+                  <div className="pt-1 flex items-center gap-2 flex-wrap">
+                    <span className="text-[11px] text-[#78756e] dark:text-[#918e86]">Resi Tersimpan:</span>
+                    {allOrders.slice(0, 4).map((ord) => (
+                      <button
+                        key={ord.id}
+                        onClick={() => {
+                          setSearchResiCode(ord.receiptCode);
+                          handleSearchResi(ord.receiptCode);
+                        }}
+                        className="px-3 py-1 rounded-[8px] bg-[#f3f1ec] dark:bg-[#222624] border border-[#ece9e2] dark:border-[#2a2f2c] hover:border-[#143d33] dark:hover:border-[#4ead82] text-[#171717] dark:text-[#f3f1ec] text-[11px] font-mono font-semibold transition-colors cursor-pointer"
+                      >
+                        {ord.receiptCode}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {resiNotFound && (

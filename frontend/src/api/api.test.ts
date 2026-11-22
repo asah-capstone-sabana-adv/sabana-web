@@ -10,9 +10,14 @@ import {
   isMockAuth,
   isMockChat,
   isMockInventory,
+  isMockMode,
   isMockOrders,
   isMockPublic,
 } from './env';
+
+// api.test.ts menguji perilaku modul mock fallback secara offline.
+// Default produksi di env.ts sekarang false (real API), sehingga suite ini mengaktifkan mock secara eksplisit.
+process.env.VITE_USE_MOCK = 'true';
 
 test('authApi.login succeeds with valid staff credentials', async () => {
   const result = await authApi.login({
@@ -248,4 +253,15 @@ test('chatApi.extractChat extracts customer name cleanly and supports 2x item qu
   const matras = result.items.find((item) => item.equipmentId === 'eq-05');
   assert.equal(carrier?.qty, 2);
   assert.equal(matras?.qty, 2);
+});
+
+test('isMockMode defaults to false (real API) when VITE_USE_MOCK is unset', () => {
+  const prevGlobal = process.env.VITE_USE_MOCK;
+  try {
+    delete process.env.VITE_USE_MOCK;
+    assert.equal(isMockMode(), false);
+  } finally {
+    if (prevGlobal === undefined) delete process.env.VITE_USE_MOCK;
+    else process.env.VITE_USE_MOCK = prevGlobal;
+  }
 });
