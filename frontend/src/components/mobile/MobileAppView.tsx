@@ -601,7 +601,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <main
         {...mainSwipeHandlers}
-        className={`flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${isBerandaHero ? 'pt-0' : 'pt-3.5'}`}
+        className={`flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${isBerandaHero ? 'pt-0' : 'pt-3.5'}`}
       >
         {isQuickOrderOpen ? (
           <MobileQuickOrderSheet
@@ -2324,9 +2324,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <nav
         aria-label="Navigasi Utama Mobile"
-        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-40 h-[62px] rounded-full glass3d"
+        className="fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] bg-[var(--sabana-surface)]/88 backdrop-blur-xl border-t border-[var(--sabana-border)] shadow-[0_-4px_20px_rgba(0,0,0,0.2)]"
       >
-        <div className="grid grid-cols-5 h-full px-1 max-w-[520px] mx-auto items-center">
+        <div className="grid grid-cols-5 h-[58px] px-1.5 max-w-[560px] mx-auto items-center">
           {[
             { id: 'beranda' as const, label: 'Beranda', icon: Tent },
             { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
@@ -2341,9 +2341,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   setActiveTab(id);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center h-[50px] mx-0.5 rounded-full transition-all duration-150 cursor-pointer ${
+                className={`relative flex flex-col items-center justify-center h-[46px] mx-0.5 rounded-[14px] transition-all duration-150 cursor-pointer ${
                   isActive
-                    ? 'bg-black/[0.07] dark:bg-[var(--sabana-surface-accent)]/85 text-[var(--sabana-primary)] dark:text-[#C7CBB8] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(199,203,184,0.18),0_2px_8px_rgba(0,0,0,0.3)]'
+                    ? 'bg-black/[0.06] dark:bg-[var(--sabana-surface-accent)]/85 text-[var(--sabana-primary)] dark:text-[#C7CBB8] font-semibold'
                     : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
                 }`}
               >
@@ -2367,7 +2367,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               onClick={() => openQuickOrder('ai-extract')}
               aria-label="Tambah Pesanan"
               title="Tambah Pesanan"
-              className="w-12 h-12 -mt-5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border-4 border-[var(--sabana-bg)] shadow-sm dark:shadow-none flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+              className="w-11 h-11 -mt-3 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[#F5F6F2] border-[3px] border-[var(--sabana-bg)] shadow-sm dark:shadow-none flex items-center justify-center active:scale-95 transition-all cursor-pointer"
             >
               <Plus className="w-5 h-5 stroke-[2.2] text-[#F5F6F2]" />
             </button>
@@ -2387,9 +2387,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   setActiveTab(id);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center h-[50px] mx-0.5 rounded-full transition-all duration-150 cursor-pointer ${
+                className={`relative flex flex-col items-center justify-center h-[46px] mx-0.5 rounded-[14px] transition-all duration-150 cursor-pointer ${
                   isActive
-                    ? 'bg-black/[0.07] dark:bg-[var(--sabana-surface-accent)]/85 text-[var(--sabana-primary)] dark:text-[#C7CBB8] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(199,203,184,0.18),0_2px_8px_rgba(0,0,0,0.3)]'
+                    ? 'bg-black/[0.06] dark:bg-[var(--sabana-surface-accent)]/85 text-[var(--sabana-primary)] dark:text-[#C7CBB8] font-semibold'
                     : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
                 }`}
               >
