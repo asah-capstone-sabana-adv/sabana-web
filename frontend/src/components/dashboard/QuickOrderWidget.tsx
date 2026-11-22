@@ -399,7 +399,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                         </div>
 
                         {isPickerOpen && (
-                          <div className="p-2 rounded-[8px] border border-[#cde0d6] bg-[#f8fafc] space-y-1.5 max-h-40 overflow-y-auto">
+                          <div className="p-2 rounded-[8px] border border-[#cde0d6] bg-[var(--sabana-surface-muted)] space-y-1.5 max-h-40 overflow-y-auto">
                             {detailedStocks.map((stock) => {
                               const activeVar =
                                 stock.variants && stock.variants.length > 0
@@ -444,7 +444,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                           className={`px-1.5 py-0.5 rounded-[5px] text-[9px] font-semibold border cursor-pointer ${
                                             activeVar === v
                                               ? 'bg-[#e9f2ed] text-[#143d33] border-[#143d33]'
-                                              : 'bg-[#f8fafc] text-[#525866] border-[#ece9e2]'
+                                              : 'bg-[var(--sabana-surface-muted)] text-[#525866] border-[#ece9e2]'
                                           }`}
                                         >
                                           {v}
@@ -463,7 +463,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                             Belum ada item alat. Klik "+ Tambah Alat".
                           </div>
                         ) : (
-                          <div className="divide-y divide-[#ece9e2] border border-[#ece9e2] rounded-[8px] bg-[#f8fafc]">
+                          <div className="divide-y divide-[#ece9e2] border border-[#ece9e2] rounded-[8px] bg-[var(--sabana-surface-muted)]">
                             {bookingDraft.items.map((it) => (
                               <div
                                 key={it.id}
@@ -788,7 +788,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
 
                   {/* Pemilih Alat Inline (tanpa modal bertumpuk) */}
                   {isPickerOpen && (
-                    <div className="p-2.5 rounded-[9px] bg-[#f8fafc] border border-[#cde0d6] space-y-2">
+                    <div className="p-2.5 rounded-[9px] bg-[var(--sabana-surface-muted)] border border-[#cde0d6] space-y-2">
                       <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] bg-white border border-[#ece9e2]">
                         <Search className="w-3.5 h-3.5 text-[#78756e] shrink-0" />
                         <input
@@ -857,7 +857,7 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
                                         className={`px-1.5 py-0.5 rounded-[5px] text-[9px] font-semibold border cursor-pointer ${
                                           activeVar === v
                                             ? 'bg-[#e9f2ed] text-[#143d33] border-[#143d33]'
-                                            : 'bg-[#f8fafc] text-[#525866] border-[#ece9e2]'
+                                            : 'bg-[var(--sabana-surface-muted)] text-[#525866] border-[#ece9e2]'
                                         }`}
                                       >
                                         {v}
@@ -875,11 +875,11 @@ export const QuickOrderWidget: React.FC<QuickOrderWidgetProps> = ({
 
                   {/* Daftar Item Dipilih */}
                   {manualDraft.items.length === 0 ? (
-                    <div className="p-4 rounded-[8px] border border-dashed border-[#ece9e2] bg-[#f8fafc] text-center text-[11px] text-[#78756e]">
+                    <div className="p-4 rounded-[8px] border border-dashed border-[var(--sabana-border)] bg-[var(--sabana-surface-muted)] text-center text-[11px] text-[var(--sabana-muted)]">
                       Belum ada peralatan dipilih. Klik <strong>"+ Pilih Alat"</strong> di atas.
                     </div>
                   ) : (
-                    <div className="divide-y divide-[#ece9e2] border border-[#ece9e2] rounded-[8px] bg-[#f8fafc]">
+                    <div className="divide-y divide-[var(--sabana-border)] border border-[var(--sabana-border)] rounded-[8px] bg-[var(--sabana-surface-muted)]">
                       {manualDraft.items.map((it) => (
                         <div
                           key={it.id}

@@ -70,14 +70,14 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#faf9f6] dark:bg-[#121413] flex flex-col items-center justify-center gap-3 text-[#171717] dark:text-[#f3f1ec] font-sans">
+      <div className="min-h-screen bg-[#F4F5F0] dark:bg-[#0F1F17] flex flex-col items-center justify-center gap-3 text-[#0F1F17] dark:text-[#F2F4EC] font-sans">
         <img
           src="/sabana-logo.svg"
           alt="Sabana Adventure"
           className="w-12 h-12 rounded-[12px] shadow-sm animate-pulse"
         />
-        <div className="flex items-center gap-2 text-sm text-[#78756e] dark:text-[#918e86]">
-          <Loader2 className="w-4 h-4 animate-spin text-[#143d33] dark:text-[#4ead82]" />
+        <div className="flex items-center gap-2 text-sm text-[#5F685B] dark:text-[#C7CBB8]">
+          <Loader2 className="w-4 h-4 animate-spin text-[#1E3A2E] dark:text-[#6B7F67]" />
           <span>Memuat katalog perlengkapan Sabana Adventure...</span>
         </div>
       </div>
@@ -86,26 +86,26 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
 
   if (errorMessage && stockItems.length === 0) {
     return (
-      <div className="min-h-screen bg-[#faf9f6] dark:bg-[#121413] flex flex-col items-center justify-center p-6 text-center text-[#171717] dark:text-[#f3f1ec] font-sans">
+      <div className="min-h-screen bg-[#F4F5F0] dark:bg-[#0F1F17] flex flex-col items-center justify-center p-6 text-center text-[#0F1F17] dark:text-[#F2F4EC] font-sans">
         <img
           src="/sabana-logo.svg"
           alt="Sabana Adventure"
           className="w-12 h-12 rounded-[12px] shadow-sm mb-4 opacity-80"
         />
-        <h2 className="text-lg font-semibold text-[#171717] dark:text-[#f3f1ec] mb-1">Katalog Sedang Tidak Tersedia</h2>
-        <p className="text-sm text-[#78756e] dark:text-[#918e86] max-w-md mb-6">{errorMessage}</p>
+        <h2 className="text-lg font-semibold text-[#0F1F17] dark:text-[#F2F4EC] mb-1">Katalog Sedang Tidak Tersedia</h2>
+        <p className="text-sm text-[#5F685B] dark:text-[#C7CBB8] max-w-md mb-6">{errorMessage}</p>
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => void loadData()}
-            className="px-4 py-2 rounded-full bg-[#143d33] dark:bg-[#2d7a58] text-white text-xs font-semibold hover:bg-[#0f3129] dark:hover:bg-[#246246] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[#1E3A2E] dark:bg-[#3E5A3F] text-white text-xs font-semibold hover:bg-[#0F1F17] dark:hover:bg-[#6B7F67] transition-colors cursor-pointer"
           >
             Coba Lagi
           </button>
           <button
             type="button"
             onClick={onNavigateToLogin}
-            className="px-4 py-2 rounded-full bg-white dark:bg-[#191c1a] border border-[#ece9e2] dark:border-[#2a2f2c] text-[#171717] dark:text-[#f3f1ec] text-xs font-semibold hover:bg-[#f3f1ec] dark:hover:bg-[#222624] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-full bg-white dark:bg-[#1E3A2E] border border-[#C7CBB8] dark:border-[#3D4337] text-[#0F1F17] dark:text-[#F2F4EC] text-xs font-semibold hover:bg-[#E6E9DF] dark:hover:bg-[#3D4337] transition-colors cursor-pointer"
           >
             Masuk Pegawai
           </button>
