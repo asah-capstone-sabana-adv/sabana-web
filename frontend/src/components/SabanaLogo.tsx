@@ -6,6 +6,7 @@ interface SabanaLogoProps {
   showSubtitle?: boolean;
   className?: string;
   title?: React.ReactNode;
+  subtitle?: React.ReactNode;
 }
 
 export const SabanaLogo: React.FC<SabanaLogoProps> = ({
@@ -14,6 +15,7 @@ export const SabanaLogo: React.FC<SabanaLogoProps> = ({
   showSubtitle = true,
   className = '',
   title,
+  subtitle,
 }) => {
   const isLight = variant === 'light';
   const isStacked = layout === 'stacked';
@@ -57,7 +59,7 @@ export const SabanaLogo: React.FC<SabanaLogoProps> = ({
               isLight ? 'text-white/75' : 'text-muted-foreground'
             }`}
           >
-            Operasional Jombor
+            {subtitle ?? 'Operasional Jombor'}
           </span>
         )}
       </div>

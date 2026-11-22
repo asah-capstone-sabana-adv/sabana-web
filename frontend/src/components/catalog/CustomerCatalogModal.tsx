@@ -38,6 +38,7 @@ import {
   toCustomerOriginDTO,
   toPaymentMethodDTO,
 } from '../../api/mappers';
+import { SabanaLogo } from '../SabanaLogo';
 import type { PaymentMethod } from '../../types/order';
 import {
   type DetailedStockItem,
@@ -313,17 +314,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       <header className="bg-white border-b border-[#ece9e2] shrink-0">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-[60px] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-[10px] bg-[#143d33] text-white flex items-center justify-center shrink-0">
-              <Tent className="w-4 h-4 stroke-[1.75]" />
-            </div>
-            <div className="min-w-0">
-              <div className="font-display font-semibold text-[15px] text-[#171717] leading-tight truncate">
-                Sabana Adventure
-              </div>
-              <p className="text-[11px] text-[#78756e] leading-tight truncate">
-                Basecamp Jombor, Sleman
-              </p>
-            </div>
+            <SabanaLogo variant="default" showSubtitle={true} subtitle="Basecamp Jombor, Sleman" />
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
