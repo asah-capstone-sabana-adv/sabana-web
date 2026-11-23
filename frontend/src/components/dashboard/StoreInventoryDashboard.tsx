@@ -41,9 +41,25 @@ import {
   Monitor,
   Download,
   Pencil,
+  Folder,
 } from 'lucide-react';
 import { Button } from '../ui/button';
-import { Badge } from '../ui/badge';
+import { Badge, StatusDot } from '../ui/badge';
+import { Avatar, AvatarFallback } from '../ui/avatar';
+import { Input, InputGroup } from '../ui/input';
+import { Kbd } from '../ui/kbd';
+import {
+  Sidebar,
+  SidebarCount,
+  SidebarFolder,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarItem,
+  SidebarMeter,
+  SidebarRail,
+  SidebarRailItem,
+  SidebarSection,
+} from '../ui/sidebar';
 import {
   Dialog,
   DialogContent,
@@ -206,10 +222,23 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileNameDraft, setProfileNameDraft] = useState('');
+  const [sidebarSearchQuery, setSidebarSearchQuery] = useState('');
+  const sidebarSearchRef = useRef<HTMLInputElement | null>(null);
   const [canInstallPwa, setCanInstallPwa] = useState(false);
   const isStandalonePwa = useMemo(() => isStandaloneDisplayMode(), []);
 
   useEffect(() => subscribeInstallPrompt(setCanInstallPwa), []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        sidebarSearchRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const handleSaveDesktopProfileName = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1228,145 +1257,342 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       </header>
 
       {/* ===================================================================== */}
-      {/* 2. BODY DENGAN SLIM SIDEBAR & 3-KOLOM (h-screen overflow-hidden)     */}
+      {/* 2. BODY DENGAN DUAL-RAIL + WORKSPACE SIDEBAR & 3-KOLOM                */}
       {/* ===================================================================== */}
-      <div className="flex-1 flex overflow-hidden">
-        
-        {/* A. SIDEBAR NAVIGASI KIRI */}
-        <aside className="w-16 glass-chrome border-r border-[var(--sabana-border)] flex flex-col items-center justify-between py-4 z-20 shrink-0">
-          <div className="flex flex-col items-center gap-4">
-            {/* Menu Navigasi Modul (Urutan Opsi A: Overview -> Rekap -> Pesanan -> Tambah Pesanan -> Stok) */}
-            <nav className="flex flex-col items-center gap-2" aria-label="Navigasi Modul Admin">
-              {/* 1. MODUL C: Overview Stok & Business Insight (Default) */}
-              <button
-                onClick={() => {
-                  setActiveModule('module-c');
-                }}
-                aria-label="Overview & Insight Stok"
-                title="Overview & Insight Stok"
-                className={`relative w-10 h-10 rounded-[10px] flex items-center justify-center transition-colors group cursor-pointer ${
-                  activeModule === 'module-c'
-                    ? 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold'
-                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] hover:bg-[var(--sabana-surface-muted)]'
-                }`}
-              >
-                <BarChart3 className={`w-[18px] h-[18px] ${activeModule === 'module-c' ? 'stroke-[2.2]' : ''}`} />
-                <span className="absolute left-14 px-3 py-1.5 bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg">
-                  Overview & Insight Stok
-                </span>
-              </button>
+      <div className="flex-1 flex overflow-hidden p-2.5 sm:p-3 gap-3 bg-[var(--sabana-bg)]">
+        {/* A1. SLIM ICON RAIL + 24H METER (xl+ & compact md..lg fallback) */}
+        {(() => {
+          const pendingOrdersCount = allOrders.filter(
+            (o) => o.status === 'Diajukan' || o.status === 'Disiapkan'
+          ).length;
+          const activeInUseCount = allOrders.filter((o) => o.status === 'Diambil').length;
+          const overdueCount = allOrders.filter(
+            (o) => o.isOverdue && o.status === 'Diambil'
+          ).length;
+          const maintenanceTotal = detailedStocks.reduce(
+            (acc, s) => acc + s.stockDirty + (s.stockWashing || 0) + s.stockDamaged + (s.stockRepairing || 0),
+            0
+          );
+          const readyTotal = detailedStocks.reduce((acc, s) => acc + s.stockReady, 0);
+          const meterLevels = detailedStocks
+            .slice(0, 12)
+            .map((s) => Math.max(1, s.stockReady + s.stockInUse));
+          const categoryCounts = Array.from(
+            detailedStocks.reduce((map, item) => {
+              map.set(item.category, (map.get(item.category) || 0) + 1);
+              return map;
+            }, new Map<string, number>())
+          );
+          const userInitials = (currentUser?.name || 'SA')
+            .split(' ')
+            .map((part) => part[0])
+            .filter(Boolean)
+            .slice(0, 2)
+            .join('')
+            .toUpperCase();
 
-              {/* 2. MODUL B: Rekap Harian Operasional Toko */}
-              <button
-                onClick={() => {
-                  setActiveModule('module-b');
-                }}
-                aria-label="Rekap Harian Operasional Toko"
-                title="Rekap Harian Operasional Toko"
-                className={`relative w-10 h-10 rounded-[10px] flex items-center justify-center transition-colors group cursor-pointer ${
-                  activeModule === 'module-b'
-                    ? 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold'
-                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] hover:bg-[var(--sabana-surface-muted)]'
-                }`}
-              >
-                <Calendar className={`w-[18px] h-[18px] ${activeModule === 'module-b' ? 'stroke-[2.2]' : ''}`} />
-                <span className="absolute left-14 px-3 py-1.5 bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg">
-                  Rekap Harian Toko
-                </span>
-              </button>
+          return (
+            <>
+              <div className="hidden xl:flex flex-col gap-3 shrink-0">
+                <SidebarRail aria-label="Navigasi Cepat">
+                  <SidebarRailItem
+                    label="Sabana Home (Overview)"
+                    onClick={() => setActiveModule('module-c')}
+                    className="bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] hover:bg-[var(--sabana-primary-hover)]"
+                  >
+                    <span className="font-display text-[13px] font-bold">S</span>
+                  </SidebarRailItem>
+                  <SidebarRailItem
+                    label="Overview & Insight"
+                    active={activeModule === 'module-c'}
+                    onClick={() => setActiveModule('module-c')}
+                  >
+                    <BarChart3 />
+                  </SidebarRailItem>
+                  <SidebarRailItem
+                    label="Rekap Harian Toko"
+                    active={activeModule === 'module-b'}
+                    onClick={() => setActiveModule('module-b')}
+                  >
+                    <Calendar />
+                  </SidebarRailItem>
+                  <SidebarRailItem
+                    label={`Manajemen Pesanan (${pendingOrdersCount} antrean)`}
+                    active={activeModule === 'orders'}
+                    dot={pendingOrdersCount > 0}
+                    onClick={() => setActiveModule('orders')}
+                  >
+                    <Package />
+                  </SidebarRailItem>
+                  <SidebarRailItem
+                    label="Tambah Pesanan (AI & Walk-in)"
+                    active={activeModule === 'module-a'}
+                    onClick={() => {
+                      setIsQuickOrderWidgetOpen(false);
+                      setActiveModule('module-a');
+                    }}
+                  >
+                    <MessageSquarePlus />
+                  </SidebarRailItem>
+                  <SidebarRailItem
+                    label="Inventaris & Stok"
+                    active={activeModule === 'inventory'}
+                    onClick={() => setActiveModule('inventory')}
+                  >
+                    <Layers />
+                  </SidebarRailItem>
+                </SidebarRail>
 
-              {/* 3. MODUL ORDERS: Manajemen Pesanan & Status */}
-              <button
-                onClick={() => {
-                  setActiveModule('orders');
-                }}
-                aria-label="Manajemen Pesanan & Status Transaksi"
-                title="Manajemen Pesanan & Status Transaksi"
-                className={`relative w-10 h-10 rounded-[10px] flex items-center justify-center transition-colors group cursor-pointer ${
-                  activeModule === 'orders'
-                    ? 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold'
-                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] hover:bg-[var(--sabana-surface-muted)]'
-                }`}
-              >
-                <Package className={`w-[18px] h-[18px] ${activeModule === 'orders' ? 'stroke-[2.2]' : ''}`} />
-                {allOrders.filter((o) => o.status === 'Diajukan' || o.status === 'Disiapkan').length > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 px-1.5 py-0.5 text-[9px] font-bold bg-[var(--sabana-amber)] text-[#080D0A] rounded-full tabular-nums leading-none">
-                    {allOrders.filter((o) => o.status === 'Diajukan' || o.status === 'Disiapkan').length}
-                  </span>
-                )}
-                <span className="absolute left-14 px-3 py-1.5 bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg">
-                  Manajemen Pesanan
-                </span>
-              </button>
+                <SidebarMeter
+                  label="Ready"
+                  total={readyTotal}
+                  levels={meterLevels.length > 0 ? meterLevels : [4, 6, 8, 5, 7, 9]}
+                />
 
-              {/* 4. MODUL A: Tambah Pesanan (Chat WA AI & Walk-in) */}
-              <button
-                onClick={() => {
-                  setIsQuickOrderWidgetOpen(false);
-                  setActiveModule('module-a');
-                }}
-                aria-label="Tambah Pesanan"
-                title="Tambah Pesanan"
-                className={`relative w-10 h-10 rounded-[10px] flex items-center justify-center transition-colors group cursor-pointer ${
-                  activeModule === 'module-a'
-                    ? 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold'
-                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] hover:bg-[var(--sabana-surface-muted)]'
-                }`}
-              >
-                <MessageSquarePlus className={`w-[18px] h-[18px] ${activeModule === 'module-a' ? 'stroke-[2.2]' : ''}`} />
-                <span className="absolute left-14 px-3 py-1.5 bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg">
-                  Tambah Pesanan
-                </span>
-              </button>
-
-              {/* 5. MODUL INVENTORY: Manajemen Stok Alat */}
-              <button
-                onClick={() => {
-                  setActiveModule('inventory');
-                }}
-                aria-label="Manajemen Stok Alat & Inventory Toko"
-                title="Manajemen Stok Alat & Inventory Toko"
-                className={`relative w-10 h-10 rounded-[10px] flex items-center justify-center transition-colors group cursor-pointer ${
-                  activeModule === 'inventory'
-                    ? 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold'
-                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] hover:bg-[var(--sabana-surface-muted)]'
-                }`}
-              >
-                <Layers className={`w-[18px] h-[18px] ${activeModule === 'inventory' ? 'stroke-[2.2]' : ''}`} />
-                <span className="absolute left-14 px-3 py-1.5 bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-[11px] font-medium rounded-full whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg">
-                  Manajemen Stok Alat
-                </span>
-              </button>
-            </nav>
-          </div>
-
-          <div className="flex flex-col items-center gap-2">
-            <button
-              onClick={() => showToast('success', 'Hotline Support Sabana: +62 812-3456-7890')}
-              aria-label="Bantuan Operasional"
-              title="Bantuan Operasional"
-              className="w-9 h-9 rounded-full text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] hover:bg-[var(--sabana-surface-muted)] flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <Headphones className="w-4 h-4" />
-            </button>
-            <div className="pt-2 border-t border-[var(--sabana-border)] flex flex-col items-center">
-              <div
-                title={`${currentUser?.name || 'Admin Toko'} (${currentUser?.username || 'staff'})`}
-                className="w-8 h-8 rounded-full glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold text-[11px] flex items-center justify-center"
-              >
-                {(currentUser?.name || 'SA')
-                  .split(' ')
-                  .map((part) => part[0])
-                  .join('')
-                  .slice(0, 2)
-                  .toUpperCase()}
+                <SidebarRail aria-label="Preferensi" className="mt-auto">
+                  <SidebarRailItem
+                    label="Profil & Pengaturan"
+                    onClick={() => {
+                      setProfileNameDraft(currentUser?.name || '');
+                      setIsEditingProfile(false);
+                      setIsProfileModalOpen(true);
+                    }}
+                  >
+                    <SlidersHorizontal />
+                  </SidebarRailItem>
+                </SidebarRail>
               </div>
-            </div>
-          </div>
-        </aside>
+
+              {/* Compact Rail fallback untuk md..lg saat Sidebar 240px disembunyikan */}
+              <div className="flex lg:hidden flex-col gap-3 shrink-0">
+                <SidebarRail aria-label="Navigasi Modul Admin">
+                  <SidebarRailItem
+                    label="Overview & Insight"
+                    active={activeModule === 'module-c'}
+                    onClick={() => setActiveModule('module-c')}
+                  >
+                    <BarChart3 />
+                  </SidebarRailItem>
+                  <SidebarRailItem
+                    label="Rekap Harian Toko"
+                    active={activeModule === 'module-b'}
+                    onClick={() => setActiveModule('module-b')}
+                  >
+                    <Calendar />
+                  </SidebarRailItem>
+                  <SidebarRailItem
+                    label="Manajemen Pesanan"
+                    active={activeModule === 'orders'}
+                    dot={pendingOrdersCount > 0}
+                    onClick={() => setActiveModule('orders')}
+                  >
+                    <Package />
+                  </SidebarRailItem>
+                  <SidebarRailItem
+                    label="Tambah Pesanan"
+                    active={activeModule === 'module-a'}
+                    onClick={() => {
+                      setIsQuickOrderWidgetOpen(false);
+                      setActiveModule('module-a');
+                    }}
+                  >
+                    <MessageSquarePlus />
+                  </SidebarRailItem>
+                  <SidebarRailItem
+                    label="Inventaris & Stok"
+                    active={activeModule === 'inventory'}
+                    onClick={() => setActiveModule('inventory')}
+                  >
+                    <Layers />
+                  </SidebarRailItem>
+                </SidebarRail>
+              </div>
+
+              {/* A2. EXPANDED WORKSPACE SIDEBAR (lg+) */}
+              <Sidebar className="hidden lg:flex">
+                <SidebarHeader>
+                  <span className="grid size-9 shrink-0 place-content-center rounded-xl bg-[var(--sabana-primary)] font-display text-sm font-bold text-[var(--sabana-on-primary)]">
+                    S
+                  </span>
+                  <div className="min-w-0 leading-tight">
+                    <div className="truncate text-sm font-semibold">Sabana Adv</div>
+                    <div className="truncate text-[11px] text-muted-foreground">
+                      Jombor · Rental Ops
+                    </div>
+                  </div>
+                </SidebarHeader>
+
+                <InputGroup start={<Search />} end={<Kbd>⌘K</Kbd>}>
+                  <Input
+                    ref={sidebarSearchRef}
+                    value={sidebarSearchQuery}
+                    onChange={(e) => setSidebarSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && sidebarSearchQuery.trim()) {
+                        setInventoryFilters((prev) => ({
+                          ...prev,
+                          searchQuery: sidebarSearchQuery.trim(),
+                        }));
+                        setActiveModule('inventory');
+                      }
+                    }}
+                    placeholder="Cari alat..."
+                    aria-label="Cari alat cepat"
+                    className="h-8.5 bg-[var(--sabana-surface-muted)] text-xs"
+                  />
+                </InputGroup>
+
+                <SidebarSection label="Workspace">
+                  <SidebarItem
+                    icon={<BarChart3 />}
+                    active={activeModule === 'module-c'}
+                    onClick={() => setActiveModule('module-c')}
+                  >
+                    Overview &amp; Insight
+                  </SidebarItem>
+                  <SidebarItem
+                    icon={<Calendar />}
+                    active={activeModule === 'module-b'}
+                    onClick={() => setActiveModule('module-b')}
+                  >
+                    Rekap Harian
+                  </SidebarItem>
+                  <SidebarItem
+                    icon={<Package />}
+                    active={activeModule === 'orders'}
+                    badge={
+                      pendingOrdersCount > 0 ? (
+                        <SidebarCount tone="highlight">{pendingOrdersCount}</SidebarCount>
+                      ) : (
+                        <SidebarCount>{allOrders.length}</SidebarCount>
+                      )
+                    }
+                    onClick={() => setActiveModule('orders')}
+                  >
+                    Pesanan
+                  </SidebarItem>
+                  <SidebarItem
+                    icon={<MessageSquarePlus />}
+                    active={activeModule === 'module-a'}
+                    onClick={() => {
+                      setIsQuickOrderWidgetOpen(false);
+                      setActiveModule('module-a');
+                    }}
+                  >
+                    Tambah Pesanan
+                  </SidebarItem>
+                  <SidebarItem
+                    icon={<Layers />}
+                    active={activeModule === 'inventory'}
+                    badge={<SidebarCount>{detailedStocks.length}</SidebarCount>}
+                    onClick={() => setActiveModule('inventory')}
+                  >
+                    Inventaris &amp; Stok
+                  </SidebarItem>
+                </SidebarSection>
+
+                <SidebarSection label="Live Status">
+                  <SidebarItem
+                    icon={<StatusDot className="mx-1 size-2" />}
+                    badge={<SidebarCount>{readyTotal}</SidebarCount>}
+                    onClick={() => {
+                      setInventoryFilters((prev) => ({ ...prev, quickTab: 'ready' }));
+                      setActiveModule('inventory');
+                    }}
+                  >
+                    Unit Ready
+                  </SidebarItem>
+                  <SidebarItem
+                    icon={<StatusDot tone="muted" className="mx-1 size-2" />}
+                    badge={<SidebarCount>{activeInUseCount}</SidebarCount>}
+                    onClick={() => setActiveModule('orders')}
+                  >
+                    Sedang Disewa
+                  </SidebarItem>
+                  <SidebarItem
+                    icon={<StatusDot tone="warning" className="mx-1 size-2" />}
+                    badge={<SidebarCount>{maintenanceTotal}</SidebarCount>}
+                    onClick={() => {
+                      setInventoryFilters((prev) => ({ ...prev, quickTab: 'maintenance' }));
+                      setActiveModule('inventory');
+                    }}
+                  >
+                    Perawatan
+                  </SidebarItem>
+                  {overdueCount > 0 && (
+                    <SidebarItem
+                      icon={<StatusDot tone="destructive" className="mx-1 size-2" />}
+                      badge={<SidebarCount tone="highlight">{overdueCount}</SidebarCount>}
+                      onClick={() => setActiveModule('orders')}
+                    >
+                      Terlambat
+                    </SidebarItem>
+                  )}
+                </SidebarSection>
+
+                <SidebarSection label="Kategori Alat">
+                  <SidebarFolder
+                    icon={<Folder />}
+                    label="Semua Kategori"
+                    badge={<SidebarCount>{detailedStocks.length}</SidebarCount>}
+                    defaultOpen
+                  >
+                    {categoryCounts.map(([cat, count]) => (
+                      <SidebarItem
+                        key={cat}
+                        size="sm"
+                        badge={<SidebarCount>{count}</SidebarCount>}
+                        onClick={() => {
+                          setInventoryFilters((prev) => ({ ...prev, category: cat }));
+                          setActiveModule('inventory');
+                        }}
+                      >
+                        {cat}
+                      </SidebarItem>
+                    ))}
+                  </SidebarFolder>
+                </SidebarSection>
+
+                <SidebarFooter>
+                  <SidebarItem
+                    icon={<Settings />}
+                    onClick={() => {
+                      setProfileNameDraft(currentUser?.name || '');
+                      setIsEditingProfile(false);
+                      setIsProfileModalOpen(true);
+                    }}
+                  >
+                    Pengaturan &amp; PWA
+                  </SidebarItem>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileNameDraft(currentUser?.name || '');
+                      setIsEditingProfile(false);
+                      setIsProfileModalOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-[16px] bg-[var(--sabana-surface-muted)] p-2 text-left ring-1 ring-[var(--sabana-border)] hover:bg-[var(--sabana-surface-elevated)] transition-colors cursor-pointer"
+                  >
+                    <Avatar className="size-8">
+                      <AvatarFallback>{userInitials}</AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 leading-tight">
+                      <div className="truncate text-[12.5px] font-semibold text-foreground">
+                        {currentUser?.name || 'Petugas Gudang'}
+                      </div>
+                      <div className="truncate text-[11px] text-muted-foreground">
+                        {currentUser?.role || 'Admin Toko'}
+                      </div>
+                    </div>
+                  </button>
+                </SidebarFooter>
+              </Sidebar>
+            </>
+          );
+        })()}
 
         {/* 3-COLUMN CONTENT WORKSPACE (Split-Panel 3-Kolom) */}
-        <main className="flex-1 p-3 sm:p-4 overflow-hidden flex flex-col lg:flex-row gap-4">
+        <main className="flex-1 overflow-hidden flex flex-col lg:flex-row gap-3">
           
           {/* =================================================================== */}
           {/* CASE: MANAJEMEN PESANAN & STATUS (DIAGRAM SISTEM PAGE 3 & 4)        */}
