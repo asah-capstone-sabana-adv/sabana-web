@@ -10,6 +10,7 @@ const { errorHandler, notFoundHandler } = require('./middlewares/error.middlewar
 const app = express();
 
 // Security & Logging Middleware
+app.set('trust proxy', 1); // Diperlukan saat di-deploy di belakang proxy (Render, Cloudflare, Nginx)
 app.use(helmet());
 app.use(cors());
 
