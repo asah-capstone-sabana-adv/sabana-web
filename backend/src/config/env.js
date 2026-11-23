@@ -41,6 +41,11 @@ module.exports = {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d'
   },
 
+  // Konfigurasi Keamanan CORS
+  cors: {
+    allowedOrigins: process.env.CORS_ORIGINS || process.env.FRONTEND_URL || ''
+  },
+
   // Layanan AI
   aiServiceUrl,
   aiApiKey,
