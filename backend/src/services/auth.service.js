@@ -30,13 +30,32 @@ const mapPegawaiToUser = (pegawai) => {
 };
 
 const login = async (username, password) => {
-  const query = `
-    SELECT id_pegawai, email, nama, password_hash
-    FROM pegawai
-    WHERE email = ? OR email LIKE ?
-    LIMIT 1
-  `;
-  const [rows] = await pool.query(query, [username, `${username}@%`]);
+  const normalizedInput = String(username || '').trim().toLowerCase();
+
+  let query;
+  let params;
+
+  if (normalizedInput.includes('@')) {
+    // Pencarian eksak berdasarkan alamat email lengkap
+    query = `
+      SELECT id_pegawai, email, nama, password_hash
+      FROM pegawai
+      WHERE LOWER(email) = ?
+      LIMIT 1
+    `;
+    params = [normalizedInput];
+  } else {
+    // Pencarian eksak berdasarkan username sebelum domain email (tanpa wildcard LIKE)
+    query = `
+      SELECT id_pegawai, email, nama, password_hash
+      FROM pegawai
+      WHERE LOWER(SUBSTRING_INDEX(email, '@', 1)) = ?
+      LIMIT 1
+    `;
+    params = [normalizedInput];
+  }
+
+  const [rows] = await pool.query(query, params);
 
   if (!rows || rows.length === 0) {
     throw new AppError(401, 'Username atau password salah', 'INVALID_CREDENTIALS');
