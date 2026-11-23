@@ -73,9 +73,9 @@ if (config.nodeEnv !== 'test') {
 // Tangani polling socket.io dari browser/watcher dev agar tidak memicu 404
 app.use('/socket.io', (req, res) => res.status(204).end());
 
-// Body Parser Middleware
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Body Parser Middleware (dibatasi 1mb untuk mencegah serangan DoS payload besar pada API teks)
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Health check root probe
 app.get('/health', (req, res) => {
