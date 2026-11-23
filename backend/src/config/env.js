@@ -3,13 +3,25 @@ const path = require('path');
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-const jwtSecret = process.env.JWT_SECRET || 'default_jwt_secret_sabana_2026';
+const nodeEnv = process.env.NODE_ENV || 'development';
+
+// Validasi fail-fast keamanan JWT untuk environment production
+if (nodeEnv === 'production') {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.trim().length < 32) {
+    throw new Error(
+      'FATAL SECURITY ERROR: JWT_SECRET wajib dikonfigurasi di environment production dengan minimal 32 karakter rahasia!'
+    );
+  }
+}
+
+// Fallback hanya diizinkan secara ketat untuk mode development lokal / testing
+const jwtSecret = process.env.JWT_SECRET || 'dev_insecure_jwt_secret_local_testing_only';
 const aiServiceUrl = process.env.AI_SERVICE_URL || 'http://localhost:8001';
 const aiApiKey = process.env.AI_API_KEY || '';
 
 module.exports = {
   port: parseInt(process.env.PORT, 10) || 8000,
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   
   // Konfigurasi Database
   db: {
@@ -27,6 +39,11 @@ module.exports = {
   jwt: {
     secret: jwtSecret,
     expiresIn: process.env.JWT_EXPIRES_IN || '7d'
+  },
+
+  // Konfigurasi Keamanan CORS
+  cors: {
+    allowedOrigins: process.env.CORS_ORIGINS || process.env.FRONTEND_URL || ''
   },
 
   // Layanan AI
