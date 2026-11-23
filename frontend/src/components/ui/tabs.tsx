@@ -12,12 +12,31 @@ function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive
   );
 }
 
-function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
+function TabsList({
+  variant = 'default',
+  className,
+  ...props
+}: React.ComponentProps<typeof TabsPrimitive.List> & { variant?: 'default' | 'line' }) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        'inline-flex h-9 w-fit items-center justify-center rounded-lg border border-border bg-muted p-1 text-muted-foreground',
+        variant === 'line'
+          ? 'inline-flex h-9 w-fit items-center gap-1 border-b border-border bg-transparent p-0 text-muted-foreground'
+          : 'inline-flex h-9 w-fit items-center justify-center rounded-lg border border-border bg-muted p-1 text-muted-foreground',
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
+function TabsCount({ className, ...props }: React.ComponentProps<'span'>) {
+  return (
+    <span
+      data-slot="tabs-count"
+      className={cn(
+        'ml-1 inline-flex min-w-4 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-muted-foreground',
         className
       )}
       {...props}
@@ -54,4 +73,4 @@ function TabsContent({
   );
 }
 
-export { Tabs, TabsList, TabsTrigger, TabsContent };
+export { Tabs, TabsCount, TabsList, TabsTrigger, TabsContent };

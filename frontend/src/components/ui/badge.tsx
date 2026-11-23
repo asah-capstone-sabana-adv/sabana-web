@@ -12,6 +12,8 @@ const badgeVariants = cva(
         secondary: 'border-transparent bg-secondary text-secondary-foreground',
         destructive: 'border-transparent bg-destructive/15 text-destructive border-destructive/25',
         outline: 'border-border text-foreground bg-transparent',
+        soft: 'border-[var(--sabana-growth)]/20 bg-[var(--sabana-growth)]/12 text-[var(--sabana-growth)] dark:text-[#C7CBB8]',
+        highlight: 'border-[var(--sabana-amber)]/25 bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)]',
         success: 'border-[var(--sabana-growth)]/30 bg-[var(--sabana-growth)]/12 text-[var(--sabana-growth)]',
         warning: 'border-[var(--sabana-amber)]/30 bg-[var(--sabana-amber)]/12 text-[var(--sabana-amber)]',
       },
@@ -21,6 +23,28 @@ const badgeVariants = cva(
     },
   }
 );
+
+function StatusDot({
+  tone = 'default',
+  className,
+}: {
+  tone?: 'default' | 'muted' | 'destructive' | 'warning';
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'inline-block size-1.5 shrink-0 rounded-full',
+        tone === 'default' && 'bg-[var(--sabana-growth)]',
+        tone === 'muted' && 'bg-muted-foreground/60',
+        tone === 'warning' && 'bg-[var(--sabana-amber)]',
+        tone === 'destructive' && 'bg-[var(--sabana-crimson)]',
+        className
+      )}
+    />
+  );
+}
 
 function Badge({
   className,
@@ -40,4 +64,4 @@ function Badge({
   );
 }
 
-export { Badge, badgeVariants };
+export { Badge, StatusDot, badgeVariants };

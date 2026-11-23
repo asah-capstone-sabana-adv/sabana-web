@@ -15,4 +15,30 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
   );
 }
 
-export { Input };
+function InputGroup({
+  start,
+  end,
+  className,
+  children,
+}: {
+  start?: React.ReactNode;
+  end?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div data-slot="input-group" className={cn('relative flex items-center', className)}>
+      {start && (
+        <span className="pointer-events-none absolute left-2.5 flex items-center text-muted-foreground [&_svg]:size-3.5">
+          {start}
+        </span>
+      )}
+      <div className={cn('w-full', start && '[&_input]:pl-8', end && '[&_input]:pr-11')}>
+        {children}
+      </div>
+      {end && <span className="absolute right-2 flex items-center">{end}</span>}
+    </div>
+  );
+}
+
+export { Input, InputGroup };
