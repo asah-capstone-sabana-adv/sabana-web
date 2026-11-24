@@ -360,19 +360,19 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
           {/* Top Scrollable Chat Thread */}
           <div className="flex-1 space-y-3">
             {!hasExtracted && !isAiProcessing && (
-              <div className="sabana-ai-bubble-in rounded-[20px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] p-5 text-center space-y-3">
-                <div className="w-11 h-11 rounded-[14px] bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border-strong)] text-[#C7CBB8] flex items-center justify-center mx-auto">
+              <div className="sabana-ai-bubble-in rounded-[22px] bg-[#3D6F52] text-[#F4F6F3] p-5 text-center space-y-3 shadow-sm">
+                <div className="w-11 h-11 rounded-full bg-[#F4F6F3] text-[#111B14] flex items-center justify-center mx-auto shadow-xs">
                   <MessageSquarePlus className="w-5 h-5 stroke-[1.75]" />
                 </div>
                 <div className="space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)]" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/15 text-[11px] font-medium text-[#F4F6F3]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#A8CBB3]" />
                     <span>Sabana AI Extractor</span>
                   </div>
-                  <h3 className="font-display text-[16px] font-semibold text-[var(--sabana-ink)]">
+                  <h3 className="font-display text-[16px] font-semibold text-[#F4F6F3]">
                     Tempel Chat WhatsApp di Bawah
                   </h3>
-                  <p className="text-[12px] text-[var(--sabana-muted)] leading-relaxed max-w-xs mx-auto">
+                  <p className="text-[12px] text-[#D8ECE0] leading-relaxed max-w-xs mx-auto">
                     AI otomatis mengenali nama penyewa, kontak, tanggal sewa, jaminan, dan daftar alat.
                   </p>
                 </div>
