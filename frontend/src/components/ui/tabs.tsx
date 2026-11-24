@@ -23,7 +23,7 @@ function TabsList({
       className={cn(
         variant === 'line'
           ? 'inline-flex h-9 w-fit items-center gap-1 border-b border-border bg-transparent p-0 text-muted-foreground'
-          : 'inline-flex h-9 w-fit items-center justify-center rounded-lg border border-border bg-muted p-1 text-muted-foreground',
+          : 'inline-flex h-9 w-fit items-center justify-center rounded-full border border-border bg-muted p-1 text-muted-foreground',
         className
       )}
       {...props}
@@ -52,7 +52,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        'inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium whitespace-nowrap transition-all outline-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs focus-visible:ring-2 focus-visible:ring-ring/40',
+        'inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 py-1 text-sm font-medium whitespace-nowrap transition-all outline-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs focus-visible:ring-2 focus-visible:ring-ring/40',
         className
       )}
       {...props}

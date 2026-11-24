@@ -48,11 +48,11 @@
   --sabana-crimson-surface: rgba(194, 45, 45, 0.10);
   --sabana-gray: #586B5E;
 
-  /* Shape & Motion Tokens */
-  --sabana-radius-panel: 16px;
-  --sabana-radius-card: 12px;
-  --sabana-radius-control: 8px;
-  --sabana-radius-tag: 6px;
+  /* Shape & Motion Tokens (Hiking Explorer Squircle & Pill System) */
+  --sabana-radius-panel: 24px;
+  --sabana-radius-card: 20px;
+  --sabana-radius-control: 9999px;
+  --sabana-radius-tag: 9999px;
   --sabana-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --sabana-duration-fast: 150ms;
   --sabana-duration-normal: 200ms;
@@ -90,7 +90,7 @@
   body {
     background-color: var(--sabana-bg);
     color: var(--sabana-ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -100,8 +100,8 @@
   h2,
   h3,
   .font-display {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    letter-spacing: -0.015em;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: -0.025em;
   }
 
   button:focus:not(:focus-visible),
@@ -253,9 +253,9 @@
   scrollbar-width: none;
 }
 
-/* shadcn/ui Semantic Tokens (mapped to Sabana Warm Stone & Pine System) */
+/* shadcn/ui Semantic Tokens (mapped to Sabana Hiking Explorer System) */
 :root {
-  --radius: 0.75rem;
+  --radius: 1.15rem;
   --background: var(--sabana-bg);
   --foreground: var(--sabana-ink);
   --card: var(--sabana-surface);

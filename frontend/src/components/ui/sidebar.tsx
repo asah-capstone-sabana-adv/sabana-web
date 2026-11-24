@@ -183,10 +183,10 @@ function SidebarItem({
       type="button"
       data-slot="sidebar-item"
       className={cn(
-        'flex w-full items-center gap-2 rounded-[10px] px-2.5 text-left font-medium transition-colors cursor-pointer [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.75]',
-        size === 'sm' ? 'h-7 text-[12px]' : 'h-8.5 text-[12.5px]',
+        'flex w-full items-center gap-2 rounded-full px-3 text-left font-medium transition-colors cursor-pointer [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.75]',
+        size === 'sm' ? 'h-7.5 text-[12px]' : 'h-9 text-[12.5px]',
         active
-          ? 'bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#F5F6F2] ring-1 ring-[var(--sabana-border-strong)]'
+          ? 'bg-[#3D6F52] text-[#F4F6F3] shadow-xs'
           : 'text-muted-foreground hover:bg-[var(--sabana-surface-muted)] hover:text-foreground',
         className
       )}
