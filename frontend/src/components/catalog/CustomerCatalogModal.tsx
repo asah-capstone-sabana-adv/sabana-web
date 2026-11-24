@@ -1783,20 +1783,19 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
   const current = HERO_SLIDES[slideIndex];
 
   return (
-    <section className="relative rounded-[22px] overflow-hidden min-h-[185px] sm:min-h-[205px] flex flex-col justify-end p-5 sm:p-6 border border-[var(--sabana-border)] shadow-sm group bg-[#111B14]">
+    <section className="relative rounded-[22px] overflow-hidden min-h-[185px] sm:min-h-[205px] flex flex-col justify-end p-5 sm:p-6 border border-[var(--sabana-border)] shadow-sm group sabana-hero-gradient">
       {HERO_SLIDES.map((slide, idx) => (
         <img
           key={slide.id}
           src={slide.src}
           alt={slide.alt}
           aria-hidden={idx !== slideIndex}
-          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 saturate-[0.62] contrast-[0.85] brightness-[0.84] group-hover:scale-105 ${
-            idx === slideIndex ? 'opacity-100' : 'opacity-0'
+          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 saturate-[0.55] contrast-[0.85] brightness-[0.80] group-hover:scale-105 ${
+            idx === slideIndex ? 'opacity-40' : 'opacity-0'
           }`}
         />
       ))}
-      <div className="absolute inset-0 bg-[#111B14]/20" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#111B14]/92 via-[#111B14]/60 to-[#111B14]/25" />
+      <div className="absolute inset-0 bg-[linear-gradient(175deg,rgba(43,75,57,0.72)_0%,rgba(22,36,27,0.78)_65%,rgba(17,27,20,0.94)_100%)]" />
 
       <div className="relative z-10 space-y-2 max-w-sm sm:max-w-md text-[#F4F6F3]">
         <span className="inline-block text-[10px] font-semibold tracking-wider uppercase text-[#A8CBB3]">

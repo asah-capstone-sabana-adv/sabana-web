@@ -1092,7 +1092,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       {/* ===================================================================== */}
       {/* MOBILE RESPONSIVE VIEW (< md): Bottom Navigation App Layout           */}
       {/* ===================================================================== */}
-      <div className="md:hidden min-h-screen w-full sabana-glass-bg">
+      <div className="md:hidden min-h-screen w-full sabana-page-gradient">
         <MobileAppView
           orders={allOrders}
           equipmentList={equipmentList}
@@ -1124,12 +1124,12 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       {/* ===================================================================== */}
       {/* DESKTOP VIEW (>= md): 3-Column Store Inventory Dashboard              */}
       {/* ===================================================================== */}
-      <div className="hidden md:flex h-screen w-full sabana-glass-bg flex-col overflow-hidden antialiased text-[var(--sabana-ink)] selection:bg-[var(--sabana-primary-light)] selection:text-[var(--sabana-ink)]">
+      <div className="hidden md:flex h-screen w-full sabana-page-gradient flex-col overflow-hidden antialiased text-[var(--sabana-ink)] selection:bg-[var(--sabana-primary-light)] selection:text-[var(--sabana-ink)]">
       
       {/* ===================================================================== */}
-      {/* 1. HEADER ATAS (Apple HIG Vibrancy Chrome)                            */}
+      {/* 1. HEADER ATAS (Gradasi Forest -> Deep Canvas)                        */}
       {/* ===================================================================== */}
-      <header className="h-[64px] glass-chrome border-b border-[var(--sabana-border)] px-5 flex items-center justify-between z-30 shrink-0">
+      <header className="h-[64px] bg-[var(--sabana-surface)]/90 dark:bg-[linear-gradient(175deg,#2B4B39_0%,#16241B_70%,#111B14_100%)] border-b border-[var(--sabana-border)] px-5 flex items-center justify-between z-30 shrink-0">
         <div className="flex items-center gap-4">
           <SabanaLogo
             showSubtitle={false}
