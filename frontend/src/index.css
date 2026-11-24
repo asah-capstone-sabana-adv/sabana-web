@@ -147,18 +147,6 @@
   background-color: var(--sabana-bg);
 }
 
-.sabana-page-gradient {
-  background: linear-gradient(180deg, rgba(61, 111, 82, 0.14) 0%, var(--sabana-bg) 220px);
-}
-
-:root[data-theme="dark"] .sabana-page-gradient {
-  background: linear-gradient(175deg, #2B4B39 0%, #16241B 140px, #111B14 280px);
-}
-
-.sabana-hero-gradient {
-  background: linear-gradient(175deg, #2B4B39 0%, #16241B 65%, #111B14 100%);
-}
-
 .glass-chrome {
   background: var(--sabana-surface);
   border-color: var(--sabana-border-subtle);
