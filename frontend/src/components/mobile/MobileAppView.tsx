@@ -1048,176 +1048,248 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </section>
                 )}
 
-                {/* 3. REKAP HARIAN OPERASIONAL TOKO (Sesuai Diagram Sistem) */}
-                {berandaTab === 'rekap' && (
-                  <section className="space-y-3.5 pt-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <h2 className="font-display text-[17px] font-semibold text-[var(--sabana-ink)]">
-                          Rekap Harian Toko
-                        </h2>
-                        <p className="text-[12px] text-[var(--sabana-muted)]">Jadwal persiapan, ambil &amp; retur</p>
-                      </div>
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)]">
-                        <Calendar className="w-3.5 h-3.5 text-[var(--sabana-growth)] dark:text-[#C7CBB8] shrink-0" />
-                        <input
-                          type="date"
-                          aria-label="Pilih tanggal rekap harian"
-                          value={selectedRecapDate}
-                          onChange={(e) => setSelectedRecapDate(e.target.value)}
-                          className="text-[12px] font-medium text-[var(--sabana-ink)] bg-transparent focus:outline-none tabular-nums"
-                        />
-                      </div>
-                    </div>
+                {/* 3. REKAP HARIAN OPERASIONAL TOKO (Mountain Trail 4-Surface Layout) */}
+                {berandaTab === 'rekap' && (() => {
+                  const loadBars = Math.min(
+                    10,
+                    Math.max(
+                      2,
+                      dailyRecap.totalPreparedOrders +
+                        dailyRecap.terlambat.length * 2 +
+                        (dailyRecap.totalUnitsOut > 0 ? 2 : 0)
+                    )
+                  );
+                  const loadLabel =
+                    dailyRecap.terlambat.length > 0
+                      ? `${dailyRecap.terlambat.length} Terlambat`
+                      : dailyRecap.totalPreparedOrders >= 8
+                        ? 'Beban Padat'
+                        : dailyRecap.totalPreparedOrders >= 3
+                          ? 'Operasional Aktif'
+                          : 'Terkendali';
+                  const barHeights = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 
-                    {/* 3 Metrik Ringkasan Harian */}
-                    <div className="grid grid-cols-3 gap-2 tabular-nums">
-                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[12px] p-3">
-                        <div className="text-[11px] text-[var(--sabana-muted)] font-medium">Siap/Ambil</div>
-                        <div className="font-display text-[20px] font-semibold text-[var(--sabana-ink)] mt-0.5">
-                          {dailyRecap.totalPreparedOrders}
+                  return (
+                    <section className="space-y-3.5 pt-1">
+                      {/* Header + Pill Date Picker */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <h2 className="font-display text-[21px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] leading-tight">
+                            Rekap Harian
+                          </h2>
+                          <p className="text-[12px] text-[var(--sabana-muted)] mt-0.5">
+                            Jadwal persiapan, ambil &amp; retur
+                          </p>
                         </div>
-                        <div className="text-[11px] text-[var(--sabana-ink-secondary)]">Pesanan</div>
-                      </div>
-                      <div className="glass-emerald-tint rounded-[12px] p-3">
-                        <div className="text-[11px] text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-medium">Unit di Luar</div>
-                        <div className="font-display text-[20px] font-semibold text-[var(--sabana-ink)] mt-0.5">
-                          {dailyRecap.totalUnitsOut}
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] shrink-0">
+                          <Calendar className="w-3.5 h-3.5 text-[#3D6F52] dark:text-[#9FC6AE] shrink-0" />
+                          <input
+                            type="date"
+                            aria-label="Pilih tanggal rekap harian"
+                            value={selectedRecapDate}
+                            onChange={(e) => setSelectedRecapDate(e.target.value)}
+                            className="text-[12px] font-medium text-[var(--sabana-ink)] bg-transparent focus:outline-none tabular-nums"
+                          />
                         </div>
-                        <div className="text-[11px] text-[var(--sabana-growth)] dark:text-[#C7CBB8]">Sedang Sewa</div>
                       </div>
-                      <div className="glass-amber-tint rounded-[12px] p-3">
-                        <div className="text-[11px] text-[var(--sabana-amber)] font-medium">Cuci/Servis</div>
-                        <div className="font-display text-[20px] font-semibold text-[var(--sabana-amber)] mt-0.5">
-                          {dailyRecap.totalMaintenanceUnits}
-                        </div>
-                        <div className="text-[11px] text-[var(--sabana-amber)]">Unit Alat</div>
-                      </div>
-                    </div>
 
-                    {/* 4 Sub-Tab Jadwal Operasional (Grid 2x2 agar tidak kepotong/geser saat diklik) */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12px] font-medium">
-                      {(
-                        [
-                          { id: 'disiapkan', label: `Disiapkan (${dailyRecap.disiapkan.length})` },
-                          { id: 'ambil', label: `Ambil (${dailyRecap.ambil.length})` },
-                          { id: 'kembali', label: `Kembali (${dailyRecap.kembali.length})` },
-                          { id: 'terlambat', label: `Terlambat (${dailyRecap.terlambat.length})` },
-                        ] as const
-                      ).map((tab) => {
-                        const isActive = recapTab === tab.id;
-                        const isLate = tab.id === 'terlambat';
-                        return (
-                          <button
-                            key={tab.id}
-                            type="button"
-                            onClick={() => setRecapTab(tab.id)}
-                            className={`min-h-[38px] px-3 py-1.5 rounded-full text-center whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
-                              ? isLate
-                                ? 'bg-[#B91C1C] text-[#F5F6F2] font-semibold'
-                                : 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] font-semibold'
-                              : isLate && dailyRecap.terlambat.length > 0
-                                ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
-                                : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
-                              }`}
-                          >
-                            {tab.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Daftar Jadwal Operasional */}
-                    <div className="space-y-3">
-                      {filteredRecapOrders.length === 0 ? (
-                        <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-6 text-center text-[var(--sabana-muted)] text-[13px]">
-                          Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
-                        </div>
-                      ) : (
-                        filteredRecapOrders.map((ord) => (
+                      {/* 2-Layer Combined Summary Card (Fresh Trail Green Meter + 3-Col Charcoal Stats) */}
+                      <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
+                        <div className="bg-[#3D6F52] text-[#F4F6F3] px-4 py-3 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Compass className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />
+                            <span className="text-[13px] font-semibold tracking-[-0.01em] truncate">
+                              {loadLabel}
+                            </span>
+                          </div>
                           <div
-                            key={ord.id}
-                            className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3"
+                            className="flex items-end gap-[4px] h-[18px] shrink-0"
+                            aria-label={`Tingkat beban operasional ${loadBars} dari 10`}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0">
-                                <span className="sabana-tag">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)]" />
-                                  <span>{ord.receiptCode}</span>
-                                </span>
-                                <h4 className="font-display text-[15px] font-semibold text-[var(--sabana-ink)] truncate mt-1">
-                                  {ord.customerName}
-                                </h4>
-                                <div className="text-[12px] text-[var(--sabana-muted)] tabular-nums">
-                                  {ord.customerPhone} &middot; Jaminan {ord.guaranteeType}
-                                </div>
-                              </div>
-                              <span className="px-2.5 py-0.5 rounded-full bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[11px] font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] shrink-0">
-                                {ord.status}
-                              </span>
-                            </div>
+                            {barHeights.map((h, idx) => (
+                              <span
+                                key={idx}
+                                style={{ height: `${h}px` }}
+                                className={`w-[3.5px] rounded-full transition-colors ${
+                                  idx < loadBars ? 'bg-[#F4F6F3]' : 'bg-[#F4F6F3]/25'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
 
-                            {/* Checklist Barang Gudang */}
-                            <div className="p-3 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] space-y-1.5">
-                              <div className="text-[11px] font-medium text-[var(--sabana-muted)]">
-                                Checklist Alat Gudang
-                              </div>
-                              {ord.items.map((item) => {
-                                const liveStock = resolvedDetailedStocks.find(
-                                  (s) => s.id === item.equipmentId
-                                );
-                                return (
-                                  <div
-                                    key={item.id}
-                                    className="flex items-center justify-between text-[12px] gap-2"
-                                  >
-                                    <span className="font-medium text-[var(--sabana-ink)] truncate">
-                                      {item.qty}x {item.name}
-                                      {item.variant ? ` (${item.variant})` : ''}
-                                    </span>
-                                    <span className="text-[11px] font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8] shrink-0 tabular-nums">
-                                      Ready: {liveStock ? liveStock.stockReady : 0}
-                                    </span>
-                                  </div>
-                                );
-                              })}
+                        <div className="grid grid-cols-3 divide-x divide-[var(--sabana-border)] py-3.5 text-center tabular-nums">
+                          <div className="px-2">
+                            <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                              {dailyRecap.totalPreparedOrders}
                             </div>
-
-                            <div className="flex items-center justify-between pt-1">
-                              <span className="text-[14px] font-semibold text-[var(--sabana-ink)] tabular-nums">
-                                {formatRupiah(ord.totalAmount)}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOrderSearchQuery(ord.receiptCode);
-                                  setOrderFilter('Semua');
-                                  setActiveTab('pesanan');
-                                }}
-                                className="min-h-[38px] px-4 py-1.5 rounded-full bg-transparent hover:bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-[12px] font-medium flex items-center gap-1 cursor-pointer transition-colors"
-                              >
-                                <span>Kelola Pesanan</span>
-                                <ArrowRight className="w-3.5 h-3.5" />
-                              </button>
+                            <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                              Siap/Ambil
                             </div>
                           </div>
-                        ))
-                      )}
-                    </div>
-
-                    {/* Pengingat Singkat Gudang */}
-                    <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 text-[12px] text-[var(--sabana-ink-secondary)] space-y-1">
-                      <div className="font-semibold text-[var(--sabana-ink)] flex items-center gap-1.5">
-                        <AlertTriangle className="w-4 h-4 text-[var(--sabana-amber)]" />
-                        <span>Checklist Serah Terima Gudang</span>
+                          <div className="px-2">
+                            <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                              {dailyRecap.totalUnitsOut}
+                            </div>
+                            <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                              Unit di Luar
+                            </div>
+                          </div>
+                          <div className="px-2">
+                            <div
+                              className={`font-display text-[19px] font-bold leading-tight ${
+                                dailyRecap.totalMaintenanceUnits > 0
+                                  ? 'text-[#F59E0B]'
+                                  : 'text-[var(--sabana-ink)]'
+                              }`}
+                            >
+                              {dailyRecap.totalMaintenanceUnits}
+                            </div>
+                            <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                              Cuci/Servis
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                      <p>
-                        Pastikan tenda diangin-anginkan, tes nyala kompor/headlamp, dan tahan identitas asli
-                        sebelum serah terima.
-                      </p>
-                    </div>
-                  </section>
-                )}
+
+                      {/* Single-Row Horizontal Filter Pills */}
+                      <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5 text-[12px] font-medium">
+                        {(
+                          [
+                            { id: 'disiapkan', label: `Disiapkan (${dailyRecap.disiapkan.length})` },
+                            { id: 'ambil', label: `Ambil (${dailyRecap.ambil.length})` },
+                            { id: 'kembali', label: `Kembali (${dailyRecap.kembali.length})` },
+                            { id: 'terlambat', label: `Terlambat (${dailyRecap.terlambat.length})` },
+                          ] as const
+                        ).map((tab) => {
+                          const isActive = recapTab === tab.id;
+                          const isLate = tab.id === 'terlambat';
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              onClick={() => setRecapTab(tab.id)}
+                              className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-center whitespace-nowrap tabular-nums transition-colors cursor-pointer ${
+                                isActive
+                                  ? isLate
+                                    ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
+                                    : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                                  : isLate && dailyRecap.terlambat.length > 0
+                                    ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
+                                    : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
+                              }`}
+                            >
+                              {tab.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Bright Spotlight Order Cards */}
+                      <div className="space-y-3">
+                        {filteredRecapOrders.length === 0 ? (
+                          <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] text-[13px]">
+                            Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
+                          </div>
+                        ) : (
+                          filteredRecapOrders.map((ord) => (
+                            <div
+                              key={ord.id}
+                              className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-3"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[11px] font-semibold text-[#111B14] tabular-nums">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#3D6F52]" />
+                                    <span>{ord.receiptCode}</span>
+                                  </span>
+                                  <h4 className="font-display text-[17px] font-bold text-[#111B14] truncate mt-1.5 leading-snug">
+                                    {ord.customerName}
+                                  </h4>
+                                  <div className="text-[12px] text-[#586B5E] tabular-nums">
+                                    {ord.customerPhone}
+                                    {ord.guaranteeType ? ` · Jaminan ${ord.guaranteeType}` : ''}
+                                  </div>
+                                </div>
+                                <span className="px-2.5 py-1 rounded-full bg-[#111B14]/[0.07] text-[11px] font-semibold text-[#111B14] shrink-0">
+                                  {ord.status}
+                                </span>
+                              </div>
+
+                              {/* Checklist Barang Gudang (Soft Mint) */}
+                              <div className="p-3 rounded-[14px] bg-[#E6EFE8] border border-[#CFE0D4] space-y-1.5">
+                                <div className="text-[11px] font-semibold text-[#4B6353]">
+                                  Checklist Alat Gudang
+                                </div>
+                                {ord.items.map((item) => {
+                                  const liveStock = resolvedDetailedStocks.find(
+                                    (s) => s.id === item.equipmentId
+                                  );
+                                  return (
+                                    <div
+                                      key={item.id}
+                                      className="flex items-center justify-between text-[12px] gap-2"
+                                    >
+                                      <span className="font-medium text-[#111B14] truncate">
+                                        {item.qty}x {item.name}
+                                        {item.variant ? ` (${item.variant})` : ''}
+                                      </span>
+                                      <span className="text-[11px] font-semibold text-[#2F5941] shrink-0 tabular-nums">
+                                        Ready: {liveStock ? liveStock.stockReady : 0}
+                                      </span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+
+                              {/* Footer: Total + Dark Pill CTA (Track Your Hike style) */}
+                              <div className="flex items-center justify-between gap-2 pt-0.5">
+                                <div>
+                                  <div className="text-[10px] font-medium text-[#586B5E]">
+                                    Total Sewa
+                                  </div>
+                                  <span className="font-display text-[16px] font-bold text-[#111B14] tabular-nums">
+                                    {formatRupiah(ord.totalAmount)}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOrderSearchQuery(ord.receiptCode);
+                                    setOrderFilter('Semua');
+                                    setActiveTab('pesanan');
+                                  }}
+                                  className="min-h-[40px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center gap-2.5 cursor-pointer transition-colors"
+                                >
+                                  <span>Kelola</span>
+                                  <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                    <ArrowRight className="w-3.5 h-3.5" />
+                                  </span>
+                                </button>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+
+                      {/* Pengingat Singkat Gudang (Soft Mint Strip) */}
+                      <div className="bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14] rounded-[20px] p-3.5 flex items-start gap-3">
+                        <div className="w-9 h-9 rounded-full bg-[#D2E3D7] text-[#2F5941] flex items-center justify-center shrink-0 mt-0.5">
+                          <AlertTriangle className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="text-[12.5px] font-bold text-[#111B14]">
+                            Checklist Serah Terima Gudang
+                          </div>
+                          <p className="text-[11.5px] text-[#4B6353] leading-relaxed">
+                            Pastikan tenda diangin-anginkan, tes nyala kompor/headlamp, dan tahan
+                            identitas asli sebelum serah terima.
+                          </p>
+                        </div>
+                      </div>
+                    </section>
+                  );
+                })()}
               </div>
             </div>
           );
