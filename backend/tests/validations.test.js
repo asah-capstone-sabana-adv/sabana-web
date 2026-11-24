@@ -6,6 +6,7 @@ process.env.NODE_ENV = 'test';
 const { validate } = require('../src/middlewares/validate.middleware');
 const { updateProfileSchema } = require('../src/validations/auth.validation');
 const { transitionStockConditionSchema } = require('../src/validations/operational.validation');
+const { getBusinessInsightsSchema } = require('../src/validations/insight.validation');
 
 function runValidate(schema, req) {
   let nextCalled = false;
@@ -58,5 +59,19 @@ test('transitionStockConditionSchema validation', async (t) => {
       body: { item_id: 'TND-01', from_condition: 'KOTOR', to_condition: 'AFKIR', quantity: 1 },
     });
     assert.equal(res2.nextCalled, true);
+  });
+});
+
+test('getBusinessInsightsSchema validation', async (t) => {
+  await t.test('accepts valid YYYY-MM period or omitted query', () => {
+    assert.equal(runValidate(getBusinessInsightsSchema, { query: { period: '2026-11' } }).nextCalled, true);
+    assert.equal(runValidate(getBusinessInsightsSchema, { query: {} }).nextCalled, true);
+  });
+
+  await t.test('rejects invalid period format with 422 VALIDATION_ERROR', () => {
+    const res = runValidate(getBusinessInsightsSchema, { query: { period: '2026-13' } });
+    assert.equal(res.nextCalled, false);
+    assert.equal(res.statusCode, 422);
+    assert.equal(res.jsonBody.code, 'VALIDATION_ERROR');
   });
 });
