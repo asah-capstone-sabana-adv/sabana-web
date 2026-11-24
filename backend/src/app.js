@@ -5,7 +5,9 @@ const morgan = require('morgan');
 
 const config = require('./config/env');
 const apiRoutes = require('./routes');
+const { AppError } = require('./utils/response');
 const { errorHandler, notFoundHandler } = require('./middlewares/error.middleware');
+const { globalLimiter } = require('./middlewares/rateLimiter.middleware');
 
 const app = express();
 
@@ -54,7 +56,9 @@ app.use(
         return callback(null, true);
       }
 
-      return callback(new Error('Akses lintas-domain tidak diizinkan oleh kebijakan CORS'));
+      return callback(
+        new AppError(403, 'Akses lintas-domain tidak diizinkan oleh kebijakan CORS', 'CORS_FORBIDDEN')
+      );
     },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
@@ -85,8 +89,8 @@ app.get('/health', (req, res) => {
   });
 });
 
-// Daftarkan API router dengan prefix /api/v1
-app.use('/api/v1', apiRoutes);
+// Daftarkan API router dengan prefix /api/v1 dan rate limiter global
+app.use('/api/v1', globalLimiter, apiRoutes);
 
 // Penanganan Rute Tidak Ditemukan & Global Error
 app.use(notFoundHandler);

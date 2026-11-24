@@ -46,9 +46,10 @@ module.exports = {
     allowedOrigins: process.env.CORS_ORIGINS || process.env.FRONTEND_URL || ''
   },
 
-  // Layanan AI
+  // Layanan AI & Integrasi Data
   aiServiceUrl,
   aiApiKey,
+  exportApiKey: process.env.EXPORT_API_KEY || process.env.DATA_API_KEY || aiApiKey,
   aiService: {
     url: aiServiceUrl,
     apiKey: aiApiKey
