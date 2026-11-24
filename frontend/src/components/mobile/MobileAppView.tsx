@@ -1296,729 +1296,833 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         })()}
 
         {/* =============================================================== */}
-        {/* TAB 3: PESANAN                                                  */}
+        {/* TAB 3: PESANAN (Mountain Trail 4-Surface Layout)                */}
         {/* =============================================================== */}
-        {activeTab === 'pesanan' && (
-          <div className="space-y-3.5">
-            <div className="relative">
-              <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
-              <input
-                type="text"
-                aria-label="Cari pesanan"
-                value={orderSearchQuery}
-                onChange={(e) => setOrderSearchQuery(e.target.value)}
-                placeholder="Cari nama penyewa atau kode resi"
-                className="w-full min-h-[44px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[var(--sabana-primary-hover)] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-[13px] pl-11 pr-10 py-2.5 rounded-full focus:outline-none transition-colors"
-              />
-              {orderSearchQuery.trim() && (
-                <button
-                  type="button"
-                  aria-label="Hapus pencarian pesanan"
-                  onClick={() => setOrderSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+        {activeTab === 'pesanan' && (() => {
+          const diajukanCount = orders.filter((o) => o.status === 'Diajukan').length;
+          const disiapkanCount = orders.filter((o) => o.status === 'Disiapkan').length;
+          const diambilCount = orders.filter((o) => o.status === 'Diambil').length;
+          const dikembalikanCount = orders.filter((o) => o.status === 'Dikembalikan').length;
+          const batalCount = orders.filter((o) => o.status === 'Batal').length;
+          const activeOrderCount = diajukanCount + disiapkanCount + diambilCount;
+          const orderLoadBars = Math.min(10, Math.max(2, Math.ceil(activeOrderCount / 2) + 1));
+          const orderBarHeights = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 
-            {/* Status Filter Stepper (Serupa Stepper 4-Tahap Pesanan Berjalan) */}
-            {(() => {
-              const lifecycleSteps = ['Diajukan', 'Disiapkan', 'Diambil', 'Dikembalikan'] as const;
-              const selectedStepIdx = lifecycleSteps.indexOf(
-                orderFilter as typeof lifecycleSteps[number]
-              );
-              const batalCount = orders.filter((o) => o.status === 'Batal').length;
-
-              return (
-                <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-3.5 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setOrderFilter('Semua')}
-                      className={`min-h-[32px] px-3 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${orderFilter === 'Semua'
-                        ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)]'
-                        : 'bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)]'
-                        }`}
-                    >
-                      Semua ({orders.length})
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setOrderFilter(orderFilter === 'Batal' ? 'Semua' : 'Batal')}
-                      className={`min-h-[32px] px-3 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${orderFilter === 'Batal'
-                        ? 'bg-[#B91C1C] text-[#F5F6F2]'
-                        : 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
-                        }`}
-                    >
-                      Batal ({batalCount})
-                    </button>
+          return (
+            <div className="space-y-3.5">
+              {/* 2-Layer Combined Summary Card */}
+              <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
+                <div className="bg-[#3D6F52] text-[#F4F6F3] px-4 py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <ShoppingBag className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />
+                    <span className="text-[13px] font-semibold tracking-[-0.01em] truncate tabular-nums">
+                      {activeOrderCount > 0 ? `${activeOrderCount} Pesanan Aktif` : 'Semua Terkendali'}
+                    </span>
                   </div>
-
-                  <div className="flex items-center justify-between gap-1 pt-0.5">
-                    {lifecycleSteps.map((st, idx) => {
-                      const isActive = orderFilter === st;
-                      const count = orders.filter((o) => o.status === st).length;
-                      return (
-                        <React.Fragment key={st}>
-                          <button
-                            type="button"
-                            onClick={() => setOrderFilter(isActive ? 'Semua' : st)}
-                            aria-pressed={isActive}
-                            className="flex flex-col items-center gap-1 shrink-0 cursor-pointer group"
-                          >
-                            <div
-                              className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] border transition-colors ${isActive
-                                ? 'bg-[var(--sabana-primary)] border-[var(--sabana-primary)] text-[var(--sabana-on-primary)] font-semibold'
-                                : 'bg-[var(--sabana-surface-muted)] border-[var(--sabana-border)] text-[var(--sabana-muted)] group-hover:border-[var(--sabana-primary-hover)]'
-                                }`}
-                            >
-                              {isActive ? (
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                              ) : (
-                                <span className="tabular-nums">{idx + 1}</span>
-                              )}
-                            </div>
-                            <span
-                              className={`text-[11px] leading-tight ${isActive ? 'font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8]' : 'text-[var(--sabana-ink-secondary)]'
-                                }`}
-                            >
-                              {st}
-                            </span>
-                            <span className="text-[11px] leading-none text-[var(--sabana-muted)] tabular-nums">
-                              ({count})
-                            </span>
-                          </button>
-
-                          {idx < lifecycleSteps.length - 1 && (
-                            <div
-                              className={`flex-1 h-[2px] mb-7 rounded-full transition-colors ${selectedStepIdx > idx ? 'bg-[var(--sabana-primary)]' : 'bg-[var(--sabana-border)]'
-                                }`}
-                            />
-                          )}
-                        </React.Fragment>
-                      );
-                    })}
+                  <div
+                    className="flex items-end gap-[4px] h-[18px] shrink-0"
+                    aria-label={`Beban antrean pesanan ${orderLoadBars} dari 10`}
+                  >
+                    {orderBarHeights.map((h, idx) => (
+                      <span
+                        key={idx}
+                        style={{ height: `${h}px` }}
+                        className={`w-[3.5px] rounded-full transition-colors ${
+                          idx < orderLoadBars ? 'bg-[#F4F6F3]' : 'bg-[#F4F6F3]/25'
+                        }`}
+                      />
+                    ))}
                   </div>
                 </div>
-              );
-            })()}
-
-            {/* Indikator Pencarian / Filter Aktif di Pesanan */}
-            {(orderSearchQuery.trim() || orderFilter !== 'Semua') && (
-              <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
-                <span className="truncate">
-                  Menampilkan <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">{filteredOrders.length}</strong> pesanan
-                  {orderSearchQuery.trim() ? ` untuk "${orderSearchQuery.trim()}"` : ''}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOrderSearchQuery('');
-                    setOrderFilter('Semua');
-                  }}
-                  className="text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold shrink-0 cursor-pointer hover:underline"
-                >
-                  Reset
-                </button>
+                <div className="grid grid-cols-3 divide-x divide-[var(--sabana-border)] py-3.5 text-center tabular-nums">
+                  <div className="px-2">
+                    <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                      {diajukanCount}
+                    </div>
+                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                      Diajukan
+                    </div>
+                  </div>
+                  <div className="px-2">
+                    <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                      {disiapkanCount}
+                    </div>
+                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                      Disiapkan
+                    </div>
+                  </div>
+                  <div className="px-2">
+                    <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                      {diambilCount}
+                    </div>
+                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                      Diambil
+                    </div>
+                  </div>
+                </div>
               </div>
-            )}
 
-            {/* Orders List */}
-            <div className="space-y-3">
-              {filteredOrders.length === 0 ? (
-                <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-6 text-center text-[var(--sabana-muted)] space-y-2.5">
-                  <Package className="w-7 h-7 mx-auto opacity-50" />
-                  <p className="text-[13px] font-medium">Tidak ada pesanan yang cocok.</p>
-                  {(orderSearchQuery.trim() || orderFilter !== 'Semua') && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOrderSearchQuery('');
-                        setOrderFilter('Semua');
-                      }}
-                      className="min-h-[36px] px-4 py-1.5 rounded-full bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-ink)] text-[12px] font-semibold cursor-pointer transition-colors"
-                    >
-                      Reset Filter
-                    </button>
-                  )}
-                </div>
-              ) : (
-                filteredOrders.map((ord) => {
-                  const statusColorMap: Record<OrderStatus, string> = {
-                    Diajukan: 'glass-amber-tint text-[var(--sabana-amber)]',
-                    Disiapkan: 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]',
-                    Diambil: 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]',
-                    Dikembalikan: 'bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)]',
-                    Batal: 'glass-crimson-tint text-[var(--sabana-crimson)]',
-                  };
+              {/* Pill Search Bar */}
+              <div className="relative">
+                <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
+                <input
+                  type="text"
+                  aria-label="Cari pesanan"
+                  value={orderSearchQuery}
+                  onChange={(e) => setOrderSearchQuery(e.target.value)}
+                  placeholder="Cari nama penyewa atau kode resi"
+                  className="w-full min-h-[44px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-[13px] pl-11 pr-10 py-2.5 rounded-full focus:outline-none transition-colors"
+                />
+                {orderSearchQuery.trim() && (
+                  <button
+                    type="button"
+                    aria-label="Hapus pencarian pesanan"
+                    onClick={() => setOrderSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
 
-                  const sourceLabel =
-                    ord.source === 'chat-ai'
-                      ? 'Chat AI'
-                      : ord.source === 'offline-walkin'
-                        ? 'Offline Walk-in'
-                        : 'Katalog Online';
-
+              {/* Single-Row Horizontal Status Filter Pills */}
+              <div className="-mx-4 px-4 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x text-[12px] font-medium">
+                {(
+                  [
+                    { id: 'Semua', label: `Semua (${orders.length})` },
+                    { id: 'Diajukan', label: `Diajukan (${diajukanCount})` },
+                    { id: 'Disiapkan', label: `Disiapkan (${disiapkanCount})` },
+                    { id: 'Diambil', label: `Diambil (${diambilCount})` },
+                    { id: 'Dikembalikan', label: `Kembali (${dikembalikanCount})` },
+                    { id: 'Batal', label: `Batal (${batalCount})` },
+                  ] as const
+                ).map((tab) => {
+                  const isActive = orderFilter === tab.id;
+                  const isBatal = tab.id === 'Batal';
                   return (
-                    <div
-                      key={ord.id}
-                      className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3"
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setOrderFilter(tab.id)}
+                      className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap tabular-nums transition-colors cursor-pointer ${
+                        isActive
+                          ? isBatal
+                            ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
+                            : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                          : isBatal && batalCount > 0
+                            ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
+                            : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
+                      }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 text-[11px]">
-                            <span className="sabana-tag">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)]" />
-                              <span>{ord.receiptCode}</span>
-                            </span>
-                            <span className="text-[var(--sabana-muted)]">&middot;</span>
-                            <span className="text-[var(--sabana-muted)]">{sourceLabel}</span>
-                          </div>
-                          <h4 className="font-display text-[15px] font-medium text-[var(--sabana-ink)] mt-1.5 truncate">
-                            {ord.customerName}
-                          </h4>
-                        </div>
-                        <span
-                          className={`px-2.5 py-0.5 rounded-[6px] text-[11px] font-semibold shrink-0 ${statusColorMap[ord.status]}`}
-                        >
-                          {ord.status}
-                        </span>
-                      </div>
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-                      <div className="bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] rounded-[12px] p-3 text-[12px] space-y-1.5">
-                        <div className="flex items-center justify-between gap-2 tabular-nums">
-                          <span className="text-[var(--sabana-muted)]">Periode</span>
-                          <span className="font-medium text-[var(--sabana-ink)]">
-                            {ord.pickupDate} &ndash; {ord.returnDate}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 tabular-nums">
-                          <span className="text-[var(--sabana-muted)]">Total</span>
-                          <span className="font-semibold text-[var(--sabana-ink)]">
-                            {formatRupiah(ord.totalAmount)}{' '}
-                            <span
-                              className={`font-medium ${ord.paymentRecorded ? 'text-[var(--sabana-growth)]' : 'text-[var(--sabana-amber)]'
-                                }`}
-                            >
-                              &middot; {ord.paymentRecorded ? 'Lunas' : 'Belum lunas'}
-                            </span>
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[var(--sabana-muted)]">Kontak</span>
-                          <span className="font-medium text-[var(--sabana-ink)] tabular-nums">
-                            {ord.customerPhone}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[var(--sabana-muted)]">Jaminan</span>
-                          <span className="font-medium text-[var(--sabana-ink)]">
-                            {ord.guaranteeType || 'Belum diserahkan'}
-                          </span>
-                        </div>
-                        <div className="pt-2 border-t border-[var(--sabana-border)] space-y-1">
-                          <div className="text-[11px] text-[var(--sabana-muted)]">Alat sewa</div>
-                          {ord.items.map((i) => (
-                            <div
-                              key={i.id}
-                              className="flex items-baseline justify-between gap-2 text-[var(--sabana-ink)]"
-                            >
-                              <span className="font-medium truncate">
-                                {i.qty}x {i.name}
+              {/* Indikator Pencarian / Filter Aktif di Pesanan */}
+              {(orderSearchQuery.trim() || orderFilter !== 'Semua') && (
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
+                  <span className="truncate">
+                    Menampilkan <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">{filteredOrders.length}</strong> pesanan
+                    {orderSearchQuery.trim() ? ` untuk "${orderSearchQuery.trim()}"` : ''}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOrderSearchQuery('');
+                      setOrderFilter('Semua');
+                    }}
+                    className="text-[#9FC6AE] font-semibold shrink-0 cursor-pointer hover:underline"
+                  >
+                    Reset
+                  </button>
+                </div>
+              )}
+
+              {/* Bright Spotlight Orders List */}
+              <div className="space-y-3">
+                {filteredOrders.length === 0 ? (
+                  <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] space-y-2.5">
+                    <Package className="w-7 h-7 mx-auto opacity-50" />
+                    <p className="text-[13px] font-medium">Tidak ada pesanan yang cocok.</p>
+                    {(orderSearchQuery.trim() || orderFilter !== 'Semua') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOrderSearchQuery('');
+                          setOrderFilter('Semua');
+                        }}
+                        className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
+                      >
+                        Reset Filter
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  filteredOrders.map((ord) => {
+                    const statusBadgeMap: Record<OrderStatus, string> = {
+                      Diajukan: 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]',
+                      Disiapkan: 'bg-[#E6EFE8] text-[#2F5941] border border-[#CFE0D4]',
+                      Diambil: 'bg-[#3D6F52] text-[#F4F6F3]',
+                      Dikembalikan: 'bg-[#111B14]/[0.08] text-[#111B14]',
+                      Batal: 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]',
+                    };
+
+                    const sourceLabel =
+                      ord.source === 'chat-ai'
+                        ? 'Chat AI'
+                        : ord.source === 'offline-walkin'
+                          ? 'Offline Walk-in'
+                          : 'Katalog Online';
+
+                    return (
+                      <div
+                        key={ord.id}
+                        className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14] font-semibold tabular-nums">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#3D6F52]" />
+                                <span>{ord.receiptCode}</span>
                               </span>
-                              {i.variant && (
-                                <span className="text-[11px] text-[var(--sabana-muted)] shrink-0">
-                                  {i.variant}
+                              <span className="text-[#586B5E]">&middot;</span>
+                              <span className="text-[#586B5E] font-medium">{sourceLabel}</span>
+                            </div>
+                            <h4 className="font-display text-[17px] font-bold text-[#111B14] mt-1.5 truncate leading-snug">
+                              {ord.customerName}
+                            </h4>
+                          </div>
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${statusBadgeMap[ord.status]}`}
+                          >
+                            {ord.status}
+                          </span>
+                        </div>
+
+                        {/* Inner Detail Block (Soft Mint) */}
+                        <div className="bg-[#E6EFE8] border border-[#CFE0D4] rounded-[14px] p-3 text-[12px] space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 tabular-nums">
+                            <span className="text-[#4B6353]">Periode</span>
+                            <span className="font-semibold text-[#111B14]">
+                              {ord.pickupDate} &ndash; {ord.returnDate}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 tabular-nums">
+                            <span className="text-[#4B6353]">Total</span>
+                            <span className="font-bold text-[#111B14]">
+                              {formatRupiah(ord.totalAmount)}{' '}
+                              <span
+                                className={`font-semibold ${
+                                  ord.paymentRecorded ? 'text-[#2F5941]' : 'text-[#B45309]'
+                                }`}
+                              >
+                                &middot; {ord.paymentRecorded ? 'Lunas' : 'Belum lunas'}
+                              </span>
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[#4B6353]">Kontak</span>
+                            <span className="font-medium text-[#111B14] tabular-nums">
+                              {ord.customerPhone}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[#4B6353]">Jaminan</span>
+                            <span className="font-medium text-[#111B14]">
+                              {ord.guaranteeType || 'Belum diserahkan'}
+                            </span>
+                          </div>
+                          <div className="pt-2 border-t border-[#CFE0D4] space-y-1">
+                            <div className="text-[11px] font-semibold text-[#4B6353]">Alat sewa</div>
+                            {ord.items.map((i) => (
+                              <div
+                                key={i.id}
+                                className="flex items-baseline justify-between gap-2 text-[#111B14]"
+                              >
+                                <span className="font-medium truncate">
+                                  {i.qty}x {i.name}
                                 </span>
+                                {i.variant && (
+                                  <span className="text-[11px] text-[#4B6353] shrink-0">
+                                    {i.variant}
+                                  </span>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+
+                          {ord.statusHistory && ord.statusHistory.length > 0 && (
+                            <div className="pt-2 border-t border-[#CFE0D4]">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedOrderHistoryId(
+                                    expandedOrderHistoryId === ord.id ? null : ord.id
+                                  )
+                                }
+                                className="w-full flex items-center justify-between text-[11px] font-semibold text-[#2F5941] cursor-pointer py-0.5"
+                              >
+                                <span>Riwayat Status ({ord.statusHistory.length})</span>
+                                <ChevronDown
+                                  className={`w-3.5 h-3.5 transition-transform ${
+                                    expandedOrderHistoryId === ord.id ? 'rotate-180' : ''
+                                  }`}
+                                />
+                              </button>
+                              {expandedOrderHistoryId === ord.id && (
+                                <div className="mt-2 space-y-2 pl-2 border-l border-[#3D6F52]/35">
+                                  {ord.statusHistory.map((entry, idx) => (
+                                    <div key={`${ord.id}-hist-${idx}`} className="relative pl-2.5 text-[11px]">
+                                      <span className="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-[#3D6F52]" />
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="font-semibold text-[#111B14]">
+                                          {entry.status}
+                                        </span>
+                                        <span className="text-[10px] text-[#4B6353] tabular-nums">
+                                          {entry.changedAt
+                                            ? new Date(entry.changedAt).toLocaleString('id-ID', {
+                                                day: '2-digit',
+                                                month: 'short',
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                              })
+                                            : '-'}
+                                        </span>
+                                      </div>
+                                      <div className="text-[10px] text-[#4B6353]">
+                                        Oleh {entry.changedBy}
+                                        {entry.note ? ` · ${entry.note}` : ''}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
                               )}
                             </div>
-                          ))}
+                          )}
                         </div>
 
-                        {ord.statusHistory && ord.statusHistory.length > 0 && (
-                          <div className="pt-2 border-t border-[var(--sabana-border)]">
+                        {/* Action Row (Mountain Trail Pill Controls) */}
+                        <div className="flex items-center gap-2 pt-0.5">
+                          {ord.status === 'Diajukan' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => onUpdateOrderStatus(ord.id, 'Disiapkan')}
+                                className="min-h-[40px] px-3.5 rounded-full bg-[#E6EFE8] hover:bg-[#D2E3D7] border border-[#CFE0D4] text-[#111B14] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
+                              >
+                                Siapkan
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
+                                className="flex-1 min-h-[40px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                              >
+                                <span>Serah Terima</span>
+                                <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                  <ArrowRight className="w-3.5 h-3.5" />
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
+                                className="min-h-[40px] px-3.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
+                              >
+                                Batal
+                              </button>
+                            </>
+                          )}
+
+                          {ord.status === 'Disiapkan' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
+                                className="flex-1 min-h-[40px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                              >
+                                <span>Serah Terima</span>
+                                <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                  <ArrowRight className="w-3.5 h-3.5" />
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
+                                className="min-h-[40px] px-3.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
+                              >
+                                Batal
+                              </button>
+                            </>
+                          )}
+
+                          {ord.status === 'Diambil' && (
                             <button
                               type="button"
-                              onClick={() =>
-                                setExpandedOrderHistoryId(
-                                  expandedOrderHistoryId === ord.id ? null : ord.id
-                                )
-                              }
-                              className="w-full flex items-center justify-between text-[11px] font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8] cursor-pointer py-0.5"
+                              onClick={() => onOpenReturnModal(ord)}
+                              className="w-full min-h-[42px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors"
                             >
-                              <span>Riwayat Status ({ord.statusHistory.length})</span>
-                              <ChevronDown
-                                className={`w-3.5 h-3.5 transition-transform ${
-                                  expandedOrderHistoryId === ord.id ? 'rotate-180' : ''
-                                }`}
-                              />
+                              <span>Inspeksi Pengembalian</span>
+                              <span className="w-7 h-7 rounded-full bg-[#D97706] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                <ChevronRight className="w-4 h-4" />
+                              </span>
                             </button>
-                            {expandedOrderHistoryId === ord.id && (
-                              <div className="mt-2 space-y-2 pl-2 border-l border-[var(--sabana-border-strong)]">
-                                {ord.statusHistory.map((entry, idx) => (
-                                  <div key={`${ord.id}-hist-${idx}`} className="relative pl-2.5 text-[11px]">
-                                    <span className="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-[var(--sabana-growth)]" />
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="font-semibold text-[var(--sabana-ink)]">
-                                        {entry.status}
-                                      </span>
-                                      <span className="text-[10px] text-[var(--sabana-muted)] tabular-nums">
-                                        {entry.changedAt
-                                          ? new Date(entry.changedAt).toLocaleString('id-ID', {
-                                              day: '2-digit',
-                                              month: 'short',
-                                              hour: '2-digit',
-                                              minute: '2-digit',
-                                            })
-                                          : '-'}
-                                      </span>
-                                    </div>
-                                    <div className="text-[10px] text-[var(--sabana-ink-secondary)]">
-                                      Oleh {entry.changedBy}
-                                      {entry.note ? ` · ${entry.note}` : ''}
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        )}
+                          )}
+
+                          {ord.status === 'Dikembalikan' && (
+                            <div className="w-full text-center text-[12px] font-semibold text-[#2F5941] py-2 bg-[#E6EFE8] border border-[#CFE0D4] rounded-full">
+                              Alat dikembalikan &amp; kondisi diperiksa
+                            </div>
+                          )}
+
+                          {ord.status === 'Batal' && (
+                            <div className="w-full text-center text-[12px] font-semibold text-[#B91C1C] py-2 bg-[#FEE2E2] border border-[#FECACA] rounded-full">
+                              Pesanan dibatalkan
+                            </div>
+                          )}
+                        </div>
                       </div>
-
-                      <div className="flex items-center gap-2 pt-0.5">
-                        {ord.status === 'Diajukan' && (
-                          <>
-                            <Button
-                              type="button"
-                              variant="secondary"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Disiapkan')}
-                              className="h-10 rounded-xl px-3.5 text-xs font-semibold shrink-0"
-                            >
-                              Siapkan
-                            </Button>
-                            <Button
-                              type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
-                              className="flex-1 h-10 rounded-xl px-4 text-xs font-semibold"
-                            >
-                              Serah Terima
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
-                              className="h-10 rounded-xl px-3.5 text-xs font-medium text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10 shrink-0"
-                            >
-                              Batal
-                            </Button>
-                          </>
-                        )}
-
-                        {ord.status === 'Disiapkan' && (
-                          <>
-                            <Button
-                              type="button"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
-                              className="flex-1 h-10 rounded-xl px-4 text-xs font-semibold"
-                            >
-                              Serah Terima
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
-                              className="h-10 rounded-xl px-3.5 text-xs font-medium text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10 shrink-0"
-                            >
-                              Batal
-                            </Button>
-                          </>
-                        )}
-
-                        {ord.status === 'Diambil' && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => onOpenReturnModal(ord)}
-                            className="w-full h-10 rounded-xl px-4 text-xs font-semibold border-[var(--sabana-amber)]/35 bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)] hover:brightness-110"
-                          >
-                            <span>Inspeksi Pengembalian</span>
-                            <ChevronRight className="size-4" />
-                          </Button>
-                        )}
-
-                        {ord.status === 'Dikembalikan' && (
-                          <div className="w-full text-center text-xs font-medium text-muted-foreground py-2 bg-muted rounded-xl">
-                            Alat dikembalikan &amp; kondisi diperiksa
-                          </div>
-                        )}
-
-                        {ord.status === 'Batal' && (
-                          <div className="w-full text-center text-xs font-medium text-destructive py-2 bg-destructive/10 border border-destructive/25 rounded-xl">
-                            Pesanan dibatalkan
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* =============================================================== */}
-        {/* TAB 4: STOK (8 Kondisi + Tambah/Kurangi Aset + Afkir)           */}
-        {/* =============================================================== */}
-        {activeTab === 'stok' && (
-          <div className="space-y-4">
-            <div className="relative">
-              <Search className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
-              <input
-                type="text"
-                aria-label="Cari stok alat"
-                value={stockSearchQuery}
-                onChange={(e) => setStockSearchQuery(e.target.value)}
-                placeholder="Cari alat, merek, atau kategori"
-                className="w-full min-h-[44px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[var(--sabana-primary-hover)] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-[13px] pl-11 pr-10 py-2 rounded-full focus:outline-none transition-colors"
-              />
-              {stockSearchQuery.trim() && (
-                <button
-                  type="button"
-                  aria-label="Hapus pencarian stok"
-                  onClick={() => setStockSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer transition-colors"
-                >
-                  <X className="w-4 h-4 stroke-[1.75]" />
-                </button>
-              )}
-            </div>
-
-            {/* Category Tabs (Fresh Trail Green Active Pill + swipe-synced) */}
-            <div
-              role="tablist"
-              aria-label="Kategori Stok Alat"
-              className="-mx-4 px-4 pb-1 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x"
-            >
-              {STOK_CATEGORIES.map((cat) => {
-                const isActive = selectedCategory === cat;
-                const tabKey = cat || 'all';
-                return (
-                  <button
-                    key={tabKey}
-                    ref={(el) => {
-                      stockCategoryTabRefs.current[tabKey] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${isActive
-                      ? 'bg-[#3D6F52] text-[#F4F6F3] font-semibold shadow-xs'
-                      : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
-                      }`}
-                  >
-                    {cat || 'Semua'}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Indikator Pencarian / Filter Aktif di Stok */}
-            {(stockSearchQuery.trim() || selectedCategory !== null) && (
-              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
-                <span className="truncate">
-                  Menampilkan <strong className="font-medium text-[var(--sabana-ink)] tabular-nums">{filteredEquipment.length}</strong> alat
-                  {stockSearchQuery.trim() ? ` untuk "${stockSearchQuery.trim()}"` : ''}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStockSearchQuery('');
-                    setSelectedCategory(null);
-                  }}
-                  className="text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-medium shrink-0 cursor-pointer hover:underline"
-                >
-                  Reset
-                </button>
+                    );
+                  })
+                )}
               </div>
-            )}
+            </div>
+          );
+        })()}
 
-            {/* Equipment Cards */}
-            <div className="space-y-3">
-              {filteredEquipment.length === 0 ? (
-                <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-6 text-center text-[var(--sabana-muted)] space-y-3">
-                  <Search className="w-6 h-6 mx-auto opacity-45 stroke-[1.75]" />
-                  <p className="text-[13px] font-normal">
-                    Tidak ada alat yang cocok dengan pencarian atau kategori ini
-                  </p>
+        {/* =============================================================== */}
+        {/* TAB 4: STOK (Mountain Trail 4-Surface Layout)                   */}
+        {/* =============================================================== */}
+        {activeTab === 'stok' && (() => {
+          const totalReadyUnits = resolvedDetailedStocks.reduce((acc, s) => acc + s.stockReady, 0);
+          const totalOutUnits = resolvedDetailedStocks.reduce(
+            (acc, s) => acc + (s.stockPrepared || 0) + s.stockInUse,
+            0
+          );
+          const totalCareUnits = resolvedDetailedStocks.reduce(
+            (acc, s) =>
+              acc + s.stockDirty + (s.stockWashing || 0) + s.stockDamaged + (s.stockRepairing || 0),
+            0
+          );
+          const totalFleetUnits = Math.max(1, totalReadyUnits + totalOutUnits + totalCareUnits);
+          const readyPct = Math.round((totalReadyUnits / totalFleetUnits) * 100);
+          const readyBars = Math.min(10, Math.max(1, Math.round((readyPct / 100) * 10)));
+          const stockBarHeights = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+          return (
+            <div className="space-y-3.5">
+              {/* 2-Layer Combined Summary Card */}
+              <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
+                <div className="bg-[#3D6F52] text-[#F4F6F3] px-4 py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Layers className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />
+                    <span className="text-[13px] font-semibold tracking-[-0.01em] truncate tabular-nums">
+                      Kesiapan Stok {readyPct}%
+                    </span>
+                  </div>
+                  <div
+                    className="flex items-end gap-[4px] h-[18px] shrink-0"
+                    aria-label={`Kesiapan stok ${readyBars} dari 10`}
+                  >
+                    {stockBarHeights.map((h, idx) => (
+                      <span
+                        key={idx}
+                        style={{ height: `${h}px` }}
+                        className={`w-[3.5px] rounded-full transition-colors ${
+                          idx < readyBars ? 'bg-[#F4F6F3]' : 'bg-[#F4F6F3]/25'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 divide-x divide-[var(--sabana-border)] py-3.5 text-center tabular-nums">
+                  <div className="px-2">
+                    <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                      {totalReadyUnits}
+                    </div>
+                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                      Siap Sewa
+                    </div>
+                  </div>
+                  <div className="px-2">
+                    <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                      {totalOutUnits}
+                    </div>
+                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                      Di Luar
+                    </div>
+                  </div>
+                  <div className="px-2">
+                    <div
+                      className={`font-display text-[19px] font-bold leading-tight ${
+                        totalCareUnits > 0 ? 'text-[#F59E0B]' : 'text-[var(--sabana-ink)]'
+                      }`}
+                    >
+                      {totalCareUnits}
+                    </div>
+                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                      Perawatan
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Pill Search Bar */}
+              <div className="relative">
+                <Search className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
+                <input
+                  type="text"
+                  aria-label="Cari stok alat"
+                  value={stockSearchQuery}
+                  onChange={(e) => setStockSearchQuery(e.target.value)}
+                  placeholder="Cari alat, merek, atau kategori"
+                  className="w-full min-h-[44px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-[13px] pl-11 pr-10 py-2 rounded-full focus:outline-none transition-colors"
+                />
+                {stockSearchQuery.trim() && (
+                  <button
+                    type="button"
+                    aria-label="Hapus pencarian stok"
+                    onClick={() => setStockSearchQuery('')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer transition-colors"
+                  >
+                    <X className="w-4 h-4 stroke-[1.75]" />
+                  </button>
+                )}
+              </div>
+
+              {/* Category Tabs (Bright Spotlight Active Pill + swipe-synced) */}
+              <div
+                role="tablist"
+                aria-label="Kategori Stok Alat"
+                className="-mx-4 px-4 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x"
+              >
+                {STOK_CATEGORIES.map((cat) => {
+                  const isActive = selectedCategory === cat;
+                  const tabKey = cat || 'all';
+                  return (
+                    <button
+                      key={tabKey}
+                      ref={(el) => {
+                        stockCategoryTabRefs.current[tabKey] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                          : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] font-medium'
+                      }`}
+                    >
+                      {cat || 'Semua'}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Indikator Pencarian / Filter Aktif di Stok */}
+              {(stockSearchQuery.trim() || selectedCategory !== null) && (
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
+                  <span className="truncate">
+                    Menampilkan <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">{filteredEquipment.length}</strong> alat
+                    {stockSearchQuery.trim() ? ` untuk "${stockSearchQuery.trim()}"` : ''}
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
                       setStockSearchQuery('');
                       setSelectedCategory(null);
                     }}
-                    className="min-h-[36px] px-4 py-1.5 rounded-[10px] bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-ink)] text-[12px] font-medium cursor-pointer transition-colors"
+                    className="text-[#9FC6AE] font-semibold shrink-0 cursor-pointer hover:underline"
                   >
-                    Reset filter
+                    Reset
                   </button>
                 </div>
-              ) : (
-                filteredEquipment.map((eq) => {
-                  const isExpanded = expandedStockId === eq.id;
-                  const rentedCount = (eq.stockPrepared || 0) + eq.stockInUse;
-                  const washCount = eq.stockDirty + (eq.stockWashing || 0);
-                  const repairCount = eq.stockDamaged + (eq.stockRepairing || 0);
+              )}
 
-                  return (
-                    <div
-                      key={eq.id}
-                      className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 transition-colors"
+              {/* Bright Spotlight Equipment Cards */}
+              <div className="space-y-3">
+                {filteredEquipment.length === 0 ? (
+                  <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] space-y-3">
+                    <Search className="w-6 h-6 mx-auto opacity-45 stroke-[1.75]" />
+                    <p className="text-[13px] font-normal">
+                      Tidak ada alat yang cocok dengan pencarian atau kategori ini
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStockSearchQuery('');
+                        setSelectedCategory(null);
+                      }}
+                      className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
                     >
-                      {/* Top Row: Studio Photo + Title & Price */}
-                      <div className="flex items-center gap-3">
-                        <div className="w-14 h-14 rounded-[10px] overflow-hidden bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] shrink-0">
-                          <img
-                            src={eq.imageUrl}
-                            alt={eq.name}
-                            className="w-full h-full object-cover"
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
-                            }}
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] text-[var(--sabana-muted)] truncate">
-                              {eq.category}
-                            </span>
-                            <span className="text-[13px] font-semibold text-[var(--sabana-ink)] tabular-nums shrink-0">
-                              {formatRupiah(eq.rentalPricePerDay)}
-                              <span className="text-[11px] font-normal text-[var(--sabana-muted)]">/hr</span>
-                            </span>
+                      Reset filter
+                    </button>
+                  </div>
+                ) : (
+                  filteredEquipment.map((eq) => {
+                    const isExpanded = expandedStockId === eq.id;
+                    const rentedCount = (eq.stockPrepared || 0) + eq.stockInUse;
+                    const washCount = eq.stockDirty + (eq.stockWashing || 0);
+                    const repairCount = eq.stockDamaged + (eq.stockRepairing || 0);
+
+                    return (
+                      <div
+                        key={eq.id}
+                        className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 transition-colors"
+                      >
+                        {/* Top Row: Studio Photo + Title & Price */}
+                        <div className="flex items-center gap-3">
+                          <div className="w-14 h-14 rounded-[14px] overflow-hidden bg-[#E6EFE8] border border-[#CFE0D4] shrink-0">
+                            <img
+                              src={eq.imageUrl}
+                              alt={eq.name}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                              }}
+                            />
                           </div>
-                          <h4 className="font-display text-[15px] font-medium text-[var(--sabana-ink)] truncate mt-0.5">
-                            {eq.name}
-                          </h4>
-                          <div className="text-[11px] text-[var(--sabana-muted)] truncate mt-0.5 tabular-nums">
-                            {eq.brand} &middot; Total {eq.totalStock} unit
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Bottom Row: Quiet Tabular Status Tags + Kelola Control */}
-                      <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-[var(--sabana-border)]">
-                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
-                          <span className="px-2 py-0.5 rounded-[6px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold">
-                            Ready {eq.stockReady}
-                          </span>
-                          {rentedCount > 0 && (
-                            <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] font-medium">
-                              Sewa {rentedCount}
-                            </span>
-                          )}
-                          {washCount > 0 && (
-                            <span className="px-2 py-0.5 rounded-[6px] glass-amber-tint text-[var(--sabana-amber)] font-medium">
-                              Cuci {washCount}
-                            </span>
-                          )}
-                          {repairCount > 0 && (
-                            <span className="px-2 py-0.5 rounded-[6px] glass-crimson-tint text-[var(--sabana-crimson)] font-medium">
-                              Rusak {repairCount}
-                            </span>
-                          )}
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => setExpandedStockId(isExpanded ? null : eq.id)}
-                          className={`min-h-[32px] px-3 py-1 rounded-[8px] text-[12px] font-medium flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
-                            isExpanded
-                              ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)]'
-                              : 'bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-ink)] border border-[var(--sabana-border)]'
-                          }`}
-                        >
-                          <span>{isExpanded ? 'Tutup' : 'Kelola'}</span>
-                          {isExpanded ? (
-                            <ChevronUp className="w-3.5 h-3.5 stroke-[1.75]" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5 stroke-[1.75]" />
-                          )}
-                        </button>
-                      </div>
-
-                      {/* Panel Laci Akordion Detail Kondisi & Aset */}
-                      {isExpanded && (
-                        <div className="mt-3 p-3 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] space-y-3">
-                          {/* Ringkasan 8 Kondisi */}
-                          <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
-                            <div className="py-1.5 px-1 rounded-[8px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
-                              <div className="text-[11px] opacity-80">Ready</div>
-                              <div className="text-[12px] font-semibold">{eq.stockReady}</div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-medium text-[#586B5E] truncate">
+                                {eq.category}
+                              </span>
+                              <span className="text-[13px] font-bold text-[#111B14] tabular-nums shrink-0">
+                                {formatRupiah(eq.rentalPricePerDay)}
+                                <span className="text-[11px] font-medium text-[#586B5E]">/hr</span>
+                              </span>
                             </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)]">
-                              <div className="text-[11px] text-[var(--sabana-muted)]">Siap</div>
-                              <div className="text-[12px] font-medium">{eq.stockPrepared || 0}</div>
-                            </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)]">
-                              <div className="text-[11px] text-[var(--sabana-muted)]">Ambil</div>
-                              <div className="text-[12px] font-medium">{eq.stockInUse}</div>
-                            </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-amber)]">
-                              <div className="text-[11px] opacity-85">Kotor</div>
-                              <div className="text-[12px] font-medium">{eq.stockDirty}</div>
-                            </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)]">
-                              <div className="text-[11px] text-[var(--sabana-muted)]">Cuci</div>
-                              <div className="text-[12px] font-medium">{eq.stockWashing || 0}</div>
-                            </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-crimson)]">
-                              <div className="text-[11px] opacity-85">Rusak</div>
-                              <div className="text-[12px] font-medium">{eq.stockDamaged}</div>
-                            </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-amber)]">
-                              <div className="text-[11px] opacity-85">Servis</div>
-                              <div className="text-[12px] font-medium">{eq.stockRepairing || 0}</div>
-                            </div>
-                            <div className="py-1.5 px-1 rounded-[8px] bg-[var(--sabana-bg)] border border-[var(--sabana-border)] text-[var(--sabana-muted)]">
-                              <div className="text-[11px]">Afkir</div>
-                              <div className="text-[12px] font-medium">{eq.stockDiscarded || 0}</div>
+                            <h4 className="font-display text-[15px] font-bold text-[#111B14] truncate mt-0.5 leading-snug">
+                              {eq.name}
+                            </h4>
+                            <div className="text-[11px] text-[#586B5E] truncate mt-0.5 tabular-nums">
+                              {eq.brand} &middot; Total {eq.totalStock} unit
                             </div>
                           </div>
+                        </div>
 
-                          {/* Stepper Total Aset */}
-                          {onAdjustTotalAsset && (
-                            <div className="flex items-center justify-between pt-3 border-t border-[var(--sabana-border)]">
-                              <div>
-                                <div className="text-[12px] font-medium text-[var(--sabana-ink)]">
-                                  Total Aset Gudang
-                                </div>
-                                <div className="text-[11px] text-[var(--sabana-muted)] tabular-nums">
-                                  {eq.totalStock} unit tercatat
-                                </div>
+                        {/* Bottom Row: Status Tags + Dark Pill Kelola Control */}
+                        <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-[#D2DFD6]">
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[#2F5941] font-semibold">
+                              Ready {eq.stockReady}
+                            </span>
+                            {rentedCount > 0 && (
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#111B14]/[0.07] text-[#111B14] font-semibold">
+                                Sewa {rentedCount}
+                              </span>
+                            )}
+                            {washCount > 0 && (
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] font-semibold">
+                                Cuci {washCount}
+                              </span>
+                            )}
+                            {repairCount > 0 && (
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] font-semibold">
+                                Rusak {repairCount}
+                              </span>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setExpandedStockId(isExpanded ? null : eq.id)}
+                            className={`min-h-[36px] pl-3.5 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors shrink-0 ${
+                              isExpanded
+                                ? 'bg-[#3D6F52] text-[#F4F6F3]'
+                                : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
+                            }`}
+                          >
+                            <span>{isExpanded ? 'Tutup' : 'Kelola'}</span>
+                            <span
+                              className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                                isExpanded ? 'bg-[#111B14]/25 text-[#F4F6F3]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                              }`}
+                            >
+                              {isExpanded ? (
+                                <ChevronUp className="w-3.5 h-3.5 stroke-[2]" />
+                              ) : (
+                                <ChevronDown className="w-3.5 h-3.5 stroke-[2]" />
+                              )}
+                            </span>
+                          </button>
+                        </div>
+
+                        {/* Panel Laci Akordion Detail Kondisi & Aset (Soft Mint) */}
+                        {isExpanded && (
+                          <div className="mt-3 p-3.5 rounded-[16px] bg-[#E6EFE8] border border-[#CFE0D4] space-y-3">
+                            {/* Ringkasan 8 Kondisi */}
+                            <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
+                              <div className="py-1.5 px-1 rounded-[10px] bg-[#3D6F52] text-[#F4F6F3]">
+                                <div className="text-[10.5px] opacity-85">Ready</div>
+                                <div className="text-[13px] font-bold">{eq.stockReady}</div>
                               </div>
-                              <div className="flex items-center gap-1 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[8px] p-1">
-                                <button
-                                  type="button"
-                                  disabled={eq.stockReady === 0}
-                                  onClick={() => onAdjustTotalAsset(eq.id, -1)}
-                                  className="min-h-[28px] px-2.5 rounded-[6px] text-[var(--sabana-crimson)] hover:bg-[var(--sabana-crimson-surface)] text-[12px] font-medium disabled:opacity-35 cursor-pointer transition-colors"
-                                >
-                                  -1
-                                </button>
-                                <span className="text-[12px] font-semibold text-[var(--sabana-ink)] px-2 tabular-nums">
-                                  {eq.totalStock}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => onAdjustTotalAsset(eq.id, 1)}
-                                  className="min-h-[28px] px-2.5 rounded-[6px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] hover:bg-[var(--sabana-surface-accent)] text-[12px] font-medium cursor-pointer transition-colors"
-                                >
-                                  +1
-                                </button>
+                              <div className="py-1.5 px-1 rounded-[10px] bg-[#F4F6F3] border border-[#CFE0D4] text-[#111B14]">
+                                <div className="text-[10.5px] text-[#586B5E]">Siap</div>
+                                <div className="text-[13px] font-semibold">{eq.stockPrepared || 0}</div>
+                              </div>
+                              <div className="py-1.5 px-1 rounded-[10px] bg-[#F4F6F3] border border-[#CFE0D4] text-[#111B14]">
+                                <div className="text-[10.5px] text-[#586B5E]">Ambil</div>
+                                <div className="text-[13px] font-semibold">{eq.stockInUse}</div>
+                              </div>
+                              <div className="py-1.5 px-1 rounded-[10px] bg-[#F4F6F3] border border-[#CFE0D4] text-[#B45309]">
+                                <div className="text-[10.5px] opacity-85">Kotor</div>
+                                <div className="text-[13px] font-semibold">{eq.stockDirty}</div>
+                              </div>
+                              <div className="py-1.5 px-1 rounded-[10px] bg-[#F4F6F3] border border-[#CFE0D4] text-[#111B14]">
+                                <div className="text-[10.5px] text-[#586B5E]">Cuci</div>
+                                <div className="text-[13px] font-semibold">{eq.stockWashing || 0}</div>
+                              </div>
+                              <div className="py-1.5 px-1 rounded-[10px] bg-[#F4F6F3] border border-[#CFE0D4] text-[#B91C1C]">
+                                <div className="text-[10.5px] opacity-85">Rusak</div>
+                                <div className="text-[13px] font-semibold">{eq.stockDamaged}</div>
+                              </div>
+                              <div className="py-1.5 px-1 rounded-[10px] bg-[#F4F6F3] border border-[#CFE0D4] text-[#B45309]">
+                                <div className="text-[10.5px] opacity-85">Servis</div>
+                                <div className="text-[13px] font-semibold">{eq.stockRepairing || 0}</div>
+                              </div>
+                              <div className="py-1.5 px-1 rounded-[10px] bg-[#111B14]/[0.06] border border-[#CFE0D4] text-[#586B5E]">
+                                <div className="text-[10.5px]">Afkir</div>
+                                <div className="text-[13px] font-semibold">{eq.stockDiscarded || 0}</div>
                               </div>
                             </div>
-                          )}
 
-                          {/* Alur Perawatan & Afkir (Pipeline Tanpa Duplikasi) */}
-                          {onUpdateCondition && (
-                            <div className="space-y-3 pt-3 border-t border-[var(--sabana-border)]">
-                              <div className="space-y-1.5">
-                                <div className="text-[11px] font-medium text-[var(--sabana-muted)]">
-                                  Alur Kebersihan
+                            {/* Stepper Total Aset */}
+                            {onAdjustTotalAsset && (
+                              <div className="flex items-center justify-between pt-3 border-t border-[#CFE0D4]">
+                                <div>
+                                  <div className="text-[12px] font-semibold text-[#111B14]">
+                                    Total Aset Gudang
+                                  </div>
+                                  <div className="text-[11px] text-[#4B6353] tabular-nums">
+                                    {eq.totalStock} unit tercatat
+                                  </div>
                                 </div>
-                                <div className="grid grid-cols-3 gap-2 text-[11px] font-medium">
+                                <div className="flex items-center gap-1 bg-[#F4F6F3] border border-[#CFE0D4] rounded-full p-1">
                                   <button
                                     type="button"
                                     disabled={eq.stockReady === 0}
-                                    onClick={() => onUpdateCondition(eq, 'markDirtyToWash')}
-                                    className="min-h-[36px] px-2 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)] disabled:opacity-35 cursor-pointer transition-colors"
+                                    onClick={() => onAdjustTotalAsset(eq.id, -1)}
+                                    className="min-h-[28px] px-2.5 rounded-full text-[#B91C1C] hover:bg-[#FEE2E2] text-[12px] font-semibold disabled:opacity-35 cursor-pointer transition-colors"
                                   >
-                                    + Kotor
+                                    -1
                                   </button>
+                                  <span className="text-[12px] font-bold text-[#111B14] px-2 tabular-nums">
+                                    {eq.totalStock}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => onAdjustTotalAsset(eq.id, 1)}
+                                    className="min-h-[28px] px-2.5 rounded-full bg-[#3D6F52] text-[#F4F6F3] hover:bg-[#2F5941] text-[12px] font-semibold cursor-pointer transition-colors"
+                                  >
+                                    +1
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Alur Perawatan & Afkir (Pipeline Tanpa Duplikasi) */}
+                            {onUpdateCondition && (
+                              <div className="space-y-3 pt-3 border-t border-[#CFE0D4]">
+                                <div className="space-y-1.5">
+                                  <div className="text-[11px] font-semibold text-[#4B6353]">
+                                    Alur Kebersihan
+                                  </div>
+                                  <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold">
+                                    <button
+                                      type="button"
+                                      disabled={eq.stockReady === 0}
+                                      onClick={() => onUpdateCondition(eq, 'markDirtyToWash')}
+                                      className="min-h-[36px] px-2 rounded-full bg-[#F4F6F3] border border-[#CFE0D4] hover:bg-[#FEF3C7] text-[#B45309] disabled:opacity-35 cursor-pointer transition-colors"
+                                    >
+                                      + Kotor
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={eq.stockDirty === 0}
+                                      onClick={() => onUpdateCondition(eq, 'kotorToCuci')}
+                                      className="min-h-[36px] px-2 rounded-full bg-[#F4F6F3] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-35 cursor-pointer transition-colors"
+                                    >
+                                      Dicuci
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={(eq.stockWashing || 0) === 0}
+                                      onClick={() => onUpdateCondition(eq, 'cuciToReady')}
+                                      className="min-h-[36px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-35 cursor-pointer transition-colors"
+                                    >
+                                      Ready
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                  <div className="text-[11px] font-semibold text-[#4B6353]">
+                                    Alur Perbaikan
+                                  </div>
+                                  <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold">
+                                    <button
+                                      type="button"
+                                      disabled={eq.stockReady === 0}
+                                      onClick={() => onUpdateCondition(eq, 'markDamagedToRepair')}
+                                      className="min-h-[36px] px-2 rounded-full bg-[#F4F6F3] border border-[#CFE0D4] hover:bg-[#FEE2E2] text-[#B91C1C] disabled:opacity-35 cursor-pointer transition-colors"
+                                    >
+                                      + Rusak
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={eq.stockDamaged === 0}
+                                      onClick={() => onUpdateCondition(eq, 'rusakToPerbaiki')}
+                                      className="min-h-[36px] px-2 rounded-full bg-[#F4F6F3] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-35 cursor-pointer transition-colors"
+                                    >
+                                      Servis
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={(eq.stockRepairing || 0) === 0}
+                                      onClick={() => onUpdateCondition(eq, 'perbaikiToReady')}
+                                      className="min-h-[36px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-35 cursor-pointer transition-colors"
+                                    >
+                                      Ready
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] font-semibold">
                                   <button
                                     type="button"
                                     disabled={eq.stockDirty === 0}
-                                    onClick={() => onUpdateCondition(eq, 'kotorToCuci')}
-                                    className="min-h-[36px] px-2 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink-secondary)] disabled:opacity-35 cursor-pointer transition-colors"
+                                    onClick={() => onUpdateCondition(eq, 'afkirKotor')}
+                                    className="min-h-[34px] px-2.5 rounded-full bg-[#F4F6F3] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-35 cursor-pointer transition-colors"
                                   >
-                                    Dicuci
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={(eq.stockWashing || 0) === 0}
-                                    onClick={() => onUpdateCondition(eq, 'cuciToReady')}
-                                    className="min-h-[36px] px-2 rounded-[8px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] disabled:opacity-35 cursor-pointer transition-colors"
-                                  >
-                                    Ready
-                                  </button>
-                                </div>
-                              </div>
-
-                              <div className="space-y-1.5">
-                                <div className="text-[11px] font-medium text-[var(--sabana-muted)]">
-                                  Alur Perbaikan
-                                </div>
-                                <div className="grid grid-cols-3 gap-2 text-[11px] font-medium">
-                                  <button
-                                    type="button"
-                                    disabled={eq.stockReady === 0}
-                                    onClick={() => onUpdateCondition(eq, 'markDamagedToRepair')}
-                                    className="min-h-[36px] px-2 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-crimson-surface)] text-[var(--sabana-crimson)] disabled:opacity-35 cursor-pointer transition-colors"
-                                  >
-                                    + Rusak
+                                    <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
+                                    <span>Hapus Unit Kotor</span>
                                   </button>
                                   <button
                                     type="button"
                                     disabled={eq.stockDamaged === 0}
-                                    onClick={() => onUpdateCondition(eq, 'rusakToPerbaiki')}
-                                    className="min-h-[36px] px-2 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink-secondary)] disabled:opacity-35 cursor-pointer transition-colors"
+                                    onClick={() => onUpdateCondition(eq, 'afkirRusak')}
+                                    className="min-h-[34px] px-2.5 rounded-full bg-[#F4F6F3] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-35 cursor-pointer transition-colors"
                                   >
-                                    Servis
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={(eq.stockRepairing || 0) === 0}
-                                    onClick={() => onUpdateCondition(eq, 'perbaikiToReady')}
-                                    className="min-h-[36px] px-2 rounded-[8px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] disabled:opacity-35 cursor-pointer transition-colors"
-                                  >
-                                    Ready
+                                    <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
+                                    <span>Hapus Unit Rusak</span>
                                   </button>
                                 </div>
                               </div>
-
-                              <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] font-medium">
-                                <button
-                                  type="button"
-                                  disabled={eq.stockDirty === 0}
-                                  onClick={() => onUpdateCondition(eq, 'afkirKotor')}
-                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-[var(--sabana-surface)] hover:bg-[var(--sabana-crimson-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-crimson)] flex items-center justify-center gap-1.5 disabled:opacity-35 cursor-pointer transition-colors"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                  <span>Hapus Unit Kotor</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={eq.stockDamaged === 0}
-                                  onClick={() => onUpdateCondition(eq, 'afkirRusak')}
-                                  className="min-h-[32px] px-2.5 rounded-[8px] bg-[var(--sabana-surface)] hover:bg-[var(--sabana-crimson-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-crimson)] flex items-center justify-center gap-1.5 disabled:opacity-35 cursor-pointer transition-colors"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                  <span>Hapus Unit Rusak</span>
-                                </button>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })
-              )}
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* =============================================================== */}
         {/* TAB 5: PROFIL & LOGIN                                           */}
