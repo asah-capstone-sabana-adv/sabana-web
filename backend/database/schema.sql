@@ -135,3 +135,17 @@ CREATE TABLE IF NOT EXISTS `riwayat_kondisi_stok` (
   PRIMARY KEY (`id_riwayat`),
   KEY `idx_riwayat_kondisi_alat` (`id_alat`,`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `riwayat_ekstraksi_ai` (
+  `id_ekstraksi` int NOT NULL AUTO_INCREMENT,
+  `request_id` varchar(36) NOT NULL,
+  `id_pegawai` int DEFAULT NULL,
+  `chat_text` text NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'SUCCESS',
+  `error_code` varchar(50) DEFAULT NULL,
+  `error_message` varchar(255) DEFAULT NULL,
+  `extracted_draft` longtext DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_ekstraksi`),
+  KEY `idx_ekstraksi_ai_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
