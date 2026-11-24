@@ -20,6 +20,15 @@ function stubPoolForTransition(initialItem) {
     return [[], []];
   };
 
+  const recomputeVirtualReady = () => {
+    state.stok_tersedia =
+      state.total_stok -
+      state.stok_kotor -
+      state.stok_dicuci -
+      state.stok_rusak -
+      state.stok_diperbaiki;
+  };
+
   db.pool.getConnection = async () => ({
     async beginTransaction() {},
     async commit() {},
@@ -31,17 +40,12 @@ function stubPoolForTransition(initialItem) {
         return [[{ ...state }], []];
       }
       if (sql.startsWith('UPDATE alat SET')) {
-        if (sql.includes('total_stok = ?')) {
-          const [newFrom, newTotal] = params;
-          if (sql.includes('stok_kotor = ?')) state.stok_kotor = newFrom;
-          if (sql.includes('stok_rusak = ?')) state.stok_rusak = newFrom;
-          state.total_stok = newTotal;
-        } else {
-          const [newFrom, newTo] = params;
-          const setCols = sql.match(/(\w+)\s*=\s*\?/g).map((m) => m.split('=')[0].trim());
-          state[setCols[0]] = newFrom;
-          state[setCols[1]] = newTo;
-        }
+        const setCols = sql.match(/(\w+)\s*=\s*\?/g).map((m) => m.split('=')[0].trim());
+        assert.ok(!setCols.includes('stok_tersedia'), 'Must not write to generated virtual column stok_tersedia');
+        setCols.forEach((col, idx) => {
+          state[col] = params[idx];
+        });
+        recomputeVirtualReady();
         return [{ affectedRows: 1 }, []];
       }
       if (sql.includes('INSERT INTO riwayat_kondisi_stok')) {

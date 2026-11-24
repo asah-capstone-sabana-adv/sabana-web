@@ -217,8 +217,8 @@ const createItem = async (payload) => {
   const totalStock = payload.total_stok !== undefined ? payload.total_stok : payload.total_stock;
 
   const insertQuery = `
-    INSERT INTO alat (id_alat, id_kategori, nama_alat, kapasitas_unit, harga_per_hari, harga_3hari, total_stok, stok_tersedia)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO alat (id_alat, id_kategori, nama_alat, kapasitas_unit, harga_per_hari, harga_3hari, total_stok)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
   `;
   await pool.query(insertQuery, [
     itemId,
@@ -227,7 +227,6 @@ const createItem = async (payload) => {
     capacity,
     pricePerDay,
     price3Day,
-    totalStock,
     totalStock,
   ]);
 
@@ -311,14 +310,8 @@ const updateItem = async (itemId, payload) => {
   }
 
   if (requestedTotalStock !== undefined) {
-    const notReady =
-      Number(existing.stok_kotor) +
-      Number(existing.stok_dicuci) +
-      Number(existing.stok_rusak) +
-      Number(existing.stok_diperbaiki);
-
-    updates.push('total_stok = ?', 'stok_tersedia = ?');
-    params.push(requestedTotalStock, Math.max(0, requestedTotalStock - notReady));
+    updates.push('total_stok = ?');
+    params.push(requestedTotalStock);
   }
 
   if (payload.is_active !== undefined && hasIsActiveColumn) {
