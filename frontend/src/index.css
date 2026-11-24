@@ -20,33 +20,33 @@
 }
 
 :root {
-  /* Semantic Color Roles (Sabana Outdoor Adventure — Khaki Stone & Pine) */
-  --sabana-primary: #426A54;
-  --sabana-primary-hover: #335542;
-  --sabana-on-primary: #FAF9F4;
-  --sabana-primary-light: rgba(66, 106, 84, 0.14);
-  --sabana-bg: #EEEDE5;
-  --sabana-surface: #FAF9F4;
+  /* Semantic Color Roles (Sabana Hiking Explorer — Fresh Trail Green & Clean Light) */
+  --sabana-primary: #111B14;
+  --sabana-primary-hover: #3D6F52;
+  --sabana-on-primary: #F4F6F3;
+  --sabana-primary-light: rgba(61, 111, 82, 0.14);
+  --sabana-bg: #F2F5F2;
+  --sabana-surface: #FFFFFF;
   --sabana-surface-elevated: #FFFFFF;
-  --sabana-surface-muted: #E6E5D9;
-  --sabana-surface-accent: rgba(66, 106, 84, 0.16);
-  --sabana-surface-segmented: #E4E3D6;
-  --sabana-control-muted: #E6E5D9;
-  --sabana-ink: #1E241F;
-  --sabana-ink-secondary: #4A5248;
-  --sabana-muted: #5D6359;
-  --sabana-border: #C9C8B4;
-  --sabana-border-subtle: rgba(30, 36, 31, 0.08);
-  --sabana-border-strong: #B9B99F;
+  --sabana-surface-muted: #E6EFE8;
+  --sabana-surface-accent: rgba(61, 111, 82, 0.14);
+  --sabana-surface-segmented: #E6EFE8;
+  --sabana-control-muted: #E6EFE8;
+  --sabana-ink: #111B14;
+  --sabana-ink-secondary: #3E5245;
+  --sabana-muted: #586B5E;
+  --sabana-border: #D2DFD6;
+  --sabana-border-subtle: rgba(17, 27, 20, 0.07);
+  --sabana-border-strong: #B5C9BC;
 
-  /* Status & Outdoor Accent Roles */
-  --sabana-growth: #426A54;
-  --sabana-earth: #8B6948;
-  --sabana-amber: #9A7610;
-  --sabana-amber-surface: rgba(237, 193, 58, 0.24);
-  --sabana-crimson: #AD0404;
-  --sabana-crimson-surface: rgba(173, 4, 4, 0.10);
-  --sabana-gray: #5D6359;
+  /* Status & Accent Roles */
+  --sabana-growth: #3D6F52;
+  --sabana-earth: #5FA079;
+  --sabana-amber: #B47B15;
+  --sabana-amber-surface: rgba(237, 193, 58, 0.18);
+  --sabana-crimson: #C22D2D;
+  --sabana-crimson-surface: rgba(194, 45, 45, 0.10);
+  --sabana-gray: #586B5E;
 
   /* Shape & Motion Tokens */
   --sabana-radius-panel: 16px;
@@ -59,31 +59,31 @@
 }
 
 :root[data-theme="dark"] {
-  /* Sabana Outdoor Adventure Dark — Pine Charcoal, Khaki Stone, Earth & Ochre Gold */
-  --sabana-primary: #EDC13A;
-  --sabana-primary-hover: #E0C477;
-  --sabana-on-primary: #161D19;
-  --sabana-primary-light: rgba(66, 106, 84, 0.34);
-  --sabana-bg: #161D19;
-  --sabana-surface: #222E27;
-  --sabana-surface-elevated: #2A3830;
-  --sabana-surface-muted: #2E3830;
-  --sabana-surface-accent: #426A54;
-  --sabana-surface-segmented: #1C2620;
-  --sabana-control-muted: #2E3830;
-  --sabana-ink: #F2F1EA;
-  --sabana-ink-secondary: #D9D8C7;
-  --sabana-muted: #B9B99F;
-  --sabana-border: rgba(185, 185, 159, 0.20);
-  --sabana-border-subtle: rgba(185, 185, 159, 0.11);
-  --sabana-border-strong: rgba(224, 196, 119, 0.36);
-  --sabana-growth: #72A88B;
-  --sabana-earth: #C99665;
-  --sabana-amber: #EDC13A;
-  --sabana-amber-surface: rgba(237, 193, 58, 0.18);
+  /* Sabana Hiking Explorer Dark — Deep Forest #111B14, Charcoal #1E2720, Fresh Green #3D6F52, Spotlight #F4F6F3 */
+  --sabana-primary: #F4F6F3;
+  --sabana-primary-hover: #E6EFE8;
+  --sabana-on-primary: #111B14;
+  --sabana-primary-light: rgba(61, 111, 82, 0.32);
+  --sabana-bg: #111B14;
+  --sabana-surface: #1E2720;
+  --sabana-surface-elevated: #263229;
+  --sabana-surface-muted: #17211A;
+  --sabana-surface-accent: #3D6F52;
+  --sabana-surface-segmented: #17211A;
+  --sabana-control-muted: #263229;
+  --sabana-ink: #F4F6F3;
+  --sabana-ink-secondary: #C8D4CB;
+  --sabana-muted: #8FA395;
+  --sabana-border: rgba(244, 246, 243, 0.10);
+  --sabana-border-subtle: rgba(244, 246, 243, 0.06);
+  --sabana-border-strong: rgba(168, 203, 179, 0.28);
+  --sabana-growth: #5FA079;
+  --sabana-earth: #A8CBB3;
+  --sabana-amber: #E5B567;
+  --sabana-amber-surface: rgba(229, 181, 103, 0.16);
   --sabana-crimson: #F06A6A;
-  --sabana-crimson-surface: rgba(173, 4, 4, 0.26);
-  --sabana-gray: #B9B99F;
+  --sabana-crimson-surface: rgba(240, 106, 106, 0.18);
+  --sabana-gray: #8FA395;
 }
 
 @layer base {
@@ -275,23 +275,23 @@
   --border: var(--sabana-border);
   --input: var(--sabana-border-strong);
   --ring: var(--sabana-primary);
-  --chart-1: #426A54;
-  --chart-2: #8B6948;
-  --chart-3: #EDC13A;
-  --chart-4: #B9B99F;
-  --chart-5: #AD0404;
+  --chart-1: #3D6F52;
+  --chart-2: #5FA079;
+  --chart-3: #A8CBB3;
+  --chart-4: #111B14;
+  --chart-5: #C22D2D;
 }
 
 :root[data-theme="dark"] {
   --popover: var(--sabana-surface-elevated);
   --primary-foreground: var(--sabana-on-primary);
-  --accent-foreground: #F2F1EA;
-  --destructive-foreground: #FAF9F4;
-  --chart-1: #426A54;
-  --chart-2: #8B6948;
-  --chart-3: #EDC13A;
-  --chart-4: #E0C477;
-  --chart-5: #AD0404;
+  --accent-foreground: #F4F6F3;
+  --destructive-foreground: #F4F6F3;
+  --chart-1: #F4F6F3;
+  --chart-2: #5FA079;
+  --chart-3: #3D6F52;
+  --chart-4: #A8CBB3;
+  --chart-5: #F06A6A;
 }
 
 @theme inline {

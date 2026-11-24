@@ -2802,82 +2802,82 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     const pctMaint = Math.max(0, 100 - pctReady - pctInUse);
                     return (
                       <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
-                        {/* Pillar 1: Master Stok (Segmented Progress & 4 Status) */}
-                        <div className="p-4 rounded-[16px] glass-card flex flex-col justify-between gap-3">
+                        {/* Pillar 1: Master Stok — Bright Spotlight Card */}
+                        <div className="p-4 rounded-[20px] bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] flex flex-col justify-between gap-3 shadow-xs">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <div className="text-[11px] font-semibold text-[var(--sabana-muted)]">
+                              <div className="text-[11px] font-semibold text-[#586B5E]">
                                 Master Stok ({detailedStocks.length} Produk)
                               </div>
                               <div className="flex items-baseline gap-1.5 mt-1 tabular-nums">
-                                <span className="font-display text-[24px] font-semibold text-[var(--sabana-ink)] leading-none">
+                                <span className="font-display text-[26px] font-semibold text-[#111B14] leading-none">
                                   {overview.availabilityRate}%
                                 </span>
-                                <span className="text-[11px] text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-medium">
+                                <span className="text-[11px] text-[#3D6F52] font-semibold">
                                   Siap ({overview.totalReady}/{overview.totalAsset})
                                 </span>
                               </div>
                             </div>
-                            <span className="w-8 h-8 rounded-[10px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] flex items-center justify-center shrink-0">
+                            <span className="w-8 h-8 rounded-full bg-[#111B14] text-[#F4F6F3] flex items-center justify-center shrink-0">
                               <Layers className="w-4 h-4" />
                             </span>
                           </div>
 
                           <div className="space-y-2">
-                            <div className="h-2 w-full rounded-full bg-[var(--sabana-surface-muted)] overflow-hidden flex gap-0.5">
+                            <div className="h-1.5 w-full rounded-full bg-[#DDE7E0] overflow-hidden flex gap-0.5">
                               {pctReady > 0 && (
-                                <div className="bg-[var(--sabana-growth)] h-full rounded-full" style={{ width: `${pctReady}%` }} />
+                                <div className="bg-[#3D6F52] h-full rounded-full" style={{ width: `${pctReady}%` }} />
                               )}
                               {pctInUse > 0 && (
-                                <div className="bg-[var(--sabana-earth)] h-full rounded-full" style={{ width: `${pctInUse}%` }} />
+                                <div className="bg-[#8BB59B] h-full rounded-full" style={{ width: `${pctInUse}%` }} />
                               )}
                               {pctMaint > 0 && (
-                                <div className="bg-[var(--sabana-amber)] h-full rounded-full" style={{ width: `${pctMaint}%` }} />
+                                <div className="bg-[#D49B35] h-full rounded-full" style={{ width: `${pctMaint}%` }} />
                               )}
                             </div>
                             <div className="grid grid-cols-3 gap-1.5 text-[11px] tabular-nums">
-                              <div className="px-2 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] flex items-center justify-between">
-                                <span className="text-[var(--sabana-muted)]">Siap</span>
-                                <span className="font-semibold text-[var(--sabana-ink)]">{overview.totalReady}</span>
+                              <div className="px-2 py-1 rounded-[8px] bg-[#E6EFE8] flex items-center justify-between">
+                                <span className="text-[#586B5E]">Siap</span>
+                                <span className="font-semibold text-[#111B14]">{overview.totalReady}</span>
                               </div>
-                              <div className="px-2 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] flex items-center justify-between">
-                                <span className="text-[var(--sabana-muted)]">Sewa</span>
-                                <span className="font-semibold text-[var(--sabana-ink)]">{overview.totalInUse}</span>
+                              <div className="px-2 py-1 rounded-[8px] bg-[#E6EFE8] flex items-center justify-between">
+                                <span className="text-[#586B5E]">Sewa</span>
+                                <span className="font-semibold text-[#111B14]">{overview.totalInUse}</span>
                               </div>
-                              <div className="px-2 py-1 rounded-[8px] bg-[var(--sabana-surface-muted)] flex items-center justify-between">
-                                <span className="text-[var(--sabana-muted)]">Rawat</span>
-                                <span className="font-semibold text-[var(--sabana-amber)]">{overview.totalMaintenance}</span>
+                              <div className="px-2 py-1 rounded-[8px] bg-[#E6EFE8] flex items-center justify-between">
+                                <span className="text-[#586B5E]">Rawat</span>
+                                <span className="font-semibold text-[#B47B15]">{overview.totalMaintenance}</span>
                               </div>
                             </div>
                           </div>
                         </div>
 
-                        {/* Pillar 2: Business Insight (Pendapatan + Top Demand) */}
-                        <div className="p-4 rounded-[16px] glass-card flex flex-col justify-between gap-3">
+                        {/* Pillar 2: Business Insight — Fresh Trail Green Card */}
+                        <div className="p-4 rounded-[20px] bg-[#3D6F52] text-[#F4F6F3] flex flex-col justify-between gap-3 shadow-xs">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <div className="text-[11px] font-semibold text-[var(--sabana-muted)]">
+                              <div className="text-[11px] font-semibold text-[#D8ECE0]">
                                 Business Insight ({overview.activeOrderCount} Order Aktif)
                               </div>
-                              <div className="font-display text-[22px] font-semibold text-[var(--sabana-ink)] mt-1 tabular-nums truncate">
+                              <div className="font-display text-[22px] font-semibold text-[#F4F6F3] mt-1 tabular-nums truncate">
                                 {formatRupiah(overview.totalActiveRevenue)}
                               </div>
                             </div>
-                            <span className="w-8 h-8 rounded-[10px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] flex items-center justify-center shrink-0">
+                            <span className="w-8 h-8 rounded-full bg-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0">
                               <TrendingUp className="w-4 h-4" />
                             </span>
                           </div>
 
                           <div className="space-y-1.5 text-[11px]">
-                            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[8px] bg-[var(--sabana-surface-muted)] tabular-nums">
-                              <span className="text-[var(--sabana-muted)]">Lunas Kasir</span>
-                              <span className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[10px] bg-black/15 tabular-nums">
+                              <span className="text-[#D8ECE0]">Lunas Kasir</span>
+                              <span className="font-semibold text-[#F4F6F3]">
                                 {formatRupiah(overview.recordedRevenue)}
                               </span>
                             </div>
-                            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[8px] bg-[var(--sabana-surface-muted)] gap-2">
-                              <span className="text-[var(--sabana-muted)] shrink-0">Terlaris</span>
-                              <span className="font-semibold text-[var(--sabana-ink)] truncate">
+                            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[10px] bg-black/15 gap-2">
+                              <span className="text-[#D8ECE0] shrink-0">Terlaris</span>
+                              <span className="font-semibold text-[#F4F6F3] truncate">
                                 {topRentedItems[0]?.name || 'Menunggu data'}
                               </span>
                             </div>
