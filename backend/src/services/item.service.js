@@ -45,6 +45,7 @@ const formatItem = (row) => ({
   id_alat: row.id_alat,
   id_kategori: row.id_kategori,
   nama_alat: row.nama_alat,
+  gambar_url: row.gambar_url ?? null,
   nama_kategori: row.nama_kategori,
   kapasitas_unit: row.kapasitas_unit ?? null,
   harga_per_hari: Math.round(Number(row.harga_per_hari)),
@@ -61,6 +62,7 @@ const formatItem = (row) => ({
 
   item_id: row.id_alat,
   name: row.nama_alat,
+  image_url: row.gambar_url ?? null,
   category: row.nama_kategori,
   capacity: row.kapasitas_unit ?? null,
   price_per_day: Math.round(Number(row.harga_per_hari)),
@@ -212,22 +214,23 @@ const createItem = async (payload) => {
 
   const name = payload.nama_alat || payload.name;
   const capacity = payload.kapasitas_unit !== undefined ? payload.kapasitas_unit : (payload.capacity || null);
+  const imageUrl = payload.gambar_url !== undefined ? payload.gambar_url : (payload.image_url || null);
   const pricePerDay = payload.harga_per_hari !== undefined ? payload.harga_per_hari : payload.price_per_day;
   const price3Day = payload.harga_3hari !== undefined ? payload.harga_3hari : (payload.price_3day !== undefined ? payload.price_3day : null);
   const totalStock = payload.total_stok !== undefined ? payload.total_stok : payload.total_stock;
 
   const insertQuery = `
-    INSERT INTO alat (id_alat, id_kategori, nama_alat, kapasitas_unit, harga_per_hari, harga_3hari, total_stok, stok_tersedia)
+    INSERT INTO alat (id_alat, id_kategori, nama_alat, gambar_url, kapasitas_unit, harga_per_hari, harga_3hari, total_stok)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `;
   await pool.query(insertQuery, [
     itemId,
     categoryId,
     name,
+    imageUrl || null,
     capacity,
     pricePerDay,
     price3Day,
-    totalStock,
     totalStock,
   ]);
 
@@ -298,6 +301,12 @@ const updateItem = async (itemId, payload) => {
     params.push(capacity);
   }
 
+  const imageUrl = payload.gambar_url !== undefined ? payload.gambar_url : payload.image_url;
+  if (imageUrl !== undefined) {
+    updates.push('gambar_url = ?');
+    params.push(imageUrl || null);
+  }
+
   const pricePerDay = payload.harga_per_hari !== undefined ? payload.harga_per_hari : payload.price_per_day;
   if (pricePerDay !== undefined) {
     updates.push('harga_per_hari = ?');
@@ -311,14 +320,8 @@ const updateItem = async (itemId, payload) => {
   }
 
   if (requestedTotalStock !== undefined) {
-    const notReady =
-      Number(existing.stok_kotor) +
-      Number(existing.stok_dicuci) +
-      Number(existing.stok_rusak) +
-      Number(existing.stok_diperbaiki);
-
-    updates.push('total_stok = ?', 'stok_tersedia = ?');
-    params.push(requestedTotalStock, Math.max(0, requestedTotalStock - notReady));
+    updates.push('total_stok = ?');
+    params.push(requestedTotalStock);
   }
 
   if (payload.is_active !== undefined && hasIsActiveColumn) {

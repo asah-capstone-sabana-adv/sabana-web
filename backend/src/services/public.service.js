@@ -37,6 +37,7 @@ const getPublicItems = async ({ page = 1, limit = 20, category }) => {
       a.id_alat,
       a.id_kategori,
       a.nama_alat,
+      a.gambar_url,
       k.nama_kategori,
       a.kapasitas_unit,
       a.harga_per_hari,
@@ -55,6 +56,7 @@ const getPublicItems = async ({ page = 1, limit = 20, category }) => {
     id_alat: r.id_alat,
     id_kategori: r.id_kategori,
     nama_alat: r.nama_alat,
+    gambar_url: r.gambar_url || null,
     nama_kategori: r.nama_kategori,
     kapasitas_unit: r.kapasitas_unit || null,
     harga_per_hari: Math.round(Number(r.harga_per_hari)),
@@ -64,6 +66,7 @@ const getPublicItems = async ({ page = 1, limit = 20, category }) => {
 
     item_id: r.id_alat,
     name: r.nama_alat,
+    image_url: r.gambar_url || null,
     category: r.nama_kategori,
     capacity: r.kapasitas_unit || null,
     price_per_day: Math.round(Number(r.harga_per_hari)),

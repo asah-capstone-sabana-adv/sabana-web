@@ -319,6 +319,25 @@ const transitionStockCondition = async ({ item_id, from_condition, to_condition,
         [newFromQty, newTotalStock, item_id]
       );
       newToQty = newTotalStock;
+    } else if (to_condition === 'READY') {
+      // stok_tersedia adalah GENERATED VIRTUAL COLUMN, cukup kurangi stok kondisi asal
+      await connection.query(
+        `UPDATE alat SET ${fromCol} = ? WHERE id_alat = ?`,
+        [newFromQty, item_id]
+      );
+      const [updatedRows] = await connection.query(
+        'SELECT stok_tersedia FROM alat WHERE id_alat = ? LIMIT 1',
+        [item_id]
+      );
+      newToQty = Number(updatedRows[0].stok_tersedia);
+    } else if (from_condition === 'READY') {
+      // stok_tersedia adalah GENERATED VIRTUAL COLUMN, cukup tambah stok kondisi tujuan
+      const toCol = colMap[to_condition];
+      newToQty = Number(item[toCol]) + quantity;
+      await connection.query(
+        `UPDATE alat SET ${toCol} = ? WHERE id_alat = ?`,
+        [newToQty, item_id]
+      );
     } else {
       const toCol = colMap[to_condition];
       newToQty = Number(item[toCol]) + quantity;

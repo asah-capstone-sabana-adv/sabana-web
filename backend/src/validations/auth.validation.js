@@ -18,14 +18,14 @@ const loginSchema = {
 
 const updateProfileSchema = {
   body: Joi.object({
-    name: Joi.string().trim().min(2).max(100).optional(),
-    nama: Joi.string().trim().min(2).max(100).optional(),
+    name: Joi.string().trim().min(2).max(50).optional(),
+    nama: Joi.string().trim().min(2).max(50).optional(),
   })
     .or('name', 'nama')
     .messages({
       'object.missing': 'Nama wajib diisi (gunakan field name atau nama)',
       'string.min': 'Nama minimal 2 karakter',
-      'string.max': 'Nama maksimal 100 karakter',
+      'string.max': 'Nama maksimal 50 karakter',
     }),
 };
 

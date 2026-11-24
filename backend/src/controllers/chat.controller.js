@@ -2,7 +2,7 @@ const chatService = require('../services/chat.service');
 
 const extractChatOrder = async (req, res, next) => {
   try {
-    const data = await chatService.extractChatOrder(req.body.chat_text);
+    const data = await chatService.extractChatOrder(req.body.chat_text, req.user?.id ?? null);
     return res.status(200).json({
       data,
     });
@@ -11,6 +11,16 @@ const extractChatOrder = async (req, res, next) => {
   }
 };
 
+const getChatExtractionHistory = async (req, res, next) => {
+  try {
+    const result = await chatService.getChatExtractionHistory(req.query);
+    return res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   extractChatOrder,
+  getChatExtractionHistory,
 };
