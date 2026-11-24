@@ -251,9 +251,9 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                   <button
                     key={tab.id}
                     onClick={() => setStatusFilter(tab.id)}
-                    className={`px-3 py-1.5 rounded-[6px] font-medium whitespace-nowrap tabular-nums transition-colors cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap tabular-nums transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-[var(--sabana-surface)] text-[var(--sabana-ink)] shadow-xs'
+                        ? 'bg-[#3D6F52] text-[#F4F6F3] shadow-xs'
                         : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
                     }`}
                   >
@@ -556,18 +556,18 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
             </div>
           </div>
 
-          {/* Quick Shortcuts */}
-          <div className="p-4 rounded-[12px] glass-emerald-tint text-xs space-y-2">
-            <div className="font-semibold text-[var(--sabana-ink)]">
+          {/* Quick Shortcuts — Soft Mint Card */}
+          <div className="p-4 rounded-[20px] bg-[#E6EFE8] text-[#111B14] border border-[#CFE0D4] text-xs space-y-2">
+            <div className="font-semibold text-[#111B14]">
               Input pesanan baru
             </div>
-            <p className="text-[11px] text-[var(--sabana-ink-secondary)]">
+            <p className="text-[11px] text-[#4B6353]">
               Pilih kanal pemrosesan sesuai kedatangan pelanggan
             </p>
             <div className="flex flex-col gap-2 pt-1">
               <button
                 onClick={onSwitchToModuleA}
-                className="w-full min-h-[38px] px-3.5 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] border border-transparent font-medium text-xs flex items-center justify-between cursor-pointer transition-colors"
+                className="w-full min-h-[38px] px-4 rounded-full bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3] border border-transparent font-medium text-xs flex items-center justify-between cursor-pointer transition-colors"
               >
                 <span>Chat AI &amp; Offline Walk-in</span>
                 <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
@@ -575,7 +575,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
 
               <button
                 onClick={onOpenCustomerCatalog}
-                className="w-full min-h-[38px] px-3.5 rounded-[8px] bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] font-medium text-xs flex items-center justify-between cursor-pointer transition-colors"
+                className="w-full min-h-[38px] px-4 rounded-full bg-[#F4F6F3] hover:bg-white border border-[#CFE0D4] text-[#111B14] font-medium text-xs flex items-center justify-between cursor-pointer transition-colors"
               >
                 <span>Katalog Online Publik</span>
                 <ExternalLink className="w-3.5 h-3.5 stroke-[1.5]" />

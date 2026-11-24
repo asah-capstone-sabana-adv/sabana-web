@@ -185,43 +185,43 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
           </div>
         </div>
 
-        {/* Metrik Kondisi Barang (8 Kondisi) */}
-        <div className="p-3.5 rounded-[10px] glass-card space-y-2.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-[var(--sabana-ink)]">
+        {/* Metrik Kondisi Barang (8 Kondisi) — Bright Spotlight Card */}
+        <div className="p-3.5 rounded-[18px] bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] space-y-2.5 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#111B14]">
             <span>Stok per kondisi</span>
-            <span className="text-[var(--sabana-growth)] font-mono text-[11px] tabular-nums">Total: {item.totalStock} unit</span>
+            <span className="text-[#3D6F52] font-mono text-[11px] tabular-nums">Total: {item.totalStock} unit</span>
           </div>
 
           {/* Stacked Bar */}
-          <div className="h-2 w-full rounded-full bg-[var(--sabana-surface-muted)] overflow-hidden flex">
+          <div className="h-2 w-full rounded-full bg-[#DDE7E0] overflow-hidden flex">
             {item.stockReady > 0 && (
-              <div className="bg-[var(--sabana-growth)] h-full" style={{ width: `${readyPct}%` }} />
+              <div className="bg-[#3D6F52] h-full" style={{ width: `${readyPct}%` }} />
             )}
             {inUseCount > 0 && (
-              <div className="bg-[var(--sabana-amber)] h-full" style={{ width: `${inUsePct}%` }} />
+              <div className="bg-[#8BB59B] h-full" style={{ width: `${inUsePct}%` }} />
             )}
             {maintenanceCount > 0 && (
-              <div className="bg-[var(--sabana-crimson)] h-full" style={{ width: `${maintenancePct}%` }} />
+              <div className="bg-[#C22D2D] h-full" style={{ width: `${maintenancePct}%` }} />
             )}
           </div>
 
           <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] tabular-nums">
-            <div className="p-1.5 rounded-[6px] glass-emerald-tint text-[var(--sabana-growth)] font-medium">
+            <div className="p-1.5 rounded-[8px] bg-[#E6EFE8] text-[#3D6F52] font-semibold">
               Ready: {item.stockReady}
             </div>
-            <div className="p-1.5 rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] font-medium">
+            <div className="p-1.5 rounded-[8px] bg-[#E6EFE8] text-[#111B14] font-medium">
               Siap: {item.stockPrepared || 0}
             </div>
-            <div className="p-1.5 rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-growth)] font-medium">
+            <div className="p-1.5 rounded-[8px] bg-[#E6EFE8] text-[#3D6F52] font-medium">
               Ambil: {item.stockInUse}
             </div>
-            <div className="p-1.5 rounded-[6px] glass-amber-tint text-[var(--sabana-amber)] font-medium">
+            <div className="p-1.5 rounded-[8px] bg-[#FAF0DC] text-[#9A6B10] font-medium">
               Kotor: {item.stockDirty}
             </div>
-            <div className="p-1.5 rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] font-medium">
+            <div className="p-1.5 rounded-[8px] bg-[#E6EFE8] text-[#586B5E] font-medium">
               Cuci: {item.stockWashing || 0}
             </div>
-            <div className="p-1.5 rounded-[6px] glass-crimson-tint text-[var(--sabana-crimson)] font-medium">
+            <div className="p-1.5 rounded-[8px] bg-[#FDECEC] text-[#C22D2D] font-medium">
               Rusak: {item.stockDamaged}
             </div>
             <div className="p-1.5 rounded-[6px] glass-amber-tint text-[var(--sabana-amber)] font-medium">

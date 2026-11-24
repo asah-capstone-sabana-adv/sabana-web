@@ -1623,11 +1623,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               )}
             </div>
 
-            {/* Category Tabs (Text-only underline tabs matching Beranda + swipe-synced) */}
+            {/* Category Tabs (Fresh Trail Green Active Pill + swipe-synced) */}
             <div
               role="tablist"
               aria-label="Kategori Stok Alat"
-              className="-mx-4 px-4 flex items-center gap-5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none touch-pan-x"
+              className="-mx-4 px-4 pb-1 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x"
             >
               {STOK_CATEGORIES.map((cat) => {
                 const isActive = selectedCategory === cat;
@@ -1642,9 +1642,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setSelectedCategory(cat)}
-                    className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${isActive
-                      ? 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-medium'
-                      : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-normal'
+                    className={`px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${isActive
+                      ? 'bg-[#3D6F52] text-[#F4F6F3] font-semibold shadow-xs'
+                      : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
                       }`}
                   >
                     {cat || 'Semua'}
@@ -1955,10 +1955,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <div className="space-y-4">
             {currentUser ? (
               <div className="space-y-4">
-                {/* Kartu Identitas Pegawai */}
-                <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-4">
+                {/* Kartu Identitas Pegawai — Bright Spotlight Card */}
+                <div className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-4 shadow-sm">
                   <div className="flex items-center gap-3">
-                    <div className="w-14 h-14 rounded-full glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-display text-[18px] font-semibold flex items-center justify-center shrink-0">
+                    <div className="w-14 h-14 rounded-full bg-[#3D6F52] text-[#F4F6F3] font-display text-[18px] font-semibold flex items-center justify-center shrink-0">
                       {currentUser.name
                         .split(' ')
                         .map((part) => part[0])
@@ -1968,10 +1968,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         .toUpperCase() || 'SA'}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-display text-[17px] font-semibold text-[var(--sabana-ink)] truncate">
+                      <h3 className="font-display text-[17px] font-semibold text-[#111B14] truncate">
                         {currentUser.name}
                       </h3>
-                      <p className="text-[12px] text-[var(--sabana-muted)] truncate mt-0.5">
+                      <p className="text-[12px] text-[#586B5E] truncate mt-0.5">
                         {currentUser.role} &middot; {currentUser.username || currentUser.email}
                       </p>
                     </div>
@@ -1981,7 +1981,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         setProfileNameDraft(currentUser.name);
                         setIsEditingProfile((prev) => !prev);
                       }}
-                      className="min-h-[32px] px-3 py-1 rounded-[8px] bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-[12px] font-medium text-[var(--sabana-ink)] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                      className="min-h-[34px] px-3.5 py-1 rounded-full bg-[#111B14] hover:bg-[#3D6F52] text-[12px] font-medium text-[#F4F6F3] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
                     >
                       <Pencil className="w-3.5 h-3.5 stroke-[1.75]" />
                       <span>{isEditingProfile ? 'Batal' : 'Edit'}</span>

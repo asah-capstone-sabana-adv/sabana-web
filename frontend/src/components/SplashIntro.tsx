@@ -62,7 +62,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
       role="status"
       aria-label="Memuat Sabana Adventure"
       onClick={dismiss}
-      className={`fixed inset-0 z-[100] h-dvh w-screen overflow-hidden bg-[#080D0A] text-[#F5F6F2] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-all duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
+      className={`fixed inset-0 z-[100] h-dvh w-screen overflow-hidden bg-[#111B14] text-[#F4F6F3] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-all duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
         }`}
     >
       {/* Atmospheric Radial Glow & Topographic Horizon */}

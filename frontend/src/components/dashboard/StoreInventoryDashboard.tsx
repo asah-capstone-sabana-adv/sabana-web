@@ -1767,19 +1767,19 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       {/* Thread Area */}
                       <div className="space-y-4">
                         {!hasAiExtracted && !isAiProcessing && (
-                          <div className="sabana-ai-bubble-in p-8 rounded-[18px] border border-[var(--sabana-border)] bg-[var(--sabana-surface-muted)]/60 text-center space-y-3">
-                            <div className="w-11 h-11 rounded-[14px] bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border-strong)] text-[#C7CBB8] flex items-center justify-center mx-auto">
+                          <div className="sabana-ai-bubble-in p-8 rounded-[22px] bg-[#3D6F52] text-[#F4F6F3] text-center space-y-3 shadow-sm">
+                            <div className="w-11 h-11 rounded-full bg-[#F4F6F3] text-[#111B14] flex items-center justify-center mx-auto shadow-xs">
                               <MessageSquarePlus className="w-5 h-5 stroke-[1.75]" />
                             </div>
                             <div className="space-y-1.5">
-                              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)]" />
+                              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/15 text-[11px] font-medium text-[#F4F6F3]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#A8CBB3]" />
                                 <span>Sabana AI Extractor</span>
                               </div>
-                              <div className="text-[15px] font-semibold text-[var(--sabana-ink)]">
+                              <div className="text-[15px] font-semibold text-[#F4F6F3]">
                                 Siap Mengekstrak Percakapan WhatsApp
                               </div>
-                              <p className="text-[12px] text-[var(--sabana-muted)] max-w-md mx-auto">
+                              <p className="text-[12px] text-[#D8ECE0] max-w-md mx-auto">
                                 Tempel chat pelanggan di kolom bawah seperti chat ke AI untuk mengisi nama, kontak, tanggal sewa, serta daftar alat secara otomatis.
                               </p>
                             </div>
@@ -3536,9 +3536,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           </DialogHeader>
 
           <div className="space-y-4 pt-1">
-            <div className="p-3.5 rounded-[14px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] space-y-3">
+            <div className="p-3.5 rounded-[18px] bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] space-y-3">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-display text-[15px] font-semibold flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-full bg-[#3D6F52] text-[#F4F6F3] font-display text-[15px] font-semibold flex items-center justify-center shrink-0">
                   {(currentUser?.name || 'SA')
                     .split(' ')
                     .map((p) => p[0])
@@ -3548,10 +3548,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     .toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-display text-[15px] font-semibold text-[var(--sabana-ink)] truncate">
+                  <div className="font-display text-[15px] font-semibold text-[#111B14] truncate">
                     {currentUser?.name || 'Petugas Gudang'}
                   </div>
-                  <div className="text-[11px] text-[var(--sabana-muted)] truncate">
+                  <div className="text-[11px] text-[#586B5E] truncate">
                     {currentUser?.role || 'Staff'} &middot; {currentUser?.username || currentUser?.email || 'pegawai'}
                   </div>
                 </div>
@@ -3562,7 +3562,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       setProfileNameDraft(currentUser.name);
                       setIsEditingProfile((prev) => !prev);
                     }}
-                    className="min-h-[30px] px-2.5 py-1 rounded-[8px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-ink)] flex items-center gap-1 cursor-pointer hover:bg-[var(--sabana-surface-accent)]"
+                    className="min-h-[30px] px-3 py-1 rounded-full bg-[#111B14] hover:bg-[#3D6F52] text-[11px] font-medium text-[#F4F6F3] flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <Pencil className="w-3 h-3" />
                     <span>{isEditingProfile ? 'Batal' : 'Edit'}</span>
