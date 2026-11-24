@@ -20,32 +20,33 @@
 }
 
 :root {
-  /* Semantic Color Roles (Sabana Obsidian & Alpine — Apple HIG System) */
-  --sabana-primary: #1E3A2E;
-  --sabana-primary-hover: #0F1F17;
-  --sabana-on-primary: #F5F6F2;
-  --sabana-primary-light: #E6ECE3;
-  --sabana-bg: #F5F6F1;
-  --sabana-surface: #FFFFFF;
+  /* Semantic Color Roles (Sabana Outdoor Adventure — Khaki Stone & Pine) */
+  --sabana-primary: #426A54;
+  --sabana-primary-hover: #335542;
+  --sabana-on-primary: #FAF9F4;
+  --sabana-primary-light: rgba(66, 106, 84, 0.14);
+  --sabana-bg: #EEEDE5;
+  --sabana-surface: #FAF9F4;
   --sabana-surface-elevated: #FFFFFF;
-  --sabana-surface-muted: #E8EBE2;
-  --sabana-surface-accent: #E6ECE3;
-  --sabana-surface-segmented: #E8EBE2;
-  --sabana-control-muted: #E8EBE2;
-  --sabana-ink: #0F1F17;
-  --sabana-ink-secondary: #3D4337;
-  --sabana-muted: #5F685B;
-  --sabana-border: #C7CBB8;
-  --sabana-border-subtle: rgba(15, 31, 23, 0.08);
-  --sabana-border-strong: rgba(15, 31, 23, 0.16);
+  --sabana-surface-muted: #E6E5D9;
+  --sabana-surface-accent: rgba(66, 106, 84, 0.16);
+  --sabana-surface-segmented: #E4E3D6;
+  --sabana-control-muted: #E6E5D9;
+  --sabana-ink: #1E241F;
+  --sabana-ink-secondary: #4A5248;
+  --sabana-muted: #5D6359;
+  --sabana-border: #C9C8B4;
+  --sabana-border-subtle: rgba(30, 36, 31, 0.08);
+  --sabana-border-strong: #B9B99F;
 
-  /* Status Roles */
-  --sabana-growth: #3E5A3F;
-  --sabana-amber: #A16207;
-  --sabana-amber-surface: #FAF5E8;
-  --sabana-crimson: #B91C1C;
-  --sabana-crimson-surface: #FEF2F2;
-  --sabana-gray: #5F685B;
+  /* Status & Outdoor Accent Roles */
+  --sabana-growth: #426A54;
+  --sabana-earth: #8B6948;
+  --sabana-amber: #9A7610;
+  --sabana-amber-surface: rgba(237, 193, 58, 0.24);
+  --sabana-crimson: #AD0404;
+  --sabana-crimson-surface: rgba(173, 4, 4, 0.10);
+  --sabana-gray: #5D6359;
 
   /* Shape & Motion Tokens */
   --sabana-radius-panel: 16px;
@@ -58,30 +59,31 @@
 }
 
 :root[data-theme="dark"] {
-  /* Apple HIG 4-Tier Dark Elevation Ladder built on Sabana 6-Color Palette */
-  --sabana-primary: #C7CBB8;
-  --sabana-primary-hover: #6B7F67;
-  --sabana-on-primary: #080D0A;
-  --sabana-primary-light: rgba(30, 58, 46, 0.55);
-  --sabana-bg: #080D0A;
-  --sabana-surface: #0F1F17;
-  --sabana-surface-elevated: #16271F;
-  --sabana-surface-muted: #13221B;
-  --sabana-surface-accent: #1E3A2E;
-  --sabana-surface-segmented: #13221B;
-  --sabana-control-muted: rgba(61, 67, 55, 0.52);
-  --sabana-ink: #F5F6F2;
-  --sabana-ink-secondary: #C7CBB8;
-  --sabana-muted: #94A092;
-  --sabana-border: rgba(199, 203, 184, 0.12);
-  --sabana-border-subtle: rgba(199, 203, 184, 0.08);
-  --sabana-border-strong: rgba(199, 203, 184, 0.22);
-  --sabana-growth: #6B9E78;
-  --sabana-amber: #E5B567;
-  --sabana-amber-surface: rgba(229, 181, 103, 0.14);
-  --sabana-crimson: #E57373;
-  --sabana-crimson-surface: rgba(229, 115, 115, 0.14);
-  --sabana-gray: #94A092;
+  /* Sabana Outdoor Adventure Dark — Pine Charcoal, Khaki Stone, Earth & Ochre Gold */
+  --sabana-primary: #EDC13A;
+  --sabana-primary-hover: #E0C477;
+  --sabana-on-primary: #161D19;
+  --sabana-primary-light: rgba(66, 106, 84, 0.34);
+  --sabana-bg: #161D19;
+  --sabana-surface: #222E27;
+  --sabana-surface-elevated: #2A3830;
+  --sabana-surface-muted: #2E3830;
+  --sabana-surface-accent: #426A54;
+  --sabana-surface-segmented: #1C2620;
+  --sabana-control-muted: #2E3830;
+  --sabana-ink: #F2F1EA;
+  --sabana-ink-secondary: #D9D8C7;
+  --sabana-muted: #B9B99F;
+  --sabana-border: rgba(185, 185, 159, 0.20);
+  --sabana-border-subtle: rgba(185, 185, 159, 0.11);
+  --sabana-border-strong: rgba(224, 196, 119, 0.36);
+  --sabana-growth: #72A88B;
+  --sabana-earth: #C99665;
+  --sabana-amber: #EDC13A;
+  --sabana-amber-surface: rgba(237, 193, 58, 0.18);
+  --sabana-crimson: #F06A6A;
+  --sabana-crimson-surface: rgba(173, 4, 4, 0.26);
+  --sabana-gray: #B9B99F;
 }
 
 @layer base {
@@ -273,23 +275,23 @@
   --border: var(--sabana-border);
   --input: var(--sabana-border-strong);
   --ring: var(--sabana-primary);
-  --chart-1: #1E3A2E;
-  --chart-2: #3E5A3F;
-  --chart-3: #A16207;
-  --chart-4: #3D4337;
-  --chart-5: #B91C1C;
+  --chart-1: #426A54;
+  --chart-2: #8B6948;
+  --chart-3: #EDC13A;
+  --chart-4: #B9B99F;
+  --chart-5: #AD0404;
 }
 
 :root[data-theme="dark"] {
   --popover: var(--sabana-surface-elevated);
   --primary-foreground: var(--sabana-on-primary);
-  --accent-foreground: #C7CBB8;
-  --destructive-foreground: #080D0A;
-  --chart-1: #3E5A3F;
-  --chart-2: #6B7F67;
-  --chart-3: #C7CBB8;
-  --chart-4: #3D4337;
-  --chart-5: #E57373;
+  --accent-foreground: #F2F1EA;
+  --destructive-foreground: #FAF9F4;
+  --chart-1: #426A54;
+  --chart-2: #8B6948;
+  --chart-3: #EDC13A;
+  --chart-4: #E0C477;
+  --chart-5: #AD0404;
 }
 
 @theme inline {

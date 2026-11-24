@@ -672,7 +672,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           return (
             <div className="-mx-4">
               {/* Full-bleed Sticky Hero Auto-Slide Banner (diam di atas saat discroll, tertutupi sheet) */}
-              <div className="sticky top-0 z-10 h-[calc(220px+env(safe-area-inset-top))] w-full bg-[#080D0A] overflow-hidden">
+              <div className="sticky top-0 z-10 h-[calc(220px+env(safe-area-inset-top))] w-full bg-[#161D19] overflow-hidden">
                 {HERO_SLIDES.map((slide, idx) => (
                   <img
                     key={slide.id}
@@ -684,8 +684,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     }`}
                   />
                 ))}
-                <div className="absolute inset-0 bg-[#0B120E]/20" />
-                <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-[#080D0A]/88" />
+                <div className="absolute inset-0 bg-[#161D19]/20" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-[#161D19]/88" />
                 <div className="relative z-10 h-full flex items-end justify-between gap-3 px-5 pb-12">
                   <div className="min-w-0">
                     <span className="inline-block text-[10px] font-semibold tracking-wider uppercase text-[#C7CBB8] mb-1">
@@ -804,7 +804,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           )}
                           {pctInUse > 0 && (
                             <div
-                              className="bg-[var(--sabana-primary)] h-full rounded-full transition-all"
+                              className="bg-[var(--sabana-earth)] h-full rounded-full transition-all"
                               style={{ width: `${pctInUse}%` }}
                             />
                           )}

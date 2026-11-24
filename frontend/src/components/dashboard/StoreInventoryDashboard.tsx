@@ -2829,7 +2829,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                 <div className="bg-[var(--sabana-growth)] h-full rounded-full" style={{ width: `${pctReady}%` }} />
                               )}
                               {pctInUse > 0 && (
-                                <div className="bg-[var(--sabana-primary)] h-full rounded-full" style={{ width: `${pctInUse}%` }} />
+                                <div className="bg-[var(--sabana-earth)] h-full rounded-full" style={{ width: `${pctInUse}%` }} />
                               )}
                               {pctMaint > 0 && (
                                 <div className="bg-[var(--sabana-amber)] h-full rounded-full" style={{ width: `${pctMaint}%` }} />
