@@ -1783,7 +1783,7 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
   const current = HERO_SLIDES[slideIndex];
 
   return (
-    <section className="relative rounded-[22px] overflow-hidden min-h-[185px] sm:min-h-[205px] flex flex-col justify-end p-5 sm:p-6 border border-[var(--sabana-border)] shadow-sm group bg-[#161D19]">
+    <section className="relative rounded-[22px] overflow-hidden min-h-[185px] sm:min-h-[205px] flex flex-col justify-end p-5 sm:p-6 border border-[var(--sabana-border)] shadow-sm group bg-[#111B14]">
       {HERO_SLIDES.map((slide, idx) => (
         <img
           key={slide.id}
@@ -1795,24 +1795,24 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
           }`}
         />
       ))}
-      <div className="absolute inset-0 bg-[#161D19]/20" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#161D19]/92 via-[#161D19]/62 to-[#161D19]/25" />
+      <div className="absolute inset-0 bg-[#111B14]/20" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#111B14]/92 via-[#111B14]/60 to-[#111B14]/25" />
 
-      <div className="relative z-10 space-y-2 max-w-sm sm:max-w-md text-[#F2F1EA]">
-        <span className="inline-block text-[10px] font-semibold tracking-wider uppercase text-[#E0C477]">
+      <div className="relative z-10 space-y-2 max-w-sm sm:max-w-md text-[#F4F6F3]">
+        <span className="inline-block text-[10px] font-semibold tracking-wider uppercase text-[#A8CBB3]">
           {current.eyebrow}
         </span>
         <h1 className="font-display text-[18px] sm:text-[22px] font-bold leading-tight tracking-tight drop-shadow-xs">
           {current.headline}
         </h1>
-        <p className="text-[11px] sm:text-[12px] text-[#B9B99F] leading-normal line-clamp-2">
+        <p className="text-[11px] sm:text-[12px] text-[#C8D4CB] leading-normal line-clamp-2">
           {current.subline}
         </p>
         <div className="pt-1 flex items-center gap-2">
           <button
             type="button"
             onClick={onExplore}
-            className="h-8 px-4 rounded-full bg-[#EDC13A] text-[#161D19] hover:bg-[#E0C477] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+            className="h-8 px-4 rounded-full bg-[#F4F6F3] text-[#111B14] hover:bg-[#E6EFE8] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
           >
             <span>Explore Collection</span>
             <ArrowRight className="w-3 h-3" />
