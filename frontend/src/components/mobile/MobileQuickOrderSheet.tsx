@@ -676,8 +676,8 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
             )}
           </div>
 
-          {/* Bottom-Pinned LLM Chat Composer (duduk tepat di atas bottom nav PWA) */}
-          <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 -mx-4 px-4 pt-2 pb-2 bg-[var(--sabana-bg)]/92 backdrop-blur-xl border-t border-[var(--sabana-border)] space-y-2">
+          {/* Bottom-Pinned LLM Chat Composer (duduk tepat di atas floating glass nav PWA) */}
+          <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 -mx-4 px-4 pt-2 pb-2 bg-[var(--sabana-bg)]/92 backdrop-blur-xl border-t border-[var(--sabana-border)] space-y-2">
             <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
               {sampleChats.map((sample, idx) => (
                 <button

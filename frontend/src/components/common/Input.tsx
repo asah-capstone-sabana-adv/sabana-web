@@ -32,11 +32,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <input
             id={inputId}
             ref={ref}
-            className={`w-full min-h-[44px] text-[14px] px-4 py-2 rounded-[14px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] placeholder:text-[var(--sabana-muted)] transition-[border-color,background-color] duration-150 focus:outline-none focus:border-[var(--sabana-primary)] focus:bg-[var(--sabana-surface)] disabled:opacity-60 disabled:cursor-not-allowed ${
-              leftIcon ? 'pl-10' : ''
-            } ${rightIcon ? 'pr-11' : ''} ${
-              error ? 'border-[var(--sabana-crimson)] bg-[var(--sabana-crimson-surface)] focus:border-[var(--sabana-crimson)]' : ''
-            } ${className}`}
+            className={`w-full min-h-[44px] text-[14px] px-4 py-2 rounded-[14px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] placeholder:text-[var(--sabana-muted)] transition-[border-color,background-color] duration-150 focus:outline-none focus:border-[var(--sabana-primary)] focus:bg-[var(--sabana-surface)] disabled:opacity-60 disabled:cursor-not-allowed ${leftIcon ? 'pl-10' : ''
+              } ${rightIcon ? 'pr-11' : ''} ${error ? 'border-[var(--sabana-crimson)] bg-[var(--sabana-crimson-surface)] focus:border-[var(--sabana-crimson)]' : ''
+              } ${className}`}
             {...props}
           />
           {rightIcon && (
