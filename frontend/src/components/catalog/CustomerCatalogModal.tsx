@@ -466,30 +466,30 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Halaman Katalog Pelanggan Sabana Adventure"
-      className="fixed inset-0 z-50 bg-[var(--sabana-bg)] flex flex-col overflow-hidden text-[var(--sabana-ink)]"
+      className="fixed inset-0 z-50 bg-[#3D6F52] flex flex-col overflow-hidden text-[#F4F6F3]"
     >
       {/* ========================================================================= */}
-      {/* 1. TOP HEADER (Apple Vibrancy Style with Theme Toggle & Back in Detail)   */}
+      {/* 1. TOP HEADER (Gear Filters Fresh Trail Green Glass Header)               */}
       {/* ========================================================================= */}
-      <header className="bg-[var(--sabana-surface)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)] shrink-0 sticky top-0 z-20 pt-[env(safe-area-inset-top)]">
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-[58px] sm:h-[60px] flex items-center justify-between gap-2">
+      <header className="bg-[#3D6F52]/90 backdrop-blur-xl border-b border-white/15 shrink-0 sticky top-0 z-20 pt-[env(safe-area-inset-top)]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-[60px] flex items-center justify-between gap-2">
           {currentView === 'product-detail' ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setCurrentView('catalog-full')}
                 aria-label="Kembali ke katalog"
-                className="w-9 h-9 rounded-full bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] flex items-center justify-center transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-[#F4F6F3] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-4 h-4 stroke-[2]" />
               </button>
-              <span className="font-semibold text-sm truncate max-w-[180px] sm:max-w-xs">
-                {selectedProduct?.name || 'Detail Produk'}
+              <span className="font-display font-semibold text-sm text-[#F4F6F3] truncate max-w-[180px] sm:max-w-xs">
+                {selectedProduct?.category || 'Detail Produk'}
               </span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 min-w-0 overflow-hidden">
-              <SabanaLogo variant="default" showSubtitle={true} subtitle="Basecamp Jombor, Sleman" />
+            <div className="flex items-center gap-2 min-w-0 overflow-hidden [&_span]:text-[#F4F6F3]">
+              <SabanaLogo variant="light" showSubtitle={true} subtitle="Basecamp Jombor, Sleman" />
             </div>
           )}
 
@@ -511,7 +511,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     }
                   }}
                   aria-label="Bagikan produk"
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-[#F4F6F3] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <Share2 className="w-4 h-4" />
                 </button>
@@ -519,10 +519,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   type="button"
                   onClick={(e) => toggleWishlist(selectedProduct.id, e)}
                   aria-label="Tambahkan ke favorit"
-                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
+                  className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
                     wishlist[selectedProduct.id]
-                      ? 'bg-[var(--sabana-crimson-surface)] border-[var(--sabana-crimson)]/30 text-[var(--sabana-crimson)]'
-                      : 'bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] border-[var(--sabana-border)] text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                      ? 'bg-[#F4F6F3] border-[#F4F6F3] text-[#C22D2D]'
+                      : 'bg-white/15 hover:bg-white/25 border-white/15 text-[#F4F6F3]'
                   }`}
                 >
                   <Heart className={`w-4 h-4 ${wishlist[selectedProduct.id] ? 'fill-current' : ''}`} />
@@ -535,20 +535,20 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               onClick={toggleTheme}
               aria-label={isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
               title={isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-[#F4F6F3] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
-              {isDark ? <Sun className="w-4 h-4 text-[var(--sabana-amber)]" /> : <Moon className="w-4 h-4 text-[var(--sabana-muted)]" />}
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
             <button
               type="button"
               onClick={() => setIsCheckoutOpen(true)}
               aria-label="Buka keranjang booking"
-              className="relative h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums shrink-0"
+              className="relative h-9 px-3 sm:px-3.5 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums shrink-0 shadow-sm"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Keranjang</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-white/95 dark:bg-[#080D0A]/75 text-[#1E3A2E] dark:text-[#C7CBB8] text-[11px] font-semibold leading-none">
+              <span className="px-1.5 py-0.5 rounded-full bg-[#3D6F52] text-[#F4F6F3] text-[11px] font-semibold leading-none">
                 {totalCartQty}
               </span>
             </button>
@@ -562,44 +562,44 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       <div
         ref={scrollContainerRef}
         {...catalogSwipeHandlers}
-        className="flex-1 overflow-y-auto pb-24 md:pb-12"
+        className="flex-1 overflow-y-auto pb-28 md:pb-24"
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-6">
           {inlineAlert && (
-            <div className="p-3.5 rounded-[12px] glass-crimson-tint text-[var(--sabana-crimson)] text-xs font-medium flex items-center gap-2 shadow-xs">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="p-3.5 rounded-full bg-[#111B14]/90 border border-white/15 text-[#F4F6F3] text-xs font-medium flex items-center gap-2 shadow-md">
+              <AlertCircle className="w-4 h-4 text-[#A8CBB3] shrink-0" />
               <span>{inlineAlert}</span>
             </div>
           )}
 
           {/* ===================================================================== */}
-          {/* VIEW 1: BERANDA / HOME (Havenly Screen 1)                              */}
+          {/* VIEW 1: BERANDA / HOME (Gear Filters Fresh Trail Green Style)          */}
           {/* ===================================================================== */}
           {currentView === 'home' && (
             <div className="space-y-7">
-              {/* Search Bar Minimalist 1 Baris */}
+              {/* Search Bar Minimalist 1 Baris (Translucent Green Glass Pill) */}
               <div
                 onClick={() => setCurrentView('catalog-full')}
                 className="relative cursor-pointer group"
               >
-                <Search className="w-4 h-4 text-[var(--sabana-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none group-hover:text-[var(--sabana-ink)] transition-colors" />
-                <div className="w-full h-10 pl-9 pr-3.5 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] group-hover:border-[var(--sabana-border-strong)] rounded-full text-[12px] text-[var(--sabana-muted)] flex items-center justify-between gap-2 transition-colors shadow-xs">
+                <Search className="w-4 h-4 text-[#F4F6F3]/80 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <div className="w-full h-11 pl-10 pr-4 bg-white/14 hover:bg-white/20 border border-white/20 rounded-full text-[13px] text-[#F4F6F3]/85 flex items-center justify-between gap-2 transition-colors">
                   <span className="truncate whitespace-nowrap">Cari tenda, carrier, kompor...</span>
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--sabana-muted)] shrink-0" />
+                  <SlidersHorizontal className="w-4 h-4 text-[#F4F6F3]/85 shrink-0" />
                 </div>
               </div>
 
-              {/* Hero Editorial Card Havenly Style (Auto-Slide 3 Tema Sabana) */}
+              {/* Hero Editorial Card */}
               <CustomerHeroCarousel
                 onExplore={() => setCurrentView('catalog-full')}
                 onCheckResi={() => setCurrentView('check-resi')}
               />
 
-              {/* Shop by Category Havenly Section */}
+              {/* Shop by Category */}
               <section className="space-y-3.5">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-[17px] font-semibold text-[var(--sabana-ink)]">
-                    Shop by Category
+                  <h2 className="font-display text-[18px] font-bold text-[#F4F6F3]">
+                    Pilih Kategori
                   </h2>
                   <button
                     type="button"
@@ -607,10 +607,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       setSelectedCategory('Semua');
                       setCurrentView('catalog-full');
                     }}
-                    className="text-xs font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] hover:underline cursor-pointer flex items-center gap-1"
+                    className="text-xs font-semibold text-[#F4F6F3]/90 hover:text-white cursor-pointer flex items-center gap-1"
                   >
-                    <span>View all</span>
-                    <ChevronRight className="w-3 h-3" />
+                    <span>Lihat semua</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
@@ -625,12 +625,12 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                           setSelectedCategory(cat.id);
                           setCurrentView('catalog-full');
                         }}
-                        className="flex flex-col items-center gap-2 p-3 rounded-[16px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:border-[var(--sabana-border-strong)] transition-all cursor-pointer group shadow-2xs"
+                        className="flex flex-col items-center gap-2 p-3 rounded-[20px] bg-white/12 hover:bg-white/20 border border-white/15 transition-all cursor-pointer group"
                       >
-                        <div className="w-11 h-11 rounded-full bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] group-hover:bg-[var(--sabana-primary)] group-hover:text-[var(--sabana-on-primary)] flex items-center justify-center transition-colors">
-                          <Icon className="w-5 h-5 stroke-[1.6]" />
+                        <div className="w-11 h-11 rounded-full bg-[#F4F6F3] text-[#111B14] group-hover:bg-[#111B14] group-hover:text-[#F4F6F3] flex items-center justify-center transition-colors shadow-xs">
+                          <Icon className="w-5 h-5 stroke-[1.75]" />
                         </div>
-                        <span className="text-[11px] font-medium text-[var(--sabana-ink)] text-center leading-tight truncate w-full">
+                        <span className="text-[11px] font-semibold text-[#F4F6F3] text-center leading-tight truncate w-full">
                           {cat.label}
                         </span>
                       </button>
@@ -639,19 +639,19 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 </div>
               </section>
 
-              {/* Curated Collections Havenly Section */}
+              {/* Curated Collections (Bright Spotlight Cards) */}
               <section className="space-y-3.5">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-[17px] font-semibold text-[var(--sabana-ink)]">
-                    Curated Collections
+                  <h2 className="font-display text-[18px] font-bold text-[#F4F6F3]">
+                    Paket Pilihan
                   </h2>
                   <button
                     type="button"
                     onClick={() => setCurrentView('catalog-full')}
-                    className="text-xs font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] hover:underline cursor-pointer flex items-center gap-1"
+                    className="text-xs font-semibold text-[#F4F6F3]/90 hover:text-white cursor-pointer flex items-center gap-1"
                   >
-                    <span>View all</span>
-                    <ChevronRight className="w-3 h-3" />
+                    <span>Lihat semua</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
@@ -663,58 +663,58 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         setSelectedCategory(col.category);
                         setCurrentView('catalog-full');
                       }}
-                      className="group cursor-pointer rounded-[20px] overflow-hidden relative bg-[var(--sabana-surface)] border border-[var(--sabana-border)] p-5 flex flex-col justify-between min-h-[170px] shadow-xs hover:border-[var(--sabana-border-strong)] transition-all"
+                      className="group cursor-pointer rounded-[24px] overflow-hidden relative bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] p-5 flex flex-col justify-between min-h-[170px] shadow-md transition-all"
                     >
-                      <div className="space-y-1.5 z-10 max-w-[70%]">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                      <div className="space-y-1.5 z-10 max-w-[68%]">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#E6EFE8] text-[#2F5941] border border-[#CFE0D4]">
                           {col.tag}
                         </span>
-                        <h3 className="font-display text-[16px] font-bold text-[var(--sabana-ink)] group-hover:text-[var(--sabana-growth)] dark:group-hover:text-[#C7CBB8] transition-colors">
+                        <h3 className="font-display text-[17px] font-bold text-[#111B14] leading-snug">
                           {col.title}
                         </h3>
-                        <p className="text-[12px] text-[var(--sabana-muted)] leading-relaxed line-clamp-2">
+                        <p className="text-[12px] text-[#586B5E] leading-relaxed line-clamp-2">
                           {col.desc}
                         </p>
                       </div>
 
                       <div className="pt-4 flex items-center justify-between z-10">
-                        <span className="text-xs font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] inline-flex items-center gap-1">
+                        <span className="px-3.5 py-1.5 rounded-full bg-[#111B14] text-[#F4F6F3] text-[11px] font-semibold inline-flex items-center gap-1.5">
                           <span>Lihat Paket</span>
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                         </span>
                       </div>
 
-                      <div className="absolute right-0 bottom-0 top-0 w-2/5 opacity-85 pointer-events-none overflow-hidden rounded-r-[20px]">
+                      <div className="absolute right-0 bottom-0 top-0 w-2/5 opacity-90 pointer-events-none overflow-hidden rounded-r-[24px]">
                         <img
                           src={col.bgImg}
                           alt={col.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-r from-[var(--sabana-surface)] via-[var(--sabana-surface)]/55 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#F4F6F3] via-[#F4F6F3]/45 to-transparent" />
                       </div>
                     </div>
                   ))}
                 </div>
               </section>
 
-              {/* New Arrivals / Top Equipment Havenly Grid */}
+              {/* Top Equipment Grid (Bright Spotlight Cards) */}
               <section className="space-y-3.5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="font-display text-[17px] font-semibold text-[var(--sabana-ink)]">
+                    <h2 className="font-display text-[18px] font-bold text-[#F4F6F3]">
                       Peralatan Terpopuler
                     </h2>
-                    <p className="text-xs text-[var(--sabana-muted)]">
+                    <p className="text-xs text-[#F4F6F3]/80">
                       Alat favorit pendaki dengan stok siap sewa
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setCurrentView('catalog-full')}
-                    className="text-xs font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] hover:underline cursor-pointer flex items-center gap-1"
+                    className="text-xs font-semibold text-[#F4F6F3]/90 hover:text-white cursor-pointer flex items-center gap-1"
                   >
-                    <span>View all</span>
-                    <ChevronRight className="w-3 h-3" />
+                    <span>Lihat semua</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
@@ -725,10 +725,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       <div
                         key={item.id}
                         onClick={() => openProductDetail(item)}
-                        className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[18px] p-3 flex flex-col justify-between gap-3 shadow-xs hover:border-[var(--sabana-border-strong)] transition-all cursor-pointer group"
+                        className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-3 flex flex-col justify-between gap-3 shadow-md hover:-translate-y-0.5 transition-all cursor-pointer group"
                       >
                         <div className="space-y-2">
-                          <div className="aspect-[4/3] w-full rounded-[14px] bg-[var(--sabana-surface-muted)] overflow-hidden relative border border-[var(--sabana-border-subtle)] flex items-center justify-center">
+                          <div className="aspect-[4/3] w-full rounded-[16px] bg-[#E6EFE8] overflow-hidden relative border border-[#CFE0D4] flex items-center justify-center">
                             <img
                               src={item.imageUrl || '/assets/products/tenda_catalog.jpg'}
                               alt={item.name}
@@ -741,31 +741,31 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                               type="button"
                               onClick={(e) => toggleWishlist(item.id, e)}
                               aria-label="Wishlist"
-                              className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[var(--sabana-surface)]/85 backdrop-blur-sm border border-[var(--sabana-border)] text-[var(--sabana-muted)] hover:text-[var(--sabana-crimson)] flex items-center justify-center transition-colors shadow-xs"
+                              className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#F4F6F3]/90 backdrop-blur-sm border border-[#D2DFD6] text-[#586B5E] hover:text-[#C22D2D] flex items-center justify-center transition-colors shadow-xs"
                             >
                               <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : ''}`} />
                             </button>
                           </div>
 
                           <div>
-                            <div className="text-[11px] font-medium text-[var(--sabana-muted)] truncate">
+                            <div className="text-[11px] font-medium text-[#586B5E] truncate">
                               {item.brand} &bull; {item.category}
                             </div>
-                            <h3 className="text-[13px] font-semibold text-[var(--sabana-ink)] leading-snug line-clamp-2 mt-0.5">
+                            <h3 className="text-[13px] font-bold text-[#111B14] leading-snug line-clamp-2 mt-0.5">
                               {item.name}
                             </h3>
                           </div>
                         </div>
 
-                        <div className="pt-2 border-t border-[var(--sabana-border-subtle)] flex items-center justify-between">
+                        <div className="pt-2 border-t border-[#D2DFD6] flex items-center justify-between">
                           <div>
-                            <div className="text-[13px] font-bold text-[var(--sabana-ink)] tabular-nums">
+                            <div className="text-[13px] font-bold text-[#111B14] tabular-nums">
                               {formatRupiah(item.rentalPricePerDay)}
                             </div>
-                            <div className="text-[10px] text-[var(--sabana-muted)]">per hari</div>
+                            <div className="text-[10px] text-[#586B5E]">per hari</div>
                           </div>
-                          <span className="w-7 h-7 rounded-full bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] group-hover:bg-[var(--sabana-primary)] group-hover:text-[var(--sabana-on-primary)] flex items-center justify-center transition-colors">
-                            <Plus className="w-3.5 h-3.5" />
+                          <span className="w-8 h-8 rounded-full bg-[#111B14] text-[#F4F6F3] group-hover:bg-[#3D6F52] flex items-center justify-center transition-colors">
+                            <Plus className="w-4 h-4" />
                           </span>
                         </div>
                       </div>
@@ -777,14 +777,46 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           )}
 
           {/* ===================================================================== */}
-          {/* VIEW 2: DETAIL PRODUK (Compact Editorial Layout)                       */}
+          {/* VIEW 2: DETAIL PRODUK (Gear Filters Signature Fresh Trail Green)       */}
           {/* ===================================================================== */}
           {currentView === 'product-detail' && selectedProduct && (
-            <div className="max-w-3xl mx-auto">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start">
-                {/* Foto Produk Compact */}
-                <div className="md:col-span-5">
-                  <div className="h-[215px] sm:h-[280px] md:h-[330px] w-full rounded-[20px] bg-[var(--sabana-surface-muted)] overflow-hidden relative border border-[var(--sabana-border)] shadow-xs flex items-center justify-center">
+            <div className="max-w-3xl mx-auto space-y-5">
+              {/* Top Hero Stage: Direct Gear Filters Layout */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-7 items-center">
+                {/* Left / Top Editorial Title + Price + Visual Showcase */}
+                <div className="md:col-span-6 space-y-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 text-[12px] text-[#F4F6F3]/80">
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#F4F6F3]">
+                        <Star className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+                        <span>4.9</span>
+                      </span>
+                      <span>&middot;</span>
+                      <span>{selectedProduct.brand}</span>
+                      <span>&middot;</span>
+                      <span>
+                        {selectedProduct.stockReady > 0
+                          ? `Ready ${selectedProduct.stockReady} unit`
+                          : 'Stok Habis'}
+                      </span>
+                    </div>
+                    <h1 className="font-display text-[28px] sm:text-[34px] font-bold text-[#F4F6F3] leading-[1.08] tracking-[-0.025em]">
+                      {selectedProduct.name}
+                    </h1>
+                  </div>
+
+                  <div className="space-y-0.5">
+                    <div className="font-display text-[26px] sm:text-[30px] font-semibold text-[#F4F6F3] tabular-nums leading-none">
+                      {formatRupiah(selectedProduct.rentalPricePerDay * detailSelectedQty)}
+                    </div>
+                    <div className="text-[12px] text-[#F4F6F3]/75 tabular-nums">
+                      {detailSelectedQty} {detailSelectedQty > 1 ? 'unit' : 'unit'} &middot;{' '}
+                      {formatRupiah(selectedProduct.rentalPricePerDay)}/hari
+                    </div>
+                  </div>
+
+                  {/* Product Showcase Frame */}
+                  <div className="h-[230px] sm:h-[290px] w-full rounded-[26px] bg-[#2F5941] overflow-hidden relative border border-white/15 shadow-[0_22px_45px_-16px_rgba(17,27,20,0.6)] flex items-center justify-center">
                     <img
                       src={selectedProduct.imageUrl || '/assets/products/tenda_catalog.jpg'}
                       alt={selectedProduct.name}
@@ -793,82 +825,23 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
                       }}
                     />
-                    <div className="absolute top-2.5 left-2.5">
-                      {selectedProduct.stockReady > 0 ? (
-                        <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--sabana-surface)]/90 backdrop-blur-md text-[var(--sabana-growth)] dark:text-[#C7CBB8] border border-[var(--sabana-border)] shadow-xs">
-                          Ready {selectedProduct.stockReady} Unit
-                        </span>
-                      ) : (
-                        <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold glass-crimson-tint text-[var(--sabana-crimson)]">
-                          Habis
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Info, Varian, Strip Fitur, Quantity & CTA */}
-                <div className="md:col-span-7 space-y-3.5">
-                  {/* Title & Price 1 Baris */}
-                  <div>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h1 className="font-display text-[20px] sm:text-[23px] font-bold text-[var(--sabana-ink)] leading-snug">
-                        {selectedProduct.name}
-                      </h1>
-                      <div className="text-right shrink-0">
-                        <span className="text-[18px] sm:text-[20px] font-bold text-[var(--sabana-ink)] tabular-nums">
-                          {formatRupiah(selectedProduct.rentalPricePerDay)}
-                        </span>
-                        <span className="text-[11px] text-[var(--sabana-muted)] ml-0.5">/hr</span>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-[var(--sabana-muted)]">
-                      <span className="inline-flex items-center text-[var(--sabana-amber)] font-semibold">
-                        <Star className="w-3.5 h-3.5 fill-current mr-1" />
-                        <span className="text-[var(--sabana-ink)]">4.9</span>
-                      </span>
-                      <span>&middot;</span>
-                      <span>{selectedProduct.brand}</span>
-                      <span>&middot;</span>
-                      <span>{selectedProduct.category}</span>
-                    </div>
-                  </div>
-
-                  {/* Deskripsi Ringkas + Spec Pills */}
-                  <div className="space-y-2">
-                    <p className="text-xs text-[var(--sabana-ink-secondary)] leading-relaxed line-clamp-3">
-                      {selectedProduct.description ||
-                        'Perlengkapan sewa resmi Sabana Adventure. Setiap unit dicuci bersih serta dicek kelengkapan jahitan, pasak, dan framenya sebelum siap disewa.'}
-                    </p>
-                    {selectedProduct.specifications && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {selectedProduct.specifications.capacity && (
-                          <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[10px] text-[var(--sabana-muted)]">
-                            Kapasitas <strong className="text-[var(--sabana-ink)]">{selectedProduct.specifications.capacity}</strong>
-                          </span>
-                        )}
-                        {selectedProduct.specifications.weight && (
-                          <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[10px] text-[var(--sabana-muted)]">
-                            Berat <strong className="text-[var(--sabana-ink)]">{selectedProduct.specifications.weight}</strong>
-                          </span>
-                        )}
-                        {selectedProduct.specifications.material && (
-                          <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[10px] text-[var(--sabana-muted)]">
-                            Material <strong className="text-[var(--sabana-ink)]">{selectedProduct.specifications.material}</strong>
-                          </span>
-                        )}
+                    {selectedProduct.stockReady <= 0 && (
+                      <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#C22D2D] text-[#F4F6F3] text-[11px] font-semibold">
+                        Stok Habis
                       </div>
                     )}
                   </div>
+                </div>
 
+                {/* Right / Bottom Stepper & Signature Dark Pill CTA */}
+                <div className="md:col-span-6 space-y-5">
                   {/* Varian Warna / Ukuran jika ada */}
                   {selectedProduct.variants && selectedProduct.variants.length > 0 && (
-                    <div className="space-y-1.5">
-                      <div className="text-[11px] font-semibold text-[var(--sabana-ink)]">
+                    <div className="space-y-2">
+                      <div className="text-[12px] font-medium text-[#F4F6F3]/85">
                         Pilih Varian
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2">
                         {selectedProduct.variants.map((v) => {
                           const activeVar = getActiveVariant(selectedProduct);
                           const isPicked = activeVar === v;
@@ -879,10 +852,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                               onClick={() =>
                                 setSelectedVariants((prev) => ({ ...prev, [selectedProduct.id]: v }))
                               }
-                              className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                              className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer ${
                                 isPicked
-                                  ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] border-transparent shadow-xs'
-                                  : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
+                                  ? 'bg-[#F4F6F3] text-[#111B14] shadow-xs'
+                                  : 'bg-white/15 hover:bg-white/25 text-[#F4F6F3] border border-white/15'
                               }`}
                             >
                               {v}
@@ -893,53 +866,43 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     </div>
                   )}
 
-                  {/* Strip 4 Ikon Jaminan Horizontal Compact */}
-                  <div className="grid grid-cols-4 gap-1.5 py-2.5 border-y border-[var(--sabana-border)] text-center">
-                    <div className="flex flex-col items-center gap-1">
-                      <Shield className="w-4 h-4 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
-                      <span className="text-[10px] leading-tight text-[var(--sabana-ink-secondary)]">Bersih &amp; Higienis</span>
+                  {/* How Many Items? Circular Stepper */}
+                  <div className="space-y-3 pt-1">
+                    <div className="text-[13px] font-medium text-[#F4F6F3]/85">
+                      Berapa Unit?
                     </div>
-                    <div className="flex flex-col items-center gap-1">
-                      <Tent className="w-4 h-4 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
-                      <span className="text-[10px] leading-tight text-[var(--sabana-ink-secondary)]">Waterproof Test</span>
-                    </div>
-                    <div className="flex flex-col items-center gap-1">
-                      <Clock className="w-4 h-4 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
-                      <span className="text-[10px] leading-tight text-[var(--sabana-ink-secondary)]">Siap Pakai</span>
-                    </div>
-                    <div className="flex flex-col items-center gap-1">
-                      <CheckCircle className="w-4 h-4 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
-                      <span className="text-[10px] leading-tight text-[var(--sabana-ink-secondary)]">Jaminan Unit</span>
+                    <div className="flex items-center justify-between gap-4 px-2">
+                      <button
+                        type="button"
+                        aria-label="Kurangi jumlah"
+                        onClick={() => setDetailSelectedQty((q) => Math.max(1, q - 1))}
+                        className="w-14 h-14 rounded-full bg-white/18 hover:bg-white/28 border border-white/15 text-[#F4F6F3] flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <Minus className="w-5 h-5 stroke-[2]" />
+                      </button>
+
+                      <div className="text-center">
+                        <div className="font-display text-[36px] font-bold text-[#F4F6F3] leading-none tabular-nums">
+                          {detailSelectedQty}
+                        </div>
+                        <div className="text-[11px] font-medium text-[#F4F6F3]/75 mt-1">
+                          Unit
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        aria-label="Tambah jumlah"
+                        onClick={() => setDetailSelectedQty((q) => q + 1)}
+                        className="w-14 h-14 rounded-full bg-white/18 hover:bg-white/28 border border-white/15 text-[#F4F6F3] flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <Plus className="w-5 h-5 stroke-[2]" />
+                      </button>
                     </div>
                   </div>
 
-                  {/* Quantity Row + Full-Width Pill CTA */}
-                  <div className="space-y-3 pt-0.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[var(--sabana-ink)]">Jumlah Sewa</span>
-                      <div className="flex items-center gap-1.5 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-full p-0.5 shadow-xs">
-                        <button
-                          type="button"
-                          aria-label="Kurangi jumlah"
-                          onClick={() => setDetailSelectedQty((q) => Math.max(1, q - 1))}
-                          className="w-7 h-7 rounded-full hover:bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] flex items-center justify-center cursor-pointer transition-colors"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="font-semibold text-xs tabular-nums w-7 text-center text-[var(--sabana-ink)]">
-                          {detailSelectedQty}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label="Tambah jumlah"
-                          onClick={() => setDetailSelectedQty((q) => q + 1)}
-                          className="w-7 h-7 rounded-full hover:bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] flex items-center justify-center cursor-pointer transition-colors"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
+                  {/* Signature Bottom Pill CTA (✓ | Tambah ke Keranjang | ›››) */}
+                  <div className="space-y-2.5 pt-1">
                     <button
                       type="button"
                       onClick={() => {
@@ -947,13 +910,91 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         showInlineAlert(`Ditambahkan: ${detailSelectedQty}x ${selectedProduct.name}`);
                       }}
                       disabled={selectedProduct.stockReady <= 0}
-                      className="w-full min-h-[46px] px-6 py-2.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-surface-muted)] disabled:text-[var(--sabana-muted)] text-[var(--sabana-on-primary)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+                      className="w-full min-h-[62px] p-1.5 rounded-full bg-[#111B14] hover:bg-[#19261D] disabled:opacity-45 text-[#F4F6F3] flex items-center justify-between gap-3 transition-all cursor-pointer shadow-[0_18px_36px_-10px_rgba(0,0,0,0.55)]"
                     >
-                      <ShoppingBag className="w-4 h-4" />
-                      <span>
-                        Tambah ke Keranjang &bull; {formatRupiah(selectedProduct.rentalPricePerDay * detailSelectedQty)}
+                      <span className="w-12 h-12 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                        <Check className="w-5 h-5 stroke-[2.2]" />
+                      </span>
+                      <span className="font-display text-[14px] font-semibold tracking-[-0.01em] truncate">
+                        Tambah ke Keranjang
+                      </span>
+                      <span className="pr-4 flex items-center -space-x-1.5 text-[#F4F6F3]/75 shrink-0">
+                        <ChevronRight className="w-4 h-4 opacity-45" />
+                        <ChevronRight className="w-4 h-4 opacity-75" />
+                        <ChevronRight className="w-4 h-4" />
                       </span>
                     </button>
+
+                    {totalCartQty > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setIsCheckoutOpen(true)}
+                        className="w-full min-h-[42px] px-4 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[#F4F6F3] text-[12px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors tabular-nums"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5" />
+                        <span>
+                          Lihat Keranjang ({totalCartQty} item &bull; {formatRupiah(cartTotalAmount)})
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Detail Spesifikasi & Jaminan (Bright Spotlight Card) */}
+              <div className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[24px] p-4 sm:p-5 space-y-4 shadow-md">
+                <div className="space-y-2">
+                  <div className="text-[12px] font-bold text-[#111B14]">Deskripsi &amp; Spesifikasi</div>
+                  <p className="text-[12.5px] text-[#4B6353] leading-relaxed">
+                    {selectedProduct.description ||
+                      'Perlengkapan sewa resmi Sabana Adventure. Setiap unit dicuci bersih serta dicek kelengkapan jahitan, pasak, dan framenya sebelum siap disewa.'}
+                  </p>
+                  {selectedProduct.specifications && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {selectedProduct.specifications.capacity && (
+                        <span className="px-2.5 py-1 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[11px] text-[#4B6353]">
+                          Kapasitas <strong className="text-[#111B14]">{selectedProduct.specifications.capacity}</strong>
+                        </span>
+                      )}
+                      {selectedProduct.specifications.weight && (
+                        <span className="px-2.5 py-1 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[11px] text-[#4B6353]">
+                          Berat <strong className="text-[#111B14]">{selectedProduct.specifications.weight}</strong>
+                        </span>
+                      )}
+                      {selectedProduct.specifications.material && (
+                        <span className="px-2.5 py-1 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[11px] text-[#4B6353]">
+                          Material <strong className="text-[#111B14]">{selectedProduct.specifications.material}</strong>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Strip 4 Ikon Jaminan */}
+                <div className="grid grid-cols-4 gap-2 pt-3 border-t border-[#D2DFD6] text-center">
+                  <div className="flex flex-col items-center gap-1.5">
+                    <span className="w-9 h-9 rounded-full bg-[#E6EFE8] text-[#2F5941] flex items-center justify-center">
+                      <Shield className="w-4 h-4" />
+                    </span>
+                    <span className="text-[10.5px] font-medium leading-tight text-[#4B6353]">Bersih &amp; Higienis</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1.5">
+                    <span className="w-9 h-9 rounded-full bg-[#E6EFE8] text-[#2F5941] flex items-center justify-center">
+                      <Tent className="w-4 h-4" />
+                    </span>
+                    <span className="text-[10.5px] font-medium leading-tight text-[#4B6353]">Waterproof Test</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1.5">
+                    <span className="w-9 h-9 rounded-full bg-[#E6EFE8] text-[#2F5941] flex items-center justify-center">
+                      <Clock className="w-4 h-4" />
+                    </span>
+                    <span className="text-[10.5px] font-medium leading-tight text-[#4B6353]">Siap Pakai</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1.5">
+                    <span className="w-9 h-9 rounded-full bg-[#E6EFE8] text-[#2F5941] flex items-center justify-center">
+                      <CheckCircle className="w-4 h-4" />
+                    </span>
+                    <span className="text-[10.5px] font-medium leading-tight text-[#4B6353]">Jaminan Unit</span>
                   </div>
                 </div>
               </div>
@@ -961,45 +1002,70 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           )}
 
           {/* ===================================================================== */}
-          {/* VIEW 3: KATALOG FULL / CATEGORIES (Havenly Screen 3)                   */}
+          {/* VIEW 3: KATALOG FULL / CATEGORIES (Gear Filters Fresh Trail Green)     */}
           {/* ===================================================================== */}
           {currentView === 'catalog-full' && (
             <div className="space-y-5">
-              {/* Top Search & Filter Bar */}
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[var(--sabana-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    aria-label="Cari perlengkapan outdoor"
-                    value={catalogSearch}
-                    onChange={(e) => setCatalogSearch(e.target.value)}
-                    placeholder="Search in categories..."
-                    className="w-full min-h-[44px] pl-10 pr-10 py-2 bg-[var(--sabana-surface)] border border-[var(--sabana-border)] focus:border-[var(--sabana-primary-hover)] rounded-full text-[13px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] focus:outline-none transition-colors shadow-2xs"
-                  />
-                  {catalogSearch && (
-                    <button
-                      type="button"
-                      onClick={() => setCatalogSearch('')}
-                      aria-label="Hapus pencarian katalog"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] text-xs cursor-pointer"
+              {/* Top Title + Search & Filter Bar */}
+              <div className="space-y-3">
+                <div className="flex items-end justify-between gap-2">
+                  <div>
+                    <h1 className="font-display text-[26px] sm:text-[30px] font-bold text-[#F4F6F3] leading-tight tracking-[-0.02em]">
+                      Katalog Alat
+                    </h1>
+                    <p className="text-[12px] text-[#F4F6F3]/80 tabular-nums">
+                      {sortedItems.length} perlengkapan siap sewa
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs text-[#F4F6F3]/85">
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value as any)}
+                      className="bg-white/15 border border-white/20 rounded-full px-3 py-1.5 font-semibold text-[#F4F6F3] focus:outline-none cursor-pointer"
                     >
-                      ✕
-                    </button>
-                  )}
+                      <option value="popular" className="bg-[#111B14] text-[#F4F6F3]">Populer</option>
+                      <option value="price-asc" className="bg-[#111B14] text-[#F4F6F3]">Harga: Termurah</option>
+                      <option value="price-desc" className="bg-[#111B14] text-[#F4F6F3]">Harga: Tertinggi</option>
+                      <option value="stock" className="bg-[#111B14] text-[#F4F6F3]">Stok Terbanyak</option>
+                    </select>
+                  </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setIsFilterModalOpen(true)}
-                  className="h-[44px] px-4 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] hover:border-[var(--sabana-border-strong)] text-xs font-semibold text-[var(--sabana-ink)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-                >
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
-                  <span className="hidden sm:inline">Filter</span>
-                </button>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-[#F4F6F3]/80 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      aria-label="Cari perlengkapan outdoor"
+                      value={catalogSearch}
+                      onChange={(e) => setCatalogSearch(e.target.value)}
+                      placeholder="Cari tenda, carrier, merek..."
+                      className="w-full min-h-[44px] pl-10 pr-10 py-2 bg-white/15 border border-white/20 focus:bg-white/22 focus:border-[#F4F6F3] rounded-full text-[13px] text-[#F4F6F3] placeholder-[#F4F6F3]/70 focus:outline-none transition-colors"
+                    />
+                    {catalogSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setCatalogSearch('')}
+                        aria-label="Hapus pencarian katalog"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#F4F6F3]/80 hover:text-white text-xs cursor-pointer"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsFilterModalOpen(true)}
+                    className="h-[44px] px-4 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold text-[#F4F6F3] flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Filter</span>
+                  </button>
+                </div>
               </div>
 
-              {/* Horizontal Category Pills Havenly Style */}
+              {/* Horizontal Category Pills */}
               <div className="-mx-4 px-4 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
                 {categories.map((cat) => {
                   const isActive = selectedCategory === cat.id;
@@ -1008,10 +1074,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       key={cat.id}
                       type="button"
                       onClick={() => setSelectedCategory(cat.id)}
-                      className={`h-9 px-4 rounded-full text-xs font-semibold whitespace-nowrap border transition-all cursor-pointer shrink-0 ${
+                      className={`h-9 px-4 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                         isActive
-                          ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] border-transparent shadow-xs'
-                          : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
+                          ? 'bg-[#F4F6F3] text-[#111B14] shadow-xs'
+                          : 'bg-white/14 hover:bg-white/22 text-[#F4F6F3] border border-white/15'
                       }`}
                     >
                       {cat.label}
@@ -1020,32 +1086,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 })}
               </div>
 
-              {/* Sub-header: Count & Sort */}
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--sabana-border)]">
-                <span className="text-xs font-medium text-[var(--sabana-muted)] tabular-nums">
-                  {sortedItems.length} items
-                </span>
-
-                <div className="flex items-center gap-1.5 text-xs text-[var(--sabana-muted)]">
-                  <span>Sort by:</span>
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as any)}
-                    className="bg-transparent font-semibold text-[var(--sabana-ink)] focus:outline-none cursor-pointer"
-                  >
-                    <option value="popular" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Popular</option>
-                    <option value="price-asc" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Harga: Termurah</option>
-                    <option value="price-desc" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Harga: Tertinggi</option>
-                    <option value="stock" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Stok Terbanyak</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Product Grid 2-Column Havenly Style */}
+              {/* Product Grid 2-Column (Bright Spotlight Cards) */}
               {sortedItems.length === 0 ? (
-                <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[20px] p-8 text-center space-y-2.5 shadow-xs">
-                  <Search className="w-7 h-7 mx-auto text-[var(--sabana-muted)] opacity-60" />
-                  <p className="text-[13px] font-medium text-[var(--sabana-ink-secondary)]">
+                <div className="bg-white/12 border border-white/20 rounded-[24px] p-8 text-center space-y-3">
+                  <Search className="w-7 h-7 mx-auto text-[#F4F6F3]/70" />
+                  <p className="text-[13px] font-medium text-[#F4F6F3]">
                     Tidak ada perlengkapan yang cocok dengan filter Anda.
                   </p>
                   <button
@@ -1054,7 +1099,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       setCatalogSearch('');
                       setSelectedCategory('Semua');
                     }}
-                    className="min-h-[36px] px-4 py-1.5 rounded-full bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-ink)] text-xs font-semibold cursor-pointer transition-colors"
+                    className="min-h-[38px] px-5 py-1.5 rounded-full bg-[#111B14] text-[#F4F6F3] text-xs font-semibold cursor-pointer transition-colors"
                   >
                     Reset Filter
                   </button>
@@ -1067,10 +1112,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       <div
                         key={item.id}
                         onClick={() => openProductDetail(item)}
-                        className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[18px] p-3 flex flex-col justify-between gap-3 shadow-xs hover:border-[var(--sabana-border-strong)] transition-all cursor-pointer group"
+                        className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-3 flex flex-col justify-between gap-3 shadow-md hover:-translate-y-0.5 transition-all cursor-pointer group"
                       >
                         <div className="space-y-2">
-                          <div className="aspect-[4/3] w-full rounded-[14px] bg-[var(--sabana-surface-muted)] overflow-hidden relative border border-[var(--sabana-border-subtle)] flex items-center justify-center">
+                          <div className="aspect-[4/3] w-full rounded-[16px] bg-[#E6EFE8] overflow-hidden relative border border-[#CFE0D4] flex items-center justify-center">
                             <img
                               src={item.imageUrl || '/assets/products/tenda_catalog.jpg'}
                               alt={item.name}
@@ -1083,31 +1128,31 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                               type="button"
                               onClick={(e) => toggleWishlist(item.id, e)}
                               aria-label="Wishlist"
-                              className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[var(--sabana-surface)]/85 backdrop-blur-sm border border-[var(--sabana-border)] text-[var(--sabana-muted)] hover:text-[var(--sabana-crimson)] flex items-center justify-center transition-colors shadow-xs"
+                              className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#F4F6F3]/90 backdrop-blur-sm border border-[#D2DFD6] text-[#586B5E] hover:text-[#C22D2D] flex items-center justify-center transition-colors shadow-xs"
                             >
                               <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : ''}`} />
                             </button>
                           </div>
 
                           <div>
-                            <div className="text-[11px] font-medium text-[var(--sabana-muted)] truncate">
+                            <div className="text-[11px] font-medium text-[#586B5E] truncate">
                               {item.brand} &bull; {item.category}
                             </div>
-                            <h3 className="text-[13px] font-semibold text-[var(--sabana-ink)] leading-snug line-clamp-2 mt-0.5">
+                            <h3 className="text-[13px] font-bold text-[#111B14] leading-snug line-clamp-2 mt-0.5">
                               {item.name}
                             </h3>
                           </div>
                         </div>
 
-                        <div className="pt-2 border-t border-[var(--sabana-border-subtle)] flex items-center justify-between">
+                        <div className="pt-2 border-t border-[#D2DFD6] flex items-center justify-between">
                           <div>
-                            <div className="text-[13px] font-bold text-[var(--sabana-ink)] tabular-nums">
+                            <div className="text-[13px] font-bold text-[#111B14] tabular-nums">
                               {formatRupiah(item.rentalPricePerDay)}
                             </div>
-                            <div className="text-[10px] text-[var(--sabana-muted)]">per hari</div>
+                            <div className="text-[10px] text-[#586B5E]">per hari</div>
                           </div>
-                          <span className="w-7 h-7 rounded-full bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] group-hover:bg-[var(--sabana-primary)] group-hover:text-[var(--sabana-on-primary)] flex items-center justify-center transition-colors">
-                            <Plus className="w-3.5 h-3.5" />
+                          <span className="w-8 h-8 rounded-full bg-[#111B14] text-[#F4F6F3] group-hover:bg-[#3D6F52] flex items-center justify-center transition-colors">
+                            <Plus className="w-4 h-4" />
                           </span>
                         </div>
                       </div>
@@ -1119,32 +1164,31 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           )}
 
           {/* ===================================================================== */}
-          {/* VIEW 4: CEK RESI / STATUS BOOKING                                     */}
+          {/* VIEW 4: CEK RESI / STATUS BOOKING (Bright Spotlight on Green Canvas)  */}
           {/* ===================================================================== */}
           {currentView === 'check-resi' && (
             <div className="max-w-2xl mx-auto space-y-5">
-              <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] p-5 rounded-[16px] space-y-3 shadow-xs">
-                <div className="flex items-center gap-2">
-                  <Search className="w-4 h-4 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
-                  <h3 className="text-[14px] font-semibold text-[var(--sabana-ink)]">
-                    Lacak Status Booking
-                  </h3>
-                </div>
-                <p className="text-xs text-[var(--sabana-muted)]">
-                  Masukkan Kode Resi reservasi Anda (contoh: SB-RES-2041).
+              <div className="space-y-1">
+                <h1 className="font-display text-[26px] sm:text-[30px] font-bold text-[#F4F6F3] leading-tight tracking-[-0.02em]">
+                  Lacak Resi
+                </h1>
+                <p className="text-[12.5px] text-[#F4F6F3]/80">
+                  Masukkan kode resi reservasi Anda untuk memantau status sewa.
                 </p>
+              </div>
 
+              <div className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] p-5 rounded-[24px] space-y-3 shadow-md">
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={searchResiCode}
                     onChange={(e) => setSearchResiCode(e.target.value)}
                     placeholder="Contoh: SB-RES-2041"
-                    className="flex-1 px-3.5 py-2.5 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] focus:border-[var(--sabana-primary-hover)] font-mono text-xs uppercase font-semibold text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] focus:outline-none transition-colors"
+                    className="flex-1 px-4 py-2.5 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] focus:border-[#3D6F52] font-mono text-xs uppercase font-semibold text-[#111B14] placeholder-[#586B5E] focus:outline-none transition-colors"
                   />
                   <button
                     onClick={() => handleSearchResi()}
-                    className="px-5 py-2.5 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] rounded-full text-xs font-semibold transition-colors cursor-pointer"
+                    className="px-5 py-2.5 bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0"
                   >
                     Cek Resi
                   </button>
@@ -1152,7 +1196,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
                 {allOrders.length > 0 && (
                   <div className="pt-1 flex items-center gap-2 flex-wrap">
-                    <span className="text-[11px] text-[var(--sabana-muted)]">Resi Tersimpan:</span>
+                    <span className="text-[11px] font-medium text-[#586B5E]">Resi Tersimpan:</span>
                     {allOrders.slice(0, 4).map((ord) => (
                       <button
                         key={ord.id}
@@ -1160,7 +1204,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                           setSearchResiCode(ord.receiptCode);
                           handleSearchResi(ord.receiptCode);
                         }}
-                        className="px-3 py-1 rounded-[8px] bg-[var(--sabana-control-muted)] border border-[var(--sabana-border)] hover:border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-[11px] font-mono font-semibold transition-colors cursor-pointer"
+                        className="px-3 py-1 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] text-[11px] font-mono font-semibold transition-colors cursor-pointer"
                       >
                         {ord.receiptCode}
                       </button>
@@ -1170,7 +1214,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               </div>
 
               {resiNotFound && (
-                <div className="p-4 rounded-[16px] glass-crimson-tint text-[var(--sabana-crimson)] text-xs flex items-center gap-3">
+                <div className="p-4 rounded-[20px] bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs flex items-center gap-3 shadow-sm">
                   <AlertCircle className="w-5 h-5 shrink-0" />
                   <div>
                     <div className="font-semibold">Kode Resi Tidak Ditemukan</div>
@@ -1182,45 +1226,45 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               )}
 
               {searchedOrder && (
-                <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-6 space-y-5 shadow-xs">
-                  <div className="flex items-start justify-between border-b border-[var(--sabana-border)] pb-4">
+                <div className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[24px] p-5 sm:p-6 space-y-5 shadow-md">
+                  <div className="flex items-start justify-between border-b border-[#D2DFD6] pb-4">
                     <div>
-                      <div className="text-[11px] font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                      <div className="text-[11px] font-semibold text-[#2F5941]">
                         Bukti reservasi sewa
                       </div>
-                      <h4 className="text-lg font-semibold text-[var(--sabana-ink)] font-mono mt-0.5 tabular-nums">
+                      <h4 className="text-lg font-bold text-[#111B14] font-mono mt-0.5 tabular-nums">
                         {searchedOrder.receiptCode}
                       </h4>
-                      <p className="text-xs text-[var(--sabana-muted)]">
+                      <p className="text-xs text-[#586B5E]">
                         Sumber: {searchedOrder.source === 'katalog-online' ? 'Katalog Online' : searchedOrder.source === 'chat-ai' ? 'Chat AI' : 'Offline Walk-in'}
                       </p>
                     </div>
 
                     <div className="text-right">
                       <span
-                        className={`inline-block px-3 py-1 rounded-full text-xs font-semibold border ${
+                        className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
                           searchedOrder.status === 'Diajukan'
-                            ? 'glass-amber-tint text-[var(--sabana-amber)]'
+                            ? 'bg-[#FEF3C7] text-[#92400E]'
                             : searchedOrder.status === 'Disiapkan'
-                            ? 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
+                            ? 'bg-[#E6EFE8] text-[#2F5941]'
                             : searchedOrder.status === 'Diambil'
-                            ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] border-transparent'
+                            ? 'bg-[#3D6F52] text-[#F4F6F3]'
                             : searchedOrder.status === 'Dikembalikan'
-                            ? 'bg-[var(--sabana-control-muted)] text-[var(--sabana-ink-secondary)] border-[var(--sabana-border)]'
-                            : 'glass-crimson-tint text-[var(--sabana-crimson)]'
+                            ? 'bg-[#111B14]/10 text-[#111B14]'
+                            : 'bg-[#FEE2E2] text-[#B91C1C]'
                         }`}
                       >
                         {searchedOrder.status}
                       </span>
-                      <div className="text-[11px] text-[var(--sabana-muted)] mt-1">
+                      <div className="text-[11px] text-[#586B5E] mt-1">
                         {searchedOrder.paymentRecorded ? 'Pembayaran Tercatat' : 'Bayar saat pengambilan'}
                       </div>
                     </div>
                   </div>
 
                   {/* Stepper Tracker */}
-                  <div className="p-4 bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] rounded-[14px] space-y-2">
-                    <div className="text-xs font-semibold text-[var(--sabana-ink)]">
+                  <div className="p-4 bg-[#E6EFE8] border border-[#CFE0D4] rounded-[16px] space-y-2">
+                    <div className="text-xs font-bold text-[#111B14]">
                       Tahapan Status Pesanan
                     </div>
                     <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] font-semibold">
@@ -1234,12 +1278,12 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         return (
                           <div
                             key={step}
-                            className={`p-2 rounded-[10px] border transition-colors ${
+                            className={`p-2 rounded-[12px] border transition-colors ${
                               isCurrent
-                                ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] border-transparent'
+                                ? 'bg-[#111B14] text-[#F4F6F3] border-transparent'
                                 : isPast
-                                ? 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
-                                : 'bg-[var(--sabana-surface)] text-[var(--sabana-muted)] border-[var(--sabana-border)]'
+                                ? 'bg-[#3D6F52] text-[#F4F6F3] border-transparent'
+                                : 'bg-[#F4F6F3] text-[#586B5E] border-[#CFE0D4]'
                             }`}
                           >
                             <div className="text-[9px] opacity-75">Tahap {idx + 1}</div>
@@ -1253,53 +1297,53 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   {/* Customer Info */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div className="space-y-1">
-                      <div className="text-[var(--sabana-muted)] text-[11px]">Nama Pemesan</div>
-                      <div className="font-semibold text-[var(--sabana-ink)] text-sm">
+                      <div className="text-[#586B5E] text-[11px]">Nama Pemesan</div>
+                      <div className="font-bold text-[#111B14] text-sm">
                         {searchedOrder.customerName}
                       </div>
-                      <div className="text-[var(--sabana-ink-secondary)] font-mono tabular-nums">
+                      <div className="text-[#4B6353] font-mono tabular-nums">
                         {searchedOrder.customerPhone} &bull; {searchedOrder.customerOrigin || 'Yogyakarta'}
                       </div>
                     </div>
 
                     <div className="space-y-1 sm:text-right">
-                      <div className="text-[var(--sabana-muted)] text-[11px]">Periode Sewa</div>
-                      <div className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] tabular-nums">
+                      <div className="text-[#586B5E] text-[11px]">Periode Sewa</div>
+                      <div className="font-bold text-[#2F5941] tabular-nums">
                         {searchedOrder.pickupDate} s/d {searchedOrder.returnDate}
                       </div>
-                      <div className="text-[var(--sabana-ink-secondary)]">
-                        Jaminan: <strong className="text-[var(--sabana-ink)]">{searchedOrder.guaranteeType}</strong>
+                      <div className="text-[#4B6353]">
+                        Jaminan: <strong className="text-[#111B14]">{searchedOrder.guaranteeType || 'Saat ambil'}</strong>
                       </div>
                     </div>
                   </div>
 
                   {/* Daftar Alat */}
-                  <div className="space-y-2 pt-2 border-t border-[var(--sabana-border)]">
-                    <div className="text-xs font-semibold text-[var(--sabana-ink)]">Daftar Alat Rental</div>
-                    <div className="border border-[var(--sabana-border)] rounded-[12px] overflow-hidden">
+                  <div className="space-y-2 pt-2 border-t border-[#D2DFD6]">
+                    <div className="text-xs font-bold text-[#111B14]">Daftar Alat Rental</div>
+                    <div className="border border-[#CFE0D4] rounded-[14px] overflow-hidden">
                       <table className="w-full text-left text-xs border-collapse">
-                        <thead className="bg-[var(--sabana-surface-muted)] border-b border-[var(--sabana-border)] text-[var(--sabana-muted)] text-[11px] font-medium">
+                        <thead className="bg-[#E6EFE8] border-b border-[#CFE0D4] text-[#4B6353] text-[11px] font-semibold">
                           <tr>
                             <th className="py-2 px-3">Nama Alat</th>
                             <th className="py-2 px-3 text-center">Jumlah</th>
                             <th className="py-2 px-3 text-right">Tarif / Hari</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--sabana-border)] bg-[var(--sabana-surface)]">
+                        <tbody className="divide-y divide-[#CFE0D4] bg-[#F4F6F3]">
                           {searchedOrder.items.map((it) => (
                             <tr key={it.id}>
-                              <td className="py-2.5 px-3 font-medium text-[var(--sabana-ink)]">
+                              <td className="py-2.5 px-3 font-medium text-[#111B14]">
                                 <div>{it.name}</div>
                                 {it.variant && (
-                                  <div className="text-[10px] text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold">
+                                  <div className="text-[10px] text-[#2F5941] font-semibold">
                                     Varian: {it.variant}
                                   </div>
                                 )}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-semibold tabular-nums text-[var(--sabana-ink)]">
+                              <td className="py-2.5 px-3 text-center font-semibold tabular-nums text-[#111B14]">
                                 {it.qty} Unit
                               </td>
-                              <td className="py-2.5 px-3 text-right tabular-nums text-[var(--sabana-ink-secondary)]">
+                              <td className="py-2.5 px-3 text-right tabular-nums text-[#4B6353]">
                                 {formatRupiah(it.pricePerDay)}
                               </td>
                             </tr>
@@ -1310,19 +1354,19 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </div>
 
                   {/* Total */}
-                  <div className="pt-3 border-t border-[var(--sabana-border)] flex items-center justify-between">
+                  <div className="pt-3 border-t border-[#D2DFD6] flex items-center justify-between">
                     <div>
-                      <div className="text-[11px] text-[var(--sabana-muted)]">Total Estimasi</div>
-                      <div className="text-lg font-semibold text-[var(--sabana-ink)] tabular-nums">
+                      <div className="text-[11px] text-[#586B5E]">Total Estimasi</div>
+                      <div className="font-display text-lg font-bold text-[#111B14] tabular-nums">
                         {formatRupiah(searchedOrder.totalAmount)}
                       </div>
                     </div>
 
                     <button
                       onClick={() => handleCopyResi(searchedOrder.receiptCode)}
-                      className="px-4 py-2 rounded-[8px] bg-[var(--sabana-control-muted)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-xs font-semibold text-[var(--sabana-ink)] flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-4 py-2 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-xs font-semibold text-[#F4F6F3] flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      {copiedResi ? <Check className="w-4 h-4 text-[var(--sabana-growth)]" /> : <Copy className="w-4 h-4 text-[var(--sabana-muted)]" />}
+                      {copiedResi ? <Check className="w-4 h-4 text-[#A8CBB3]" /> : <Copy className="w-4 h-4 text-[#F4F6F3]/80" />}
                       <span>{copiedResi ? 'Kode Tersalin' : 'Salin Kode Resi'}</span>
                     </button>
                   </div>
@@ -1334,93 +1378,105 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       </div>
 
       {/* ========================================================================= */}
-      {/* 3. FLOATING CART SUMMARY (Desktop & Mobile)                                */}
+      {/* 3. FLOATING CART SIGNATURE PILL (✓ | Lihat Keranjang | ›››)               */}
       {/* ========================================================================= */}
       {totalCartQty > 0 && currentView !== 'product-detail' && (
-        <div className="bg-[var(--sabana-surface)]/90 backdrop-blur-xl border-t border-[var(--sabana-border)] px-4 py-2.5 shrink-0">
-          <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[11px] text-[var(--sabana-muted)] tabular-nums">
-                {totalCartQty} item dipilih &middot; Estimasi {rentalDays} hari
+        <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-30 pointer-events-auto">
+          <button
+            type="button"
+            onClick={() => setIsCheckoutOpen(true)}
+            className="w-full min-h-[56px] p-1.5 rounded-full bg-[#111B14] hover:bg-[#19261D] text-[#F4F6F3] flex items-center justify-between gap-3 shadow-[0_18px_36px_-10px_rgba(0,0,0,0.6)] cursor-pointer transition-all"
+          >
+            <span className="w-11 h-11 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+              <Check className="w-5 h-5 stroke-[2.2]" />
+            </span>
+            <div className="text-center min-w-0">
+              <div className="font-display text-[13px] font-semibold leading-tight truncate">
+                Lihat Keranjang ({totalCartQty})
               </div>
-              <div className="font-display text-[15px] font-semibold text-[var(--sabana-ink)] tabular-nums truncate">
-                {formatRupiah(cartTotalAmount)}
+              <div className="text-[11px] text-[#A8CBB3] tabular-nums leading-tight mt-0.5">
+                {formatRupiah(cartTotalAmount)} &middot; {rentalDays} hr
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsCheckoutOpen(true)}
-              className="min-h-[40px] px-5 py-2 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] text-[12px] font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
-            >
-              <span>Checkout Booking</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
+            <span className="pr-4 flex items-center -space-x-1.5 text-[#F4F6F3]/80 shrink-0">
+              <ChevronRight className="w-4 h-4 opacity-45" />
+              <ChevronRight className="w-4 h-4 opacity-75" />
+              <ChevronRight className="w-4 h-4" />
+            </span>
+          </button>
         </div>
       )}
 
       {/* ========================================================================= */}
-      {/* 4. HAVENLY BOTTOM NAVIGATION BAR                                          */}
+      {/* 4. FLOATING GLASS BOTTOM NAVIGATION BAR                                   */}
       {/* ========================================================================= */}
-      <nav
-        aria-label="Navigasi Katalog Pelanggan"
-        className="bg-[var(--sabana-surface)]/85 backdrop-blur-xl border-t border-[var(--sabana-border)] px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-around shrink-0 z-20"
-      >
-        <button
-          type="button"
-          onClick={() => setCurrentView('home')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-[10px] text-[11px] cursor-pointer transition-colors ${
-            currentView === 'home'
-              ? 'text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold'
-              : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-          }`}
+      <div className="fixed bottom-0 inset-x-0 z-20 pointer-events-none flex justify-center px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <nav
+          aria-label="Navigasi Katalog Pelanggan"
+          className="pointer-events-auto w-full max-w-md rounded-full bg-[#111B14]/82 backdrop-blur-2xl border border-white/15 px-3 py-1.5 flex items-center justify-around shadow-[0_14px_34px_-10px_rgba(0,0,0,0.65)]"
         >
-          <Home className="w-5 h-5 stroke-[1.8]" />
-          <span>Home</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setCurrentView('home')}
+            className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-full text-[11px] cursor-pointer transition-colors ${
+              currentView === 'home'
+                ? 'text-[#F4F6F3] font-bold'
+                : 'text-[#F4F6F3]/65 hover:text-[#F4F6F3]'
+            }`}
+          >
+            <Home className={`w-5 h-5 ${currentView === 'home' ? 'stroke-[2.5]' : 'stroke-[1.7]'}`} />
+            <span>Beranda</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setCurrentView('catalog-full')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-[10px] text-[11px] cursor-pointer transition-colors ${
-            currentView === 'catalog-full'
-              ? 'text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold'
-              : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-          }`}
-        >
-          <LayoutGrid className="w-5 h-5 stroke-[1.8]" />
-          <span>Categories</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setCurrentView('catalog-full')}
+            className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-full text-[11px] cursor-pointer transition-colors ${
+              currentView === 'catalog-full' || currentView === 'product-detail'
+                ? 'text-[#F4F6F3] font-bold'
+                : 'text-[#F4F6F3]/65 hover:text-[#F4F6F3]'
+            }`}
+          >
+            <LayoutGrid
+              className={`w-5 h-5 ${
+                currentView === 'catalog-full' || currentView === 'product-detail'
+                  ? 'stroke-[2.5]'
+                  : 'stroke-[1.7]'
+              }`}
+            />
+            <span>Katalog</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setCurrentView('check-resi')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-[10px] text-[11px] cursor-pointer transition-colors ${
-            currentView === 'check-resi'
-              ? 'text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold'
-              : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-          }`}
-        >
-          <ReceiptText className="w-5 h-5 stroke-[1.8]" />
-          <span>Cek Resi</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setCurrentView('check-resi')}
+            className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-full text-[11px] cursor-pointer transition-colors ${
+              currentView === 'check-resi'
+                ? 'text-[#F4F6F3] font-bold'
+                : 'text-[#F4F6F3]/65 hover:text-[#F4F6F3]'
+            }`}
+          >
+            <ReceiptText className={`w-5 h-5 ${currentView === 'check-resi' ? 'stroke-[2.5]' : 'stroke-[1.7]'}`} />
+            <span>Cek Resi</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setIsCheckoutOpen(true)}
-          className="relative flex flex-col items-center gap-0.5 py-1 px-3 rounded-[10px] text-[11px] text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer transition-colors"
-        >
-          <div className="relative">
-            <ShoppingBag className="w-5 h-5 stroke-[1.8]" />
-            {totalCartQty > 0 && (
-              <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] text-[11px] font-semibold flex items-center justify-center tabular-nums leading-none">
-                {totalCartQty}
-              </span>
-            )}
-          </div>
-          <span>Cart</span>
-        </button>
-      </nav>
+          <button
+            type="button"
+            onClick={() => setIsCheckoutOpen(true)}
+            className="relative flex flex-col items-center gap-0.5 py-1 px-3 rounded-full text-[11px] text-[#F4F6F3]/65 hover:text-[#F4F6F3] cursor-pointer transition-colors"
+          >
+            <div className="relative">
+              <ShoppingBag className="w-5 h-5 stroke-[1.7]" />
+              {totalCartQty > 0 && (
+                <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#3D6F52] text-[#F4F6F3] text-[10px] font-bold flex items-center justify-center tabular-nums leading-none">
+                  {totalCartQty}
+                </span>
+              )}
+            </div>
+            <span>Keranjang</span>
+          </button>
+        </nav>
+      </div>
 
       {/* ========================================================================= */}
       {/* 5. FILTER MODAL                                                           */}
