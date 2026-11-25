@@ -25,10 +25,11 @@ export interface StockDistributionPieProps {
   totalAsset: number;
   availabilityRate: number;
   compact?: boolean;
+  variant?: 'default' | 'cardy';
   onDetailClick?: () => void;
 }
 
-const chartConfig = {
+const defaultChartConfig = {
   units: {
     label: 'Unit',
   },
@@ -54,6 +55,32 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
+const cardyChartConfig = {
+  units: {
+    label: 'Unit',
+  },
+  ready: {
+    label: 'Ready',
+    color: '#000000',
+  },
+  inUse: {
+    label: 'Disewa',
+    color: '#F95C4B',
+  },
+  dirty: {
+    label: 'Kotor',
+    color: '#E4DED2',
+  },
+  washing: {
+    label: 'Dicuci',
+    color: '#9E9B95',
+  },
+  damaged: {
+    label: 'Rusak',
+    color: '#D93829',
+  },
+} satisfies ChartConfig;
+
 export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
   ready,
   inUse,
@@ -63,29 +90,41 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
   totalAsset,
   availabilityRate,
   compact = false,
+  variant = 'default',
   onDetailClick,
 }) => {
+  const isCardy = variant === 'cardy';
+  const activeConfig = isCardy ? cardyChartConfig : defaultChartConfig;
+
   const chartData = useMemo(() => {
     const raw = [
-      { status: 'ready', units: ready, fill: 'var(--color-ready)' },
-      { status: 'inUse', units: inUse, fill: 'var(--color-inUse)' },
-      { status: 'dirty', units: dirty, fill: 'var(--color-dirty)' },
-      { status: 'washing', units: washing, fill: 'var(--color-washing)' },
-      { status: 'damaged', units: damaged, fill: 'var(--color-damaged)' },
+      { status: 'ready', units: ready, fill: isCardy ? '#000000' : 'var(--color-ready)' },
+      { status: 'inUse', units: inUse, fill: isCardy ? '#F95C4B' : 'var(--color-inUse)' },
+      { status: 'dirty', units: dirty, fill: isCardy ? '#E4DED2' : 'var(--color-dirty)' },
+      { status: 'washing', units: washing, fill: isCardy ? '#9E9B95' : 'var(--color-washing)' },
+      { status: 'damaged', units: damaged, fill: isCardy ? '#D93829' : 'var(--color-damaged)' },
     ];
     const nonZero = raw.filter((item) => item.units > 0);
-    return nonZero.length > 0 ? nonZero : [{ status: 'ready', units: 0, fill: 'var(--color-ready)' }];
-  }, [ready, inUse, dirty, washing, damaged]);
+    return nonZero.length > 0
+      ? nonZero
+      : [{ status: 'ready', units: 0, fill: isCardy ? '#000000' : 'var(--color-ready)' }];
+  }, [ready, inUse, dirty, washing, damaged, isCardy]);
 
   return (
-    <Card className="flex flex-col border-border bg-card text-card-foreground shadow-xs">
+    <Card
+      className={`flex flex-col shadow-xs ${
+        isCardy
+          ? 'border-black/8 bg-[#FFFFFF] text-[#000000] rounded-[24px]'
+          : 'border-border bg-card text-card-foreground'
+      }`}
+    >
       <CardHeader className={compact ? 'items-center pb-0 pt-4 px-4' : 'items-center pb-0'}>
         <div className="w-full flex items-start justify-between gap-2">
           <div>
             <CardTitle className={compact ? 'text-[15px]' : 'text-base'}>
               Distribusi Kondisi Stok
             </CardTitle>
-            <CardDescription className="text-xs mt-0.5">
+            <CardDescription className={`text-xs mt-0.5 ${isCardy ? 'text-[#6E6A63]' : ''}`}>
               Master Data · {totalAsset} Total Unit Aset
             </CardDescription>
           </div>
@@ -93,7 +132,11 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
             <button
               type="button"
               onClick={onDetailClick}
-              className="px-2.5 py-1 rounded-lg bg-muted hover:bg-accent text-xs font-medium text-foreground transition-colors cursor-pointer shrink-0"
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+                isCardy
+                  ? 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#000000]'
+                  : 'bg-muted hover:bg-accent text-foreground'
+              }`}
             >
               Kelola &rsaquo;
             </button>
@@ -103,8 +146,12 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
 
       <CardContent className="flex-1 pb-0">
         <ChartContainer
-          config={chartConfig}
-          className="mx-auto aspect-square max-h-[240px] pb-0 [&_.recharts-pie-label-text]:fill-foreground [&_.recharts-pie-label-text]:text-[11px] [&_.recharts-pie-label-text]:font-medium"
+          config={activeConfig}
+          className={`mx-auto aspect-square max-h-[240px] pb-0 [&_.recharts-pie-label-text]:text-[11px] [&_.recharts-pie-label-text]:font-semibold ${
+            isCardy
+              ? '[&_.recharts-pie-label-text]:fill-[#000000]'
+              : '[&_.recharts-pie-label-text]:fill-foreground'
+          }`}
         >
           <PieChart>
             <ChartTooltip content={<ChartTooltipContent hideLabel nameKey="status" />} />
@@ -112,6 +159,9 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
               data={chartData}
               dataKey="units"
               nameKey="status"
+              innerRadius={isCardy ? 48 : 0}
+              outerRadius={isCardy ? 82 : undefined}
+              paddingAngle={isCardy ? 2 : 0}
               label
               strokeWidth={1.5}
             />
@@ -120,11 +170,23 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
       </CardContent>
 
       <CardFooter className="flex-col gap-2 text-xs pt-2">
-        <div className="flex items-center gap-2 leading-none font-medium text-foreground tabular-nums">
+        <div
+          className={`flex items-center gap-2 leading-none font-semibold tabular-nums ${
+            isCardy ? 'text-[#000000]' : 'text-foreground font-medium'
+          }`}
+        >
           <span>{availabilityRate}% unit siap disewa hari ini</span>
-          <TrendingUp className="h-3.5 w-3.5 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
+          <TrendingUp
+            className={`h-3.5 w-3.5 ${
+              isCardy ? 'text-[#F95C4B]' : 'text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
+            }`}
+          />
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 leading-none text-muted-foreground tabular-nums">
+        <div
+          className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1 leading-none tabular-nums ${
+            isCardy ? 'text-[#6E6A63]' : 'text-muted-foreground'
+          }`}
+        >
           <span>Ready {ready}</span>
           <span>&bull;</span>
           <span>Disewa {inUse}</span>
