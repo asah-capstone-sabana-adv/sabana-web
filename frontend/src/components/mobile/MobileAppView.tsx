@@ -2019,7 +2019,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       <div className="flex items-center gap-2 min-w-0">
                         {!isCardy && <ShoppingBag className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />}
                         <span className="text-[13px] font-semibold tracking-[-0.01em] truncate tabular-nums">
-                          {activeOrderCount > 0 ? `${activeOrderCount} Pesanan Aktif` : 'Semua Terkendali'}
+                          {activeOrderCount > 0 ? `${activeOrderCount} / ${orders.length} Pesanan Aktif` : 'Semua Terkendali'}
                         </span>
                       </div>
                       <div
@@ -2050,7 +2050,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
                           {diajukanCount}
                         </div>
-                        <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
+                        <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
                           Diajukan
                         </div>
                       </div>
@@ -2058,7 +2058,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
                           {disiapkanCount}
                         </div>
-                        <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
+                        <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
                           Disiapkan
                         </div>
                       </div>
@@ -2066,7 +2066,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
                           {diambilCount}
                         </div>
-                        <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
+                        <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
                           Diambil
                         </div>
                       </div>
@@ -2075,18 +2075,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                   {/* Pill Search Bar */}
                   <div className="relative">
-                    {!isCardy && (
-                      <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
-                    )}
+                    <Search
+                      className={`w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}
+                    />
                     <input
                       type="text"
                       aria-label="Cari pesanan"
                       value={orderSearchQuery}
                       onChange={(e) => setOrderSearchQuery(e.target.value)}
                       placeholder="Cari nama penyewa atau kode resi..."
-                      className={`w-full min-h-[44px] border text-[13px] pr-10 py-2.5 rounded-full focus:outline-none transition-colors ${isCardy
-                        ? 'bg-[#E4DED2] border-transparent focus:bg-[#FFFFFF] focus:border-[#000000] text-[#000000] placeholder-[#6E6A63] pl-4'
-                        : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] pl-11'
+                      className={`w-full min-h-[44px] border text-[13px] pl-11 pr-10 py-2.5 rounded-full focus:outline-none transition-colors ${isCardy
+                        ? 'bg-[#E4DED2] border-transparent focus:bg-[#FFFFFF] focus:border-[#000000] text-[#000000] placeholder-[#57534E]'
+                        : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)]'
                         }`}
                     />
                     {orderSearchQuery.trim() && (
@@ -2094,7 +2094,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         type="button"
                         aria-label="Hapus pencarian pesanan"
                         onClick={() => setOrderSearchQuery('')}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#57534E] hover:text-[#141414] cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -2102,41 +2102,49 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </div>
 
                   {/* Single-Row Horizontal Status Filter Pills */}
-                  <div className="-mx-4 px-4 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x text-[12px] font-medium">
-                    {(
-                      [
-                        { id: 'Semua', label: `Semua (${orders.length})` },
-                        { id: 'Diajukan', label: `Diajukan (${diajukanCount})` },
-                        { id: 'Disiapkan', label: `Disiapkan (${disiapkanCount})` },
-                        { id: 'Diambil', label: `Diambil (${diambilCount})` },
-                        { id: 'Dikembalikan', label: `Kembali (${dikembalikanCount})` },
-                        { id: 'Batal', label: `Batal (${batalCount})` },
-                      ] as const
-                    ).map((tab) => {
-                      const isActive = orderFilter === tab.id;
-                      const isBatal = tab.id === 'Batal';
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setOrderFilter(tab.id)}
-                          className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
-                            ? isCardy
-                              ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
-                              : isBatal
-                                ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
-                                : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
-                            : isCardy
-                              ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4]'
-                              : isBatal && batalCount > 0
-                                ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
-                                : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
-                            }`}
-                        >
-                          {tab.label}
-                        </button>
-                      );
-                    })}
+                  <div className="relative -mx-4">
+                    <div className="px-4 pr-8 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x text-[12px] font-medium">
+                      {(
+                        [
+                          { id: 'Semua', label: `Semua (${orders.length})` },
+                          { id: 'Diajukan', label: `Diajukan (${diajukanCount})` },
+                          { id: 'Disiapkan', label: `Disiapkan (${disiapkanCount})` },
+                          { id: 'Diambil', label: `Diambil (${diambilCount})` },
+                          { id: 'Dikembalikan', label: `Kembali (${dikembalikanCount})` },
+                          { id: 'Batal', label: `Batal (${batalCount})` },
+                        ] as const
+                      ).map((tab) => {
+                        const isActive = orderFilter === tab.id;
+                        const isBatal = tab.id === 'Batal';
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setOrderFilter(tab.id)}
+                            className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
+                              ? isCardy
+                                ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
+                                : isBatal
+                                  ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
+                                  : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                              : isCardy
+                                ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4]'
+                                : isBatal && batalCount > 0
+                                  ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
+                                  : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
+                              }`}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {isCardy && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#F6F4F1] to-transparent"
+                      />
+                    )}
                   </div>
 
                   {/* Indikator Pencarian / Filter Aktif di Pesanan */}
@@ -2479,7 +2487,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
                               {totalReadyUnits}
                             </div>
-                            <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
+                            <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
                               Siap Sewa
                             </div>
                           </div>
@@ -2487,7 +2495,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
                               {totalOutUnits}
                             </div>
-                            <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
+                            <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
                               Di Luar
                             </div>
                           </div>
@@ -2504,7 +2512,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             >
                               {totalCareUnits}
                             </div>
-                            <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
+                            <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
                               Perawatan
                             </div>
                           </div>
@@ -2513,18 +2521,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       {/* Pill Search Bar */}
                       <div className="relative">
-                        {!isCardy && (
-                          <Search className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
-                        )}
+                        <Search
+                          className={`w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}
+                        />
                         <input
                           type="text"
                           aria-label="Cari stok alat"
                           value={stockSearchQuery}
                           onChange={(e) => setStockSearchQuery(e.target.value)}
                           placeholder="Cari alat, merek, atau kategori..."
-                          className={`w-full min-h-[44px] border text-[13px] pr-10 py-2 rounded-full focus:outline-none transition-colors ${isCardy
-                            ? 'bg-[#E4DED2] border-transparent focus:bg-[#FFFFFF] focus:border-[#000000] text-[#000000] placeholder-[#6E6A63] pl-4'
-                            : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] pl-11'
+                          className={`w-full min-h-[44px] border text-[13px] pl-11 pr-10 py-2 rounded-full focus:outline-none transition-colors ${isCardy
+                            ? 'bg-[#E4DED2] border-transparent focus:bg-[#FFFFFF] focus:border-[#000000] text-[#000000] placeholder-[#57534E]'
+                            : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)]'
                             }`}
                         />
                         {stockSearchQuery.trim() && (
@@ -2532,7 +2540,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             type="button"
                             aria-label="Hapus pencarian stok"
                             onClick={() => setStockSearchQuery('')}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer transition-colors"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[#57534E] hover:text-[#141414] cursor-pointer transition-colors"
                           >
                             <X className="w-4 h-4 stroke-[1.75]" />
                           </button>
@@ -2540,37 +2548,45 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       </div>
 
                       {/* Category Tabs */}
-                      <div
-                        role="tablist"
-                        aria-label="Kategori Stok Alat"
-                        className="-mx-4 px-4 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x"
-                      >
-                        {STOK_CATEGORIES.map((cat) => {
-                          const isActive = selectedCategory === cat;
-                          const tabKey = cat || 'all';
-                          return (
-                            <button
-                              key={tabKey}
-                              ref={(el) => {
-                                stockCategoryTabRefs.current[tabKey] = el;
-                              }}
-                              type="button"
-                              role="tab"
-                              aria-selected={isActive}
-                              onClick={() => setSelectedCategory(cat)}
-                              className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${isActive
-                                ? isCardy
-                                  ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
-                                  : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
-                                : isCardy
-                                  ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4] font-medium'
-                                  : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] font-medium'
-                                }`}
-                            >
-                              {cat || 'Semua'}
-                            </button>
-                          );
-                        })}
+                      <div className="relative -mx-4">
+                        <div
+                          role="tablist"
+                          aria-label="Kategori Stok Alat"
+                          className="px-4 pr-8 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x"
+                        >
+                          {STOK_CATEGORIES.map((cat) => {
+                            const isActive = selectedCategory === cat;
+                            const tabKey = cat || 'all';
+                            return (
+                              <button
+                                key={tabKey}
+                                ref={(el) => {
+                                  stockCategoryTabRefs.current[tabKey] = el;
+                                }}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                onClick={() => setSelectedCategory(cat)}
+                                className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${isActive
+                                  ? isCardy
+                                    ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
+                                    : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                                  : isCardy
+                                    ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4] font-medium'
+                                    : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] font-medium'
+                                  }`}
+                              >
+                                {cat || 'Semua'}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {isCardy && (
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#F6F4F1] to-transparent"
+                          />
+                        )}
                       </div>
 
                       {/* Indikator Pencarian / Filter Aktif di Stok */}
