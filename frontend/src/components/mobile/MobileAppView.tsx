@@ -1594,127 +1594,134 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       return (
                         <section className="space-y-3.5 pt-1">
                           {isCardy ? (() => {
-                            const returnedTodayCount = orders.filter((o) => o.status === 'Dikembalikan').length;
-                            const recapGaugePct = Math.min(100, loadBars * 10);
+                            const dayNamesId = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+                            const anchorDate = new Date(`${selectedRecapDate}T00:00:00`);
+                            const safeAnchor = Number.isNaN(anchorDate.getTime()) ? new Date() : anchorDate;
+                            const weekDays = Array.from({ length: 7 }, (_, offset) => {
+                              const d = new Date(safeAnchor);
+                              d.setDate(safeAnchor.getDate() + (offset - 3));
+                              const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+                                d.getDate()
+                              ).padStart(2, '0')}`;
+                              const hasLate = orders.some(
+                                (o) => o.returnDate === iso && o.status === 'Diambil' && iso < selectedRecapDate
+                              );
+                              const hasActivity = orders.some(
+                                (o) =>
+                                  o.status !== 'Batal' &&
+                                  (o.pickupDate === iso || o.returnDate === iso)
+                              );
+                              return {
+                                iso,
+                                dayLabel: dayNamesId[d.getDay()],
+                                dayNum: d.getDate(),
+                                isSelected: iso === selectedRecapDate,
+                                hasLate,
+                                hasActivity,
+                              };
+                            });
+
                             return (
-                              <div className="space-y-4 text-[#000000]">
-                                {/* Headline + Pill Date Picker */}
+                              <div className="space-y-3.5 text-[#141414]">
+                                {/* Header Rekap Harian + Pill Date Picker */}
                                 <div className="flex items-center justify-between gap-2">
-                                  <div className="flex items-baseline gap-2">
-                                    <span className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-[#000000] leading-none tabular-nums">
-                                      {dailyRecap.totalPreparedOrders}
-                                    </span>
-                                    <span className="text-[12px] font-medium text-[#8C877E]">
-                                      Siap / Ambil
-                                    </span>
-                                  </div>
+                                  <h2 className="font-display text-[20px] font-extrabold tracking-[-0.02em] text-[#141414]">
+                                    Rekap Harian
+                                  </h2>
                                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E4DED2] shrink-0">
-                                    <Calendar className="w-3.5 h-3.5 text-[#000000] shrink-0" />
+                                    <Calendar className="w-3.5 h-3.5 text-[#141414] shrink-0" />
                                     <input
                                       type="date"
                                       aria-label="Pilih tanggal rekap harian"
                                       value={selectedRecapDate}
                                       onChange={(e) => setSelectedRecapDate(e.target.value)}
-                                      className="text-[11.5px] font-semibold text-[#000000] bg-transparent focus:outline-none tabular-nums"
+                                      className="text-[11.5px] font-semibold text-[#141414] bg-transparent focus:outline-none tabular-nums"
                                     />
                                   </div>
                                 </div>
 
-                                {/* 2 Stone Metric Tiles */}
-                                <div className="grid grid-cols-2 gap-3 tabular-nums">
-                                  <button
-                                    type="button"
-                                    onClick={() => setActiveTab('pesanan')}
-                                    className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
-                                  >
-                                    <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
-                                      <span>Siap Ambil</span>
-                                      <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
-                                    </div>
-                                    <div className="font-display text-[19px] font-extrabold text-[#000000] mt-1 leading-tight">
-                                      {dailyRecap.ambil.length} Order
-                                    </div>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setActiveTab('stok')}
-                                    className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
-                                  >
-                                    <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
-                                      <span>Unit di Luar</span>
-                                      <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
-                                    </div>
-                                    <div className="font-display text-[19px] font-extrabold text-[#000000] mt-1 leading-tight">
-                                      {dailyRecap.totalUnitsOut} Unit
-                                    </div>
-                                  </button>
-                                </div>
-
-                                {/* Section Header + Black Load Pill */}
-                                <div className="flex items-center gap-2.5">
-                                  <span className="text-[15px] font-bold text-[#000000] tracking-[-0.01em]">
-                                    Beban Operasional
-                                  </span>
-                                  <span className="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#F6F4F1] text-[10px] font-semibold">
-                                    {loadLabel}
-                                  </span>
-                                </div>
-
-                                {/* Bento: Black Ring Gauge + Coral Terlambat + Black Selesai */}
-                                <div className="grid grid-cols-2 gap-3">
-                                  <div className="text-center rounded-[24px] bg-[#000000] text-[#F6F4F1] p-4 flex flex-col items-center justify-between min-h-[196px]">
-                                    <div
-                                      className="w-[88px] h-[88px] rounded-full flex items-center justify-center mt-1"
-                                      style={{
-                                        background: `conic-gradient(#F95C4B 0% ${recapGaugePct}%, #2A2A2C ${recapGaugePct}% 100%)`,
-                                      }}
+                                {/* Dark 7-Day Daily Strip Card */}
+                                <div className="rounded-[24px] bg-[#141414] text-[#FFFFFF] p-4 space-y-3 shadow-[0_14px_30px_rgba(20,20,20,0.16)]">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-[12px] font-semibold text-[#D6D4CE]">
+                                      Jadwal Mingguan
+                                    </span>
+                                    <span
+                                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                        dailyRecap.terlambat.length > 0
+                                          ? 'bg-[#E63C3A] text-[#FFFFFF]'
+                                          : 'bg-white/15 text-[#FFFFFF]'
+                                      }`}
                                     >
-                                      <div className="w-[66px] h-[66px] rounded-full bg-[#000000] flex items-center justify-center font-display text-[17px] font-extrabold text-[#F6F4F1] tabular-nums">
-                                        {recapGaugePct}%
-                                      </div>
-                                    </div>
-                                    <div className="text-[11px] text-[#9E9B95] leading-snug">
-                                      Jadwal Hari Ini
-                                      <br />
-                                      {dailyRecap.totalPreparedOrders} order aktif
-                                    </div>
-                                    <div className="font-display text-[14.5px] font-extrabold text-[#F95C4B] tabular-nums">
-                                      {dailyRecap.totalUnitsOut} Unit Keluar
-                                    </div>
+                                      {loadLabel}
+                                    </span>
                                   </div>
 
-                                  <div className="flex flex-col gap-3">
-                                    <button
-                                      type="button"
-                                      onClick={() => setActiveTab('pesanan')}
-                                      className="flex-1 text-left rounded-[22px] bg-[#F95C4B] hover:bg-[#E8503F] text-[#FFFFFF] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
-                                    >
-                                      <div className="w-7 h-7 rounded-[9px] bg-white/20 flex items-center justify-center">
-                                        <AlertTriangle className="w-3.5 h-3.5 text-white" />
-                                      </div>
-                                      <div className="tabular-nums mt-2">
-                                        <div className="text-[11px] text-white/85">Terlambat</div>
-                                        <div className="font-display text-[16px] font-extrabold leading-tight mt-0.5">
-                                          {dailyRecap.terlambat.length} Order
-                                        </div>
-                                      </div>
-                                    </button>
+                                  <div className="grid grid-cols-7 gap-1 text-center tabular-nums">
+                                    {weekDays.map((day) => (
+                                      <button
+                                        key={day.iso}
+                                        type="button"
+                                        onClick={() => setSelectedRecapDate(day.iso)}
+                                        className={`py-2 px-1 rounded-[14px] flex flex-col items-center justify-center transition-colors cursor-pointer ${
+                                          day.isSelected
+                                            ? 'bg-[#E63C3A] text-[#FFFFFF]'
+                                            : 'text-[#D6D4CE] hover:bg-white/10'
+                                        }`}
+                                      >
+                                        <span className={`text-[10px] ${day.isSelected ? 'text-white/90 font-semibold' : 'text-[#91908D]'}`}>
+                                          {day.dayLabel}
+                                        </span>
+                                        <span className="font-display text-[14px] font-bold mt-0.5 leading-tight">
+                                          {day.dayNum}
+                                        </span>
+                                        <span
+                                          className={`w-1.5 h-1.5 rounded-full mt-1.5 ${
+                                            day.isSelected
+                                              ? 'bg-[#FFFFFF]'
+                                              : day.hasLate
+                                              ? 'bg-[#E63C3A]'
+                                              : day.hasActivity
+                                              ? 'bg-[#14B8A6]'
+                                              : 'bg-white/15'
+                                          }`}
+                                        />
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
 
-                                    <button
-                                      type="button"
-                                      onClick={() => setActiveTab('pesanan')}
-                                      className="flex-1 text-left rounded-[22px] bg-[#000000] hover:bg-[#1A1A1A] text-[#F6F4F1] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
+                                {/* 1-Row Stone Operational Metrics */}
+                                <div className="rounded-[18px] bg-[#E4DED2] grid grid-cols-3 divide-x divide-black/8 py-3 text-center tabular-nums">
+                                  <div className="px-2">
+                                    <div className="font-display text-[18px] font-extrabold text-[#141414] leading-tight">
+                                      {dailyRecap.totalPreparedOrders}
+                                    </div>
+                                    <div className="text-[10.5px] font-medium text-[#6E6A63] mt-0.5">
+                                      Siap/Ambil
+                                    </div>
+                                  </div>
+                                  <div className="px-2">
+                                    <div className="font-display text-[18px] font-extrabold text-[#141414] leading-tight">
+                                      {dailyRecap.totalUnitsOut}
+                                    </div>
+                                    <div className="text-[10.5px] font-medium text-[#6E6A63] mt-0.5">
+                                      Unit di Luar
+                                    </div>
+                                  </div>
+                                  <div className="px-2">
+                                    <div
+                                      className={`font-display text-[18px] font-extrabold leading-tight ${
+                                        dailyRecap.totalMaintenanceUnits > 0
+                                          ? 'text-[#E63C3A]'
+                                          : 'text-[#141414]'
+                                      }`}
                                     >
-                                      <div className="w-7 h-7 rounded-[9px] bg-white/12 flex items-center justify-center">
-                                        <CheckCircle2 className="w-3.5 h-3.5 text-[#F6F4F1]" />
-                                      </div>
-                                      <div className="tabular-nums mt-2">
-                                        <div className="text-[11px] text-[#9E9B95]">Selesai Retur</div>
-                                        <div className="font-display text-[16px] font-extrabold leading-tight mt-0.5">
-                                          {returnedTodayCount} Order
-                                        </div>
-                                      </div>
-                                    </button>
+                                      {dailyRecap.totalMaintenanceUnits}
+                                    </div>
+                                    <div className="text-[10.5px] font-medium text-[#6E6A63] mt-0.5">
+                                      Cuci/Servis
+                                    </div>
                                   </div>
                                 </div>
                               </div>
