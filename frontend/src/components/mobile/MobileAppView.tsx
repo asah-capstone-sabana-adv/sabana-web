@@ -3580,11 +3580,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <Tent className="w-5 h-5" />
                         <span className="absolute -right-1 top-3 w-2.5 h-2.5 rounded-full bg-[#E63C3A] ring-2 ring-[#F6F4F1]" />
                       </div>
-                      <h3 className="font-display text-[25px] font-extrabold tracking-[-0.025em] text-[#141414]">
-                        Halo Lagi!
+                      <h3 className="font-display text-[23px] font-extrabold tracking-[-0.025em] text-[#141414]">
+                        Selamat Datang Kembali
                       </h3>
                       <p className="text-[12.5px] text-[#706F6C]">
-                        Selamat datang kembali di Sabana Adventure
+                        Masuk ke akun pegawai Sabana Adventure
                       </p>
                     </div>
 
