@@ -101,6 +101,7 @@ import { MobileAppView } from '../mobile/MobileAppView';
 import { QuickOrderWidget } from './QuickOrderWidget';
 import { StockDistributionPieChart } from './StockDistributionPieChart';
 import { RevenueInsightBarChart } from './RevenueInsightBarChart';
+import { SabanaCardyBento } from '../bento/SabanaCardyBento';
 import { updateSessionUserName } from '../../utils/authSession';
 import {
   isStandaloneDisplayMode,
@@ -2776,6 +2777,37 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       </button>
                     </div>
                   </div>
+
+                  {/* CARDY MODERN BENTO GRID (Saat Gaya Cardy Paper aktif) */}
+                  {stylePreset === 'cardy-light' && (() => {
+                    const revenueByDate = new Map<string, number>();
+                    allOrders
+                      .filter((o) => o.status !== 'Batal')
+                      .forEach((o) => {
+                        const key = o.pickupDate || 'Lainnya';
+                        revenueByDate.set(key, (revenueByDate.get(key) || 0) + o.totalAmount);
+                      });
+                    const bentoTrendEntries = Array.from(revenueByDate.entries())
+                      .sort(([a], [b]) => a.localeCompare(b))
+                      .slice(-6);
+                    return (
+                      <SabanaCardyBento
+                        overview={overview}
+                        dailyRecap={dailyRecap}
+                        orders={allOrders}
+                        equipmentList={equipmentList}
+                        trendEntries={bentoTrendEntries}
+                        staffName={currentUser?.name || currentUser?.username || 'Admin'}
+                        staffRole={currentUser?.role || 'Staff Gudang'}
+                        onQuickOrder={() => setIsQuickOrderWidgetOpen(true)}
+                        onOpenAddEquipment={() => setIsAddModalOpen(true)}
+                        onOpenOrders={() => setActiveModule('module-a')}
+                        onOpenStock={() => setActiveModule('inventory')}
+                        onOpenProfile={() => setIsProfileModalOpen(true)}
+                        onOpenDailyRecap={() => setActiveModule('module-b')}
+                      />
+                    );
+                  })()}
 
                   {/* COMPACT 3-PILLAR BENTO GRID (Master + Insight + Rekap Langsung Terlihat) */}
                   {(() => {

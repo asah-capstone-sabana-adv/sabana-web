@@ -74,6 +74,7 @@ import {
 } from './MobileQuickOrderSheet';
 import { StockDistributionPieChart } from '../dashboard/StockDistributionPieChart';
 import { RevenueInsightBarChart } from '../dashboard/RevenueInsightBarChart';
+import { SabanaCardyBento } from '../bento/SabanaCardyBento';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Skeleton } from '../ui/skeleton';
@@ -1234,37 +1235,64 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                 {/* 1. BUSINESS INSIGHT (Detail) */}
                 {berandaTab === 'insight' && (
-                  <section className="space-y-3">
-                    <RevenueInsightBarChart
-                      trendEntries={trendEntries}
-                      totalActiveRevenue={overview.totalActiveRevenue}
-                      recordedRevenue={overview.recordedRevenue}
-                      activeOrderCount={overview.activeOrderCount}
-                      topCategoryLabel={topEquipment ? `${topEquipment.category} · ${topEquipment.name}` : 'Tenda & Carrier'}
-                      compact
-                    />
+                  isCardy ? (
+                    <section className="space-y-3">
+                      <SabanaCardyBento
+                        compact
+                        overview={overview}
+                        dailyRecap={dailyRecap}
+                        orders={orders}
+                        equipmentList={equipmentList}
+                        trendEntries={trendEntries}
+                        staffName={staffGreetingName}
+                        staffRole={currentUser?.role || 'Staff Gudang'}
+                        onQuickOrder={() => openQuickOrder('ai-extract')}
+                        onOpenAddEquipment={onOpenAddModal}
+                        onOpenOrders={(q) => {
+                          if (q) setOrderSearchQuery(q);
+                          setActiveTab('pesanan');
+                        }}
+                        onOpenStock={(q) => {
+                          if (q) setStockSearchQuery(q);
+                          setActiveTab('stok');
+                        }}
+                        onOpenProfile={() => setActiveTab('profil')}
+                        onOpenDailyRecap={() => setBerandaTab('rekap')}
+                      />
+                    </section>
+                  ) : (
+                    <section className="space-y-3">
+                      <RevenueInsightBarChart
+                        trendEntries={trendEntries}
+                        totalActiveRevenue={overview.totalActiveRevenue}
+                        recordedRevenue={overview.recordedRevenue}
+                        activeOrderCount={overview.activeOrderCount}
+                        topCategoryLabel={topEquipment ? `${topEquipment.category} · ${topEquipment.name}` : 'Tenda & Carrier'}
+                        compact
+                      />
 
-                    <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 grid grid-cols-2 gap-2 text-[11px]">
-                      <div className="p-2.5 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] min-w-0">
-                        <div className="text-[var(--sabana-muted)]">Forecasting Sewa</div>
-                        <div className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] truncate mt-0.5">
-                          {topEquipment ? topEquipment.category : 'Tenda & Carrier'}
+                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 grid grid-cols-2 gap-2 text-[11px]">
+                        <div className="p-2.5 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] min-w-0">
+                          <div className="text-[var(--sabana-muted)]">Forecasting Sewa</div>
+                          <div className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] truncate mt-0.5">
+                            {topEquipment ? topEquipment.category : 'Tenda & Carrier'}
+                          </div>
+                          <div className="text-[var(--sabana-muted)] truncate">
+                            {topEquipment ? topEquipment.name : 'Menunggu data'}
+                          </div>
                         </div>
-                        <div className="text-[var(--sabana-muted)] truncate">
-                          {topEquipment ? topEquipment.name : 'Menunggu data'}
+                        <div className="p-2.5 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] min-w-0">
+                          <div className="text-[var(--sabana-muted)]">Pengeluaran</div>
+                          <div className="font-semibold text-[var(--sabana-ink)] truncate mt-0.5">
+                            Belum Tersedia
+                          </div>
+                          <div className="text-[var(--sabana-muted)] truncate">
+                            Sumber data belum ada
+                          </div>
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] min-w-0">
-                        <div className="text-[var(--sabana-muted)]">Pengeluaran</div>
-                        <div className="font-semibold text-[var(--sabana-ink)] truncate mt-0.5">
-                          Belum Tersedia
-                        </div>
-                        <div className="text-[var(--sabana-muted)] truncate">
-                          Sumber data belum ada
-                        </div>
-                      </div>
-                    </div>
-                  </section>
+                    </section>
+                  )
                 )}
 
                 {/* 2. MASTER DATA PRODUK (Donut + Rincian Kondisi per Diagram Sistem) */}
