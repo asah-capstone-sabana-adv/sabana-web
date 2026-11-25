@@ -873,90 +873,90 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       if (isCardy) {
                         return (
-                          <div className="space-y-4 text-[#141414]">
+                          <div className="space-y-5 text-[#141414]">
                             {/* Headline Omzet Aktif */}
-                            <div className="flex items-baseline gap-2 pt-0.5">
-                              <span className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-[#141414] leading-none tabular-nums">
+                            <div className="flex items-baseline gap-2.5 pt-1">
+                              <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#141414] leading-none tabular-nums">
                                 {formatRupiah(overview.totalActiveRevenue)}
                               </span>
-                              <span className="text-[12px] font-medium text-[#8C877E]">
+                              <span className="text-[13px] font-medium text-[#8C877E]">
                                 Omzet Aktif
                               </span>
                             </div>
 
                             {/* 2 Stone Tiles (Non-duplikat: Order Berjalan & Unit Disewa) */}
-                            <div className="grid grid-cols-2 gap-3 tabular-nums">
+                            <div className="grid grid-cols-2 gap-3.5 tabular-nums">
                               <button
                                 type="button"
                                 onClick={() => setActiveTab('pesanan')}
-                                className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
+                                className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-4 py-3.5 transition-colors cursor-pointer"
                               >
-                                <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
+                                <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
                                   <span>Order Berjalan</span>
-                                  <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
+                                  <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
                                 </div>
-                                <div className="font-display text-[19px] font-extrabold text-[#141414] mt-1 leading-tight">
+                                <div className="font-display text-[20px] font-extrabold text-[#141414] mt-1.5 leading-tight">
                                   {runningOrdersAll.length} Order
                                 </div>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setActiveTab('stok')}
-                                className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
+                                className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-4 py-3.5 transition-colors cursor-pointer"
                               >
-                                <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
+                                <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
                                   <span>Unit Disewa</span>
-                                  <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
+                                  <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
                                 </div>
-                                <div className="font-display text-[19px] font-extrabold text-[#141414] mt-1 leading-tight">
+                                <div className="font-display text-[20px] font-extrabold text-[#141414] mt-1.5 leading-tight">
                                   {stokDisewa} Unit
                                 </div>
                               </button>
                             </div>
 
                             {/* Section Header + Live Pill */}
-                            <div className="flex items-center gap-2.5 pt-0.5">
-                              <span className="text-[15px] font-bold text-[#141414] tracking-[-0.01em]">
+                            <div className="flex items-center gap-2.5 pt-1.5">
+                              <span className="text-[16px] font-bold text-[#141414] tracking-[-0.01em]">
                                 Ringkasan Hari Ini
                               </span>
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-semibold">
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10.5px] font-semibold">
                                 Live
                               </span>
                             </div>
 
                             {/* Bento: Kiri Chart Master Data | Kanan Atas Chart Insight Bisnis | Kanan Bawah Rekap Harian */}
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="grid grid-cols-2 gap-3.5">
                               {/* Kotak Kiri: Chart Master Data */}
                               <button
                                 type="button"
                                 onClick={() => setBerandaTab('master')}
-                                className="text-center rounded-[24px] bg-[#141414] text-[#F6F4F1] p-4 flex flex-col items-center justify-between min-h-[208px] cursor-pointer"
+                                className="text-center rounded-[26px] bg-[#141414] text-[#F6F4F1] p-5 flex flex-col items-center justify-between min-h-[264px] cursor-pointer"
                               >
-                                <div className="w-full flex items-center justify-between text-[11px] font-semibold text-[#D6D4CE]">
-                                  <span>Master Data</span>
-                                  <span>&rarr;</span>
-                                </div>
                                 <div
-                                  className="w-[88px] h-[88px] rounded-full flex items-center justify-center my-1"
+                                  className="w-[104px] h-[104px] rounded-full flex items-center justify-center mt-1"
                                   style={{
                                     background: `conic-gradient(#E63C3A 0% ${overview.availabilityRate}%, #2A2A2C ${overview.availabilityRate}% 100%)`,
                                   }}
                                 >
-                                  <div className="w-[66px] h-[66px] rounded-full bg-[#141414] flex items-center justify-center font-display text-[17px] font-extrabold text-[#F6F4F1] tabular-nums">
+                                  <div className="w-[78px] h-[78px] rounded-full bg-[#141414] flex items-center justify-center font-display text-[20px] font-extrabold text-[#F6F4F1] tabular-nums">
                                     {overview.availabilityRate}%
                                   </div>
                                 </div>
-                                <div className="text-[10.5px] text-[#9E9B95] leading-snug tabular-nums">
-                                  {overview.totalReady} / {overview.totalAsset} unit siap
+                                <div className="text-[12px] text-[#A8A49E] leading-snug tabular-nums my-1">
+                                  <div>Unit Siap Sewa</div>
+                                  <div>dari {overview.totalAsset} aset</div>
+                                </div>
+                                <div className="font-display text-[17px] font-extrabold text-[#E63C3A] tabular-nums">
+                                  {overview.totalReady} Unit
                                 </div>
                               </button>
 
-                              <div className="flex flex-col gap-3">
+                              <div className="flex flex-col gap-3.5">
                                 {/* Kotak Atas Kanan: Chart Insight Bisnis */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('insight')}
-                                  className="flex-1 text-left rounded-[22px] bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
+                                  className="flex-1 min-h-[125px] text-left rounded-[24px] bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] p-4 flex flex-col justify-between cursor-pointer transition-colors"
                                 >
                                   <div className="flex items-center justify-between text-[11px] font-semibold text-white/90">
                                     <span>Insight Bisnis</span>
@@ -1000,10 +1000,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     );
                                   })()}
                                   <div className="tabular-nums">
-                                    <div className="font-display text-[15px] font-extrabold leading-tight">
+                                    <div className="text-[11px] text-white/85">Pendapatan Lunas</div>
+                                    <div className="font-display text-[17px] font-extrabold leading-tight mt-0.5">
                                       {formatRupiah(overview.recordedRevenue)}
                                     </div>
-                                    <div className="text-[10px] text-white/80">Pendapatan Lunas</div>
                                   </div>
                                 </button>
 
@@ -1011,17 +1011,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('rekap')}
-                                  className="flex-1 text-left rounded-[22px] bg-[#141414] hover:bg-[#222222] text-[#F6F4F1] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
+                                  className="flex-1 min-h-[125px] text-left rounded-[24px] bg-[#141414] hover:bg-[#222222] text-[#F6F4F1] p-4 flex flex-col justify-between cursor-pointer transition-colors"
                                 >
-                                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#D6D4CE]">
-                                    <span>Rekap Harian</span>
-                                    <span>&rarr;</span>
+                                  <div className="flex items-center justify-between">
+                                    <span className="w-7 h-7 rounded-[9px] bg-white/10 flex items-center justify-center">
+                                      <Package className="w-4 h-4 text-[#F6F4F1] stroke-[1.7]" />
+                                    </span>
+                                    <span className="text-[11px] font-semibold text-[#9E9B95]">&rarr;</span>
                                   </div>
-                                  <div className="tabular-nums mt-2">
-                                    <div className="font-display text-[15.5px] font-extrabold leading-tight">
+                                  <div className="tabular-nums">
+                                    <div className="text-[11px] text-[#9E9B95]">Rekap Harian</div>
+                                    <div className="font-display text-[17px] font-extrabold leading-tight mt-0.5">
                                       {dailyRecap.totalPreparedOrders} Siap/Ambil
                                     </div>
-                                    <div className="text-[10px] font-semibold text-[#E63C3A] mt-0.5">
+                                    <div className="text-[10.5px] font-semibold text-[#E63C3A] mt-0.5">
                                       {dailyRecap.terlambat.length > 0
                                         ? `${dailyRecap.terlambat.length} Terlambat`
                                         : `${dailyRecap.totalUnitsOut} di Luar`}
