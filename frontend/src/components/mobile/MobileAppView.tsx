@@ -1294,15 +1294,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             </div>
 
                             {/* Riwayat Transaksi */}
-                            <div className="space-y-2.5 pt-1">
+                            <div className="rounded-[24px] bg-[#F6F4F1]/82 backdrop-blur-md border border-white/60 p-4 space-y-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
                               <div className="flex items-center justify-between">
-                                <span className="text-[14px] font-bold text-[#000000]">
+                                <span className="text-[14px] font-bold text-[#141414]">
                                   Riwayat Transaksi
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => setActiveTab('pesanan')}
-                                  className="text-[11px] font-semibold text-[#6E6A63] hover:text-[#000000] cursor-pointer"
+                                  className="text-[11px] font-semibold text-[#57534E] hover:text-[#141414] cursor-pointer"
                                 >
                                   Hari ini &or;
                                 </button>
@@ -1310,7 +1310,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                               <div className="space-y-2">
                                 {recentInsightOrders.length === 0 ? (
-                                  <div className="rounded-[18px] bg-[#FFFFFF] border border-black/6 p-4 text-[12px] text-[#6E6A63]">
+                                  <div className="rounded-[18px] bg-[#FFFFFF]/80 border border-black/6 p-4 text-[12px] text-[#57534E]">
                                     Belum ada transaksi tercatat.
                                   </div>
                                 ) : (
@@ -1326,19 +1326,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       className="w-full flex items-center justify-between gap-3 py-1.5 text-left cursor-pointer hover:opacity-80 transition-opacity"
                                     >
                                       <div className="flex items-center gap-3 min-w-0">
-                                        <span className="w-10 h-10 rounded-[12px] bg-[#000000] text-[#F6F4F1] flex items-center justify-center shrink-0">
+                                        <span className="w-10 h-10 rounded-[12px] bg-[#141414] text-[#F6F4F1] flex items-center justify-center shrink-0">
                                           <ReceiptText className="w-4 h-4" />
                                         </span>
                                         <div className="min-w-0">
-                                          <div className="text-[13px] font-bold text-[#000000] truncate">
+                                          <div className="text-[13px] font-bold text-[#141414] truncate">
                                             {ord.customerName}
                                           </div>
-                                          <div className="text-[11px] text-[#8C877E] truncate">
+                                          <div className="text-[11px] text-[#57534E] truncate">
                                             {ord.status} &middot; {ord.receiptCode}
                                           </div>
                                         </div>
                                       </div>
-                                      <span className="text-[13px] font-bold text-[#000000] tabular-nums shrink-0">
+                                      <span className="text-[13px] font-bold text-[#141414] tabular-nums shrink-0">
                                         + {formatRupiah(ord.totalAmount)}
                                       </span>
                                     </button>
@@ -1458,9 +1458,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </div>
 
                           {/* Daftar Master Alat */}
-                          <div className="space-y-2.5">
+                          <div className="rounded-[24px] bg-[#F6F4F1]/82 backdrop-blur-md border border-white/60 p-4 space-y-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
                             <div className="flex items-center justify-between">
-                              <span className="text-[14px] font-bold text-[#000000]">
+                              <span className="text-[14px] font-bold text-[#141414]">
                                 Daftar Master Alat
                               </span>
                               <button
@@ -1469,7 +1469,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   setSelectedCategory(null);
                                   setActiveTab('stok');
                                 }}
-                                className="text-[11px] font-semibold text-[#6E6A63] hover:text-[#000000] cursor-pointer"
+                                className="text-[11px] font-semibold text-[#57534E] hover:text-[#141414] cursor-pointer"
                               >
                                 Semua &or;
                               </button>
@@ -1489,20 +1489,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     className="w-full py-1.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:opacity-80 transition-opacity"
                                   >
                                     <div className="flex items-center gap-3 min-w-0">
-                                      <span className="w-10 h-10 rounded-[12px] bg-[#000000] text-[#F6F4F1] flex items-center justify-center shrink-0">
+                                      <span className="w-10 h-10 rounded-[12px] bg-[#141414] text-[#F6F4F1] flex items-center justify-center shrink-0">
                                         <Layers className="w-4 h-4" />
                                       </span>
                                       <div className="min-w-0">
-                                        <div className="text-[13px] font-bold text-[#000000] truncate">
+                                        <div className="text-[13px] font-bold text-[#141414] truncate">
                                           {eq.name}
                                         </div>
-                                        <div className="text-[11px] text-[#8C877E] truncate">
+                                        <div className="text-[11px] text-[#57534E] truncate">
                                           {eq.category} &middot; Total {eq.totalStock}
                                         </div>
                                       </div>
                                     </div>
                                     <span
-                                      className={`text-[12.5px] font-bold tabular-nums shrink-0 ${showInUse ? 'text-[#F95C4B]' : 'text-[#000000]'
+                                      className={`text-[12.5px] font-bold tabular-nums shrink-0 ${showInUse ? 'text-[#E63C3A]' : 'text-[#141414]'
                                         }`}
                                     >
                                       {showInUse ? `Disewa: ${eq.stockInUse}` : `Siap: ${eq.stockReady}`}
