@@ -4,7 +4,7 @@ import { publicApi } from '../../api/public';
 import { toPublicDetailedStockItem } from '../../api/mappers';
 import { resolveItemPresentation } from '../../data/catalogPresentation';
 import type { DetailedStockItem, OrderRecord } from '../../utils/systemDiagramLogic';
-import { Loader2 } from 'lucide-react';
+import { Skeleton } from '../ui/skeleton';
 
 const RECENT_PUBLIC_ORDERS_KEY = 'sabana_public_recent_orders_v1';
 
@@ -70,15 +70,56 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#3D6F52] flex flex-col items-center justify-center gap-3 text-[#F4F6F3] font-sans">
-        <img
-          src="/sabana-logo.svg"
-          alt="Sabana Adventure"
-          className="w-12 h-12 rounded-[14px] shadow-md animate-pulse"
-        />
-        <div className="flex items-center gap-2 text-sm text-[#F4F6F3]/85">
-          <Loader2 className="w-4 h-4 animate-spin text-[#F4F6F3]" />
-          <span>Memuat katalog perlengkapan Sabana Adventure...</span>
+      <div
+        aria-busy="true"
+        aria-label="Memuat katalog perlengkapan Sabana Adventure"
+        className="min-h-screen bg-[#3D6F52] flex flex-col text-[#F4F6F3] font-sans"
+      >
+        <header className="bg-[#3D6F52]/90 border-b border-white/15 h-[60px] px-4 sm:px-6 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <Skeleton className="w-9 h-9 rounded-[12px] bg-white/20" />
+            <div className="space-y-1.5">
+              <Skeleton className="h-3.5 w-28 rounded-full bg-white/25" />
+              <Skeleton className="h-2.5 w-20 rounded-full bg-white/15" />
+            </div>
+          </div>
+          <Skeleton className="h-9 w-24 rounded-full bg-[#111B14]/65" />
+        </header>
+
+        <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
+          <Skeleton className="h-11 w-full rounded-full bg-white/15" />
+          <Skeleton className="h-[185px] sm:h-[205px] w-full rounded-[22px] bg-[#111B14]/45" />
+
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <div
+                key={n}
+                className="p-3 rounded-[20px] bg-white/12 border border-white/15 flex flex-col items-center gap-2"
+              >
+                <Skeleton className="w-11 h-11 rounded-full bg-[#F4F6F3]/85" />
+                <Skeleton className="h-2.5 w-10 rounded-full bg-white/20" />
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            {[1, 2, 3, 4].map((n) => (
+              <div
+                key={n}
+                className="bg-[#F4F6F3] border border-[#D2DFD6] rounded-[22px] p-3 space-y-3"
+              >
+                <Skeleton className="aspect-[4/3] w-full rounded-[16px] bg-[#E6EFE8]" />
+                <div className="space-y-1.5">
+                  <Skeleton className="h-2.5 w-20 rounded-full bg-[#D2DFD6]" />
+                  <Skeleton className="h-3.5 w-full rounded-full bg-[#CFE0D4]" />
+                </div>
+                <div className="pt-2 border-t border-[#D2DFD6] flex items-center justify-between">
+                  <Skeleton className="h-4 w-16 rounded-full bg-[#D2DFD6]" />
+                  <Skeleton className="w-8 h-8 rounded-full bg-[#111B14]/25" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     );
