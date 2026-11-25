@@ -19,6 +19,15 @@
   letter-spacing: 0.06em;
 }
 
+.font-trailora-display {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.font-trailora-script {
+  font-family: 'Caveat', cursive;
+}
+
 :root {
   /* Semantic Color Roles (Sabana Hiking Explorer — Fresh Trail Green & Clean Light) */
   --sabana-primary: #111B14;

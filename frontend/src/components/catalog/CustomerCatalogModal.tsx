@@ -482,37 +482,42 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           </div>
 
           {/* Asymmetrical Editorial Hero (Trailora Screen 1) */}
-          <div className="grid grid-cols-12 gap-3 items-center my-auto py-6">
-            <div className="col-span-6 space-y-3">
-              <div className="text-[10.5px] font-semibold tracking-[0.22em] uppercase text-[#586B5E]">
+          <div className="grid grid-cols-12 gap-3 items-center my-auto py-5 relative">
+            <div className="col-span-6 space-y-3 z-10">
+              <div className="text-[10px] font-semibold tracking-[0.24em] uppercase text-[#586B5E]">
                 JELAJAHI
               </div>
-              <h1 className="font-display text-[32px] font-extrabold leading-[1.04] tracking-[-0.03em] text-[#111B14]">
-                Alat Terbaik untuk{' '}
-                <span className="text-[#2D4F39]">Petualangan</span>
+              <h1 className="font-trailora-display text-[35px] font-extrabold leading-[0.98] text-[#111B14]">
+                Alat <br />
+                untuk <br />
+                <span className="text-[#2D4F39]">Petualang</span> <br />
+                Sejati
               </h1>
-              <p className="text-[12.5px] text-[#586B5E] leading-relaxed">
-                Perlengkapan outdoor bersih, terawat, dan siap menemani setiap pendakianmu.
+              <p className="text-[12px] text-[#586B5E] leading-relaxed pt-1">
+                Perlengkapan outdoor terawat untuk setiap pendakianmu.
               </p>
-              <div className="pt-2 text-[12px] italic font-medium text-[#3D6F52]">
-                Good Things Outside
+              <div className="pt-3 font-trailora-script text-[22px] leading-none text-[#2D4F39] -rotate-6 inline-block">
+                Good Things <br /> Outside
               </div>
             </div>
 
-            <div className="col-span-6 space-y-3">
-              <div className="aspect-[4/5] rounded-[24px] overflow-hidden bg-[#E6EFE8] border border-[#DCE5DE] shadow-sm">
-                <img
-                  src={HERO_SLIDES[0]?.src || '/assets/products/tenda_catalog.jpg'}
-                  alt="Pendaki Sabana Adventure"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="aspect-[5/4] rounded-[22px] overflow-hidden bg-[#F1F4F0] border border-[#DCE5DE] shadow-sm">
-                <img
-                  src={HERO_SLIDES[1]?.src || '/assets/products/tenda_catalog.jpg'}
-                  alt="Perlengkapan Camping"
-                  className="w-full h-full object-cover"
-                />
+            <div className="col-span-6 relative">
+              <div className="absolute -inset-2 bg-[#EBF1EC] rounded-[36px] -z-0" />
+              <div className="relative z-10 space-y-2.5">
+                <div className="aspect-[3/4] rounded-[24px] overflow-hidden bg-[#E6EFE8] border border-[#DCE5DE] shadow-sm">
+                  <img
+                    src="/assets/catalog/trailora_welcome_man.jpg"
+                    alt="Pendaki Sabana Adventure"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="aspect-[4/4.2] rounded-[22px] overflow-hidden bg-[#F1F4F0] border border-[#DCE5DE] shadow-sm -translate-x-2">
+                  <img
+                    src="/assets/catalog/trailora_welcome_woman.jpg"
+                    alt="Perlengkapan Camping Sabana"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -528,7 +533,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
             <button
               type="button"
               onClick={dismissWelcome}
-              className="flex-1 max-w-[230px] min-h-[50px] px-6 rounded-full bg-[#1E3A2B] hover:bg-[#2B4F3B] text-[#FFFFFF] text-[14px] font-semibold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
+              className="flex-1 max-w-[230px] min-h-[50px] px-6 rounded-full bg-[#1E3A2B] hover:bg-[#2B4F3B] text-[#FFFFFF] font-trailora-display text-[14px] font-semibold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
             >
               <span>Mulai Jelajah</span>
               <ArrowRight className="w-4 h-4" />
@@ -895,6 +900,9 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
                       }}
                     />
+                    <span className="pointer-events-none absolute bottom-3 right-3 font-trailora-script text-[17px] leading-tight text-white/90 drop-shadow-md -rotate-6 text-right">
+                      Ready for <br /> What&apos;s Next
+                    </span>
                     {selectedProduct.stockReady <= 0 && (
                       <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#C22D2D] text-[#FFFFFF] text-[11px] font-semibold">
                         Stok Habis
@@ -1920,44 +1928,50 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
   const current = HERO_SLIDES[slideIndex];
 
   return (
-    <section className="relative rounded-[22px] overflow-hidden min-h-[185px] sm:min-h-[205px] flex flex-col justify-end p-5 sm:p-6 border border-[var(--sabana-border)] shadow-sm group bg-[#111B14]">
-      {HERO_SLIDES.map((slide, idx) => (
-        <img
-          key={slide.id}
-          src={slide.src}
-          alt={slide.alt}
-          aria-hidden={idx !== slideIndex}
-          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 saturate-[0.62] contrast-[0.85] brightness-[0.84] group-hover:scale-105 ${
-            idx === slideIndex ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-      ))}
-      <div className="absolute inset-0 bg-[#111B14]/20" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#111B14]/92 via-[#111B14]/60 to-[#111B14]/25" />
+    <section className="relative rounded-[24px] overflow-hidden min-h-[190px] sm:min-h-[215px] flex flex-col justify-center p-5 sm:p-6 border border-[#1E3A2B]/20 shadow-sm group bg-[#1E3A2B]">
+      {HERO_SLIDES.map((slide, idx) => {
+        const imgSrc = idx === 0 ? '/assets/catalog/trailora_hero_pack.jpg' : slide.src;
+        return (
+          <img
+            key={slide.id}
+            src={imgSrc}
+            alt={slide.alt}
+            aria-hidden={idx !== slideIndex}
+            className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 group-hover:scale-105 ${
+              idx === slideIndex ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        );
+      })}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#13261C]/92 via-[#13261C]/62 to-transparent" />
 
-      <div className="relative z-10 space-y-2 max-w-sm sm:max-w-md text-[#F4F6F3]">
-        <span className="inline-block text-[10px] font-semibold tracking-wider uppercase text-[#A8CBB3]">
+      <span className="pointer-events-none absolute top-4 right-4 font-trailora-script text-[18px] leading-tight text-[#F4F6F3]/90 -rotate-6 text-right z-10 drop-shadow-xs">
+        Built <br /> for More
+      </span>
+
+      <div className="relative z-10 space-y-2 max-w-[230px] sm:max-w-sm text-[#FFFFFF]">
+        <span className="inline-block text-[10.5px] font-medium tracking-wide text-[#CFE0D4]">
           {current.eyebrow}
         </span>
-        <h1 className="font-display text-[18px] sm:text-[22px] font-bold leading-tight tracking-tight drop-shadow-xs">
+        <h1 className="font-trailora-display text-[22px] sm:text-[26px] font-bold leading-[1.06] drop-shadow-xs">
           {current.headline}
         </h1>
-        <p className="text-[11px] sm:text-[12px] text-[#C8D4CB] leading-normal line-clamp-2">
+        <p className="text-[11px] sm:text-[12px] text-[#DCE5DE] leading-normal line-clamp-2">
           {current.subline}
         </p>
-        <div className="pt-1 flex items-center gap-2">
+        <div className="pt-1.5 flex items-center gap-2">
           <button
             type="button"
             onClick={onExplore}
-            className="h-8 px-4 rounded-full bg-[#F4F6F3] text-[#111B14] hover:bg-[#E6EFE8] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+            className="h-9 px-4 rounded-full bg-[#FFFFFF] text-[#111B14] hover:bg-[#E6EFE8] font-trailora-display text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
           >
-            <span>Explore Collection</span>
-            <ArrowRight className="w-3 h-3" />
+            <span>Sewa Sekarang</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </button>
           <button
             type="button"
             onClick={onCheckResi}
-            className="h-8 px-3 rounded-full bg-black/45 hover:bg-black/65 text-[#F5F6F2] border border-white/20 text-[11px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer backdrop-blur-xs"
+            className="h-9 px-3 rounded-full bg-black/35 hover:bg-black/55 text-[#FFFFFF] border border-white/20 text-[11px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer backdrop-blur-xs"
           >
             <ReceiptText className="w-3 h-3" />
             <span>Cek Resi</span>
