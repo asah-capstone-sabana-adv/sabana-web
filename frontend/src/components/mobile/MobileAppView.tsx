@@ -438,31 +438,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           }`}
         >
         {isCardyBeranda ? (
-          <>
-            <div className="text-[15px] tracking-[-0.01em] text-[#6E6A63] truncate">
-              Halo, <span className="font-bold text-[#000000]">{staffGreetingName}!</span>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {onSwitchToDesktop && (
-                <button
-                  type="button"
-                  onClick={onSwitchToDesktop}
-                  aria-label="Tampilan Desktop"
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-[#000000] hover:bg-[#E4DED2] transition-colors cursor-pointer"
-                >
-                  <Monitor className="w-4 h-4 stroke-[1.8]" />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setActiveTab('profil')}
-                aria-label={`Profil aktif: ${staffGreetingName}`}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-[#F95C4B] hover:bg-[#E4DED2] transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4 stroke-[2]" />
-              </button>
-            </div>
-          </>
+          <div className="text-[15px] tracking-[-0.01em] text-[#6E6A63] truncate">
+            Halo, <span className="font-bold text-[#000000]">{staffGreetingName}!</span>
+          </div>
         ) : isCardyProfil ? (
           <>
             <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[#000000] truncate">
@@ -3225,29 +3203,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           >
             <svg
               viewBox="0 0 24 24"
-              fill="none"
+              fill="currentColor"
               className="w-6 h-6"
               aria-hidden="true"
             >
-              <path
-                d="M11 4.5C11.35 8.1 12.9 9.65 16.5 10C12.9 10.35 11.35 11.9 11 15.5C10.65 11.9 9.1 10.35 5.5 10C9.1 9.65 10.65 8.1 11 4.5Z"
-                stroke="#F95C4B"
-                strokeWidth="1.9"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M18.5 3.5V7.5M16.5 5.5H20.5"
-                stroke="#F95C4B"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-              />
-              <circle
-                cx="6"
-                cy="18"
-                r="2"
-                stroke="#F95C4B"
-                strokeWidth="1.9"
-              />
+              <path d="M12 2C12.75 8.2 15.8 11.25 22 12C15.8 12.75 12.75 15.8 12 22C11.25 15.8 8.2 12.75 2 12C8.2 11.25 11.25 8.2 12 2Z" />
             </svg>
           </button>
         </div>
