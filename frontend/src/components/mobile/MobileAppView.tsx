@@ -3657,10 +3657,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       </main>
 
       {/* ================================================================= */}
-      {/* 3. FLOATING BOTTOM NAVIGATION BAR                                 */}
+      {/* 3. FLOATING BOTTOM NAVIGATION BAR + BOTTOM BLUR SCRIM             */}
       {/* ================================================================= */}
+      <div
+        aria-hidden="true"
+        style={{
+          WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
+          maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
+        }}
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80 to-transparent backdrop-blur-md"
+      />
       {isCardy ? (
-        <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
+        <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
           <nav
             aria-label="Navigasi Utama Mobile"
             className="flex-1 h-[58px] rounded-full bg-[#000000] p-1.5 flex items-center justify-between gap-1 shadow-[0_12px_32px_rgba(0,0,0,0.28)]"
