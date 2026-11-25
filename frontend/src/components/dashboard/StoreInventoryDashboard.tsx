@@ -83,20 +83,6 @@ import {
   TableHeader,
   TableRow,
 } from '../ui/table';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../ui/dropdown-menu';
-import {
-  applyThemePreference,
-  readThemePreference,
-  saveThemePreference,
-  type ThemePreference,
-} from '../../utils/theme';
 import { SabanaLogo } from '../SabanaLogo';
 import { FilterPanel } from './FilterPanel';
 import { InventoryGrid } from './InventoryGrid';
@@ -218,7 +204,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
   // Customer Catalog Portal Modal State (Diagram Page 1 & 2)
   const [isCustomerCatalogOpen, setIsCustomerCatalogOpen] = useState(false);
-  const [themePref, setThemePref] = useState<ThemePreference>(() => readThemePreference());
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileNameDraft, setProfileNameDraft] = useState('');
@@ -252,12 +237,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     });
     setIsEditingProfile(false);
     showToast('success', 'Nama profil diperbarui di sesi perangkat.');
-  };
-
-  const handleSelectTheme = (nextTheme: ThemePreference) => {
-    saveThemePreference(nextTheme);
-    applyThemePreference(nextTheme);
-    setThemePref(nextTheme);
   };
 
   // Mobile Return Inspection Modal State
@@ -1176,43 +1155,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         )}
 
         <div className="flex items-center gap-2.5">
-          {/* Desktop Theme Switcher (shadcn DropdownMenu) */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label="Pilih tema tampilan"
-                title="Tema Tampilan"
-              >
-                {themePref === 'dark' ? (
-                  <Moon className="size-4" />
-                ) : themePref === 'system' ? (
-                  <Monitor className="size-4" />
-                ) : (
-                  <Sun className="size-4" />
-                )}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Tema Tampilan</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => handleSelectTheme('light')}>
-                <Sun className="size-4" />
-                <span>Terang</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleSelectTheme('dark')}>
-                <Moon className="size-4" />
-                <span>Gelap</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleSelectTheme('system')}>
-                <Monitor className="size-4" />
-                <span>Sistem</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
           {/* Button Buka Katalog Pelanggan & Cek Resi */}
           <Button
             type="button"
@@ -3531,7 +3473,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           <DialogHeader>
             <DialogTitle className="font-display text-[17px]">Profil Pegawai &amp; Pengaturan</DialogTitle>
             <DialogDescription className="text-xs">
-              Identitas akun sesi perangkat, tema tampilan, dan status aplikasi PWA.
+              Identitas akun sesi perangkat dan status aplikasi PWA.
             </DialogDescription>
           </DialogHeader>
 
@@ -3603,32 +3545,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               </div>
             </div>
 
-            <div className="rounded-[14px] border border-[var(--sabana-border)] divide-y divide-[var(--sabana-border)] text-xs">
-              <div className="p-3 flex items-center justify-between gap-2">
-                <span className="font-medium text-[var(--sabana-ink)]">Tema Tampilan</span>
-                <div className="inline-flex items-center p-0.5 rounded-[8px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)]">
-                  {([
-                    { id: 'light' as const, label: 'Terang' },
-                    { id: 'dark' as const, label: 'Gelap' },
-                    { id: 'system' as const, label: 'Sistem' },
-                  ]).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => handleSelectTheme(opt.id)}
-                      className={`px-2.5 py-1 rounded-[6px] text-[11px] font-medium cursor-pointer transition-colors ${
-                        themePref === opt.id
-                          ? 'bg-[var(--sabana-surface-accent)] text-[var(--sabana-ink)]'
-                          : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {(isStandalonePwa || canInstallPwa) && (
+            {(isStandalonePwa || canInstallPwa) && (
+              <div className="rounded-[14px] border border-[var(--sabana-border)] text-xs">
                 <div className="p-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <Download className="w-4 h-4 text-[var(--sabana-growth)] shrink-0" />
@@ -3654,8 +3572,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     </Button>
                   )}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="text-center text-[10px] text-[var(--sabana-muted)] space-y-0.5">
               <div>Sabana Adventure &middot; Penyewaan Alat Outdoor Yogyakarta</div>

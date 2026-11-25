@@ -50,13 +50,6 @@ import {
   useHorizontalSwipe,
 } from '../../utils/swipeNavigation';
 import {
-  type ThemePreference,
-  readThemePreference,
-  saveThemePreference,
-  applyThemePreference,
-  subscribeSystemTheme,
-} from '../../utils/theme';
-import {
   type OrderRecord,
   type OrderStatus,
   type DetailedStockItem,
@@ -288,18 +281,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileNameDraft, setProfileNameDraft] = useState(currentUser?.name || '');
   const [profileSaveFeedback, setProfileSaveFeedback] = useState<string | null>(null);
-  const [themePreference, setThemePreference] = useState<ThemePreference>(() =>
-    readThemePreference()
-  );
-
-  useEffect(() => {
-    applyThemePreference(themePreference);
-    saveThemePreference(themePreference);
-    if (themePreference !== 'system') return;
-    return subscribeSystemTheme(() => {
-      applyThemePreference('system');
-    });
-  }, [themePreference]);
 
   const handleSaveProfileName = (e: React.FormEvent) => {
     e.preventDefault();
@@ -2198,21 +2179,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       </span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setThemePreference(themePreference === 'dark' ? 'light' : 'dark')
-                      }
-                      aria-label="Ganti tema cepat"
-                      title="Ganti tema cepat"
-                      className="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-[#F4F6F3] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                    <div
+                      title="Sabana Adventure Basecamp"
+                      className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
                     >
-                      {themePreference === 'light' ? (
-                        <Sun className="w-5 h-5 stroke-[1.8]" />
-                      ) : (
-                        <Moon className="w-5 h-5 stroke-[1.8]" />
-                      )}
-                    </button>
+                      <Tent className="w-5 h-5 stroke-[1.8]" />
+                    </div>
                   </div>
 
                   {profileSaveFeedback && (
@@ -2289,46 +2261,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   )}
                 </div>
 
-                {/* Preferensi Tampilan — Bright Spotlight Card */}
-                <div className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] divide-y divide-[#D2DFD6] overflow-hidden text-[13px]">
-                  <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 font-semibold text-[#111B14]">
-                      <span className="w-8 h-8 rounded-full bg-[#E6EFE8] text-[#2F5941] flex items-center justify-center shrink-0">
-                        <Moon className="w-4 h-4 stroke-[1.8]" />
-                      </span>
-                      <span>Tema Tampilan</span>
-                    </div>
-                    <div
-                      role="group"
-                      aria-label="Pilih tema tampilan"
-                      className="inline-flex items-center p-1 rounded-full bg-[#E6EFE8] border border-[#CFE0D4]"
-                    >
-                      {([
-                        { id: 'light' as const, label: 'Terang' },
-                        { id: 'dark' as const, label: 'Gelap' },
-                        { id: 'system' as const, label: 'Sistem' },
-                      ]).map((opt) => {
-                        const active = themePreference === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setThemePreference(opt.id)}
-                            aria-pressed={active}
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
-                              active
-                                ? 'bg-[#111B14] text-[#F4F6F3] shadow-xs'
-                                : 'text-[#4B6353] hover:text-[#111B14]'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {(isStandalonePwa || canInstallPwa || isIosSafari) && (
+                {/* Aplikasi PWA — Bright Spotlight Card */}
+                {(isStandalonePwa || canInstallPwa || isIosSafari) && (
+                  <div className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] overflow-hidden text-[13px]">
                     <div className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span className="w-8 h-8 rounded-full bg-[#E6EFE8] text-[#2F5941] flex items-center justify-center shrink-0">
@@ -2360,8 +2295,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </button>
                       )}
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {/* Aksi Keluar */}
                 {onLogout && (
