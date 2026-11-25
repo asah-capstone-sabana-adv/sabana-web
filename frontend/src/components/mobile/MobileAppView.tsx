@@ -417,6 +417,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   };
 
   const isCardyBeranda = isCardy && activeTab === 'beranda' && !isQuickOrderOpen;
+  const isCardyProfil = isCardy && activeTab === 'profil' && !isQuickOrderOpen;
   const isBrandHeader = !isQuickOrderOpen && (activeTab === 'beranda' || activeTab === 'profil');
   const isManagingStockDetail = activeTab === 'stok' && !isQuickOrderOpen && !!expandedStockId;
   const staffGreetingName = currentUser?.name || currentUser?.username || 'Admin';
@@ -429,8 +430,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {!isManagingStockDetail && (
         <header
           className={`pt-[env(safe-area-inset-top)] min-h-[calc(52px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${
-            isCardyBeranda
+            isCardyBeranda || isCardyProfil
               ? 'bg-[#F6F4F1]/95 backdrop-blur-md'
+              : isCardy
+              ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/6'
               : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
           }`}
         >
@@ -459,6 +462,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 <Sparkles className="w-4 h-4 stroke-[2]" />
               </button>
             </div>
+          </>
+        ) : isCardyProfil ? (
+          <>
+            <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[#000000] truncate">
+              Profil
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#E4DED2] text-[#6E6A63] text-[11px] font-semibold tabular-nums shrink-0">
+              v2.6
+            </span>
           </>
         ) : isBrandHeader ? (
           <>
@@ -544,11 +556,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           </>
         ) : activeTab === 'pesanan' ? (
           <>
-            <div className="flex items-center gap-2 min-w-0">
-              <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[var(--sabana-ink)] truncate">
+            <div className="flex items-center justify-between gap-2 w-full">
+              <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate">
                 Kelola Pesanan
               </h1>
-              <span className="px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-muted)] tabular-nums shrink-0">
+              <span
+                className={`px-2.5 py-0.5 text-[11px] font-bold tabular-nums shrink-0 ${
+                  isCardy
+                    ? 'rounded-full bg-[#000000] text-[#F6F4F1]'
+                    : 'rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-muted)] font-medium'
+                }`}
+              >
                 {filteredOrders.length}
               </span>
             </div>
@@ -556,7 +574,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         ) : (
           <>
             <div className="flex items-baseline gap-2 min-w-0">
-              <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[var(--sabana-ink)] truncate">
+              <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate">
                 Kelola Stok
               </h1>
               <span className="text-[12px] font-medium text-[var(--sabana-muted)] tabular-nums shrink-0">
@@ -570,9 +588,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   onClick={onOpenAddModal}
                   aria-label="Tambah Alat"
                   title="Tambah Alat"
-                  className="group relative w-9 h-9 rounded-[10px] glass-emerald-tint hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] flex items-center justify-center transition-colors cursor-pointer"
+                  className={`group relative w-9 h-9 flex items-center justify-center transition-colors cursor-pointer ${
+                    isCardy
+                      ? 'rounded-full bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
+                      : 'rounded-[10px] glass-emerald-tint hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
+                  }`}
                 >
-                  <PackagePlus className="w-4 h-4 stroke-[1.75]" />
+                  {isCardy ? (
+                    <Plus className="w-4 h-4 stroke-[2.2]" />
+                  ) : (
+                    <PackagePlus className="w-4 h-4 stroke-[1.75]" />
+                  )}
                   <span className="pointer-events-none absolute right-0 top-full mt-2 z-50 whitespace-nowrap rounded-[8px] bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] px-2.5 py-1 text-[11px] font-medium text-[var(--sabana-ink)] opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                     Tambah Alat
                   </span>
@@ -1591,10 +1617,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           return (
             <div className="space-y-3.5">
               {/* 2-Layer Combined Summary Card */}
-              <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
-                <div className="bg-[#3D6F52] text-[#F4F6F3] px-4 py-3 flex items-center justify-between gap-3">
+              <div
+                className={`rounded-[22px] overflow-hidden border ${
+                  isCardy
+                    ? 'border-black/5 bg-[#E4DED2]'
+                    : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
+                }`}
+              >
+                <div
+                  className={`px-4 py-3 flex items-center justify-between gap-3 ${
+                    isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                  }`}
+                >
                   <div className="flex items-center gap-2 min-w-0">
-                    <ShoppingBag className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />
+                    {!isCardy && <ShoppingBag className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />}
                     <span className="text-[13px] font-semibold tracking-[-0.01em] truncate tabular-nums">
                       {activeOrderCount > 0 ? `${activeOrderCount} Pesanan Aktif` : 'Semua Terkendali'}
                     </span>
@@ -1608,34 +1644,44 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         key={idx}
                         style={{ height: `${h}px` }}
                         className={`w-[3.5px] rounded-full transition-colors ${
-                          idx < orderLoadBars ? 'bg-[#F4F6F3]' : 'bg-[#F4F6F3]/25'
+                          idx < orderLoadBars
+                            ? isCardy
+                              ? 'bg-[#F95C4B]'
+                              : 'bg-[#F4F6F3]'
+                            : isCardy
+                            ? 'bg-white/20'
+                            : 'bg-[#F4F6F3]/25'
                         }`}
                       />
                     ))}
                   </div>
                 </div>
-                <div className="grid grid-cols-3 divide-x divide-[var(--sabana-border)] py-3.5 text-center tabular-nums">
+                <div
+                  className={`grid grid-cols-3 divide-x py-3.5 text-center tabular-nums ${
+                    isCardy ? 'divide-black/8' : 'divide-[var(--sabana-border)]'
+                  }`}
+                >
                   <div className="px-2">
-                    <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                    <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
                       {diajukanCount}
                     </div>
-                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                    <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
                       Diajukan
                     </div>
                   </div>
                   <div className="px-2">
-                    <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                    <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
                       {disiapkanCount}
                     </div>
-                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                    <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
                       Disiapkan
                     </div>
                   </div>
                   <div className="px-2">
-                    <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                    <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
                       {diambilCount}
                     </div>
-                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                    <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
                       Diambil
                     </div>
                   </div>
@@ -1644,14 +1690,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
               {/* Pill Search Bar */}
               <div className="relative">
-                <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
+                {!isCardy && (
+                  <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
+                )}
                 <input
                   type="text"
                   aria-label="Cari pesanan"
                   value={orderSearchQuery}
                   onChange={(e) => setOrderSearchQuery(e.target.value)}
-                  placeholder="Cari nama penyewa atau kode resi"
-                  className="w-full min-h-[44px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-[13px] pl-11 pr-10 py-2.5 rounded-full focus:outline-none transition-colors"
+                  placeholder="Cari nama penyewa atau kode resi..."
+                  className={`w-full min-h-[44px] border text-[13px] pr-10 py-2.5 rounded-full focus:outline-none transition-colors ${
+                    isCardy
+                      ? 'bg-[#E4DED2] border-transparent focus:bg-[#FFFFFF] focus:border-[#000000] text-[#000000] placeholder-[#6E6A63] pl-4'
+                      : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] pl-11'
+                  }`}
                 />
                 {orderSearchQuery.trim() && (
                   <button
@@ -1686,9 +1738,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       onClick={() => setOrderFilter(tab.id)}
                       className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap tabular-nums transition-colors cursor-pointer ${
                         isActive
-                          ? isBatal
+                          ? isCardy
+                            ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
+                            : isBatal
                             ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
                             : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                          : isCardy
+                          ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4]'
                           : isBatal && batalCount > 0
                             ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
                             : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
@@ -2001,7 +2057,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <div
                 className={`rounded-[22px] overflow-hidden border ${
                   isCardy
-                    ? 'border-black/8 bg-[#FFFFFF]'
+                    ? 'border-black/5 bg-[#E4DED2]'
                     : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
                 }`}
               >
@@ -2011,11 +2067,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <Layers
-                      className={`w-4 h-4 shrink-0 ${
-                        isCardy ? 'text-[#F95C4B]' : 'text-[#F4F6F3]/90'
-                      }`}
-                    />
+                    {!isCardy && <Layers className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />}
                     <span className="text-[13px] font-semibold tracking-[-0.01em] truncate tabular-nums">
                       Kesiapan Stok {readyPct}%
                     </span>
@@ -2047,18 +2099,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   }`}
                 >
                   <div className="px-2">
-                    <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                    <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
                       {totalReadyUnits}
                     </div>
-                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                    <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
                       Siap Sewa
                     </div>
                   </div>
                   <div className="px-2">
-                    <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                    <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
                       {totalOutUnits}
                     </div>
-                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                    <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
                       Di Luar
                     </div>
                   </div>
@@ -2069,12 +2121,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           ? isCardy
                             ? 'text-[#F95C4B]'
                             : 'text-[#F59E0B]'
+                          : isCardy
+                          ? 'text-[#000000]'
                           : 'text-[var(--sabana-ink)]'
                       }`}
                     >
                       {totalCareUnits}
                     </div>
-                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                    <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
                       Perawatan
                     </div>
                   </div>
@@ -2083,17 +2137,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
               {/* Pill Search Bar */}
               <div className="relative">
-                <Search className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
+                {!isCardy && (
+                  <Search className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
+                )}
                 <input
                   type="text"
                   aria-label="Cari stok alat"
                   value={stockSearchQuery}
                   onChange={(e) => setStockSearchQuery(e.target.value)}
-                  placeholder="Cari alat, merek, atau kategori"
-                  className={`w-full min-h-[44px] border text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-[13px] pl-11 pr-10 py-2 rounded-full focus:outline-none transition-colors ${
+                  placeholder="Cari alat, merek, atau kategori..."
+                  className={`w-full min-h-[44px] border text-[13px] pr-10 py-2 rounded-full focus:outline-none transition-colors ${
                     isCardy
-                      ? 'bg-[#FFFFFF] border-black/10 focus:border-[#000000]'
-                      : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52]'
+                      ? 'bg-[#E4DED2] border-transparent focus:bg-[#FFFFFF] focus:border-[#000000] text-[#000000] placeholder-[#6E6A63] pl-4'
+                      : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] pl-11'
                   }`}
                 />
                 {stockSearchQuery.trim() && (
@@ -2130,7 +2186,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                         isActive
                           ? isCardy
-                            ? 'bg-[#000000] text-[#F6F4F1] font-semibold'
+                            ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
                             : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
                           : isCardy
                           ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4] font-medium'
@@ -2695,33 +2751,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     </button>
                   </div>
 
-                  {/* Editorial Name & Role */}
-                  <div className="space-y-1">
-                    <h3 className="font-display text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[#F4F6F3] truncate">
-                      {currentUser.name}
-                    </h3>
-                    <p className="text-[13px] font-medium text-[#F4F6F3]/85 truncate">
-                      {currentUser.role} &middot; {currentUser.username || currentUser.email}
-                    </p>
-                  </div>
-
-                  {/* Centered Avatar + Translucent Side Circles (Gear Filters Stepper Rhythm) */}
-                  <div className="flex items-center justify-between gap-4 px-3 py-1">
-                    <div
-                      title="Role terverifikasi"
-                      className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
-                    >
-                      <ShieldCheck className="w-5 h-5 stroke-[1.8]" />
-                    </div>
-
-                    <div className="flex flex-col items-center">
-                      <div
-                        className={`w-20 h-20 rounded-full border-2 font-display text-[24px] font-bold flex items-center justify-center shadow-lg ${
-                          isCardy
-                            ? 'bg-[#F95C4B] border-white/20 text-[#FFFFFF]'
-                            : 'bg-[#111B14] border-white/25 text-[#F4F6F3]'
-                        }`}
-                      >
+                  {/* Centered Stone Avatar + Name & Role */}
+                  {isCardy ? (
+                    <div className="flex flex-col items-center text-center py-1 space-y-2.5">
+                      <div className="w-[72px] h-[72px] rounded-full bg-[#E4DED2] text-[#000000] font-display text-[22px] font-extrabold flex items-center justify-center shadow-sm">
                         {currentUser.name
                           .split(' ')
                           .map((part) => part[0])
@@ -2730,18 +2763,60 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           .join('')
                           .toUpperCase() || 'SA'}
                       </div>
-                      <span className="text-[11px] font-medium text-[#F4F6F3]/80 mt-1.5">
-                        Pegawai Sabana
-                      </span>
+                      <div className="space-y-0.5 min-w-0 max-w-full">
+                        <h3 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] text-[#FFFFFF] truncate">
+                          {currentUser.name}
+                        </h3>
+                        <p className="text-[12.5px] font-medium text-[#9E9B95] truncate">
+                          {currentUser.role} &middot; {currentUser.username || currentUser.email}
+                        </p>
+                      </div>
                     </div>
+                  ) : (
+                    <>
+                      {/* Editorial Name & Role */}
+                      <div className="space-y-1">
+                        <h3 className="font-display text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[#F4F6F3] truncate">
+                          {currentUser.name}
+                        </h3>
+                        <p className="text-[13px] font-medium text-[#F4F6F3]/85 truncate">
+                          {currentUser.role} &middot; {currentUser.username || currentUser.email}
+                        </p>
+                      </div>
 
-                    <div
-                      title="Sabana Adventure Basecamp"
-                      className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
-                    >
-                      <Tent className="w-5 h-5 stroke-[1.8]" />
-                    </div>
-                  </div>
+                      {/* Centered Avatar + Translucent Side Circles */}
+                      <div className="flex items-center justify-between gap-4 px-3 py-1">
+                        <div
+                          title="Role terverifikasi"
+                          className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
+                        >
+                          <ShieldCheck className="w-5 h-5 stroke-[1.8]" />
+                        </div>
+
+                        <div className="flex flex-col items-center">
+                          <div className="w-20 h-20 rounded-full border-2 bg-[#111B14] border-white/25 text-[#F4F6F3] font-display text-[24px] font-bold flex items-center justify-center shadow-lg">
+                            {currentUser.name
+                              .split(' ')
+                              .map((part) => part[0])
+                              .filter(Boolean)
+                              .slice(0, 2)
+                              .join('')
+                              .toUpperCase() || 'SA'}
+                          </div>
+                          <span className="text-[11px] font-medium text-[#F4F6F3]/80 mt-1.5">
+                            Pegawai Sabana
+                          </span>
+                        </div>
+
+                        <div
+                          title="Sabana Adventure Basecamp"
+                          className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
+                        >
+                          <Tent className="w-5 h-5 stroke-[1.8]" />
+                        </div>
+                      </div>
+                    </>
+                  )}
 
                   {profileSaveFeedback && (
                     <div className="px-3.5 py-2 rounded-full bg-[#111B14]/35 border border-white/15 text-[12px] font-medium text-[#F4F6F3] flex items-center gap-2">
@@ -3144,11 +3219,36 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <button
             type="button"
             onClick={() => openQuickOrder('ai-extract')}
-            aria-label="Tambah Pesanan"
-            title="Tambah Pesanan"
-            className="w-[58px] h-[58px] rounded-full bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_12px_32px_rgba(0,0,0,0.3)] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+            aria-label="Tambah Pesanan AI Ekstraksi"
+            title="Tambah Pesanan AI Ekstraksi"
+            className="w-[58px] h-[58px] rounded-full bg-[#000000] hover:bg-[#1E1E1E] text-[#F95C4B] shadow-[0_12px_32px_rgba(0,0,0,0.3)] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
           >
-            <Plus className="w-6 h-6 stroke-[2.2]" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="w-6 h-6"
+              aria-hidden="true"
+            >
+              <path
+                d="M11 4.5C11.35 8.1 12.9 9.65 16.5 10C12.9 10.35 11.35 11.9 11 15.5C10.65 11.9 9.1 10.35 5.5 10C9.1 9.65 10.65 8.1 11 4.5Z"
+                stroke="#F95C4B"
+                strokeWidth="1.9"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M18.5 3.5V7.5M16.5 5.5H20.5"
+                stroke="#F95C4B"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+              />
+              <circle
+                cx="6"
+                cy="18"
+                r="2"
+                stroke="#F95C4B"
+                strokeWidth="1.9"
+              />
+            </svg>
           </button>
         </div>
       ) : (
