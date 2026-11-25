@@ -88,10 +88,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       <div />
 
       <div className="my-auto">
-        <div className="mb-6 text-center flex flex-col items-center">
+        <div className="mb-7 text-center flex flex-col items-center">
           <SabanaLogo layout="stacked" showSubtitle={false} />
-          <p className="text-[13px] text-muted-foreground mt-1.5">
-            Masuk Pegawai Toko
+          <h1 className="font-display text-[26px] font-extrabold tracking-[-0.025em] text-[#141414] dark:text-[#F4F6F3] mt-3">
+            Halo Lagi!
+          </h1>
+          <p className="text-[13px] text-muted-foreground mt-1">
+            Selamat datang kembali di Sabana Adventure
           </p>
         </div>
 
@@ -149,7 +152,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 }}
                 placeholder="Masukkan email atau username"
                 aria-invalid={!!errors.username}
-                className="pl-9 h-10"
+                className="pl-9 h-11 rounded-[14px] border-black/20 dark:border-white/20 bg-transparent"
               />
             </div>
             {errors.username && (
@@ -174,7 +177,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 }}
                 placeholder="Masukkan kata sandi"
                 aria-invalid={!!errors.password}
-                className="pl-9 pr-10 h-10"
+                className="pl-9 pr-10 h-11 rounded-[14px] border-black/20 dark:border-white/20 bg-transparent"
               />
               <button
                 type="button"
@@ -212,12 +215,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             </button>
           </div>
 
-          <div className="pt-1 flex flex-col gap-2">
+          <div className="pt-1 flex flex-col gap-2.5">
             <Button
               type="submit"
               size="lg"
               disabled={isLoading}
-              className="w-full"
+              className="w-full h-12 rounded-[14px] bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] font-bold tracking-wide shadow-[0_10px_22px_rgba(230,60,58,0.25)]"
             >
               {isLoading ? (
                 <>
@@ -226,7 +229,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 </>
               ) : (
                 <>
-                  <span>Masuk</span>
+                  <span>MASUK</span>
                   <ArrowRight className="size-4" />
                 </>
               )}
@@ -238,9 +241,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 variant="outline"
                 size="lg"
                 onClick={onOpenCatalog}
-                className="w-full gap-2 border-border/80 hover:bg-accent/60"
+                className="w-full h-11 rounded-[14px] gap-2 border-black/15 dark:border-border/80 hover:bg-accent/60"
               >
-                <ShoppingBag className="size-4 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
+                <ShoppingBag className="size-4 text-[#E63C3A]" />
                 <span>Buka Katalog Pelanggan</span>
               </Button>
             )}
