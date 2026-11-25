@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { motion } from 'motion/react';
 import {
   Tent,
   Compass,
@@ -3667,8 +3668,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             ).map(({ id, label, icon: Icon, badge }: { id: 'beranda' | 'pesanan' | 'stok' | 'profil'; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }) => {
               const isActive = activeTab === id && !isQuickOrderOpen;
               return (
-                <button
+                <motion.button
                   key={id}
+                  layout
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                   type="button"
                   onClick={() => {
                     setIsQuickOrderOpen(false);
@@ -3676,25 +3679,43 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   }}
                   aria-label={label}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative h-[46px] rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer ${isActive
-                      ? 'px-4 bg-[#E4DED2] text-[#000000] gap-1.5 shrink-0'
+                  className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer ${
+                    isActive
+                      ? 'px-3.5 text-[#000000] gap-1.5 shrink-0'
                       : 'flex-1 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
-                    }`}
+                  }`}
                 >
-                  <div className="relative flex items-center justify-center">
+                  {isActive && (
+                    <motion.span
+                      layoutId="cardy-bottom-nav-pill"
+                      transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-[#E4DED2]"
+                    />
+                  )}
+                  <div className="relative z-10 flex items-center justify-center">
                     <Icon className={`w-[18px] h-[18px] ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
-                    {badge && badge > 0 ? (
-                      <span className="absolute -top-1.5 -right-2 w-4 h-4 bg-[#F95C4B] text-[#FFFFFF] text-[9.5px] font-bold rounded-full flex items-center justify-center tabular-nums">
+                    {!isActive && badge && badge > 0 ? (
+                      <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9.5px] font-bold rounded-full flex items-center justify-center tabular-nums">
                         {badge}
                       </span>
                     ) : null}
                   </div>
                   {isActive && (
-                    <span className="text-[12px] font-bold whitespace-nowrap">
-                      {label}
-                    </span>
+                    <motion.span
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      className="relative z-10 text-[12px] font-bold whitespace-nowrap flex items-center gap-1.5"
+                    >
+                      <span>{label}</span>
+                      {badge && badge > 0 ? (
+                        <span className="min-w-[18px] h-4 px-1.5 bg-[#E63C3A] text-[#FFFFFF] text-[9.5px] font-bold rounded-full flex items-center justify-center tabular-nums">
+                          {badge}
+                        </span>
+                      ) : null}
+                    </motion.span>
                   )}
-                </button>
+                </motion.button>
               );
             })}
           </nav>
