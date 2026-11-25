@@ -69,6 +69,7 @@ import { StockDistributionPieChart } from '../dashboard/StockDistributionPieChar
 import { RevenueInsightBarChart } from '../dashboard/RevenueInsightBarChart';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Button } from '../ui/button';
+import { Skeleton } from '../ui/skeleton';
 import type { ValidatedBookingDraft } from '../../utils/orderValidation';
 
 type MobileConditionAction =
@@ -86,6 +87,7 @@ interface MobileAppViewProps {
   orders: OrderRecord[];
   equipmentList: OutdoorEquipment[];
   detailedStocks?: DetailedStockItem[];
+  isLoading?: boolean;
   sampleChats?: MobileSampleChatOption[];
   toast?: { type: 'success' | 'error' | 'loading'; message: string } | null;
   onShowToast?: (type: 'success' | 'error' | 'loading', message: string) => void;
@@ -140,6 +142,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   orders,
   equipmentList,
   detailedStocks = [],
+  isLoading = false,
   sampleChats = DEFAULT_MOBILE_SAMPLE_CHATS,
   toast,
   onShowToast,
@@ -625,6 +628,112 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             }}
             onShowToast={onShowToast}
           />
+        ) : isLoading ? (
+          <div className="space-y-3.5 pt-2" aria-busy="true" aria-label="Memuat data pesanan dan stok">
+            {/* Summary Card Skeleton */}
+            <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
+              <div className="bg-[#3D6F52]/80 px-4 py-3 flex items-center justify-between">
+                <Skeleton className="h-4 w-32 rounded-full bg-white/25" />
+                <Skeleton className="h-4 w-20 rounded-full bg-white/20" />
+              </div>
+              <div className="grid grid-cols-3 divide-x divide-[var(--sabana-border)] py-3.5 px-2">
+                {[1, 2, 3].map((n) => (
+                  <div key={n} className="flex flex-col items-center gap-1.5">
+                    <Skeleton className="h-5 w-10 rounded-full bg-white/12" />
+                    <Skeleton className="h-3 w-14 rounded-full bg-white/8" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {activeTab === 'beranda' ? (
+              <>
+                {/* Bright Spotlight Master Stok Skeleton */}
+                <div className="rounded-[22px] bg-[#F4F6F3] border border-[#D2DFD6] p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-2">
+                      <Skeleton className="h-3 w-24 rounded-full bg-[#D2DFD6]" />
+                      <Skeleton className="h-7 w-32 rounded-full bg-[#CFE0D4]" />
+                    </div>
+                    <Skeleton className="w-9 h-9 rounded-full bg-[#D2DFD6]" />
+                  </div>
+                  <Skeleton className="h-1.5 w-full rounded-full bg-[#E6EFE8]" />
+                  <Skeleton className="h-3 w-44 rounded-full bg-[#E6EFE8]" />
+                </div>
+
+                {/* 2-Col Bento Skeleton */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-[22px] bg-[#3D6F52]/80 p-4 space-y-4">
+                    <Skeleton className="h-3.5 w-24 rounded-full bg-white/25" />
+                    <div className="space-y-1.5">
+                      <Skeleton className="h-5 w-28 rounded-full bg-white/30" />
+                      <Skeleton className="h-3 w-20 rounded-full bg-white/20" />
+                    </div>
+                  </div>
+                  <div className="rounded-[22px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] p-4 space-y-4">
+                    <Skeleton className="h-3.5 w-20 rounded-full bg-white/12" />
+                    <div className="space-y-1.5">
+                      <Skeleton className="h-5 w-24 rounded-full bg-white/15" />
+                      <Skeleton className="h-3 w-20 rounded-full bg-white/10" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Soft Mint Pesanan Berjalan Skeleton */}
+                <div className="rounded-[22px] bg-[#E6EFE8] border border-[#CFE0D4] p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-3.5 w-32 rounded-full bg-[#CFE0D4]" />
+                    <Skeleton className="h-3 w-12 rounded-full bg-[#CFE0D4]" />
+                  </div>
+                  {[1, 2, 3, 4].map((n) => (
+                    <div key={n} className="flex items-center justify-between py-1">
+                      <div className="space-y-1.5">
+                        <Skeleton className="h-3.5 w-32 rounded-full bg-[#CFE0D4]" />
+                        <Skeleton className="h-2.5 w-24 rounded-full bg-[#D7E6DC]" />
+                      </div>
+                      <Skeleton className="h-5 w-16 rounded-full bg-[#111B14]/15" />
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                {/* Search + Filter Pills Skeleton */}
+                <Skeleton className="h-11 w-full rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)]" />
+                <div className="flex items-center gap-2 overflow-hidden">
+                  {[1, 2, 3, 4].map((n) => (
+                    <Skeleton
+                      key={n}
+                      className={`h-9 w-24 rounded-full shrink-0 ${
+                        n === 1 ? 'bg-[#F4F6F3]' : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)]'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                {/* Bright Spotlight Product / Order Cards Skeleton */}
+                {[1, 2, 3, 4].map((n) => (
+                  <div
+                    key={n}
+                    className="rounded-[22px] bg-[#F4F6F3] border border-[#D2DFD6] p-4 space-y-3"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="w-14 h-14 rounded-[14px] bg-[#E6EFE8] shrink-0" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-3 w-24 rounded-full bg-[#D2DFD6]" />
+                        <Skeleton className="h-4 w-44 rounded-full bg-[#CFE0D4]" />
+                        <Skeleton className="h-3 w-32 rounded-full bg-[#E6EFE8]" />
+                      </div>
+                    </div>
+                    <div className="pt-2.5 border-t border-[#D2DFD6] flex items-center justify-between">
+                      <Skeleton className="h-6 w-20 rounded-full bg-[#E6EFE8]" />
+                      <Skeleton className="h-9 w-24 rounded-full bg-[#111B14]/20" />
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
         ) : (
           <>
         {/* =============================================================== */}

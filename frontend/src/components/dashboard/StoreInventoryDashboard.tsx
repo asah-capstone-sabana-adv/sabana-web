@@ -1045,15 +1045,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
   return (
     <>
-      {isLoadingData && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/55 backdrop-blur-sm">
-          <div className="glass-modal rounded-[16px] px-5 py-4 flex items-center gap-3 text-[13px] font-medium text-[var(--sabana-ink)]">
-            <Loader2 className="w-5 h-5 text-[var(--sabana-growth)] animate-spin shrink-0" />
-            <span>Memuat data pesanan dan stok...</span>
-          </div>
-        </div>
-      )}
-
       {dataError && !isLoadingData && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] flex items-center gap-3 rounded-full glass-crimson-tint px-4 py-2.5 text-xs font-medium text-[var(--sabana-crimson)] shadow-lg dark:shadow-none">
           <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -1076,6 +1067,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           orders={allOrders}
           equipmentList={equipmentList}
           detailedStocks={detailedStocks}
+          isLoading={isLoadingData}
           sampleChats={SAMPLE_CHATS}
           toast={toast}
           onShowToast={showToast}
@@ -1535,7 +1527,49 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
         {/* 3-COLUMN CONTENT WORKSPACE (Split-Panel 3-Kolom) */}
         <main className="flex-1 overflow-hidden flex flex-col lg:flex-row gap-3">
-          
+          {isLoadingData ? (
+            <div className="flex-1 p-4 grid grid-cols-12 gap-4 overflow-hidden">
+              <div className="col-span-3 rounded-[22px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] p-4 space-y-3">
+                <div className="h-5 w-28 rounded-full bg-white/10 animate-pulse" />
+                <div className="h-10 w-full rounded-full bg-white/10 animate-pulse" />
+                <div className="space-y-2 pt-2">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <div key={n} className="h-9 w-full rounded-full bg-white/8 animate-pulse" />
+                  ))}
+                </div>
+              </div>
+              <div className="col-span-9 space-y-4">
+                <div className="grid grid-cols-3 gap-3">
+                  {[1, 2, 3].map((n) => (
+                    <div
+                      key={n}
+                      className={`h-24 rounded-[22px] p-4 animate-pulse ${
+                        n === 1 ? 'bg-[#3D6F52]/65' : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)]'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <div
+                      key={n}
+                      className="rounded-[22px] bg-[#F4F6F3]/95 border border-[#D2DFD6] p-4 space-y-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-[12px] bg-[#D2DFD6] animate-pulse shrink-0" />
+                        <div className="flex-1 space-y-2">
+                          <div className="h-3.5 w-3/4 rounded-full bg-[#D2DFD6] animate-pulse" />
+                          <div className="h-3 w-1/2 rounded-full bg-[#E6EFE8] animate-pulse" />
+                        </div>
+                      </div>
+                      <div className="h-7 w-full rounded-full bg-[#E6EFE8] animate-pulse" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
           {/* =================================================================== */}
           {/* CASE: MANAJEMEN PESANAN & STATUS (DIAGRAM SISTEM PAGE 3 & 4)        */}
           {/* =================================================================== */}
@@ -3265,6 +3299,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   </div>
                 </aside>
               )}
+            </>
+          )}
             </>
           )}
 
