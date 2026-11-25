@@ -10,6 +10,7 @@ import {
   Layers,
   User,
   CheckCircle2,
+  ArrowLeft,
   ArrowRight,
   ChevronRight,
   ChevronDown,
@@ -1831,284 +1832,337 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </div>
               )}
 
-              {/* Bright Spotlight Equipment Cards */}
-              <div className="space-y-3">
-                {filteredEquipment.length === 0 ? (
-                  <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] space-y-3">
-                    <Search className="w-6 h-6 mx-auto opacity-45 stroke-[1.75]" />
-                    <p className="text-[13px] font-normal">
-                      Tidak ada alat yang cocok dengan pencarian atau kategori ini
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStockSearchQuery('');
-                        setSelectedCategory(null);
-                      }}
-                      className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
-                    >
-                      Reset filter
-                    </button>
-                  </div>
-                ) : (
-                  filteredEquipment.map((eq) => {
-                    const isExpanded = expandedStockId === eq.id;
-                    const rentedCount = (eq.stockPrepared || 0) + eq.stockInUse;
-                    const washCount = eq.stockDirty + (eq.stockWashing || 0);
-                    const repairCount = eq.stockDamaged + (eq.stockRepairing || 0);
+              {/* Bright Spotlight Equipment Cards (Compact List -> Drill-Down Page) */}
+              {(() => {
+                const selectedStockItem = expandedStockId
+                  ? equipmentList.find((s) => s.id === expandedStockId) || null
+                  : null;
 
-                    return (
-                      <div
-                        key={eq.id}
-                        className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 transition-colors"
-                      >
-                        {/* Top Row: Studio Photo + Title & Price */}
-                        <div className="flex items-center gap-3">
-                          <div className="w-14 h-14 rounded-[14px] overflow-hidden bg-[#E6EFE8] border border-[#CFE0D4] shrink-0">
-                            <img
-                              src={eq.imageUrl}
-                              alt={eq.name}
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
-                              }}
-                            />
+                if (selectedStockItem) {
+                  return (
+                    <div className="space-y-3.5">
+                      {/* Back Header */}
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedStockId(null)}
+                          className="min-h-[38px] pl-1.5 pr-3.5 py-1 rounded-full bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                        >
+                          <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                            <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
+                          </span>
+                          <span>Kembali ke Stok</span>
+                        </button>
+                        <span className="px-3 py-1 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-muted)] truncate">
+                          {selectedStockItem.category}
+                        </span>
+                      </div>
+
+                      {/* Hero Alat (Fresh Trail Green) */}
+                      <div className="rounded-[24px] bg-[#3D6F52] text-[#F4F6F3] p-4 flex items-center gap-3.5 shadow-sm">
+                        <div className="w-16 h-16 rounded-[16px] overflow-hidden bg-[#2F5941] border border-white/20 shrink-0">
+                          <img
+                            src={selectedStockItem.imageUrl}
+                            alt={selectedStockItem.name}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                            }}
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-[11px] font-medium text-[#D8ECE0] truncate">
+                            {selectedStockItem.brand} &middot; Total {selectedStockItem.totalStock} unit
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[11px] font-medium text-[#586B5E] truncate">
-                                {eq.category}
-                              </span>
-                              <span className="text-[13px] font-bold text-[#111B14] tabular-nums shrink-0">
-                                {formatRupiah(eq.rentalPricePerDay)}
-                                <span className="text-[11px] font-medium text-[#586B5E]">/hr</span>
-                              </span>
+                          <h3 className="font-display text-[17px] font-bold text-[#F4F6F3] leading-snug line-clamp-2 mt-0.5">
+                            {selectedStockItem.name}
+                          </h3>
+                          <div className="flex items-center gap-2 mt-1 tabular-nums">
+                            <span className="text-[13px] font-bold text-[#F4F6F3]">
+                              {formatRupiah(selectedStockItem.rentalPricePerDay)}
+                              <span className="text-[11px] font-normal text-[#D8ECE0]">/hr</span>
+                            </span>
+                            <span className="text-[#D8ECE0]/60">&middot;</span>
+                            <span className="text-[11px] font-semibold text-[#A8F0C6]">
+                              Ready {selectedStockItem.stockReady} unit
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Panel Detail 8 Kondisi & Aksi (Bright Spotlight) */}
+                      <div className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[24px] p-4 space-y-4">
+                        {/* Ringkasan 8 Kondisi */}
+                        <div className="space-y-2">
+                          <div className="text-[11.5px] font-bold text-[#4B6353]">
+                            Ringkasan Kondisi Unit
+                          </div>
+                          <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
+                            <div className="py-2 px-1 rounded-[12px] bg-[#3D6F52] text-[#F4F6F3]">
+                              <div className="text-[10.5px] opacity-85">Ready</div>
+                              <div className="text-[14px] font-bold">{selectedStockItem.stockReady}</div>
                             </div>
-                            <h4 className="font-display text-[15px] font-bold text-[#111B14] truncate mt-0.5 leading-snug">
-                              {eq.name}
-                            </h4>
-                            <div className="text-[11px] text-[#586B5E] truncate mt-0.5 tabular-nums">
-                              {eq.brand} &middot; Total {eq.totalStock} unit
+                            <div className="py-2 px-1 rounded-[12px] bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14]">
+                              <div className="text-[10.5px] text-[#4B6353]">Siap</div>
+                              <div className="text-[14px] font-semibold">{selectedStockItem.stockPrepared || 0}</div>
+                            </div>
+                            <div className="py-2 px-1 rounded-[12px] bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14]">
+                              <div className="text-[10.5px] text-[#4B6353]">Ambil</div>
+                              <div className="text-[14px] font-semibold">{selectedStockItem.stockInUse}</div>
+                            </div>
+                            <div className="py-2 px-1 rounded-[12px] bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E]">
+                              <div className="text-[10.5px]">Kotor</div>
+                              <div className="text-[14px] font-semibold">{selectedStockItem.stockDirty}</div>
+                            </div>
+                            <div className="py-2 px-1 rounded-[12px] bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14]">
+                              <div className="text-[10.5px] text-[#4B6353]">Cuci</div>
+                              <div className="text-[14px] font-semibold">{selectedStockItem.stockWashing || 0}</div>
+                            </div>
+                            <div className="py-2 px-1 rounded-[12px] bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C]">
+                              <div className="text-[10.5px]">Rusak</div>
+                              <div className="text-[14px] font-semibold">{selectedStockItem.stockDamaged}</div>
+                            </div>
+                            <div className="py-2 px-1 rounded-[12px] bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E]">
+                              <div className="text-[10.5px]">Servis</div>
+                              <div className="text-[14px] font-semibold">{selectedStockItem.stockRepairing || 0}</div>
+                            </div>
+                            <div className="py-2 px-1 rounded-[12px] bg-[#111B14]/[0.07] border border-[#D2DFD6] text-[#586B5E]">
+                              <div className="text-[10.5px]">Afkir</div>
+                              <div className="text-[14px] font-semibold">{selectedStockItem.stockDiscarded || 0}</div>
                             </div>
                           </div>
                         </div>
 
-                        {/* Bottom Row: Status Tags + Dark Pill Kelola Control */}
-                        <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-[#D2DFD6]">
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[#2F5941] font-semibold">
-                              Ready {eq.stockReady}
-                            </span>
-                            {rentedCount > 0 && (
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#111B14]/[0.07] text-[#111B14] font-semibold">
-                                Sewa {rentedCount}
+                        {/* Stepper Total Aset */}
+                        {onAdjustTotalAsset && (
+                          <div className="flex items-center justify-between p-3.5 rounded-[16px] bg-[#E6EFE8] border border-[#CFE0D4]">
+                            <div>
+                              <div className="text-[12.5px] font-bold text-[#111B14]">
+                                Total Aset Gudang
+                              </div>
+                              <div className="text-[11px] text-[#4B6353] tabular-nums">
+                                {selectedStockItem.totalStock} unit tercatat
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1 bg-[#F4F6F3] border border-[#CFE0D4] rounded-full p-1">
+                              <button
+                                type="button"
+                                disabled={selectedStockItem.stockReady === 0}
+                                onClick={() => onAdjustTotalAsset(selectedStockItem.id, -1)}
+                                className="min-h-[30px] px-3 rounded-full text-[#B91C1C] hover:bg-[#FEE2E2] text-[12px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                              >
+                                -1
+                              </button>
+                              <span className="text-[12.5px] font-bold text-[#111B14] px-2 tabular-nums">
+                                {selectedStockItem.totalStock}
                               </span>
-                            )}
-                            {washCount > 0 && (
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] font-semibold">
-                                Cuci {washCount}
-                              </span>
-                            )}
-                            {repairCount > 0 && (
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] font-semibold">
-                                Rusak {repairCount}
-                              </span>
-                            )}
+                              <button
+                                type="button"
+                                onClick={() => onAdjustTotalAsset(selectedStockItem.id, 1)}
+                                className="min-h-[30px] px-3 rounded-full bg-[#3D6F52] text-[#F4F6F3] hover:bg-[#2F5941] text-[12px] font-semibold cursor-pointer transition-colors"
+                              >
+                                +1
+                              </button>
+                            </div>
                           </div>
+                        )}
 
-                          <button
-                            type="button"
-                            onClick={() => setExpandedStockId(isExpanded ? null : eq.id)}
-                            className={`min-h-[36px] pl-3.5 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors shrink-0 ${
-                              isExpanded
-                                ? 'bg-[#3D6F52] text-[#F4F6F3]'
-                                : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
-                            }`}
-                          >
-                            <span>{isExpanded ? 'Tutup' : 'Kelola'}</span>
-                            <span
-                              className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                                isExpanded ? 'bg-[#111B14]/25 text-[#F4F6F3]' : 'bg-[#3D6F52] text-[#F4F6F3]'
-                              }`}
-                            >
-                              {isExpanded ? (
-                                <ChevronUp className="w-3.5 h-3.5 stroke-[2]" />
-                              ) : (
-                                <ChevronDown className="w-3.5 h-3.5 stroke-[2]" />
-                              )}
-                            </span>
-                          </button>
-                        </div>
-
-                        {/* Panel Laci Akordion Detail Kondisi & Aset (Soft Mint) */}
-                        {isExpanded && (
-                          <div className="mt-3 p-3.5 rounded-[16px] bg-[#E6EFE8] border border-[#CFE0D4] space-y-3">
-                            {/* Ringkasan 8 Kondisi */}
-                            <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
-                              <div className="py-1.5 px-1 rounded-[10px] bg-[#3D6F52] text-[#F4F6F3]">
-                                <div className="text-[10.5px] opacity-85">Ready</div>
-                                <div className="text-[13px] font-bold">{eq.stockReady}</div>
+                        {/* Alur Perawatan & Afkir */}
+                        {onUpdateCondition && (
+                          <div className="space-y-3.5 pt-1">
+                            <div className="space-y-1.5">
+                              <div className="text-[11.5px] font-bold text-[#4B6353]">
+                                Alur Kebersihan
                               </div>
-                              <div className="py-1.5 px-1 rounded-[10px] bg-[#F4F6F3] border border-[#CFE0D4] text-[#111B14]">
-                                <div className="text-[10.5px] text-[#586B5E]">Siap</div>
-                                <div className="text-[13px] font-semibold">{eq.stockPrepared || 0}</div>
-                              </div>
-                              <div className="py-1.5 px-1 rounded-[10px] bg-[#F4F6F3] border border-[#CFE0D4] text-[#111B14]">
-                                <div className="text-[10.5px] text-[#586B5E]">Ambil</div>
-                                <div className="text-[13px] font-semibold">{eq.stockInUse}</div>
-                              </div>
-                              <div className="py-1.5 px-1 rounded-[10px] bg-[#F4F6F3] border border-[#CFE0D4] text-[#B45309]">
-                                <div className="text-[10.5px] opacity-85">Kotor</div>
-                                <div className="text-[13px] font-semibold">{eq.stockDirty}</div>
-                              </div>
-                              <div className="py-1.5 px-1 rounded-[10px] bg-[#F4F6F3] border border-[#CFE0D4] text-[#111B14]">
-                                <div className="text-[10.5px] text-[#586B5E]">Cuci</div>
-                                <div className="text-[13px] font-semibold">{eq.stockWashing || 0}</div>
-                              </div>
-                              <div className="py-1.5 px-1 rounded-[10px] bg-[#F4F6F3] border border-[#CFE0D4] text-[#B91C1C]">
-                                <div className="text-[10.5px] opacity-85">Rusak</div>
-                                <div className="text-[13px] font-semibold">{eq.stockDamaged}</div>
-                              </div>
-                              <div className="py-1.5 px-1 rounded-[10px] bg-[#F4F6F3] border border-[#CFE0D4] text-[#B45309]">
-                                <div className="text-[10.5px] opacity-85">Servis</div>
-                                <div className="text-[13px] font-semibold">{eq.stockRepairing || 0}</div>
-                              </div>
-                              <div className="py-1.5 px-1 rounded-[10px] bg-[#111B14]/[0.06] border border-[#CFE0D4] text-[#586B5E]">
-                                <div className="text-[10.5px]">Afkir</div>
-                                <div className="text-[13px] font-semibold">{eq.stockDiscarded || 0}</div>
+                              <div className="grid grid-cols-3 gap-2 text-[11.5px] font-semibold">
+                                <button
+                                  type="button"
+                                  disabled={selectedStockItem.stockReady === 0}
+                                  onClick={() => onUpdateCondition(selectedStockItem, 'markDirtyToWash')}
+                                  className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#FEF3C7] text-[#92400E] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                >
+                                  + Kotor
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={selectedStockItem.stockDirty === 0}
+                                  onClick={() => onUpdateCondition(selectedStockItem, 'kotorToCuci')}
+                                  className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                >
+                                  Dicuci
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={(selectedStockItem.stockWashing || 0) === 0}
+                                  onClick={() => onUpdateCondition(selectedStockItem, 'cuciToReady')}
+                                  className="min-h-[38px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                >
+                                  Ready
+                                </button>
                               </div>
                             </div>
 
-                            {/* Stepper Total Aset */}
-                            {onAdjustTotalAsset && (
-                              <div className="flex items-center justify-between pt-3 border-t border-[#CFE0D4]">
-                                <div>
-                                  <div className="text-[12px] font-semibold text-[#111B14]">
-                                    Total Aset Gudang
-                                  </div>
-                                  <div className="text-[11px] text-[#4B6353] tabular-nums">
-                                    {eq.totalStock} unit tercatat
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-1 bg-[#F4F6F3] border border-[#CFE0D4] rounded-full p-1">
-                                  <button
-                                    type="button"
-                                    disabled={eq.stockReady === 0}
-                                    onClick={() => onAdjustTotalAsset(eq.id, -1)}
-                                    className="min-h-[28px] px-2.5 rounded-full text-[#B91C1C] hover:bg-[#FEE2E2] text-[12px] font-semibold disabled:opacity-35 cursor-pointer transition-colors"
-                                  >
-                                    -1
-                                  </button>
-                                  <span className="text-[12px] font-bold text-[#111B14] px-2 tabular-nums">
-                                    {eq.totalStock}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => onAdjustTotalAsset(eq.id, 1)}
-                                    className="min-h-[28px] px-2.5 rounded-full bg-[#3D6F52] text-[#F4F6F3] hover:bg-[#2F5941] text-[12px] font-semibold cursor-pointer transition-colors"
-                                  >
-                                    +1
-                                  </button>
-                                </div>
+                            <div className="space-y-1.5">
+                              <div className="text-[11.5px] font-bold text-[#4B6353]">
+                                Alur Perbaikan
                               </div>
-                            )}
-
-                            {/* Alur Perawatan & Afkir (Pipeline Tanpa Duplikasi) */}
-                            {onUpdateCondition && (
-                              <div className="space-y-3 pt-3 border-t border-[#CFE0D4]">
-                                <div className="space-y-1.5">
-                                  <div className="text-[11px] font-semibold text-[#4B6353]">
-                                    Alur Kebersihan
-                                  </div>
-                                  <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold">
-                                    <button
-                                      type="button"
-                                      disabled={eq.stockReady === 0}
-                                      onClick={() => onUpdateCondition(eq, 'markDirtyToWash')}
-                                      className="min-h-[36px] px-2 rounded-full bg-[#F4F6F3] border border-[#CFE0D4] hover:bg-[#FEF3C7] text-[#B45309] disabled:opacity-35 cursor-pointer transition-colors"
-                                    >
-                                      + Kotor
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={eq.stockDirty === 0}
-                                      onClick={() => onUpdateCondition(eq, 'kotorToCuci')}
-                                      className="min-h-[36px] px-2 rounded-full bg-[#F4F6F3] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-35 cursor-pointer transition-colors"
-                                    >
-                                      Dicuci
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={(eq.stockWashing || 0) === 0}
-                                      onClick={() => onUpdateCondition(eq, 'cuciToReady')}
-                                      className="min-h-[36px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-35 cursor-pointer transition-colors"
-                                    >
-                                      Ready
-                                    </button>
-                                  </div>
-                                </div>
-
-                                <div className="space-y-1.5">
-                                  <div className="text-[11px] font-semibold text-[#4B6353]">
-                                    Alur Perbaikan
-                                  </div>
-                                  <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold">
-                                    <button
-                                      type="button"
-                                      disabled={eq.stockReady === 0}
-                                      onClick={() => onUpdateCondition(eq, 'markDamagedToRepair')}
-                                      className="min-h-[36px] px-2 rounded-full bg-[#F4F6F3] border border-[#CFE0D4] hover:bg-[#FEE2E2] text-[#B91C1C] disabled:opacity-35 cursor-pointer transition-colors"
-                                    >
-                                      + Rusak
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={eq.stockDamaged === 0}
-                                      onClick={() => onUpdateCondition(eq, 'rusakToPerbaiki')}
-                                      className="min-h-[36px] px-2 rounded-full bg-[#F4F6F3] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-35 cursor-pointer transition-colors"
-                                    >
-                                      Servis
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={(eq.stockRepairing || 0) === 0}
-                                      onClick={() => onUpdateCondition(eq, 'perbaikiToReady')}
-                                      className="min-h-[36px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-35 cursor-pointer transition-colors"
-                                    >
-                                      Ready
-                                    </button>
-                                  </div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] font-semibold">
-                                  <button
-                                    type="button"
-                                    disabled={eq.stockDirty === 0}
-                                    onClick={() => onUpdateCondition(eq, 'afkirKotor')}
-                                    className="min-h-[34px] px-2.5 rounded-full bg-[#F4F6F3] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-35 cursor-pointer transition-colors"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                    <span>Hapus Unit Kotor</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={eq.stockDamaged === 0}
-                                    onClick={() => onUpdateCondition(eq, 'afkirRusak')}
-                                    className="min-h-[34px] px-2.5 rounded-full bg-[#F4F6F3] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-35 cursor-pointer transition-colors"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                    <span>Hapus Unit Rusak</span>
-                                  </button>
-                                </div>
+                              <div className="grid grid-cols-3 gap-2 text-[11.5px] font-semibold">
+                                <button
+                                  type="button"
+                                  disabled={selectedStockItem.stockReady === 0}
+                                  onClick={() => onUpdateCondition(selectedStockItem, 'markDamagedToRepair')}
+                                  className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#FEE2E2] text-[#B91C1C] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                >
+                                  + Rusak
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={selectedStockItem.stockDamaged === 0}
+                                  onClick={() => onUpdateCondition(selectedStockItem, 'rusakToPerbaiki')}
+                                  className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                >
+                                  Servis
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={(selectedStockItem.stockRepairing || 0) === 0}
+                                  onClick={() => onUpdateCondition(selectedStockItem, 'perbaikiToReady')}
+                                  className="min-h-[38px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                >
+                                  Ready
+                                </button>
                               </div>
-                            )}
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#D2DFD6] text-[11.5px] font-semibold">
+                              <button
+                                type="button"
+                                disabled={selectedStockItem.stockDirty === 0}
+                                onClick={() => onUpdateCondition(selectedStockItem, 'afkirKotor')}
+                                className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                              >
+                                <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
+                                <span>Hapus Unit Kotor</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={selectedStockItem.stockDamaged === 0}
+                                onClick={() => onUpdateCondition(selectedStockItem, 'afkirRusak')}
+                                className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                              >
+                                <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
+                                <span>Hapus Unit Rusak</span>
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>
-                    );
-                  })
-                )}
-              </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="space-y-3">
+                    {filteredEquipment.length === 0 ? (
+                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] space-y-3">
+                        <Search className="w-6 h-6 mx-auto opacity-45 stroke-[1.75]" />
+                        <p className="text-[13px] font-normal">
+                          Tidak ada alat yang cocok dengan pencarian atau kategori ini
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStockSearchQuery('');
+                            setSelectedCategory(null);
+                          }}
+                          className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
+                        >
+                          Reset filter
+                        </button>
+                      </div>
+                    ) : (
+                      filteredEquipment.map((eq) => {
+                        const rentedCount = (eq.stockPrepared || 0) + eq.stockInUse;
+                        const washCount = eq.stockDirty + (eq.stockWashing || 0);
+                        const repairCount = eq.stockDamaged + (eq.stockRepairing || 0);
+
+                        return (
+                          <div
+                            key={eq.id}
+                            className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 transition-colors"
+                          >
+                            {/* Top Row: Studio Photo + Title & Price */}
+                            <div className="flex items-center gap-3">
+                              <div className="w-14 h-14 rounded-[14px] overflow-hidden bg-[#E6EFE8] border border-[#CFE0D4] shrink-0">
+                                <img
+                                  src={eq.imageUrl}
+                                  alt={eq.name}
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                                  }}
+                                />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[11px] font-medium text-[#586B5E] truncate">
+                                    {eq.category}
+                                  </span>
+                                  <span className="text-[13px] font-bold text-[#111B14] tabular-nums shrink-0">
+                                    {formatRupiah(eq.rentalPricePerDay)}
+                                    <span className="text-[11px] font-medium text-[#586B5E]">/hr</span>
+                                  </span>
+                                </div>
+                                <h4 className="font-display text-[15px] font-bold text-[#111B14] truncate mt-0.5 leading-snug">
+                                  {eq.name}
+                                </h4>
+                                <div className="text-[11px] text-[#586B5E] truncate mt-0.5 tabular-nums">
+                                  {eq.brand} &middot; Total {eq.totalStock} unit
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Bottom Row: Status Tags + Dark Pill Kelola -> CTA */}
+                            <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-[#D2DFD6]">
+                              <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                                <span className="px-2.5 py-0.5 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[#2F5941] font-semibold">
+                                  Ready {eq.stockReady}
+                                </span>
+                                {rentedCount > 0 && (
+                                  <span className="px-2.5 py-0.5 rounded-full bg-[#111B14]/[0.07] text-[#111B14] font-semibold">
+                                    Sewa {rentedCount}
+                                  </span>
+                                )}
+                                {washCount > 0 && (
+                                  <span className="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] font-semibold">
+                                    Cuci {washCount}
+                                  </span>
+                                )}
+                                {repairCount > 0 && (
+                                  <span className="px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] font-semibold">
+                                    Rusak {repairCount}
+                                  </span>
+                                )}
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => setExpandedStockId(eq.id)}
+                                className="min-h-[36px] pl-3.5 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors shrink-0"
+                              >
+                                <span>Kelola</span>
+                                <span className="w-6 h-6 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                  <ArrowRight className="w-3.5 h-3.5 stroke-[2]" />
+                                </span>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           );
         })()}
