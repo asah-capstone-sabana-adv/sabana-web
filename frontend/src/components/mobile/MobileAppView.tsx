@@ -425,7 +425,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   return (
     <div
-      className={`relative w-full min-h-screen flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyBeranda ? 'bg-[#EAEFF3]' : 'bg-[var(--sabana-bg)]'
+      className={`relative w-full min-h-screen flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyBeranda
+        ? 'bg-[#EAEFF3]'
+        : isCardy && (activeTab === 'pesanan' || activeTab === 'stok')
+          ? 'bg-[#EAE4D8]'
+          : 'bg-[var(--sabana-bg)]'
         }`}
     >
       {/* Full-screen fixed background on Beranda (Header to Bottom Nav) */}
@@ -446,9 +450,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         <header
           className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda
             ? 'bg-[#F6F4F1]/55 backdrop-blur-md border-b border-black/8'
-            : isCardyProfil || isCardy
-              ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/8'
-              : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
+            : isCardy && (activeTab === 'pesanan' || activeTab === 'stok')
+              ? 'bg-[#EAE4D8]/95 backdrop-blur-md border-b border-black/10'
+              : isCardyProfil || isCardy
+                ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/8'
+                : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
             }`}
         >
           {isCardyBeranda ? (
@@ -2037,7 +2043,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       onChange={(e) => setOrderSearchQuery(e.target.value)}
                       placeholder="Cari nama penyewa atau kode resi..."
                       className={`w-full min-h-[44px] border text-[13px] pl-11 pr-10 py-2.5 rounded-full focus:outline-none transition-colors ${isCardy
-                        ? 'bg-[#E4DED2] border-transparent focus:bg-[#FFFFFF] focus:border-[#000000] text-[#000000] placeholder-[#57534E]'
+                        ? 'bg-[#FFFFFF]/90 border-black/10 focus:bg-[#FFFFFF] focus:border-[#141414] text-[#141414] placeholder-[#57534E]'
                         : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)]'
                         }`}
                     />
@@ -2158,19 +2164,27 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         return (
                           <div
                             key={ord.id}
-                            className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-3"
+                            className={`rounded-[22px] p-4 space-y-3 border ${isCardy
+                              ? 'bg-[#FFFFFF] text-[#141414] border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.06)]'
+                              : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
+                              }`}
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14] font-semibold tabular-nums">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#3D6F52]" />
+                                  <span
+                                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-semibold tabular-nums ${isCardy
+                                      ? 'bg-[#EAE4D8] border-black/8 text-[#141414]'
+                                      : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
+                                      }`}
+                                  >
+                                    <span className={`w-1.5 h-1.5 rounded-full ${isCardy ? 'bg-[#E63C3A]' : 'bg-[#3D6F52]'}`} />
                                     <span>{ord.receiptCode}</span>
                                   </span>
-                                  <span className="text-[#586B5E]">&middot;</span>
-                                  <span className="text-[#586B5E] font-medium">{sourceLabel}</span>
+                                  <span className={isCardy ? 'text-[#57534E]' : 'text-[#586B5E]'}>&middot;</span>
+                                  <span className={`font-medium ${isCardy ? 'text-[#57534E]' : 'text-[#586B5E]'}`}>{sourceLabel}</span>
                                 </div>
-                                <h4 className="font-display text-[17px] font-bold text-[#111B14] mt-1.5 truncate leading-snug">
+                                <h4 className={`font-display text-[17px] font-bold mt-1.5 truncate leading-snug ${isCardy ? 'text-[#141414]' : 'text-[#111B14]'}`}>
                                   {ord.customerName}
                                 </h4>
                               </div>
@@ -2181,20 +2195,27 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </span>
                             </div>
 
-                            {/* Inner Detail Block (Soft Mint) */}
-                            <div className="bg-[#E6EFE8] border border-[#CFE0D4] rounded-[14px] p-3 text-[12px] space-y-1.5">
+                            {/* Inner Detail Block */}
+                            <div
+                              className={`rounded-[14px] p-3 text-[12px] space-y-1.5 border ${isCardy
+                                ? 'bg-[#F4F1EB] border-black/8'
+                                : 'bg-[#E6EFE8] border-[#CFE0D4]'
+                                }`}
+                            >
                               <div className="flex items-center justify-between gap-2 tabular-nums">
-                                <span className="text-[#4B6353]">Periode</span>
-                                <span className="font-semibold text-[#111B14]">
+                                <span className={isCardy ? 'text-[#57534E]' : 'text-[#4B6353]'}>Periode</span>
+                                <span className={`font-semibold ${isCardy ? 'text-[#141414]' : 'text-[#111B14]'}`}>
                                   {ord.pickupDate} &ndash; {ord.returnDate}
                                 </span>
                               </div>
                               <div className="flex items-center justify-between gap-2 tabular-nums">
-                                <span className="text-[#4B6353]">Total</span>
-                                <span className="font-bold text-[#111B14]">
+                                <span className={isCardy ? 'text-[#57534E]' : 'text-[#4B6353]'}>Total</span>
+                                <span className={`font-bold ${isCardy ? 'text-[#141414]' : 'text-[#111B14]'}`}>
                                   {formatRupiah(ord.totalAmount)}{' '}
                                   <span
-                                    className={`font-semibold ${ord.paymentRecorded ? 'text-[#2F5941]' : 'text-[#B45309]'
+                                    className={`font-semibold ${ord.paymentRecorded
+                                      ? isCardy ? 'text-[#141414]' : 'text-[#2F5941]'
+                                      : 'text-[#B45309]'
                                       }`}
                                   >
                                     &middot; {ord.paymentRecorded ? 'Lunas' : 'Belum lunas'}
@@ -2202,29 +2223,29 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </span>
                               </div>
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-[#4B6353]">Kontak</span>
-                                <span className="font-medium text-[#111B14] tabular-nums">
+                                <span className={isCardy ? 'text-[#57534E]' : 'text-[#4B6353]'}>Kontak</span>
+                                <span className={`font-medium tabular-nums ${isCardy ? 'text-[#141414]' : 'text-[#111B14]'}`}>
                                   {ord.customerPhone}
                                 </span>
                               </div>
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-[#4B6353]">Jaminan</span>
-                                <span className="font-medium text-[#111B14]">
+                                <span className={isCardy ? 'text-[#57534E]' : 'text-[#4B6353]'}>Jaminan</span>
+                                <span className={`font-medium ${isCardy ? 'text-[#141414]' : 'text-[#111B14]'}`}>
                                   {ord.guaranteeType || 'Belum diserahkan'}
                                 </span>
                               </div>
-                              <div className="pt-2 border-t border-[#CFE0D4] space-y-1">
-                                <div className="text-[11px] font-semibold text-[#4B6353]">Alat sewa</div>
+                              <div className={`pt-2 border-t space-y-1 ${isCardy ? 'border-black/8' : 'border-[#CFE0D4]'}`}>
+                                <div className={`text-[11px] font-semibold ${isCardy ? 'text-[#57534E]' : 'text-[#4B6353]'}`}>Alat sewa</div>
                                 {ord.items.map((i) => (
                                   <div
                                     key={i.id}
-                                    className="flex items-baseline justify-between gap-2 text-[#111B14]"
+                                    className={`flex items-baseline justify-between gap-2 ${isCardy ? 'text-[#141414]' : 'text-[#111B14]'}`}
                                   >
                                     <span className="font-medium truncate">
                                       {i.qty}x {i.name}
                                     </span>
                                     {i.variant && (
-                                      <span className="text-[11px] text-[#4B6353] shrink-0">
+                                      <span className={`text-[11px] shrink-0 ${isCardy ? 'text-[#57534E]' : 'text-[#4B6353]'}`}>
                                         {i.variant}
                                       </span>
                                     )}
@@ -2233,7 +2254,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
 
                               {ord.statusHistory && ord.statusHistory.length > 0 && (
-                                <div className="pt-2 border-t border-[#CFE0D4]">
+                                <div className={`pt-2 border-t ${isCardy ? 'border-black/8' : 'border-[#CFE0D4]'}`}>
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -2241,7 +2262,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         expandedOrderHistoryId === ord.id ? null : ord.id
                                       )
                                     }
-                                    className="w-full flex items-center justify-between text-[11px] font-semibold text-[#2F5941] cursor-pointer py-0.5"
+                                    className={`w-full flex items-center justify-between text-[11px] font-semibold cursor-pointer py-0.5 ${isCardy ? 'text-[#141414]' : 'text-[#2F5941]'}`}
                                   >
                                     <span>Riwayat Status ({ord.statusHistory.length})</span>
                                     <ChevronDown
@@ -2250,15 +2271,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     />
                                   </button>
                                   {expandedOrderHistoryId === ord.id && (
-                                    <div className="mt-2 space-y-2 pl-2 border-l border-[#3D6F52]/35">
+                                    <div className={`mt-2 space-y-2 pl-2 border-l ${isCardy ? 'border-[#141414]/25' : 'border-[#3D6F52]/35'}`}>
                                       {ord.statusHistory.map((entry, idx) => (
                                         <div key={`${ord.id}-hist-${idx}`} className="relative pl-2.5 text-[11px]">
-                                          <span className="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-[#3D6F52]" />
+                                          <span className={`absolute -left-[5px] top-1 w-2 h-2 rounded-full ${isCardy ? 'bg-[#E63C3A]' : 'bg-[#3D6F52]'}`} />
                                           <div className="flex items-center justify-between gap-2">
-                                            <span className="font-semibold text-[#111B14]">
+                                            <span className={`font-semibold ${isCardy ? 'text-[#141414]' : 'text-[#111B14]'}`}>
                                               {entry.status}
                                             </span>
-                                            <span className="text-[10px] text-[#4B6353] tabular-nums">
+                                            <span className={`text-[10px] tabular-nums ${isCardy ? 'text-[#57534E]' : 'text-[#4B6353]'}`}>
                                               {entry.changedAt
                                                 ? new Date(entry.changedAt).toLocaleString('id-ID', {
                                                   day: '2-digit',
@@ -2269,7 +2290,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                                 : '-'}
                                             </span>
                                           </div>
-                                          <div className="text-[10px] text-[#4B6353]">
+                                          <div className={`text-[10px] ${isCardy ? 'text-[#57534E]' : 'text-[#4B6353]'}`}>
                                             Oleh {entry.changedBy}
                                             {entry.note ? ` · ${entry.note}` : ''}
                                           </div>
@@ -2483,7 +2504,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           onChange={(e) => setStockSearchQuery(e.target.value)}
                           placeholder="Cari alat, merek, atau kategori..."
                           className={`w-full min-h-[44px] border text-[13px] pl-11 pr-10 py-2 rounded-full focus:outline-none transition-colors ${isCardy
-                            ? 'bg-[#E4DED2] border-transparent focus:bg-[#FFFFFF] focus:border-[#000000] text-[#000000] placeholder-[#57534E]'
+                            ? 'bg-[#FFFFFF]/90 border-black/10 focus:bg-[#FFFFFF] focus:border-[#141414] text-[#141414] placeholder-[#57534E]'
                             : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)]'
                             }`}
                         />
@@ -2921,7 +2942,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <div
                                 key={eq.id}
                                 className={`rounded-[22px] p-4 transition-colors border ${isCardy
-                                  ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
+                                  ? 'bg-[#FFFFFF] text-[#141414] border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.06)]'
                                   : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
                                   }`}
                               >
@@ -3733,7 +3754,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         }}
         className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isCardyBeranda
           ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
-          : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
+          : isCardy && (activeTab === 'pesanan' || activeTab === 'stok')
+            ? 'from-[#EAE4D8] via-[#EAE4D8]/85'
+            : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
           }`}
       />
       {isCardy ? (
