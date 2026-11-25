@@ -417,18 +417,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   const isBerandaHero = activeTab === 'beranda' && !isQuickOrderOpen;
   const isBrandHeader = !isQuickOrderOpen && (activeTab === 'beranda' || activeTab === 'profil');
+  const isManagingStockDetail = activeTab === 'stok' && !isQuickOrderOpen && !!expandedStockId;
 
   return (
     <div className="relative w-full min-h-screen bg-[var(--sabana-bg)] flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45]">
       {/* ================================================================= */}
       {/* 1. TOP BAR (Brand Header only on Beranda & Profil; Page Title on others) */}
       {/* ================================================================= */}
-      <header
-        className={`pt-[env(safe-area-inset-top)] min-h-[calc(56px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 ${isBerandaHero
-          ? 'fixed top-0 left-0 right-0 z-20 bg-transparent border-transparent'
-          : 'sticky top-0 z-30 bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
-          }`}
-      >
+      {!isManagingStockDetail && (
+        <header
+          className={`pt-[env(safe-area-inset-top)] min-h-[calc(56px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 ${isBerandaHero
+            ? 'fixed top-0 left-0 right-0 z-20 bg-transparent border-transparent'
+            : 'sticky top-0 z-30 bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
+            }`}
+        >
         {isBrandHeader ? (
           <>
             <div className="flex items-center gap-2.5 min-w-0">
@@ -566,7 +568,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             </div>
           </>
         )}
-      </header>
+        </header>
+      )}
 
       {/* Mobile Floating Alert Toast Notification */}
       {toast && (
@@ -1808,9 +1811,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           const readyPct = Math.round((totalReadyUnits / totalFleetUnits) * 100);
           const readyBars = Math.min(10, Math.max(1, Math.round((readyPct / 100) * 10)));
           const stockBarHeights = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+          const selectedStockItem = expandedStockId
+            ? equipmentList.find((s) => s.id === expandedStockId) || null
+            : null;
 
           return (
             <div className="space-y-3.5">
+              {!selectedStockItem && (
+                <>
               {/* 2-Layer Combined Summary Card */}
               <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
                 <div className="bg-[#3D6F52] text-[#F4F6F3] px-4 py-3 flex items-center justify-between gap-3">
@@ -1940,13 +1948,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </button>
                 </div>
               )}
+                </>
+              )}
 
               {/* Bright Spotlight Equipment Cards (Compact List -> Drill-Down Page) */}
               {(() => {
-                const selectedStockItem = expandedStockId
-                  ? equipmentList.find((s) => s.id === expandedStockId) || null
-                  : null;
-
                 if (selectedStockItem) {
                   return (
                     <div className="space-y-3.5">
