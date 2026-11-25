@@ -87,10 +87,19 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     <div className="w-full max-w-[380px] mx-auto py-8 px-5 sm:px-6 flex flex-col justify-between min-h-dvh lg:min-h-0 lg:h-full">
       <div />
 
-      <div className="my-auto">
-        <div className="mb-7 text-center flex flex-col items-center">
-          <SabanaLogo layout="stacked" showSubtitle={false} />
-          <h1 className="font-display text-[24px] font-extrabold tracking-[-0.025em] text-[#1C1812] mt-3">
+      <div className="my-auto rounded-[28px] bg-white/45 backdrop-blur-xl border border-white/60 shadow-[0_18px_42px_rgba(34,29,22,0.12)] p-6">
+        <div className="mb-6 text-center flex flex-col items-center">
+          <SabanaLogo
+            layout="stacked"
+            showSubtitle={false}
+            title={
+              <span className="inline-flex items-baseline gap-1.5 uppercase text-[#1C1812]">
+                <span className="font-sabana-brand font-normal">SABANA</span>
+                <span className="font-sabana-subtitle font-bold text-[#E63C3A]">ADVENTURE</span>
+              </span>
+            }
+          />
+          <h1 className="font-display text-[22px] font-extrabold tracking-[-0.025em] text-[#1C1812] mt-3">
             Selamat Datang Kembali
           </h1>
           <p className="text-[13px] text-[#5A4E3F] mt-1">
