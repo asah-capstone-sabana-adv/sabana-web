@@ -68,9 +68,9 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
       {/* Top Spacer */}
       <div className="h-8 shrink-0" />
 
-      {/* Center Emblem + Brand Reveal (Behance Cardy Pay Splash) */}
+      {/* Center Emblem + Brand Reveal (Simple Behance Cardy Pay Splash) */}
       <div className="relative z-10 flex flex-col items-center text-center px-6">
-        <div className="relative w-22 h-22 sm:w-24 sm:h-24 rounded-[26px] bg-[#141414] shadow-[0_20px_50px_rgba(20,20,20,0.18)] flex items-center justify-center sabana-splash-emblem">
+        <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] bg-[#3F3F3D] shadow-[0_18px_40px_rgba(20,20,20,0.14)] flex items-center justify-center sabana-splash-emblem">
           <span
             aria-hidden="true"
             className="absolute -right-1 top-6 w-3.5 h-3.5 rounded-full bg-[#E63C3A] ring-4 ring-[#E6E5DF]"
@@ -79,7 +79,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
             viewBox="0 0 1024 1024"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="w-14 h-14 sm:w-16 sm:h-16"
+            className="w-12 h-12 sm:w-14 sm:h-14"
             aria-hidden="true"
           >
             <path
@@ -110,33 +110,15 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
           </svg>
         </div>
 
-        <div className="mt-6 space-y-1.5 sabana-splash-wordmark">
-          <div className="inline-flex items-baseline gap-2 uppercase text-[24px] sm:text-[28px] leading-none">
-            <span className="font-sabana-brand font-normal text-[#141414] tracking-[0.08em]">
-              SABANA
-            </span>
-            <span className="font-sabana-subtitle font-bold text-[#6E6A63] tracking-[0.12em]">
-              ADVENTURE
-            </span>
+        <div className="mt-5 sabana-splash-wordmark">
+          <div className="font-display text-[22px] sm:text-[24px] font-extrabold tracking-[-0.02em] text-[#141414]">
+            Sabana Adventure
           </div>
-          <p className="text-[12px] sm:text-[13px] font-medium text-[#706F6C] tracking-[0.04em]">
-            Alat Terawat &middot; Sewa Terkendali
-          </p>
         </div>
       </div>
 
-      {/* Bottom Progress Indicator + Coral Edge Bar */}
-      <div className="relative z-10 w-full flex flex-col items-center gap-3">
-        <div className="w-full max-w-[180px] flex flex-col items-center gap-2 pb-4">
-          <div className="w-full h-1 rounded-full bg-[#141414]/15 overflow-hidden">
-            <div className="h-full rounded-full bg-[#E63C3A] sabana-splash-progress" />
-          </div>
-          <span className="text-[10px] font-medium text-[#706F6C] tracking-wide">
-            Ketuk layar untuk lewati
-          </span>
-        </div>
-        <div className="w-full h-1.5 bg-[#E63C3A]" />
-      </div>
+      {/* Bottom Coral Edge Bar */}
+      <div className="w-full h-1.5 bg-[#E63C3A] shrink-0" />
     </div>
   );
 };

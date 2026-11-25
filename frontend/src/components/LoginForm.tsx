@@ -90,11 +90,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       <div className="my-auto">
         <div className="mb-7 text-center flex flex-col items-center">
           <SabanaLogo layout="stacked" showSubtitle={false} />
-          <h1 className="font-display text-[26px] font-extrabold tracking-[-0.025em] text-[#141414] dark:text-[#F4F6F3] mt-3">
-            Halo Lagi!
+          <h1 className="font-display text-[24px] font-extrabold tracking-[-0.025em] text-[#141414] dark:text-[#F4F6F3] mt-3">
+            Selamat Datang Kembali
           </h1>
           <p className="text-[13px] text-muted-foreground mt-1">
-            Selamat datang kembali di Sabana Adventure
+            Masuk ke akun pegawai Sabana Adventure
           </p>
         </div>
 
