@@ -1623,23 +1623,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                             return (
                               <div className="space-y-3.5 text-[#141414]">
-                                {/* Header Rekap Harian + Pill Date Picker */}
-                                <div className="flex items-center justify-between gap-2">
-                                  <h2 className="font-display text-[20px] font-extrabold tracking-[-0.02em] text-[#141414]">
-                                    Rekap Harian
-                                  </h2>
-                                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E4DED2] shrink-0">
-                                    <Calendar className="w-3.5 h-3.5 text-[#141414] shrink-0" />
-                                    <input
-                                      type="date"
-                                      aria-label="Pilih tanggal rekap harian"
-                                      value={selectedRecapDate}
-                                      onChange={(e) => setSelectedRecapDate(e.target.value)}
-                                      className="text-[11.5px] font-semibold text-[#141414] bg-transparent focus:outline-none tabular-nums"
-                                    />
-                                  </div>
-                                </div>
-
                                 {/* Dark 7-Day Daily Strip Card */}
                                 <div className="rounded-[24px] bg-[#141414] text-[#FFFFFF] p-4 space-y-3 shadow-[0_14px_30px_rgba(20,20,20,0.16)]">
                                   <div className="flex items-center justify-between gap-2">
