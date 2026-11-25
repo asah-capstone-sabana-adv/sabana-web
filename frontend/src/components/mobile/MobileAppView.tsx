@@ -440,7 +440,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           {isCardyBeranda ? (
             <div className="w-full flex items-center justify-between gap-3 py-1">
               <h1 className="font-display text-[20px] font-medium tracking-[-0.02em] text-[#6E6A63] truncate">
-                Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}!</span>
+                Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}</span>
               </h1>
               <div className="flex items-center gap-1.5 shrink-0">
                 <img
@@ -3854,7 +3854,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             onClick={() => openQuickOrder('ai-extract')}
             aria-label="Tambah Pesanan AI Ekstraksi"
             title="Tambah Pesanan AI Ekstraksi"
-            className="w-[58px] h-[58px] rounded-full bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_12px_32px_rgba(0,0,0,0.3)] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+            className="w-[58px] h-[58px] rounded-full bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)] flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer shrink-0"
           >
             <svg
               viewBox="0 0 24 24"
@@ -3869,7 +3869,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       ) : (
         <nav
           aria-label="Navigasi Utama Mobile"
-          className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] rounded-full bg-[var(--sabana-surface)]/72 dark:bg-[#1E2720]/68 backdrop-blur-2xl border border-black/10 dark:border-white/14 shadow-[0_12px_36px_rgba(0,0,0,0.28)] ring-1 ring-inset ring-white/15"
+          className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] rounded-full bg-[var(--sabana-surface)]/80 dark:bg-[#1E2720]/75 backdrop-blur-md border border-black/10 dark:border-white/14 shadow-[0_8px_24px_rgba(0,0,0,0.18)] ring-1 ring-inset ring-white/15"
         >
           <div className="grid grid-cols-5 h-[58px] px-2 items-center">
             {[
@@ -3892,7 +3892,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     }`}
                 >
                   <div className="relative">
-                    <Icon className={`w-5 h-5 transition-all ${isActive ? 'stroke-[2.6]' : 'stroke-[1.5]'}`} />
+                    <Icon className={`w-5 h-5 transition-colors ${isActive ? 'stroke-[2]' : 'stroke-[1.6]'}`} />
                     {badge && badge > 0 ? (
                       <span className="absolute -top-1 -right-2 w-4 h-4 bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
                         {badge}
@@ -3913,9 +3913,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 onClick={() => openQuickOrder('ai-extract')}
                 aria-label="Tambah Pesanan"
                 title="Tambah Pesanan"
-                className="w-11 h-11 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] shadow-md flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] shadow-md flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer"
               >
-                <Plus className="w-5 h-5 stroke-[2.4] text-[var(--sabana-on-primary)]" />
+                <Plus className="w-5 h-5 stroke-[2.2] text-[var(--sabana-on-primary)]" />
               </button>
             </div>
 
@@ -3939,7 +3939,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     }`}
                 >
                   <div className="relative">
-                    <Icon className={`w-5 h-5 transition-all ${isActive ? 'stroke-[2.6]' : 'stroke-[1.5]'}`} />
+                    <Icon className={`w-5 h-5 transition-colors ${isActive ? 'stroke-[2]' : 'stroke-[1.6]'}`} />
                   </div>
                   <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
                     {label}

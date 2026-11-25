@@ -684,7 +684,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
                       >
                         <div
-                          className={`w-13 h-13 rounded-full flex items-center justify-center transition-all border ${
+                          className={`w-13 h-13 rounded-full flex items-center justify-center transition-colors border ${
                             isActive
                               ? 'bg-[#1E3A2B] border-[#1E3A2B] text-[#FFFFFF] shadow-sm'
                               : 'bg-[#F1F4F0] border-[#E4EAE5] text-[#111B14] group-hover:bg-[#E6EFE8]'
@@ -730,14 +730,14 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       <div
                         key={item.id}
                         onClick={() => openProductDetail(item)}
-                        className="bg-[#FFFFFF] border border-[#E4EAE5] rounded-[20px] p-2.5 flex flex-col justify-between gap-2.5 hover:border-[#B5C9BC] hover:shadow-sm transition-all cursor-pointer group"
+                        className="bg-[#FFFFFF] border border-[#E4EAE5] rounded-[20px] p-2.5 flex flex-col justify-between gap-2.5 hover:border-[#B5C9BC] hover:shadow-sm transition-colors cursor-pointer group"
                       >
                         <div className="space-y-2">
                           <div className="aspect-square w-full rounded-[16px] bg-[#F1F4F0] overflow-hidden relative flex items-center justify-center">
                             <img
                               src={item.imageUrl || '/assets/products/tenda_catalog.jpg'}
                               alt={item.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              className="w-full h-full object-cover"
                               onError={(e) => {
                                 (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
                               }}
@@ -822,7 +822,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         setSelectedCategory(col.category);
                         setCurrentView('catalog-full');
                       }}
-                      className="group cursor-pointer rounded-[22px] overflow-hidden relative bg-[#F1F4F0] text-[#111B14] border border-[#DCE5DE] p-4.5 flex flex-col justify-between min-h-[150px] transition-all"
+                      className="group cursor-pointer rounded-[22px] overflow-hidden relative bg-[#F1F4F0] text-[#111B14] border border-[#DCE5DE] p-4.5 flex flex-col justify-between min-h-[150px] transition-colors"
                     >
                       <div className="space-y-1.5 z-10 max-w-[66%]">
                         <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#E6EFE8] text-[#1E3A2B] border border-[#CFE0D4]">
@@ -847,7 +847,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         <img
                           src={col.bgImg}
                           alt={col.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-0 bg-gradient-to-r from-[#F1F4F0] via-[#F1F4F0]/50 to-transparent" />
                       </div>
@@ -1135,7 +1135,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       key={cat.id}
                       type="button"
                       onClick={() => setSelectedCategory(cat.id)}
-                      className={`h-9 px-4 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                      className={`h-9 px-4 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                         isActive
                           ? 'bg-[#1E3A2B] text-[#FFFFFF] shadow-xs'
                           : 'bg-[#F1F4F0] hover:bg-[#E6EFE8] text-[#4B6353] border border-[#DCE5DE]'
@@ -1173,14 +1173,14 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       <div
                         key={item.id}
                         onClick={() => openProductDetail(item)}
-                        className="bg-[#FFFFFF] text-[#111B14] border border-[#E4EAE5] rounded-[20px] p-2.5 flex flex-col justify-between gap-2.5 hover:border-[#B5C9BC] hover:shadow-sm transition-all cursor-pointer group"
+                        className="bg-[#FFFFFF] text-[#111B14] border border-[#E4EAE5] rounded-[20px] p-2.5 flex flex-col justify-between gap-2.5 hover:border-[#B5C9BC] hover:shadow-sm transition-colors cursor-pointer group"
                       >
                         <div className="space-y-2">
                           <div className="aspect-square w-full rounded-[16px] bg-[#F1F4F0] overflow-hidden relative flex items-center justify-center">
                             <img
                               src={item.imageUrl || '/assets/products/tenda_catalog.jpg'}
                               alt={item.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              className="w-full h-full object-cover"
                               onError={(e) => {
                                 (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
                               }}
@@ -1449,7 +1449,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           <button
             type="button"
             onClick={() => setIsCheckoutOpen(true)}
-            className="w-full min-h-[56px] p-1.5 rounded-full bg-[#111B14] hover:bg-[#19261D] text-[#F4F6F3] flex items-center justify-between gap-3 shadow-[0_18px_36px_-10px_rgba(0,0,0,0.6)] cursor-pointer transition-all"
+            className="w-full min-h-[56px] p-1.5 rounded-full bg-[#111B14] hover:bg-[#19261D] text-[#F4F6F3] flex items-center justify-between gap-3 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.35)] cursor-pointer transition-colors"
           >
             <span className="w-11 h-11 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
               <Check className="w-5 h-5 stroke-[2.2]" />
@@ -1478,7 +1478,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
         <div className="fixed bottom-0 inset-x-0 z-20 pointer-events-none flex justify-center px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <nav
             aria-label="Navigasi Katalog Pelanggan"
-            className="pointer-events-auto w-full max-w-md rounded-full bg-white/90 backdrop-blur-2xl border border-[#DCE5DE] px-3 py-1.5 flex items-center justify-around shadow-[0_12px_32px_-10px_rgba(17,27,20,0.16)]"
+            className="pointer-events-auto w-full max-w-md rounded-full bg-white/92 backdrop-blur-md border border-[#DCE5DE] px-3 py-1.5 flex items-center justify-around shadow-[0_8px_24px_-8px_rgba(17,27,20,0.12)]"
           >
             <button
               type="button"
@@ -1941,7 +1941,7 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
             src={imgSrc}
             alt={slide.alt}
             aria-hidden={idx !== slideIndex}
-            className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 group-hover:scale-105 ${
+            className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${
               idx === slideIndex ? 'opacity-100' : 'opacity-0'
             }`}
           />
@@ -1992,7 +1992,7 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
             aria-label={`Tampilkan slide ${idx + 1}: ${slide.eyebrow}`}
             aria-selected={idx === slideIndex}
             onClick={() => setSlideIndex(idx)}
-            className={`h-1.5 rounded-full transition-all cursor-pointer ${
+            className={`h-1.5 rounded-full transition-[width,background-color] cursor-pointer ${
               idx === slideIndex
                 ? 'w-4 bg-[#C7CBB8] shadow-xs'
                 : 'w-1.5 bg-white/40 hover:bg-white/70'
