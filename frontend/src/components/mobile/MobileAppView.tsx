@@ -74,7 +74,6 @@ import {
 } from './MobileQuickOrderSheet';
 import { StockDistributionPieChart } from '../dashboard/StockDistributionPieChart';
 import { RevenueInsightBarChart } from '../dashboard/RevenueInsightBarChart';
-import { SabanaCardyBento } from '../bento/SabanaCardyBento';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Skeleton } from '../ui/skeleton';
@@ -1235,32 +1234,121 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                 {/* 1. BUSINESS INSIGHT (Detail) */}
                 {berandaTab === 'insight' && (
-                  isCardy ? (
-                    <section className="space-y-3">
-                      <SabanaCardyBento
-                        compact
-                        overview={overview}
-                        dailyRecap={dailyRecap}
-                        orders={orders}
-                        equipmentList={equipmentList}
-                        trendEntries={trendEntries}
-                        staffName={staffGreetingName}
-                        staffRole={currentUser?.role || 'Staff Gudang'}
-                        onQuickOrder={() => openQuickOrder('ai-extract')}
-                        onOpenAddEquipment={onOpenAddModal}
-                        onOpenOrders={(q) => {
-                          if (q) setOrderSearchQuery(q);
-                          setActiveTab('pesanan');
-                        }}
-                        onOpenStock={(q) => {
-                          if (q) setStockSearchQuery(q);
-                          setActiveTab('stok');
-                        }}
-                        onOpenProfile={() => setActiveTab('profil')}
-                        onOpenDailyRecap={() => setBerandaTab('rekap')}
-                      />
-                    </section>
-                  ) : (
+                  isCardy ? (() => {
+                    const latestTrendVal =
+                      trendEntries.length > 0
+                        ? trendEntries[trendEntries.length - 1][1]
+                        : overview.totalActiveRevenue;
+                    const recentInsightOrders = orders.filter((o) => o.status !== 'Batal').slice(0, 4);
+                    return (
+                      <section className="space-y-4 text-[#000000]">
+                        {/* Top Period Pills (Coral active + muted) */}
+                        <div className="flex items-center justify-between gap-2">
+                          {(['Harian', 'Mingguan', 'Bulanan', 'Tahunan'] as const).map((label, idx) => (
+                            <span
+                              key={label}
+                              className={`px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold ${
+                                idx === 0
+                                  ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                                  : 'text-[#8C877E]'
+                              }`}
+                            >
+                              {label}
+                            </span>
+                          ))}
+                        </div>
+
+                        {/* Full-width Clean Black Line Chart on Paper with Coral Callout */}
+                        <div className="relative pt-3">
+                          <div className="flex justify-end pr-4 mb-1">
+                            <span className="px-2.5 py-0.5 rounded-[8px] bg-[#F95C4B] text-[#FFFFFF] text-[10.5px] font-bold tabular-nums shadow-sm">
+                              {formatRupiah(latestTrendVal)}
+                            </span>
+                          </div>
+                          <svg viewBox="0 0 320 96" className="w-full h-[96px] overflow-visible">
+                            <path
+                              d="M 4 82 C 34 80, 46 28, 72 32 C 98 36, 108 62, 134 50 C 160 38, 174 16, 198 22 C 222 28, 240 12, 266 28 C 288 42, 302 52, 316 58"
+                              fill="none"
+                              stroke="#000000"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                            />
+                            <circle cx="266" cy="28" r="5" fill="#F6F4F1" stroke="#F95C4B" strokeWidth="3" />
+                          </svg>
+
+                          {/* Day Window Chips (2H, 4H, 5H, 6H, 7H) */}
+                          <div className="flex items-center justify-between gap-2 pt-2">
+                            {(['2H', '4H', '5H', '6H', '7H'] as const).map((d, i) => (
+                              <span
+                                key={d}
+                                className={`px-3 py-1 rounded-full text-[11px] font-semibold tabular-nums ${
+                                  i === 0
+                                    ? 'bg-[#FFFFFF] text-[#000000] shadow-xs'
+                                    : 'text-[#8C877E]'
+                                }`}
+                              >
+                                {d}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Riwayat Transaksi */}
+                        <div className="space-y-2.5 pt-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[14px] font-bold text-[#000000]">
+                              Riwayat Transaksi
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setActiveTab('pesanan')}
+                              className="text-[11px] font-semibold text-[#6E6A63] hover:text-[#000000] cursor-pointer"
+                            >
+                              Hari ini &or;
+                            </button>
+                          </div>
+
+                          <div className="space-y-2">
+                            {recentInsightOrders.length === 0 ? (
+                              <div className="rounded-[18px] bg-[#FFFFFF] border border-black/6 p-4 text-[12px] text-[#6E6A63]">
+                                Belum ada transaksi tercatat.
+                              </div>
+                            ) : (
+                              recentInsightOrders.map((ord) => (
+                                <button
+                                  key={ord.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setOrderSearchQuery(ord.receiptCode);
+                                    setOrderFilter('Semua');
+                                    setActiveTab('pesanan');
+                                  }}
+                                  className="w-full flex items-center justify-between gap-3 py-1.5 text-left cursor-pointer hover:opacity-80 transition-opacity"
+                                >
+                                  <div className="flex items-center gap-3 min-w-0">
+                                    <span className="w-10 h-10 rounded-[12px] bg-[#000000] text-[#F6F4F1] flex items-center justify-center shrink-0">
+                                      <ReceiptText className="w-4 h-4" />
+                                    </span>
+                                    <div className="min-w-0">
+                                      <div className="text-[13px] font-bold text-[#000000] truncate">
+                                        {ord.customerName}
+                                      </div>
+                                      <div className="text-[11px] text-[#8C877E] truncate">
+                                        {ord.status} &middot; {ord.receiptCode}
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <span className="text-[13px] font-bold text-[#000000] tabular-nums shrink-0">
+                                    + {formatRupiah(ord.totalAmount)}
+                                  </span>
+                                </button>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      </section>
+                    );
+                  })() : (
                     <section className="space-y-3">
                       <RevenueInsightBarChart
                         trendEntries={trendEntries}
@@ -1295,69 +1383,217 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   )
                 )}
 
-                {/* 2. MASTER DATA PRODUK (Donut + Rincian Kondisi per Diagram Sistem) */}
+                {/* 2. MASTER DATA PRODUK */}
                 {berandaTab === 'master' && (
-                  <section className="space-y-3">
-                    <StockDistributionPieChart
-                      ready={overview.totalReady}
-                      inUse={stokDisewa}
-                      dirty={overview.totalDirty}
-                      washing={overview.totalWashing}
-                      damaged={stokRusak}
-                      totalAsset={overview.totalAsset}
-                      availabilityRate={overview.availabilityRate}
-                      compact
-                      onDetailClick={() => {
-                        setSelectedCategory(null);
-                        setActiveTab('stok');
-                      }}
-                    />
+                  isCardy ? (
+                    <section className="space-y-4 text-[#000000]">
+                      {/* Headline Kesiapan */}
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-[#000000] leading-none tabular-nums">
+                          {overview.availabilityRate}%
+                        </span>
+                        <span className="text-[12px] font-medium text-[#8C877E] tabular-nums">
+                          Siap ({overview.totalReady}/{overview.totalAsset} unit)
+                        </span>
+                      </div>
 
-                    <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums pt-0.5">
-                      <div className="py-1.5 px-1 rounded-[10px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold">
-                        Ready {overview.totalReady}
-                      </div>
-                      <div className="py-1.5 px-1 rounded-[10px] glass-amber-tint text-[var(--sabana-amber)] font-medium">
-                        Kotor {overview.totalDirty}
-                      </div>
-                      <div className="py-1.5 px-1 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] font-medium">
-                        Dicuci {overview.totalWashing}
-                      </div>
-                      <div className="py-1.5 px-1 rounded-[10px] glass-crimson-tint text-[var(--sabana-crimson)] font-medium">
-                        Rusak {stokRusak}
-                      </div>
-                    </div>
+                      {/* Black Chart Card with White Curve + Coral Callout */}
+                      <div className="rounded-[24px] bg-[#000000] text-[#F6F4F1] p-4 space-y-3 shadow-[0_14px_30px_rgba(0,0,0,0.18)]">
+                        <div className="flex items-center justify-between text-[10.5px] text-[#9E9B95]">
+                          <span>Distribusi Unit</span>
+                          <span className="px-2 py-0.5 rounded-[7px] bg-[#F95C4B] text-[#FFFFFF] font-bold tabular-nums">
+                            Ready {overview.totalReady}
+                          </span>
+                        </div>
 
-                    {/* Daftar Ringkas Stok Alat di Master Produk Detail */}
-                    <div className="divide-y divide-[var(--sabana-border)] pt-1">
-                      {equipmentList.slice(0, 5).map((eq) => {
-                        const showInUse = eq.stockInUse > 0 && eq.stockReady < 3;
-                        return (
-                          <div
-                            key={eq.id}
-                            className="py-2.5 flex items-center justify-between gap-2.5"
-                          >
-                            <div className="min-w-0">
-                              <div className="text-[12px] font-semibold text-[var(--sabana-ink)] truncate">
-                                {eq.name}
-                              </div>
-                              <div className="text-[11px] text-[var(--sabana-muted)] truncate">
-                                {eq.category} &middot; Total {eq.totalStock}
-                              </div>
-                            </div>
-                            <span
-                              className={`px-2.5 py-1 rounded-[8px] text-[11px] font-semibold tabular-nums shrink-0 ${showInUse
-                                ? 'glass-amber-tint text-[var(--sabana-amber)]'
-                                : 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
-                                }`}
-                            >
-                              {showInUse ? `Disewa: ${eq.stockInUse}` : `Siap: ${eq.stockReady}`}
-                            </span>
+                        <svg viewBox="0 0 280 80" className="w-full h-[80px]">
+                          <path
+                            d="M 4 66 C 32 68, 46 28, 72 34 C 98 40, 112 58, 138 40 C 164 22, 184 12, 208 26 C 232 40, 250 48, 276 52"
+                            fill="none"
+                            stroke="#F6F4F1"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                          />
+                          <circle cx="208" cy="26" r="4.5" fill="#F95C4B" stroke="#000000" strokeWidth="2" />
+                        </svg>
+
+                        <div className="grid grid-cols-5 gap-1 text-center text-[10px] font-semibold tabular-nums">
+                          <div className="py-1 rounded-[8px] bg-[#262626] text-[#F6F4F1]">
+                            Ready {overview.totalReady}
                           </div>
-                        );
-                      })}
-                    </div>
-                  </section>
+                          <div className="py-1 rounded-[8px] text-[#9E9B95]">
+                            Sewa {stokDisewa}
+                          </div>
+                          <div className="py-1 rounded-[8px] text-[#9E9B95]">
+                            Kotor {overview.totalDirty}
+                          </div>
+                          <div className="py-1 rounded-[8px] text-[#9E9B95]">
+                            Cuci {overview.totalWashing}
+                          </div>
+                          <div className="py-1 rounded-[8px] text-[#F95C4B]">
+                            Rusak {stokRusak}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Alat Teratas Strip ("Recepients" style) */}
+                      <div className="space-y-2">
+                        <div className="text-[13px] font-bold text-[#000000]">Alat Teratas</div>
+                        <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-0.5">
+                          {equipmentList.slice(0, 4).map((eq) => (
+                            <button
+                              key={eq.id}
+                              type="button"
+                              onClick={() => {
+                                setExpandedStockId(eq.id);
+                                setActiveTab('stok');
+                              }}
+                              title={eq.name}
+                              className="w-11 h-11 rounded-full overflow-hidden border border-black/10 bg-[#E4DED2] shrink-0 cursor-pointer"
+                            >
+                              <img
+                                src={eq.imageUrl}
+                                alt={eq.name}
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                                }}
+                              />
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedCategory(null);
+                              setActiveTab('stok');
+                            }}
+                            className="w-11 h-11 rounded-full bg-[#000000] text-[#F6F4F1] text-[11px] font-bold flex items-center justify-center shrink-0 cursor-pointer tabular-nums"
+                          >
+                            +{equipmentList.length}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Daftar Master Alat */}
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[14px] font-bold text-[#000000]">
+                            Daftar Master Alat
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedCategory(null);
+                              setActiveTab('stok');
+                            }}
+                            className="text-[11px] font-semibold text-[#6E6A63] hover:text-[#000000] cursor-pointer"
+                          >
+                            Semua &or;
+                          </button>
+                        </div>
+
+                        <div className="space-y-2">
+                          {equipmentList.slice(0, 5).map((eq) => {
+                            const showInUse = eq.stockInUse > 0 && eq.stockReady < 3;
+                            return (
+                              <button
+                                key={eq.id}
+                                type="button"
+                                onClick={() => {
+                                  setExpandedStockId(eq.id);
+                                  setActiveTab('stok');
+                                }}
+                                className="w-full py-1.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:opacity-80 transition-opacity"
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <span className="w-10 h-10 rounded-[12px] bg-[#000000] text-[#F6F4F1] flex items-center justify-center shrink-0">
+                                    <Layers className="w-4 h-4" />
+                                  </span>
+                                  <div className="min-w-0">
+                                    <div className="text-[13px] font-bold text-[#000000] truncate">
+                                      {eq.name}
+                                    </div>
+                                    <div className="text-[11px] text-[#8C877E] truncate">
+                                      {eq.category} &middot; Total {eq.totalStock}
+                                    </div>
+                                  </div>
+                                </div>
+                                <span
+                                  className={`text-[12.5px] font-bold tabular-nums shrink-0 ${
+                                    showInUse ? 'text-[#F95C4B]' : 'text-[#000000]'
+                                  }`}
+                                >
+                                  {showInUse ? `Disewa: ${eq.stockInUse}` : `Siap: ${eq.stockReady}`}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </section>
+                  ) : (
+                    <section className="space-y-3">
+                      <StockDistributionPieChart
+                        ready={overview.totalReady}
+                        inUse={stokDisewa}
+                        dirty={overview.totalDirty}
+                        washing={overview.totalWashing}
+                        damaged={stokRusak}
+                        totalAsset={overview.totalAsset}
+                        availabilityRate={overview.availabilityRate}
+                        compact
+                        onDetailClick={() => {
+                          setSelectedCategory(null);
+                          setActiveTab('stok');
+                        }}
+                      />
+
+                      <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums pt-0.5">
+                        <div className="py-1.5 px-1 rounded-[10px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold">
+                          Ready {overview.totalReady}
+                        </div>
+                        <div className="py-1.5 px-1 rounded-[10px] glass-amber-tint text-[var(--sabana-amber)] font-medium">
+                          Kotor {overview.totalDirty}
+                        </div>
+                        <div className="py-1.5 px-1 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] font-medium">
+                          Dicuci {overview.totalWashing}
+                        </div>
+                        <div className="py-1.5 px-1 rounded-[10px] glass-crimson-tint text-[var(--sabana-crimson)] font-medium">
+                          Rusak {stokRusak}
+                        </div>
+                      </div>
+
+                      {/* Daftar Ringkas Stok Alat di Master Produk Detail */}
+                      <div className="divide-y divide-[var(--sabana-border)] pt-1">
+                        {equipmentList.slice(0, 5).map((eq) => {
+                          const showInUse = eq.stockInUse > 0 && eq.stockReady < 3;
+                          return (
+                            <div
+                              key={eq.id}
+                              className="py-2.5 flex items-center justify-between gap-2.5"
+                            >
+                              <div className="min-w-0">
+                                <div className="text-[12px] font-semibold text-[var(--sabana-ink)] truncate">
+                                  {eq.name}
+                                </div>
+                                <div className="text-[11px] text-[var(--sabana-muted)] truncate">
+                                  {eq.category} &middot; Total {eq.totalStock}
+                                </div>
+                              </div>
+                              <span
+                                className={`px-2.5 py-1 rounded-[8px] text-[11px] font-semibold tabular-nums shrink-0 ${showInUse
+                                  ? 'glass-amber-tint text-[var(--sabana-amber)]'
+                                  : 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
+                                  }`}
+                              >
+                                {showInUse ? `Disewa: ${eq.stockInUse}` : `Siap: ${eq.stockReady}`}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )
                 )}
 
                 {/* 3. REKAP HARIAN OPERASIONAL TOKO (Mountain Trail 4-Surface Layout) */}
@@ -1383,86 +1619,216 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                   return (
                     <section className="space-y-3.5 pt-1">
-                      {/* Header + Pill Date Picker */}
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <h2 className="font-display text-[21px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] leading-tight">
-                            Rekap Harian
-                          </h2>
-                          <p className="text-[12px] text-[var(--sabana-muted)] mt-0.5">
-                            Jadwal persiapan, ambil &amp; retur
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] shrink-0">
-                          <Calendar className="w-3.5 h-3.5 text-[#3D6F52] dark:text-[#9FC6AE] shrink-0" />
-                          <input
-                            type="date"
-                            aria-label="Pilih tanggal rekap harian"
-                            value={selectedRecapDate}
-                            onChange={(e) => setSelectedRecapDate(e.target.value)}
-                            className="text-[12px] font-medium text-[var(--sabana-ink)] bg-transparent focus:outline-none tabular-nums"
-                          />
-                        </div>
-                      </div>
+                      {isCardy ? (() => {
+                        const returnedTodayCount = orders.filter((o) => o.status === 'Dikembalikan').length;
+                        const recapGaugePct = Math.min(100, loadBars * 10);
+                        return (
+                          <div className="space-y-4 text-[#000000]">
+                            {/* Headline + Pill Date Picker */}
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-baseline gap-2">
+                                <span className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-[#000000] leading-none tabular-nums">
+                                  {dailyRecap.totalPreparedOrders}
+                                </span>
+                                <span className="text-[12px] font-medium text-[#8C877E]">
+                                  Siap / Ambil
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E4DED2] shrink-0">
+                                <Calendar className="w-3.5 h-3.5 text-[#000000] shrink-0" />
+                                <input
+                                  type="date"
+                                  aria-label="Pilih tanggal rekap harian"
+                                  value={selectedRecapDate}
+                                  onChange={(e) => setSelectedRecapDate(e.target.value)}
+                                  className="text-[11.5px] font-semibold text-[#000000] bg-transparent focus:outline-none tabular-nums"
+                                />
+                              </div>
+                            </div>
 
-                      {/* 2-Layer Combined Summary Card (Fresh Trail Green Meter + 3-Col Charcoal Stats) */}
-                      <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
-                        <div className="bg-[#3D6F52] text-[#F4F6F3] px-4 py-3 flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <Compass className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />
-                            <span className="text-[13px] font-semibold tracking-[-0.01em] truncate">
-                              {loadLabel}
-                            </span>
+                            {/* 2 Stone Metric Tiles */}
+                            <div className="grid grid-cols-2 gap-3 tabular-nums">
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab('pesanan')}
+                                className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
+                              >
+                                <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
+                                  <span>Siap Ambil</span>
+                                  <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
+                                </div>
+                                <div className="font-display text-[19px] font-extrabold text-[#000000] mt-1 leading-tight">
+                                  {dailyRecap.ambil.length} Order
+                                </div>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab('stok')}
+                                className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
+                              >
+                                <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
+                                  <span>Unit di Luar</span>
+                                  <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
+                                </div>
+                                <div className="font-display text-[19px] font-extrabold text-[#000000] mt-1 leading-tight">
+                                  {dailyRecap.totalUnitsOut} Unit
+                                </div>
+                              </button>
+                            </div>
+
+                            {/* Section Header + Black Load Pill */}
+                            <div className="flex items-center gap-2.5">
+                              <span className="text-[15px] font-bold text-[#000000] tracking-[-0.01em]">
+                                Beban Operasional
+                              </span>
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#F6F4F1] text-[10px] font-semibold">
+                                {loadLabel}
+                              </span>
+                            </div>
+
+                            {/* Bento: Black Ring Gauge + Coral Terlambat + Black Selesai */}
+                            <div className="grid grid-cols-2 gap-3">
+                              <div className="text-center rounded-[24px] bg-[#000000] text-[#F6F4F1] p-4 flex flex-col items-center justify-between min-h-[196px]">
+                                <div
+                                  className="w-[88px] h-[88px] rounded-full flex items-center justify-center mt-1"
+                                  style={{
+                                    background: `conic-gradient(#F95C4B 0% ${recapGaugePct}%, #2A2A2C ${recapGaugePct}% 100%)`,
+                                  }}
+                                >
+                                  <div className="w-[66px] h-[66px] rounded-full bg-[#000000] flex items-center justify-center font-display text-[17px] font-extrabold text-[#F6F4F1] tabular-nums">
+                                    {recapGaugePct}%
+                                  </div>
+                                </div>
+                                <div className="text-[11px] text-[#9E9B95] leading-snug">
+                                  Jadwal Hari Ini
+                                  <br />
+                                  {dailyRecap.totalPreparedOrders} order aktif
+                                </div>
+                                <div className="font-display text-[14.5px] font-extrabold text-[#F95C4B] tabular-nums">
+                                  {dailyRecap.totalUnitsOut} Unit Keluar
+                                </div>
+                              </div>
+
+                              <div className="flex flex-col gap-3">
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab('pesanan')}
+                                  className="flex-1 text-left rounded-[22px] bg-[#F95C4B] hover:bg-[#E8503F] text-[#FFFFFF] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
+                                >
+                                  <div className="w-7 h-7 rounded-[9px] bg-white/20 flex items-center justify-center">
+                                    <AlertTriangle className="w-3.5 h-3.5 text-white" />
+                                  </div>
+                                  <div className="tabular-nums mt-2">
+                                    <div className="text-[11px] text-white/85">Terlambat</div>
+                                    <div className="font-display text-[16px] font-extrabold leading-tight mt-0.5">
+                                      {dailyRecap.terlambat.length} Order
+                                    </div>
+                                  </div>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab('pesanan')}
+                                  className="flex-1 text-left rounded-[22px] bg-[#000000] hover:bg-[#1A1A1A] text-[#F6F4F1] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
+                                >
+                                  <div className="w-7 h-7 rounded-[9px] bg-white/12 flex items-center justify-center">
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-[#F6F4F1]" />
+                                  </div>
+                                  <div className="tabular-nums mt-2">
+                                    <div className="text-[11px] text-[#9E9B95]">Selesai Retur</div>
+                                    <div className="font-display text-[16px] font-extrabold leading-tight mt-0.5">
+                                      {returnedTodayCount} Order
+                                    </div>
+                                  </div>
+                                </button>
+                              </div>
+                            </div>
                           </div>
-                          <div
-                            className="flex items-end gap-[4px] h-[18px] shrink-0"
-                            aria-label={`Tingkat beban operasional ${loadBars} dari 10`}
-                          >
-                            {barHeights.map((h, idx) => (
-                              <span
-                                key={idx}
-                                style={{ height: `${h}px` }}
-                                className={`w-[3.5px] rounded-full transition-colors ${
-                                  idx < loadBars ? 'bg-[#F4F6F3]' : 'bg-[#F4F6F3]/25'
-                                }`}
+                        );
+                      })() : (
+                        <>
+                          {/* Header + Pill Date Picker */}
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <h2 className="font-display text-[21px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] leading-tight">
+                                Rekap Harian
+                              </h2>
+                              <p className="text-[12px] text-[var(--sabana-muted)] mt-0.5">
+                                Jadwal persiapan, ambil &amp; retur
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] shrink-0">
+                              <Calendar className="w-3.5 h-3.5 text-[#3D6F52] dark:text-[#9FC6AE] shrink-0" />
+                              <input
+                                type="date"
+                                aria-label="Pilih tanggal rekap harian"
+                                value={selectedRecapDate}
+                                onChange={(e) => setSelectedRecapDate(e.target.value)}
+                                className="text-[12px] font-medium text-[var(--sabana-ink)] bg-transparent focus:outline-none tabular-nums"
                               />
-                            ))}
+                            </div>
                           </div>
-                        </div>
 
-                        <div className="grid grid-cols-3 divide-x divide-[var(--sabana-border)] py-3.5 text-center tabular-nums">
-                          <div className="px-2">
-                            <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
-                              {dailyRecap.totalPreparedOrders}
+                          {/* 2-Layer Combined Summary Card */}
+                          <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
+                            <div className="bg-[#3D6F52] text-[#F4F6F3] px-4 py-3 flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <Compass className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />
+                                <span className="text-[13px] font-semibold tracking-[-0.01em] truncate">
+                                  {loadLabel}
+                                </span>
+                              </div>
+                              <div
+                                className="flex items-end gap-[4px] h-[18px] shrink-0"
+                                aria-label={`Tingkat beban operasional ${loadBars} dari 10`}
+                              >
+                                {barHeights.map((h, idx) => (
+                                  <span
+                                    key={idx}
+                                    style={{ height: `${h}px` }}
+                                    className={`w-[3.5px] rounded-full transition-colors ${
+                                      idx < loadBars ? 'bg-[#F4F6F3]' : 'bg-[#F4F6F3]/25'
+                                    }`}
+                                  />
+                                ))}
+                              </div>
                             </div>
-                            <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
-                              Siap/Ambil
+
+                            <div className="grid grid-cols-3 divide-x divide-[var(--sabana-border)] py-3.5 text-center tabular-nums">
+                              <div className="px-2">
+                                <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                                  {dailyRecap.totalPreparedOrders}
+                                </div>
+                                <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                                  Siap/Ambil
+                                </div>
+                              </div>
+                              <div className="px-2">
+                                <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                                  {dailyRecap.totalUnitsOut}
+                                </div>
+                                <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                                  Unit di Luar
+                                </div>
+                              </div>
+                              <div className="px-2">
+                                <div
+                                  className={`font-display text-[19px] font-bold leading-tight ${
+                                    dailyRecap.totalMaintenanceUnits > 0
+                                      ? 'text-[#F59E0B]'
+                                      : 'text-[var(--sabana-ink)]'
+                                  }`}
+                                >
+                                  {dailyRecap.totalMaintenanceUnits}
+                                </div>
+                                <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                                  Cuci/Servis
+                                </div>
+                              </div>
                             </div>
                           </div>
-                          <div className="px-2">
-                            <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
-                              {dailyRecap.totalUnitsOut}
-                            </div>
-                            <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
-                              Unit di Luar
-                            </div>
-                          </div>
-                          <div className="px-2">
-                            <div
-                              className={`font-display text-[19px] font-bold leading-tight ${
-                                dailyRecap.totalMaintenanceUnits > 0
-                                  ? 'text-[#F59E0B]'
-                                  : 'text-[var(--sabana-ink)]'
-                              }`}
-                            >
-                              {dailyRecap.totalMaintenanceUnits}
-                            </div>
-                            <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
-                              Cuci/Servis
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                        </>
+                      )}
 
                       {/* Single-Row Horizontal Filter Pills */}
                       <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5 text-[12px] font-medium">
