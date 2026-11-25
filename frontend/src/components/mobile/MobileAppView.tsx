@@ -605,7 +605,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <main
         {...mainSwipeHandlers}
-        className={`flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${isBerandaHero ? 'pt-0' : 'pt-3.5'}`}
+        className={`flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${
+          isBerandaHero
+            ? 'pt-0'
+            : isManagingStockDetail
+            ? 'pt-[calc(0.75rem+env(safe-area-inset-top))]'
+            : 'pt-3.5'
+        }`}
       >
         {isQuickOrderOpen ? (
           <MobileQuickOrderSheet
