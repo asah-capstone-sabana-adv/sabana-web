@@ -9,15 +9,15 @@ export function normalizeStylePreset(raw: string | null | undefined): StylePrese
   if (raw === 'cardy-light' || raw === 'forest-light' || raw === 'hiking-dark') {
     return raw;
   }
-  return 'hiking-dark';
+  return 'cardy-light';
 }
 
 export function readStylePreset(): StylePreset {
-  if (typeof window === 'undefined') return 'hiking-dark';
+  if (typeof window === 'undefined') return 'cardy-light';
   try {
     return normalizeStylePreset(window.localStorage.getItem(STYLE_STORAGE_KEY));
   } catch {
-    return 'hiking-dark';
+    return 'cardy-light';
   }
 }
 

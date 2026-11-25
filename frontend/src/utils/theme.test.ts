@@ -17,10 +17,11 @@ test('resolveTheme respects explicit light/dark and resolves system preference',
   assert.equal(resolveTheme('system', false), 'light');
 });
 
-test('normalizeStylePreset defaults unknown values to hiking-dark', () => {
-  assert.equal(normalizeStylePreset(undefined), 'hiking-dark');
-  assert.equal(normalizeStylePreset(null), 'hiking-dark');
-  assert.equal(normalizeStylePreset('unknown'), 'hiking-dark');
+test('normalizeStylePreset defaults unknown values to cardy-light', () => {
+  assert.equal(normalizeStylePreset(undefined), 'cardy-light');
+  assert.equal(normalizeStylePreset(null), 'cardy-light');
+  assert.equal(normalizeStylePreset('unknown'), 'cardy-light');
+  assert.equal(normalizeStylePreset('hiking-dark'), 'hiking-dark');
   assert.equal(normalizeStylePreset('cardy-light'), 'cardy-light');
   assert.equal(normalizeStylePreset('forest-light'), 'forest-light');
 });
