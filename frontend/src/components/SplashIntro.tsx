@@ -62,18 +62,27 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
       role="status"
       aria-label="Memuat Sabana Adventure"
       onClick={dismiss}
-      className={`fixed inset-0 z-[100] h-dvh w-screen overflow-hidden bg-[#E6E5DF] text-[#141414] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-all duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
+      className={`fixed inset-0 z-[100] h-dvh w-screen overflow-hidden bg-[#EFE4D2] text-[#1C1812] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-[opacity,transform] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
         }`}
     >
+      {/* Warm Sunlit Background */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: "url('/assets/auth-warm-bg.jpg')" }}
+        />
+        <div className="absolute inset-0 bg-[#F7EFE1]/20" />
+      </div>
+
       {/* Top Spacer */}
       <div className="h-8 shrink-0" />
 
-      {/* Center Emblem + Brand Reveal (Simple Behance Cardy Pay Splash) */}
+      {/* Center Emblem + Brand Reveal */}
       <div className="relative z-10 flex flex-col items-center text-center px-6">
-        <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] bg-[#3F3F3D] shadow-[0_18px_40px_rgba(20,20,20,0.14)] flex items-center justify-center sabana-splash-emblem">
+        <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] bg-[#221D16] shadow-[0_18px_40px_rgba(34,29,22,0.22)] flex items-center justify-center sabana-splash-emblem">
           <span
             aria-hidden="true"
-            className="absolute -right-1 top-6 w-3.5 h-3.5 rounded-full bg-[#E63C3A] ring-4 ring-[#E6E5DF]"
+            className="absolute -right-1 top-6 w-3.5 h-3.5 rounded-full bg-[#E63C3A] ring-4 ring-[#F3E7D4]"
           />
           <svg
             viewBox="0 0 1024 1024"
