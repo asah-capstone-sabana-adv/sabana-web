@@ -784,45 +784,52 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
               return (
                 <div className="space-y-4">
-                  {/* Sub-menu Beranda: tampil selalu di style non-Cardy, atau saat membuka sub-tab di Cardy */}
-                  {(!isCardy || berandaTab !== 'all') && (
-                    <div
-                      role="tablist"
-                      aria-label="Sub-menu Beranda"
-                      className="-mx-4 px-4 pt-1 flex items-center gap-5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none"
-                    >
-                      {(
-                        [
-                          { id: 'all', label: 'Overview' },
-                          { id: 'master', label: 'Master Produk' },
-                          { id: 'insight', label: 'Insight' },
-                          { id: 'rekap', label: 'Rekap Harian', count: recapCount },
-                        ] as const
-                      ).map((tab) => {
-                        const isActive = berandaTab === tab.id;
-                        return (
-                          <button
-                            key={tab.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={isActive}
-                            onClick={() => setBerandaTab(tab.id)}
-                            className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${isActive
-                              ? 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
+                  {/* Sub-menu Beranda: selalu tampil agar perpindahan Overview / Master / Insight / Rekap jelas */}
+                  <div
+                    role="tablist"
+                    aria-label="Sub-menu Beranda"
+                    className="-mx-4 px-4 pt-1 flex items-center gap-5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none"
+                  >
+                    {(
+                      [
+                        { id: 'all', label: 'Overview' },
+                        { id: 'master', label: 'Master' },
+                        { id: 'insight', label: 'Insight' },
+                        { id: 'rekap', label: 'Rekap', count: recapCount },
+                      ] as const
+                    ).map((tab) => {
+                      const isActive = berandaTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          onClick={() => setBerandaTab(tab.id)}
+                          className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
+                            isActive
+                              ? isCardy
+                                ? 'border-[#E63C3A] text-[#141414] font-bold'
+                                : 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
                               : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
+                          }`}
+                        >
+                          <span>{tab.label}</span>
+                          {'count' in tab && (tab.count ?? 0) > 0 && (
+                            <span
+                              className={`px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums leading-none ${
+                                isCardy
+                                  ? 'bg-[#141414] text-[#FFFFFF]'
+                                  : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
                               }`}
-                          >
-                            <span>{tab.label}</span>
-                            {'count' in tab && (tab.count ?? 0) > 0 && (
-                              <span className="px-1.5 py-0.5 rounded-[6px] text-[11px] font-semibold tabular-nums leading-none bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
-                                {tab.count}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
+                            >
+                              {tab.count}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
 
                   <div className="space-y-4">
 
@@ -849,30 +856,30 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       if (isCardy) {
                         return (
-                          <div className="space-y-4 text-[#000000]">
-                            {/* Cardy Pay Headline Balance */}
+                          <div className="space-y-4 text-[#141414]">
+                            {/* Headline Omzet Aktif */}
                             <div className="flex items-baseline gap-2 pt-0.5">
-                              <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#000000] leading-none tabular-nums">
+                              <span className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-[#141414] leading-none tabular-nums">
                                 {formatRupiah(overview.totalActiveRevenue)}
                               </span>
                               <span className="text-[12px] font-medium text-[#8C877E]">
-                                Pendapatan
+                                Omzet Aktif
                               </span>
                             </div>
 
-                            {/* 2 Stone Metric Tiles (exact Cardy Pay Positions / Cash layout) */}
+                            {/* 2 Stone Tiles (Non-duplikat: Order Berjalan & Unit Disewa) */}
                             <div className="grid grid-cols-2 gap-3 tabular-nums">
                               <button
                                 type="button"
-                                onClick={() => setBerandaTab('master')}
+                                onClick={() => setActiveTab('pesanan')}
                                 className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
                               >
                                 <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
-                                  <span>Siap Sewa</span>
+                                  <span>Order Berjalan</span>
                                   <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
                                 </div>
-                                <div className="font-display text-[19px] font-extrabold text-[#000000] mt-1 leading-tight">
-                                  {overview.totalReady} Unit
+                                <div className="font-display text-[19px] font-extrabold text-[#141414] mt-1 leading-tight">
+                                  {runningOrdersAll.length} Order
                                 </div>
                               </button>
                               <button
@@ -881,94 +888,99 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
                               >
                                 <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
-                                  <span>Sedang Sewa</span>
+                                  <span>Unit Disewa</span>
                                   <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
                                 </div>
-                                <div className="font-display text-[19px] font-extrabold text-[#000000] mt-1 leading-tight">
+                                <div className="font-display text-[19px] font-extrabold text-[#141414] mt-1 leading-tight">
                                   {stokDisewa} Unit
                                 </div>
                               </button>
                             </div>
 
-                            {/* Section Header + Black "Hari ini" Pill */}
-                            <div className="flex items-center justify-between pt-0.5">
-                              <div className="flex items-center gap-2.5">
-                                <span className="text-[15px] font-bold text-[#000000] tracking-[-0.01em]">
-                                  Ringkasan Stok
-                                </span>
-                                <span className="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#F6F4F1] text-[10px] font-semibold">
-                                  Hari ini
-                                </span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => setBerandaTab('master')}
-                                className="text-[11px] font-semibold text-[#6E6A63] hover:text-[#000000] cursor-pointer"
-                              >
-                                Master &rarr;
-                              </button>
+                            {/* Section Header + Live Pill */}
+                            <div className="flex items-center gap-2.5 pt-0.5">
+                              <span className="text-[15px] font-bold text-[#141414] tracking-[-0.01em]">
+                                Ringkasan Hari Ini
+                              </span>
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-semibold">
+                                Live
+                              </span>
                             </div>
 
-                            {/* Bento: Tall Black Ring Gauge + Coral Analitik + Black Rekap */}
+                            {/* Bento: Kiri Chart Master Data | Kanan Atas Chart Insight Bisnis | Kanan Bawah Rekap Harian */}
                             <div className="grid grid-cols-2 gap-3">
+                              {/* Kotak Kiri: Chart Master Data */}
                               <button
                                 type="button"
                                 onClick={() => setBerandaTab('master')}
-                                className="text-center rounded-[24px] bg-[#000000] text-[#F6F4F1] p-4 flex flex-col items-center justify-between min-h-[202px] cursor-pointer"
+                                className="text-center rounded-[24px] bg-[#141414] text-[#F6F4F1] p-4 flex flex-col items-center justify-between min-h-[208px] cursor-pointer"
                               >
+                                <div className="w-full flex items-center justify-between text-[11px] font-semibold text-[#D6D4CE]">
+                                  <span>Master Data</span>
+                                  <span>&rarr;</span>
+                                </div>
                                 <div
-                                  className="w-[92px] h-[92px] rounded-full flex items-center justify-center mt-1"
+                                  className="w-[88px] h-[88px] rounded-full flex items-center justify-center my-1"
                                   style={{
-                                    background: `conic-gradient(#F95C4B 0% ${overview.availabilityRate}%, #2A2A2C ${overview.availabilityRate}% 100%)`,
+                                    background: `conic-gradient(#E63C3A 0% ${overview.availabilityRate}%, #2A2A2C ${overview.availabilityRate}% 100%)`,
                                   }}
                                 >
-                                  <div className="w-[70px] h-[70px] rounded-full bg-[#000000] flex items-center justify-center font-display text-[18px] font-extrabold text-[#F6F4F1] tabular-nums">
+                                  <div className="w-[66px] h-[66px] rounded-full bg-[#141414] flex items-center justify-center font-display text-[17px] font-extrabold text-[#F6F4F1] tabular-nums">
                                     {overview.availabilityRate}%
                                   </div>
                                 </div>
-                                <div className="text-[11px] text-[#9E9B95] leading-snug">
-                                  Unit Siap Sewa
-                                  <br />
-                                  dari {overview.totalAsset} aset
-                                </div>
-                                <div className="font-display text-[15px] font-extrabold text-[#F95C4B] tabular-nums">
-                                  {overview.totalReady} Unit
+                                <div className="text-[10.5px] text-[#9E9B95] leading-snug tabular-nums">
+                                  {overview.totalReady} / {overview.totalAsset} unit siap
                                 </div>
                               </button>
 
                               <div className="flex flex-col gap-3">
+                                {/* Kotak Atas Kanan: Chart Insight Bisnis */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('insight')}
-                                  className="flex-1 text-left rounded-[22px] bg-[#F95C4B] hover:bg-[#E8503F] text-[#FFFFFF] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
+                                  className="flex-1 text-left rounded-[22px] bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
                                 >
-                                  <div className="w-7 h-7 rounded-[9px] bg-white/20 flex items-center justify-center">
-                                    <TrendingUp className="w-3.5 h-3.5 text-white" />
+                                  <div className="flex items-center justify-between text-[11px] font-semibold text-white/90">
+                                    <span>Insight Bisnis</span>
+                                    <span>&rarr;</span>
                                   </div>
-                                  <div className="tabular-nums mt-2">
-                                    <div className="text-[11px] text-white/85">
-                                      Analitik Bisnis
-                                    </div>
-                                    <div className="font-display text-[16px] font-extrabold leading-tight mt-0.5">
+                                  <svg viewBox="0 0 120 26" className="w-full h-[26px] my-1 overflow-visible">
+                                    <path
+                                      d="M 2 22 C 18 22, 26 8, 42 12 C 58 16, 68 6, 86 10 C 100 13, 110 4, 118 6"
+                                      fill="none"
+                                      stroke="#FFFFFF"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                    />
+                                    <circle cx="118" cy="6" r="3" fill="#FFFFFF" />
+                                  </svg>
+                                  <div className="tabular-nums">
+                                    <div className="font-display text-[15px] font-extrabold leading-tight">
                                       {formatRupiah(overview.recordedRevenue)}
                                     </div>
+                                    <div className="text-[10px] text-white/80">Pendapatan Lunas</div>
                                   </div>
                                 </button>
 
+                                {/* Kotak Bawah Kanan: Rekap Harian */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('rekap')}
-                                  className="flex-1 text-left rounded-[22px] bg-[#000000] hover:bg-[#1A1A1A] text-[#F6F4F1] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
+                                  className="flex-1 text-left rounded-[22px] bg-[#141414] hover:bg-[#222222] text-[#F6F4F1] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
                                 >
-                                  <div className="w-7 h-7 rounded-[9px] bg-white/12 flex items-center justify-center">
-                                    <PackageCheck className="w-3.5 h-3.5 text-[#F6F4F1]" />
+                                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#D6D4CE]">
+                                    <span>Rekap Harian</span>
+                                    <span>&rarr;</span>
                                   </div>
                                   <div className="tabular-nums mt-2">
-                                    <div className="text-[11px] text-[#9E9B95]">
-                                      Rekap Harian
-                                    </div>
-                                    <div className="font-display text-[16px] font-extrabold leading-tight mt-0.5">
+                                    <div className="font-display text-[15.5px] font-extrabold leading-tight">
                                       {dailyRecap.totalPreparedOrders} Siap/Ambil
+                                    </div>
+                                    <div className="text-[10px] font-semibold text-[#E63C3A] mt-0.5">
+                                      {dailyRecap.terlambat.length > 0
+                                        ? `${dailyRecap.terlambat.length} Terlambat`
+                                        : `${dailyRecap.totalUnitsOut} di Luar`}
                                     </div>
                                   </div>
                                 </button>
