@@ -431,9 +431,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {!isManagingStockDetail && (
         <header
           className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda || isCardyProfil
-            ? 'bg-[#F6F4F1]/95 backdrop-blur-md'
+            ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/8'
             : isCardy
-              ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/6'
+              ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/8'
               : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
             }`}
         >
@@ -889,33 +889,33 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setActiveTab('pesanan')}
-                                className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-4 py-3.5 transition-colors cursor-pointer"
+                                className="text-left rounded-[18px] bg-[#DAD5CA] hover:bg-[#CFC9BC] px-4 py-4 transition-colors cursor-pointer"
                               >
                                 <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
                                   <span>Order Berjalan</span>
                                   <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
                                 </div>
-                                <div className="font-display text-[20px] font-extrabold text-[#141414] mt-1.5 leading-tight">
+                                <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
                                   {runningOrdersAll.length} Order
                                 </div>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setActiveTab('stok')}
-                                className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-4 py-3.5 transition-colors cursor-pointer"
+                                className="text-left rounded-[18px] bg-[#DAD5CA] hover:bg-[#CFC9BC] px-4 py-4 transition-colors cursor-pointer"
                               >
                                 <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
                                   <span>Unit Disewa</span>
                                   <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
                                 </div>
-                                <div className="font-display text-[20px] font-extrabold text-[#141414] mt-1.5 leading-tight">
+                                <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
                                   {stokDisewa} Unit
                                 </div>
                               </button>
                             </div>
 
                             {/* Section Header + Live Pill */}
-                            <div className="flex items-center gap-2.5 pt-1.5">
+                            <div className="flex items-center gap-2.5 pt-2">
                               <span className="text-[16px] font-bold text-[#141414] tracking-[-0.01em]">
                                 Ringkasan Hari Ini
                               </span>
@@ -925,20 +925,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             </div>
 
                             {/* Bento: Kiri Chart Master Data | Kanan Atas Chart Insight Bisnis | Kanan Bawah Rekap Harian */}
-                            <div className="grid grid-cols-2 gap-3.5">
+                            <div className="grid grid-cols-2 gap-3.5 items-stretch">
                               {/* Kotak Kiri: Chart Master Data */}
                               <button
                                 type="button"
                                 onClick={() => setBerandaTab('master')}
-                                className="text-center rounded-[26px] bg-[#141414] text-[#F6F4F1] p-5 flex flex-col items-center justify-between min-h-[264px] cursor-pointer"
+                                className="h-full min-h-[280px] text-center rounded-[26px] bg-[#141414] text-[#F6F4F1] p-5 flex flex-col items-center justify-between cursor-pointer"
                               >
                                 <div
-                                  className="w-[104px] h-[104px] rounded-full flex items-center justify-center mt-1"
+                                  className="w-[106px] h-[106px] rounded-full flex items-center justify-center mt-1"
                                   style={{
                                     background: `conic-gradient(#E63C3A 0% ${overview.availabilityRate}%, #2A2A2C ${overview.availabilityRate}% 100%)`,
                                   }}
                                 >
-                                  <div className="w-[78px] h-[78px] rounded-full bg-[#141414] flex items-center justify-center font-display text-[20px] font-extrabold text-[#F6F4F1] tabular-nums">
+                                  <div className="w-[80px] h-[80px] rounded-full bg-[#141414] flex items-center justify-center font-display text-[20px] font-extrabold text-[#F6F4F1] tabular-nums">
                                     {overview.availabilityRate}%
                                   </div>
                                 </div>
@@ -951,12 +951,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </div>
                               </button>
 
-                              <div className="flex flex-col gap-3.5">
+                              <div className="flex flex-col gap-3.5 h-full">
                                 {/* Kotak Atas Kanan: Chart Insight Bisnis */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('insight')}
-                                  className="flex-1 min-h-[125px] text-left rounded-[24px] bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] p-4 flex flex-col justify-between cursor-pointer transition-colors"
+                                  className="flex-1 min-h-[133px] text-left rounded-[24px] bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] p-4 flex flex-col justify-between cursor-pointer transition-colors"
                                 >
                                   <div className="flex items-center justify-between text-[11px] font-semibold text-white/90">
                                     <span>Insight Bisnis</span>
@@ -1011,7 +1011,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('rekap')}
-                                  className="flex-1 min-h-[125px] text-left rounded-[24px] bg-[#141414] hover:bg-[#222222] text-[#F6F4F1] p-4 flex flex-col justify-between cursor-pointer transition-colors"
+                                  className="flex-1 min-h-[133px] text-left rounded-[24px] bg-[#141414] hover:bg-[#222222] text-[#F6F4F1] p-4 flex flex-col justify-between cursor-pointer transition-colors"
                                 >
                                   <div className="flex items-center justify-between">
                                     <span className="w-7 h-7 rounded-[9px] bg-white/10 flex items-center justify-center">
