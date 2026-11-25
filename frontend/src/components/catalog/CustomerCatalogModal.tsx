@@ -49,13 +49,6 @@ import {
 } from '../../api/mappers';
 import { SabanaLogo } from '../SabanaLogo';
 import {
-  applyThemePreference,
-  getSystemPrefersDark,
-  readThemePreference,
-  resolveTheme,
-  saveThemePreference,
-} from '../../utils/theme';
-import {
   stepOrderedTab,
   useHorizontalSwipe,
 } from '../../utils/swipeNavigation';
@@ -100,18 +93,6 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
   // Wishlist state (per item ID)
   const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
-
-  // Theme state: dark / light sync with system and storage
-  const [isDark, setIsDark] = useState(
-    () => resolveTheme(readThemePreference(), getSystemPrefersDark()) === 'dark'
-  );
-
-  const toggleTheme = () => {
-    const next = isDark ? 'light' : 'dark';
-    saveThemePreference(next);
-    applyThemePreference(next);
-    setIsDark(next === 'dark');
-  };
 
   // Search in catalog & Sorting in Catalog Full
   const [catalogSearch, setCatalogSearch] = useState('');
@@ -529,16 +510,6 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 </button>
               </>
             )}
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
-              title={isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
-              className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-[#F4F6F3] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
 
             <button
               type="button"

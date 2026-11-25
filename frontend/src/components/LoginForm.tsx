@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { User, Lock, Eye, EyeOff, ArrowRight, KeyRound, Check, AlertCircle, Loader2, Sun, Moon, ShoppingBag } from 'lucide-react';
+import { User, Lock, Eye, EyeOff, ArrowRight, KeyRound, Check, AlertCircle, Loader2, ShoppingBag } from 'lucide-react';
 import { SabanaLogo } from './SabanaLogo';
 import { validateLoginForm, type LoginFormErrors } from '../utils/rentalAuth';
 import { authApi } from '../api';
@@ -11,13 +11,6 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Separator } from './ui/separator';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import {
-  applyThemePreference,
-  getSystemPrefersDark,
-  readThemePreference,
-  resolveTheme,
-  saveThemePreference,
-} from '../utils/theme';
 
 interface LoginFormProps {
   onSuccessLogin: (user: StaffUser) => void;
@@ -40,9 +33,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [errors, setErrors] = useState<LoginFormErrors>({});
   const [apiError, setApiError] = useState<string | null>(null);
   const [demoApplied, setDemoApplied] = useState(false);
-  const [isDark, setIsDark] = useState(
-    () => resolveTheme(readThemePreference(), getSystemPrefersDark()) === 'dark'
-  );
   const showDemoAccount = isMockAuth();
 
   // Hangatkan backend Render secara senyap saat halaman login dibuka agar login tidak kena cold-start timeout
@@ -55,13 +45,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     }).catch(() => undefined);
     return () => controller.abort();
   }, [showDemoAccount]);
-
-  const toggleQuickTheme = () => {
-    const next = isDark ? 'light' : 'dark';
-    saveThemePreference(next);
-    applyThemePreference(next);
-    setIsDark(next === 'dark');
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,18 +85,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
   return (
     <div className="w-full max-w-[380px] mx-auto py-8 px-5 sm:px-6 flex flex-col justify-between min-h-dvh lg:min-h-0 lg:h-full">
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={toggleQuickTheme}
-          aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-          title={isDark ? 'Mode Terang' : 'Mode Gelap'}
-        >
-          {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-        </Button>
-      </div>
+      <div />
 
       <div className="my-auto">
         <div className="mb-6 text-center flex flex-col items-center">
