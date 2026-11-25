@@ -425,7 +425,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   return (
     <div
-      className={`relative w-full min-h-screen flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyBeranda ? 'bg-[#172116]' : 'bg-[var(--sabana-bg)]'
+      className={`relative w-full min-h-screen flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyBeranda ? 'bg-[#EAEFF3]' : 'bg-[var(--sabana-bg)]'
         }`}
     >
       {/* Full-screen fixed background on Beranda (Header to Bottom Nav) */}
@@ -433,9 +433,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
           <div
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: "url('/assets/beranda-meadow-bg.jpg')" }}
+            style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#172116]/55 via-[#172116]/25 to-[#121A11]/65" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#F6F4F1]/45 via-transparent to-[#141414]/20" />
         </div>
       )}
 
@@ -445,7 +445,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {!isManagingStockDetail && (
         <header
           className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda
-            ? 'bg-[#172116]/30 backdrop-blur-md border-b border-white/15'
+            ? 'bg-[#F6F4F1]/55 backdrop-blur-md border-b border-black/8'
             : isCardyProfil || isCardy
               ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/8'
               : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
@@ -453,20 +453,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         >
           {isCardyBeranda ? (
             <div className="w-full flex items-center justify-between gap-3 py-1">
-              <h1 className="font-display text-[20px] font-medium tracking-[-0.02em] text-white/80 truncate">
-                Halo, <span className="font-extrabold text-[#FFFFFF]">{staffGreetingName}</span>
+              <h1 className="font-display text-[20px] font-medium tracking-[-0.02em] text-[#57534E] truncate">
+                Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}</span>
               </h1>
               <div className="flex items-center gap-1.5 shrink-0">
                 <img
                   src="/sabana-logo.svg"
                   alt="Sabana Adventure"
-                  className="w-7 h-7 rounded-full shrink-0 ring-1 ring-white/25"
+                  className="w-7 h-7 rounded-full shrink-0"
                 />
                 <div className="flex flex-col leading-none uppercase">
-                  <span className="font-sabana-brand text-[11px] font-normal text-[#FFFFFF] tracking-tight">
+                  <span className="font-sabana-brand text-[11px] font-normal text-[#141414] tracking-tight">
                     SABANA
                   </span>
-                  <span className="font-sabana-subtitle text-[9px] font-bold text-white/75 tracking-tight">
+                  <span className="font-sabana-subtitle text-[9px] font-bold text-[#57534E] tracking-tight">
                     ADVENTURE
                   </span>
                 </div>
@@ -819,7 +819,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <div
                     role="tablist"
                     aria-label="Sub-menu Beranda"
-                    className={`-mx-4 px-4 pt-1 flex items-center justify-between gap-3 overflow-x-auto border-b scrollbar-none snap-x ${isCardyBeranda ? 'border-white/20' : 'border-[var(--sabana-border)]'
+                    className={`-mx-4 px-4 pt-1 flex items-center justify-between gap-3 overflow-x-auto border-b scrollbar-none snap-x ${isCardyBeranda ? 'border-black/10' : 'border-[var(--sabana-border)]'
                       }`}
                   >
                     {(
@@ -841,10 +841,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
                             isActive
                               ? isCardy
-                                ? 'border-[#FFFFFF] text-[#FFFFFF] font-bold'
+                                ? 'border-[#E63C3A] text-[#141414] font-bold'
                                 : 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
                               : isCardy
-                                ? 'border-transparent text-white/75 hover:text-[#FFFFFF] font-medium'
+                                ? 'border-transparent text-[#57534E] hover:text-[#141414] font-medium'
                                 : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
                           }`}
                         >
@@ -853,7 +853,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <span
                               className={`px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums leading-none ${
                                 isCardy
-                                  ? 'bg-white/20 text-[#FFFFFF] border border-white/25'
+                                  ? 'bg-[#141414] text-[#FFFFFF]'
                                   : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
                               }`}
                             >
@@ -890,13 +890,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       if (isCardy) {
                         return (
-                          <div className="space-y-5 text-[#FFFFFF]">
+                          <div className="space-y-5 text-[#141414]">
                             {/* Headline Omzet Aktif */}
                             <div className="flex items-baseline gap-2.5 pt-1">
-                              <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#FFFFFF] leading-none tabular-nums drop-shadow-xs">
+                              <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#141414] leading-none tabular-nums">
                                 {formatRupiah(overview.totalActiveRevenue)}
                               </span>
-                              <span className="text-[13px] font-medium text-white/80">
+                              <span className="text-[13px] font-medium text-[#57534E]">
                                 Omzet Aktif
                               </span>
                             </div>
@@ -906,26 +906,26 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setActiveTab('pesanan')}
-                                className="text-left rounded-[18px] bg-white/15 hover:bg-white/22 backdrop-blur-md border border-white/25 px-4 py-4 transition-colors cursor-pointer"
+                                className="text-left rounded-[18px] bg-[#F6F4F1]/70 hover:bg-[#F6F4F1]/85 backdrop-blur-md border border-white/60 px-4 py-4 transition-colors cursor-pointer"
                               >
-                                <div className="flex items-center justify-between text-[12px] font-medium text-white/80">
+                                <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
                                   <span>Order Berjalan</span>
-                                  <ChevronRight className="w-3.5 h-3.5 text-white/80" />
+                                  <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
                                 </div>
-                                <div className="font-display text-[20px] font-extrabold text-[#FFFFFF] mt-2 leading-tight">
+                                <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
                                   {runningOrdersAll.length} Order
                                 </div>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setActiveTab('stok')}
-                                className="text-left rounded-[18px] bg-white/15 hover:bg-white/22 backdrop-blur-md border border-white/25 px-4 py-4 transition-colors cursor-pointer"
+                                className="text-left rounded-[18px] bg-[#F6F4F1]/70 hover:bg-[#F6F4F1]/85 backdrop-blur-md border border-white/60 px-4 py-4 transition-colors cursor-pointer"
                               >
-                                <div className="flex items-center justify-between text-[12px] font-medium text-white/80">
+                                <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
                                   <span>Unit Disewa</span>
-                                  <ChevronRight className="w-3.5 h-3.5 text-white/80" />
+                                  <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
                                 </div>
-                                <div className="font-display text-[20px] font-extrabold text-[#FFFFFF] mt-2 leading-tight">
+                                <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
                                   {stokDisewa} Unit
                                 </div>
                               </button>
@@ -933,10 +933,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                             {/* Section Header + Live Pill */}
                             <div className="flex items-center gap-2.5 pt-2">
-                              <span className="text-[16px] font-bold text-[#FFFFFF] tracking-[-0.01em] drop-shadow-xs">
+                              <span className="text-[16px] font-bold text-[#141414] tracking-[-0.01em]">
                                 Ringkasan Hari Ini
                               </span>
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#141414]/80 border border-white/20 text-[#FFFFFF] text-[10.5px] font-semibold backdrop-blur-sm">
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10.5px] font-semibold">
                                 Live
                               </span>
                             </div>
@@ -947,7 +947,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setBerandaTab('master')}
-                                className="h-full min-h-[280px] text-center rounded-[26px] bg-[#141414]/82 backdrop-blur-md border border-white/15 text-[#F6F4F1] p-5 flex flex-col items-center justify-between cursor-pointer shadow-[0_12px_28px_rgba(0,0,0,0.22)]"
+                                className="h-full min-h-[280px] text-center rounded-[26px] bg-[#141414]/92 backdrop-blur-md border border-white/15 text-[#F6F4F1] p-5 flex flex-col items-center justify-between cursor-pointer shadow-[0_12px_28px_rgba(0,0,0,0.2)]"
                               >
                                 <div
                                   className="w-[106px] h-[106px] rounded-full flex items-center justify-center mt-1"
@@ -3732,7 +3732,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
         }}
         className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isCardyBeranda
-          ? 'from-[#121A11]/75 via-[#121A11]/35'
+          ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
           : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
           }`}
       />
