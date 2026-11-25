@@ -1998,10 +1998,24 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               {!selectedStockItem && (
                 <>
               {/* 2-Layer Combined Summary Card */}
-              <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
-                <div className="bg-[#3D6F52] text-[#F4F6F3] px-4 py-3 flex items-center justify-between gap-3">
+              <div
+                className={`rounded-[22px] overflow-hidden border ${
+                  isCardy
+                    ? 'border-black/8 bg-[#FFFFFF]'
+                    : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
+                }`}
+              >
+                <div
+                  className={`px-4 py-3 flex items-center justify-between gap-3 ${
+                    isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                  }`}
+                >
                   <div className="flex items-center gap-2 min-w-0">
-                    <Layers className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />
+                    <Layers
+                      className={`w-4 h-4 shrink-0 ${
+                        isCardy ? 'text-[#F95C4B]' : 'text-[#F4F6F3]/90'
+                      }`}
+                    />
                     <span className="text-[13px] font-semibold tracking-[-0.01em] truncate tabular-nums">
                       Kesiapan Stok {readyPct}%
                     </span>
@@ -2015,13 +2029,23 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         key={idx}
                         style={{ height: `${h}px` }}
                         className={`w-[3.5px] rounded-full transition-colors ${
-                          idx < readyBars ? 'bg-[#F4F6F3]' : 'bg-[#F4F6F3]/25'
+                          idx < readyBars
+                            ? isCardy
+                              ? 'bg-[#F95C4B]'
+                              : 'bg-[#F4F6F3]'
+                            : isCardy
+                            ? 'bg-white/20'
+                            : 'bg-[#F4F6F3]/25'
                         }`}
                       />
                     ))}
                   </div>
                 </div>
-                <div className="grid grid-cols-3 divide-x divide-[var(--sabana-border)] py-3.5 text-center tabular-nums">
+                <div
+                  className={`grid grid-cols-3 divide-x py-3.5 text-center tabular-nums ${
+                    isCardy ? 'divide-black/8' : 'divide-[var(--sabana-border)]'
+                  }`}
+                >
                   <div className="px-2">
                     <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
                       {totalReadyUnits}
@@ -2041,7 +2065,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <div className="px-2">
                     <div
                       className={`font-display text-[19px] font-bold leading-tight ${
-                        totalCareUnits > 0 ? 'text-[#F59E0B]' : 'text-[var(--sabana-ink)]'
+                        totalCareUnits > 0
+                          ? isCardy
+                            ? 'text-[#F95C4B]'
+                            : 'text-[#F59E0B]'
+                          : 'text-[var(--sabana-ink)]'
                       }`}
                     >
                       {totalCareUnits}
@@ -2062,7 +2090,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   value={stockSearchQuery}
                   onChange={(e) => setStockSearchQuery(e.target.value)}
                   placeholder="Cari alat, merek, atau kategori"
-                  className="w-full min-h-[44px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-[13px] pl-11 pr-10 py-2 rounded-full focus:outline-none transition-colors"
+                  className={`w-full min-h-[44px] border text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] text-[13px] pl-11 pr-10 py-2 rounded-full focus:outline-none transition-colors ${
+                    isCardy
+                      ? 'bg-[#FFFFFF] border-black/10 focus:border-[#000000]'
+                      : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52]'
+                  }`}
                 />
                 {stockSearchQuery.trim() && (
                   <button
@@ -2076,7 +2108,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 )}
               </div>
 
-              {/* Category Tabs (Bright Spotlight Active Pill + swipe-synced) */}
+              {/* Category Tabs */}
               <div
                 role="tablist"
                 aria-label="Kategori Stok Alat"
@@ -2097,7 +2129,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       onClick={() => setSelectedCategory(cat)}
                       className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                         isActive
-                          ? 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                          ? isCardy
+                            ? 'bg-[#000000] text-[#F6F4F1] font-semibold'
+                            : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                          : isCardy
+                          ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4] font-medium'
                           : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] font-medium'
                       }`}
                     >
@@ -2144,7 +2180,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           }}
                           className="min-h-[38px] pl-1.5 pr-3.5 py-1 rounded-full bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
                         >
-                          <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                          <span
+                            className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                              isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                            }`}
+                          >
                             <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
                           </span>
                           <span>Kembali ke Stok</span>
@@ -2154,9 +2194,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </span>
                       </div>
 
-                      {/* Hero Alat (Fresh Trail Green) */}
-                      <div className="rounded-[24px] bg-[#3D6F52] text-[#F4F6F3] p-4 flex items-center gap-3.5 shadow-sm">
-                        <div className="w-16 h-16 rounded-[16px] overflow-hidden bg-[#2F5941] border border-white/20 shrink-0">
+                      {/* Hero Alat */}
+                      <div
+                        className={`rounded-[24px] p-4 flex items-center gap-3.5 shadow-sm ${
+                          isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                        }`}
+                      >
+                        <div
+                          className={`w-16 h-16 rounded-[16px] overflow-hidden border shrink-0 ${
+                            isCardy
+                              ? 'bg-[#1A1A1A] border-white/15'
+                              : 'bg-[#2F5941] border-white/20'
+                          }`}
+                        >
                           <img
                             src={selectedStockItem.imageUrl}
                             alt={selectedStockItem.name}
@@ -2167,7 +2217,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-[11px] font-medium text-[#D8ECE0] truncate">
+                          <div
+                            className={`text-[11px] font-medium truncate ${
+                              isCardy ? 'text-[#E4DED2]' : 'text-[#D8ECE0]'
+                            }`}
+                          >
                             {selectedStockItem.brand} &middot; Total {selectedStockItem.totalStock} unit
                           </div>
                           <h3 className="font-display text-[17px] font-bold text-[#F4F6F3] leading-snug line-clamp-2 mt-0.5">
@@ -2176,42 +2230,90 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <div className="flex items-center gap-2 mt-1 tabular-nums">
                             <span className="text-[13px] font-bold text-[#F4F6F3]">
                               {formatRupiah(selectedStockItem.rentalPricePerDay)}
-                              <span className="text-[11px] font-normal text-[#D8ECE0]">/hr</span>
+                              <span
+                                className={`text-[11px] font-normal ${
+                                  isCardy ? 'text-[#9E9B95]' : 'text-[#D8ECE0]'
+                                }`}
+                              >
+                                /hr
+                              </span>
                             </span>
-                            <span className="text-[#D8ECE0]/60">&middot;</span>
-                            <span className="text-[11px] font-semibold text-[#A8F0C6]">
+                            <span className="opacity-50">&middot;</span>
+                            <span
+                              className={`text-[11px] font-semibold ${
+                                isCardy ? 'text-[#F95C4B]' : 'text-[#A8F0C6]'
+                              }`}
+                            >
                               Ready {selectedStockItem.stockReady} unit
                             </span>
                           </div>
                         </div>
                       </div>
 
-                      {/* Panel Detail 8 Kondisi & Aksi (Bright Spotlight) */}
-                      <div className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[24px] p-4 space-y-4">
+                      {/* Panel Detail 8 Kondisi & Aksi */}
+                      <div
+                        className={`rounded-[24px] p-4 space-y-4 border ${
+                          isCardy
+                            ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
+                            : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
+                        }`}
+                      >
                         {/* Ringkasan 8 Kondisi */}
                         <div className="space-y-2">
-                          <div className="text-[11.5px] font-bold text-[#4B6353]">
+                          <div
+                            className={`text-[11.5px] font-bold ${
+                              isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'
+                            }`}
+                          >
                             Ringkasan Kondisi Unit
                           </div>
                           <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
-                            <div className="py-2 px-1 rounded-[12px] bg-[#3D6F52] text-[#F4F6F3]">
+                            <div
+                              className={`py-2 px-1 rounded-[12px] ${
+                                isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                              }`}
+                            >
                               <div className="text-[10.5px] opacity-85">Ready</div>
                               <div className="text-[14px] font-bold">{selectedStockItem.stockReady}</div>
                             </div>
-                            <div className="py-2 px-1 rounded-[12px] bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14]">
-                              <div className="text-[10.5px] text-[#4B6353]">Siap</div>
+                            <div
+                              className={`py-2 px-1 rounded-[12px] border ${
+                                isCardy
+                                  ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
+                                  : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
+                              }`}
+                            >
+                              <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
+                                Siap
+                              </div>
                               <div className="text-[14px] font-semibold">{selectedStockItem.stockPrepared || 0}</div>
                             </div>
-                            <div className="py-2 px-1 rounded-[12px] bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14]">
-                              <div className="text-[10.5px] text-[#4B6353]">Ambil</div>
+                            <div
+                              className={`py-2 px-1 rounded-[12px] border ${
+                                isCardy
+                                  ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
+                                  : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
+                              }`}
+                            >
+                              <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
+                                Ambil
+                              </div>
                               <div className="text-[14px] font-semibold">{selectedStockItem.stockInUse}</div>
                             </div>
                             <div className="py-2 px-1 rounded-[12px] bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E]">
                               <div className="text-[10.5px]">Kotor</div>
                               <div className="text-[14px] font-semibold">{selectedStockItem.stockDirty}</div>
                             </div>
-                            <div className="py-2 px-1 rounded-[12px] bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14]">
-                              <div className="text-[10.5px] text-[#4B6353]">Cuci</div>
+                            <div
+                              className={`py-2 px-1 rounded-[12px] border ${
+                                isCardy
+                                  ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
+                                  : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
+                              }`}
+                            >
+                              <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
+                                Cuci
+                              </div>
                               <div className="text-[14px] font-semibold">{selectedStockItem.stockWashing || 0}</div>
                             </div>
                             <div className="py-2 px-1 rounded-[12px] bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C]">
@@ -2222,7 +2324,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <div className="text-[10.5px]">Servis</div>
                               <div className="text-[14px] font-semibold">{selectedStockItem.stockRepairing || 0}</div>
                             </div>
-                            <div className="py-2 px-1 rounded-[12px] bg-[#111B14]/[0.07] border border-[#D2DFD6] text-[#586B5E]">
+                            <div
+                              className={`py-2 px-1 rounded-[12px] border ${
+                                isCardy
+                                  ? 'bg-[#F6F4F1] border-black/8 text-[#6E6A63]'
+                                  : 'bg-[#111B14]/[0.07] border-[#D2DFD6] text-[#586B5E]'
+                              }`}
+                            >
                               <div className="text-[10.5px]">Afkir</div>
                               <div className="text-[14px] font-semibold">{selectedStockItem.stockDiscarded || 0}</div>
                             </div>
@@ -2231,16 +2339,28 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                         {/* Stepper Total Aset */}
                         {onAdjustTotalAsset && (
-                          <div className="flex items-center justify-between p-3.5 rounded-[16px] bg-[#E6EFE8] border border-[#CFE0D4]">
+                          <div
+                            className={`flex items-center justify-between p-3.5 rounded-[16px] border ${
+                              isCardy
+                                ? 'bg-[#E4DED2] border-black/5'
+                                : 'bg-[#E6EFE8] border-[#CFE0D4]'
+                            }`}
+                          >
                             <div>
                               <div className="text-[12.5px] font-bold text-[#111B14]">
                                 Total Aset Gudang
                               </div>
-                              <div className="text-[11px] text-[#4B6353] tabular-nums">
+                              <div className={`text-[11px] tabular-nums ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
                                 {selectedStockItem.totalStock} unit tercatat
                               </div>
                             </div>
-                            <div className="flex items-center gap-1 bg-[#F4F6F3] border border-[#CFE0D4] rounded-full p-1">
+                            <div
+                              className={`flex items-center gap-1 rounded-full p-1 border ${
+                                isCardy
+                                  ? 'bg-[#FFFFFF] border-black/8'
+                                  : 'bg-[#F4F6F3] border-[#CFE0D4]'
+                              }`}
+                            >
                               <button
                                 type="button"
                                 disabled={selectedStockItem.stockReady === 0}
@@ -2417,11 +2537,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         return (
                           <div
                             key={eq.id}
-                            className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 transition-colors"
+                            className={`rounded-[22px] p-4 transition-colors border ${
+                              isCardy
+                                ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
+                                : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
+                            }`}
                           >
                             {/* Top Row: Studio Photo + Title & Price */}
                             <div className="flex items-center gap-3">
-                              <div className="w-14 h-14 rounded-[14px] overflow-hidden bg-[#E6EFE8] border border-[#CFE0D4] shrink-0">
+                              <div
+                                className={`w-14 h-14 rounded-[14px] overflow-hidden border shrink-0 ${
+                                  isCardy
+                                    ? 'bg-[#E4DED2] border-black/5'
+                                    : 'bg-[#E6EFE8] border-[#CFE0D4]'
+                                }`}
+                              >
                                 <img
                                   src={eq.imageUrl}
                                   alt={eq.name}
@@ -2433,31 +2563,43 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="text-[11px] font-medium text-[#586B5E] truncate">
+                                  <span className={`text-[11px] font-medium truncate ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
                                     {eq.category}
                                   </span>
-                                  <span className="text-[13px] font-bold text-[#111B14] tabular-nums shrink-0">
+                                  <span className={`text-[13px] font-bold tabular-nums shrink-0 ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
                                     {formatRupiah(eq.rentalPricePerDay)}
-                                    <span className="text-[11px] font-medium text-[#586B5E]">/hr</span>
+                                    <span className={`text-[11px] font-medium ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>/hr</span>
                                   </span>
                                 </div>
-                                <h4 className="font-display text-[15px] font-bold text-[#111B14] truncate mt-0.5 leading-snug">
+                                <h4 className={`font-display text-[15px] font-bold truncate mt-0.5 leading-snug ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
                                   {eq.name}
                                 </h4>
-                                <div className="text-[11px] text-[#586B5E] truncate mt-0.5 tabular-nums">
+                                <div className={`text-[11px] truncate mt-0.5 tabular-nums ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
                                   {eq.brand} &middot; Total {eq.totalStock} unit
                                 </div>
                               </div>
                             </div>
 
-                            {/* Bottom Row: Status Tags + Dark Pill Kelola -> CTA */}
-                            <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-[#D2DFD6]">
+                            {/* Bottom Row: Status Tags + Pill Kelola CTA */}
+                            <div className={`flex items-center justify-between gap-2 mt-3 pt-3 border-t ${isCardy ? 'border-black/8' : 'border-[#D2DFD6]'}`}>
                               <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
-                                <span className="px-2.5 py-0.5 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[#2F5941] font-semibold">
+                                <span
+                                  className={`px-2.5 py-0.5 rounded-full font-semibold ${
+                                    isCardy
+                                      ? 'bg-[#E4DED2] text-[#000000]'
+                                      : 'bg-[#E6EFE8] border border-[#CFE0D4] text-[#2F5941]'
+                                  }`}
+                                >
                                   Ready {eq.stockReady}
                                 </span>
                                 {rentedCount > 0 && (
-                                  <span className="px-2.5 py-0.5 rounded-full bg-[#111B14]/[0.07] text-[#111B14] font-semibold">
+                                  <span
+                                    className={`px-2.5 py-0.5 rounded-full font-semibold ${
+                                      isCardy
+                                        ? 'bg-[#000000] text-[#F6F4F1]'
+                                        : 'bg-[#111B14]/[0.07] text-[#111B14]'
+                                    }`}
+                                  >
                                     Sewa {rentedCount}
                                   </span>
                                 )}
@@ -2467,7 +2609,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </span>
                                 )}
                                 {repairCount > 0 && (
-                                  <span className="px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] font-semibold">
+                                  <span
+                                    className={`px-2.5 py-0.5 rounded-full font-semibold ${
+                                      isCardy
+                                        ? 'bg-[#F95C4B]/15 text-[#F95C4B]'
+                                        : 'bg-[#FEE2E2] text-[#B91C1C]'
+                                    }`}
+                                  >
                                     Rusak {repairCount}
                                   </span>
                                 )}
@@ -2476,10 +2624,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setExpandedStockId(eq.id)}
-                                className="min-h-[36px] pl-3.5 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors shrink-0"
+                                className={`min-h-[36px] pl-3.5 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors shrink-0 ${
+                                  isCardy
+                                    ? 'bg-[#000000] hover:bg-[#1A1A1A] text-[#F6F4F1]'
+                                    : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
+                                }`}
                               >
                                 <span>Kelola</span>
-                                <span className="w-6 h-6 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                <span
+                                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                                    isCardy
+                                      ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                                      : 'bg-[#3D6F52] text-[#F4F6F3]'
+                                  }`}
+                                >
                                   <ArrowRight className="w-3.5 h-3.5 stroke-[2]" />
                                 </span>
                               </button>
@@ -2557,7 +2715,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     </div>
 
                     <div className="flex flex-col items-center">
-                      <div className="w-20 h-20 rounded-full bg-[#111B14] border-2 border-white/25 text-[#F4F6F3] font-display text-[24px] font-bold flex items-center justify-center shadow-lg">
+                      <div
+                        className={`w-20 h-20 rounded-full border-2 font-display text-[24px] font-bold flex items-center justify-center shadow-lg ${
+                          isCardy
+                            ? 'bg-[#F95C4B] border-white/20 text-[#FFFFFF]'
+                            : 'bg-[#111B14] border-white/25 text-[#F4F6F3]'
+                        }`}
+                      >
                         {currentUser.name
                           .split(' ')
                           .map((part) => part[0])
@@ -2726,17 +2890,31 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </div>
                 </div>
 
-                {/* Aplikasi PWA — Bright Spotlight Card */}
+                {/* Aplikasi PWA */}
                 {(isStandalonePwa || canInstallPwa || isIosSafari) && (
-                  <div className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] overflow-hidden text-[13px]">
+                  <div
+                    className={`rounded-[22px] overflow-hidden text-[13px] border ${
+                      isCardy
+                        ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
+                        : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
+                    }`}
+                  >
                     <div className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-8 h-8 rounded-full bg-[#E6EFE8] text-[#2F5941] flex items-center justify-center shrink-0">
+                        <span
+                          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                            isCardy
+                              ? 'bg-[#E4DED2] text-[#000000]'
+                              : 'bg-[#E6EFE8] text-[#2F5941]'
+                          }`}
+                        >
                           <Download className="w-4 h-4 stroke-[1.8]" />
                         </span>
                         <div className="min-w-0">
-                          <div className="font-semibold text-[#111B14]">Aplikasi PWA</div>
-                          <div className="text-[11px] text-[#586B5E] truncate">
+                          <div className={`font-semibold ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
+                            Aplikasi PWA
+                          </div>
+                          <div className={`text-[11px] truncate ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
                             {isStandalonePwa
                               ? 'Terpasang sebagai aplikasi'
                               : canInstallPwa
@@ -2754,7 +2932,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               onShowToast?.('success', 'Sabana Adventure berhasil dipasang!');
                             }
                           }}
-                          className="min-h-[34px] px-3.5 rounded-full bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3] text-xs font-semibold cursor-pointer transition-colors shrink-0"
+                          className={`min-h-[34px] px-3.5 rounded-full text-xs font-semibold cursor-pointer transition-colors shrink-0 ${
+                            isCardy
+                              ? 'bg-[#000000] hover:bg-[#F95C4B] text-[#FFFFFF]'
+                              : 'bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3]'
+                          }`}
                         >
                           Pasang
                         </button>
@@ -2768,7 +2950,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <button
                     type="button"
                     onClick={onLogout}
-                    className="w-full min-h-[50px] px-4 py-3 rounded-full bg-[var(--sabana-surface)] hover:bg-[var(--sabana-crimson-surface)] border border-[var(--sabana-border)] text-[var(--sabana-crimson)] flex items-center justify-between text-[13px] font-semibold transition-colors cursor-pointer"
+                    className={`w-full min-h-[50px] px-4 py-3 rounded-full border flex items-center justify-between text-[13px] font-semibold transition-colors cursor-pointer ${
+                      isCardy
+                        ? 'bg-[#FFFFFF] hover:bg-[#F95C4B]/10 border-black/8 text-[#F95C4B]'
+                        : 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-crimson-surface)] border-[var(--sabana-border)] text-[var(--sabana-crimson)]'
+                    }`}
                   >
                     <div className="flex items-center gap-3">
                       <LogOut className="w-4 h-4 stroke-[1.8]" />
@@ -2779,7 +2965,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 )}
               </div>
             ) : (
-              <div className="bg-[#3D6F52] text-[#F4F6F3] rounded-[28px] p-5 space-y-5 shadow-[0_18px_38px_-14px_rgba(0,0,0,0.45)]">
+              <div
+                className={`rounded-[28px] p-5 space-y-5 shadow-[0_18px_38px_-14px_rgba(0,0,0,0.45)] ${
+                  isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                }`}
+              >
                 <div>
                   <h3 className="font-display text-[24px] font-bold tracking-[-0.02em] text-[#F4F6F3]">
                     Masuk ke Sabana
