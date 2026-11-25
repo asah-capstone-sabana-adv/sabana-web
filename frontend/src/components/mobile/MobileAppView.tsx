@@ -442,9 +442,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <h1 className="font-display text-[20px] font-medium tracking-[-0.02em] text-[#6E6A63] truncate">
                 Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}!</span>
               </h1>
-              <span className="px-2.5 py-1 rounded-full bg-[#E4DED2] text-[#6E6A63] text-[11px] font-semibold shrink-0">
-                Sabana Admin
-              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <img
+                  src="/sabana-logo.svg"
+                  alt="Sabana Adventure"
+                  className="w-7 h-7 rounded-full shrink-0"
+                />
+                <div className="flex flex-col leading-none uppercase">
+                  <span className="font-sabana-brand text-[11px] font-normal text-[#141414] tracking-tight">
+                    SABANA
+                  </span>
+                  <span className="font-sabana-subtitle text-[9px] font-bold text-[#6E6A63] tracking-tight">
+                    ADVENTURE
+                  </span>
+                </div>
+              </div>
             </div>
           ) : isCardyProfil ? (
             <>
@@ -793,14 +805,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <div
                     role="tablist"
                     aria-label="Sub-menu Beranda"
-                    className="-mx-4 px-4 pt-1 flex items-center gap-4 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none snap-x"
+                    className="-mx-4 px-4 pt-1 flex items-center justify-between gap-3 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none snap-x"
                   >
                     {(
                       [
                         { id: 'all', label: 'Overview' },
-                        { id: 'master', label: 'Master Data Produk' },
-                        { id: 'insight', label: 'Insight Bisnis' },
-                        { id: 'rekap', label: 'Rekap Harian', count: recapCount },
+                        { id: 'master', label: 'Master Stok' },
+                        { id: 'insight', label: 'Insight' },
+                        { id: 'rekap', label: 'Rekap', count: recapCount },
                       ] as const
                     ).map((tab) => {
                       const isActive = berandaTab === tab.id;
