@@ -95,6 +95,34 @@
   --sabana-gray: #8FA395;
 }
 
+:root[data-style="cardy-light"] {
+  /* Cardy Pay Light — Paper #F6F4F1, Stone #E4DED2, Coral #F95C4B, Black #000000 */
+  --sabana-primary: #000000;
+  --sabana-primary-hover: #262626;
+  --sabana-on-primary: #F6F4F1;
+  --sabana-primary-light: rgba(249, 92, 75, 0.14);
+  --sabana-bg: #F6F4F1;
+  --sabana-surface: #FFFFFF;
+  --sabana-surface-elevated: #FFFFFF;
+  --sabana-surface-muted: #E4DED2;
+  --sabana-surface-accent: rgba(249, 92, 75, 0.14);
+  --sabana-surface-segmented: #E4DED2;
+  --sabana-control-muted: #E4DED2;
+  --sabana-ink: #000000;
+  --sabana-ink-secondary: #3A3834;
+  --sabana-muted: #6E6A63;
+  --sabana-border: rgba(0, 0, 0, 0.08);
+  --sabana-border-subtle: rgba(0, 0, 0, 0.05);
+  --sabana-border-strong: rgba(0, 0, 0, 0.18);
+  --sabana-growth: #F95C4B;
+  --sabana-earth: #E4DED2;
+  --sabana-amber: #C97A16;
+  --sabana-amber-surface: rgba(201, 122, 22, 0.14);
+  --sabana-crimson: #D93829;
+  --sabana-crimson-surface: rgba(217, 56, 41, 0.12);
+  --sabana-gray: #6E6A63;
+}
+
 @layer base {
   body {
     background-color: var(--sabana-bg);

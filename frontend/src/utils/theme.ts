@@ -1,7 +1,43 @@
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
+export type StylePreset = 'hiking-dark' | 'cardy-light' | 'forest-light';
 
 export const THEME_STORAGE_KEY = 'sabana_theme';
+export const STYLE_STORAGE_KEY = 'sabana_style_preset';
+
+export function normalizeStylePreset(raw: string | null | undefined): StylePreset {
+  if (raw === 'cardy-light' || raw === 'forest-light' || raw === 'hiking-dark') {
+    return raw;
+  }
+  return 'hiking-dark';
+}
+
+export function readStylePreset(): StylePreset {
+  if (typeof window === 'undefined') return 'hiking-dark';
+  try {
+    return normalizeStylePreset(window.localStorage.getItem(STYLE_STORAGE_KEY));
+  } catch {
+    return 'hiking-dark';
+  }
+}
+
+export function saveStylePreset(preset: StylePreset): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(STYLE_STORAGE_KEY, preset);
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
+
+export function applyStylePreset(preset: StylePreset): ResolvedTheme {
+  const theme: ThemePreference = preset === 'hiking-dark' ? 'dark' : 'light';
+  const resolved = applyThemePreference(theme);
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.style = preset;
+  }
+  return resolved;
+}
 
 export function normalizeThemePreference(raw: string | null | undefined): ThemePreference {
   if (raw === 'light' || raw === 'system' || raw === 'dark') {

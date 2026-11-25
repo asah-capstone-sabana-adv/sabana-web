@@ -1,10 +1,10 @@
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
-import { applyThemePreference } from './utils/theme';
+import { applyStylePreset, readStylePreset } from './utils/theme';
 import { initInstallPromptListener, registerServiceWorker } from './utils/pwa';
 
-applyThemePreference('dark');
+applyStylePreset(readStylePreset());
 initInstallPromptListener();
 registerServiceWorker(import.meta.env.PROD);
 
