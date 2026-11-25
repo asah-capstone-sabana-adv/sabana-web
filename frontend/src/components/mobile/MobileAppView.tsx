@@ -2302,24 +2302,30 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               )}
                             </div>
 
-                            {/* Action Row (Mountain Trail Pill Controls) */}
+                            {/* Action Row (Mountain Trail / Cardy Pill Controls) */}
                             <div className="flex items-center gap-2 pt-0.5">
                               {ord.status === 'Diajukan' && (
                                 <>
                                   <button
                                     type="button"
                                     onClick={() => onUpdateOrderStatus(ord.id, 'Disiapkan')}
-                                    className="min-h-[40px] px-3.5 rounded-full bg-[#E6EFE8] hover:bg-[#D2E3D7] border border-[#CFE0D4] text-[#111B14] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
+                                    className={`min-h-[40px] px-3.5 rounded-full border text-[12px] font-semibold shrink-0 cursor-pointer transition-colors ${isCardy
+                                      ? 'bg-[#EAE4D8] hover:bg-[#DDD5C5] border-black/8 text-[#141414]'
+                                      : 'bg-[#E6EFE8] hover:bg-[#D2E3D7] border-[#CFE0D4] text-[#111B14]'
+                                      }`}
                                   >
                                     Siapkan
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
-                                    className="flex-1 min-h-[40px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                                    className={`flex-1 min-h-[40px] pl-4 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors ${isCardy
+                                      ? 'bg-[#141414] hover:bg-[#222222] text-[#FFFFFF]'
+                                      : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
+                                      }`}
                                   >
                                     <span>Serah Terima</span>
-                                    <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                    <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isCardy ? 'bg-[#E63C3A] text-[#FFFFFF]' : 'bg-[#3D6F52] text-[#F4F6F3]'}`}>
                                       <ArrowRight className="w-3.5 h-3.5" />
                                     </span>
                                   </button>
@@ -2338,10 +2344,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
-                                    className="flex-1 min-h-[40px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                                    className={`flex-1 min-h-[40px] pl-4 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors ${isCardy
+                                      ? 'bg-[#141414] hover:bg-[#222222] text-[#FFFFFF]'
+                                      : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
+                                      }`}
                                   >
                                     <span>Serah Terima</span>
-                                    <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                    <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isCardy ? 'bg-[#E63C3A] text-[#FFFFFF]' : 'bg-[#3D6F52] text-[#F4F6F3]'}`}>
                                       <ArrowRight className="w-3.5 h-3.5" />
                                     </span>
                                   </button>
@@ -2359,17 +2368,25 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => onOpenReturnModal(ord)}
-                                  className="w-full min-h-[42px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                                  className={`w-full min-h-[42px] pl-4 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors ${isCardy
+                                    ? 'bg-[#141414] hover:bg-[#222222] text-[#FFFFFF]'
+                                    : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
+                                    }`}
                                 >
                                   <span>Inspeksi Pengembalian</span>
-                                  <span className="w-7 h-7 rounded-full bg-[#D97706] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                  <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isCardy ? 'bg-[#E63C3A] text-[#FFFFFF]' : 'bg-[#D97706] text-[#F4F6F3]'}`}>
                                     <ChevronRight className="w-4 h-4" />
                                   </span>
                                 </button>
                               )}
 
                               {ord.status === 'Dikembalikan' && (
-                                <div className="w-full text-center text-[12px] font-semibold text-[#2F5941] py-2 bg-[#E6EFE8] border border-[#CFE0D4] rounded-full">
+                                <div
+                                  className={`w-full text-center text-[12px] font-semibold py-2 border rounded-full ${isCardy
+                                    ? 'text-[#141414] bg-[#F4F1EB] border-black/8'
+                                    : 'text-[#2F5941] bg-[#E6EFE8] border-[#CFE0D4]'
+                                    }`}
+                                >
                                   Alat dikembalikan &amp; kondisi diperiksa
                                 </div>
                               )}
