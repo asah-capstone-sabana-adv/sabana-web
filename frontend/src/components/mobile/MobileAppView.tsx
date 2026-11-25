@@ -762,10 +762,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   const pctMaint = Math.max(0, 100 - pctReady - pctInUse);
                   const maintenanceCount = overview.totalDirty + overview.totalWashing + stokRusak;
 
-                  const urgentRecapOrders = [
+                  const lateIds = new Set(dailyRecap.terlambat.map((o) => o.id));
+                  const runningOrdersAll = [
                     ...dailyRecap.terlambat.map((o) => ({ order: o, urgent: true })),
-                    ...dailyRecap.disiapkan.map((o) => ({ order: o, urgent: false })),
-                  ].slice(0, 2);
+                    ...orders
+                      .filter(
+                        (o) =>
+                          !lateIds.has(o.id) &&
+                          (o.status === 'Diajukan' || o.status === 'Disiapkan' || o.status === 'Diambil')
+                      )
+                      .map((o) => ({ order: o, urgent: false })),
+                  ];
+                  const urgentRecapOrders = runningOrdersAll.slice(0, 5);
 
                   return (
                     <div className="space-y-3">
@@ -883,11 +891,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </button>
                       </div>
 
-                      {/* 3. ANTREAN OPERASIONAL — SOFT MINT ACTION CARD */}
+                      {/* 3. PESANAN BERJALAN — SOFT MINT ACTION CARD */}
                       <div className="rounded-[22px] bg-[#E6EFE8] text-[#111B14] border border-[#CFE0D4] p-4 space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[12px] font-semibold text-[#111B14]">
-                            Antrean Operasional ({dailyRecap.disiapkan.length + dailyRecap.terlambat.length})
+                            Pesanan Berjalan ({runningOrdersAll.length})
                           </span>
                           <button
                             type="button"
@@ -900,7 +908,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                         {urgentRecapOrders.length === 0 ? (
                           <div className="py-1.5 text-[11px] text-[#4B6353] flex items-center justify-between">
-                            <span>Semua jadwal hari ini terkendali.</span>
+                            <span>Belum ada pesanan berjalan saat ini.</span>
                             <button
                               type="button"
                               onClick={() => openQuickOrder('ai-extract')}
