@@ -429,162 +429,159 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {!isManagingStockDetail && (
         <header
-          className={`pt-[env(safe-area-inset-top)] min-h-[calc(52px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${
-            isCardyBeranda || isCardyProfil
+          className={`pt-[env(safe-area-inset-top)] min-h-[calc(52px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda || isCardyProfil
               ? 'bg-[#F6F4F1]/95 backdrop-blur-md'
               : isCardy
-              ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/6'
-              : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
-          }`}
+                ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/6'
+                : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
+            }`}
         >
-        {isCardyBeranda ? (
-          <div className="text-[15px] tracking-[-0.01em] text-[#6E6A63] truncate">
-            Halo, <span className="font-bold text-[#000000]">{staffGreetingName}!</span>
-          </div>
-        ) : isCardyProfil ? (
-          <>
-            <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[#000000] truncate">
-              Profil
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#E4DED2] text-[#6E6A63] text-[11px] font-semibold tabular-nums shrink-0">
-              v2.6
-            </span>
-          </>
-        ) : isBrandHeader ? (
-          <>
-            <div className="flex items-center gap-2.5 min-w-0">
-              <img
-                src="/sabana-logo.svg"
-                alt=""
-                aria-hidden="true"
-                className="w-8 h-8 rounded-full shrink-0"
-              />
-              <div className="flex items-baseline gap-1.5 min-w-0 uppercase truncate">
-                <span className="font-sabana-brand text-[16px] font-normal whitespace-nowrap text-[var(--sabana-ink)]">
-                  SABANA
-                </span>
-                <span className="font-sabana-subtitle text-[15px] font-bold whitespace-nowrap text-[var(--sabana-muted)]">
-                  ADVENTURE
+          {isCardyBeranda ? (
+            <div className="text-[15px] tracking-[-0.01em] text-[#6E6A63] truncate">
+              Halo, <span className="font-bold text-[#000000]">{staffGreetingName}!</span>
+            </div>
+          ) : isCardyProfil ? (
+            <>
+              <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[#000000] truncate">
+                Profil
+              </h1>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#E4DED2] text-[#6E6A63] text-[11px] font-semibold tabular-nums shrink-0">
+                v2.6
+              </span>
+            </>
+          ) : isBrandHeader ? (
+            <>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img
+                  src="/sabana-logo.svg"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-8 h-8 rounded-full shrink-0"
+                />
+                <div className="flex items-baseline gap-1.5 min-w-0 uppercase truncate">
+                  <span className="font-sabana-brand text-[16px] font-normal whitespace-nowrap text-[var(--sabana-ink)]">
+                    SABANA
+                  </span>
+                  <span className="font-sabana-subtitle text-[15px] font-bold whitespace-nowrap text-[var(--sabana-muted)]">
+                    ADVENTURE
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {currentUser ? (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('profil')}
+                    aria-label={`Profil aktif: ${currentUser.name || currentUser.username}`}
+                    title={currentUser.name || currentUser.username}
+                    className="relative w-9 h-9 rounded-full text-[12px] font-semibold flex items-center justify-center transition-colors cursor-pointer shrink-0 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)]"
+                  >
+                    {(currentUser.name || currentUser.username || 'A')
+                      .trim()
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((w) => w[0]?.toUpperCase() || '')
+                      .join('') || 'A'}
+                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--sabana-growth)] border-2 border-[var(--sabana-bg)]" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onSwitchToLogin) {
+                        onSwitchToLogin();
+                      } else {
+                        setActiveTab('profil');
+                      }
+                    }}
+                    aria-label="Login Admin"
+                    className="min-h-[36px] px-4 py-1 rounded-full flex items-center gap-1.5 text-[12px] font-medium transition-colors cursor-pointer bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)]"
+                  >
+                    <LogIn className="w-3.5 h-3.5 shrink-0" />
+                    <span className="whitespace-nowrap">Login</span>
+                  </button>
+                )}
+
+                {onSwitchToDesktop && (
+                  <button
+                    type="button"
+                    onClick={onSwitchToDesktop}
+                    aria-label="Tampilan Desktop"
+                    className="w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]"
+                  >
+                    <Monitor className="w-4 h-4 stroke-[1.6]" />
+                  </button>
+                )}
+              </div>
+            </>
+          ) : isQuickOrderOpen ? (
+            <>
+              <div className="flex items-center gap-2 min-w-0">
+                <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[var(--sabana-ink)] truncate">
+                  Tambah Pesanan
+                </h1>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsQuickOrderOpen(false)}
+                aria-label="Tutup Tambah Pesanan"
+                className="w-9 h-9 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4 stroke-[1.6]" />
+              </button>
+            </>
+          ) : activeTab === 'pesanan' ? (
+            <>
+              <div className="flex items-center justify-between gap-2 w-full">
+                <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate">
+                  Kelola Pesanan
+                </h1>
+                <span
+                  className={`px-2.5 py-0.5 text-[11px] font-bold tabular-nums shrink-0 ${isCardy
+                      ? 'rounded-full bg-[#000000] text-[#F6F4F1]'
+                      : 'rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-muted)] font-medium'
+                    }`}
+                >
+                  {filteredOrders.length}
                 </span>
               </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              {currentUser ? (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('profil')}
-                  aria-label={`Profil aktif: ${currentUser.name || currentUser.username}`}
-                  title={currentUser.name || currentUser.username}
-                  className="relative w-9 h-9 rounded-full text-[12px] font-semibold flex items-center justify-center transition-colors cursor-pointer shrink-0 bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)]"
-                >
-                  {(currentUser.name || currentUser.username || 'A')
-                    .trim()
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((w) => w[0]?.toUpperCase() || '')
-                    .join('') || 'A'}
-                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--sabana-growth)] border-2 border-[var(--sabana-bg)]" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (onSwitchToLogin) {
-                      onSwitchToLogin();
-                    } else {
-                      setActiveTab('profil');
-                    }
-                  }}
-                  aria-label="Login Admin"
-                  className="min-h-[36px] px-4 py-1 rounded-full flex items-center gap-1.5 text-[12px] font-medium transition-colors cursor-pointer bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)]"
-                >
-                  <LogIn className="w-3.5 h-3.5 shrink-0" />
-                  <span className="whitespace-nowrap">Login</span>
-                </button>
-              )}
-
-              {onSwitchToDesktop && (
-                <button
-                  type="button"
-                  onClick={onSwitchToDesktop}
-                  aria-label="Tampilan Desktop"
-                  className="w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]"
-                >
-                  <Monitor className="w-4 h-4 stroke-[1.6]" />
-                </button>
-              )}
-            </div>
-          </>
-        ) : isQuickOrderOpen ? (
-          <>
-            <div className="flex items-center gap-2 min-w-0">
-              <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[var(--sabana-ink)] truncate">
-                Tambah Pesanan
-              </h1>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsQuickOrderOpen(false)}
-              aria-label="Tutup Tambah Pesanan"
-              className="w-9 h-9 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            >
-              <X className="w-4 h-4 stroke-[1.6]" />
-            </button>
-          </>
-        ) : activeTab === 'pesanan' ? (
-          <>
-            <div className="flex items-center justify-between gap-2 w-full">
-              <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate">
-                Kelola Pesanan
-              </h1>
-              <span
-                className={`px-2.5 py-0.5 text-[11px] font-bold tabular-nums shrink-0 ${
-                  isCardy
-                    ? 'rounded-full bg-[#000000] text-[#F6F4F1]'
-                    : 'rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-muted)] font-medium'
-                }`}
-              >
-                {filteredOrders.length}
-              </span>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="flex items-baseline gap-2 min-w-0">
-              <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate">
-                Kelola Stok
-              </h1>
-              <span className="text-[12px] font-medium text-[var(--sabana-muted)] tabular-nums shrink-0">
-                {filteredEquipment.length} alat
-              </span>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              {onOpenAddModal && (
-                <button
-                  type="button"
-                  onClick={onOpenAddModal}
-                  aria-label="Tambah Alat"
-                  title="Tambah Alat"
-                  className={`group relative w-9 h-9 flex items-center justify-center transition-colors cursor-pointer ${
-                    isCardy
-                      ? 'rounded-full bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
-                      : 'rounded-[10px] glass-emerald-tint hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
-                  }`}
-                >
-                  {isCardy ? (
-                    <Plus className="w-4 h-4 stroke-[2.2]" />
-                  ) : (
-                    <PackagePlus className="w-4 h-4 stroke-[1.75]" />
-                  )}
-                  <span className="pointer-events-none absolute right-0 top-full mt-2 z-50 whitespace-nowrap rounded-[8px] bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] px-2.5 py-1 text-[11px] font-medium text-[var(--sabana-ink)] opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                    Tambah Alat
-                  </span>
-                </button>
-              )}
-            </div>
-          </>
-        )}
+            </>
+          ) : (
+            <>
+              <div className="flex items-baseline gap-2 min-w-0">
+                <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate">
+                  Kelola Stok
+                </h1>
+                <span className="text-[12px] font-medium text-[var(--sabana-muted)] tabular-nums shrink-0">
+                  {filteredEquipment.length} alat
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {onOpenAddModal && (
+                  <button
+                    type="button"
+                    onClick={onOpenAddModal}
+                    aria-label="Tambah Alat"
+                    title="Tambah Alat"
+                    className={`group relative w-9 h-9 flex items-center justify-center transition-colors cursor-pointer ${isCardy
+                        ? 'rounded-full bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
+                        : 'rounded-[10px] glass-emerald-tint hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
+                      }`}
+                  >
+                    {isCardy ? (
+                      <Plus className="w-4 h-4 stroke-[2.2]" />
+                    ) : (
+                      <PackagePlus className="w-4 h-4 stroke-[1.75]" />
+                    )}
+                    <span className="pointer-events-none absolute right-0 top-full mt-2 z-50 whitespace-nowrap rounded-[8px] bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] px-2.5 py-1 text-[11px] font-medium text-[var(--sabana-ink)] opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                      Tambah Alat
+                    </span>
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </header>
       )}
 
@@ -597,8 +594,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               toast.type === 'error'
                 ? 'destructive'
                 : toast.type === 'success'
-                ? 'success'
-                : 'default'
+                  ? 'success'
+                  : 'default'
             }
             className="shadow-lg backdrop-blur-md"
           >
@@ -609,8 +606,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               {toast.type === 'loading'
                 ? 'Memproses'
                 : toast.type === 'success'
-                ? 'Berhasil'
-                : 'Terjadi Kendala'}
+                  ? 'Berhasil'
+                  : 'Terjadi Kendala'}
             </AlertTitle>
             <AlertDescription>{toast.message}</AlertDescription>
           </Alert>
@@ -622,13 +619,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <main
         {...mainSwipeHandlers}
-        className={`flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${
-          isCardyBeranda
+        className={`flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${isCardyBeranda
             ? 'pt-1.5'
             : isManagingStockDetail
-            ? 'pt-[calc(0.75rem+env(safe-area-inset-top))]'
-            : 'pt-3.5'
-        }`}
+              ? 'pt-[calc(0.75rem+env(safe-area-inset-top))]'
+              : 'pt-3.5'
+          }`}
       >
         {isQuickOrderOpen ? (
           <MobileQuickOrderSheet
@@ -730,9 +726,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   {[1, 2, 3, 4].map((n) => (
                     <Skeleton
                       key={n}
-                      className={`h-9 w-24 rounded-full shrink-0 ${
-                        n === 1 ? 'bg-[#F4F6F3]' : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)]'
-                      }`}
+                      className={`h-9 w-24 rounded-full shrink-0 ${n === 1 ? 'bg-[#F4F6F3]' : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)]'
+                        }`}
                     />
                   ))}
                 </div>
@@ -762,903 +757,121 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           </div>
         ) : (
           <>
-        {/* =============================================================== */}
-        {/* TAB 1: BERANDA (1 Halaman Penuh: Insight + Master Stok + Rekap) */}
-        {/* =============================================================== */}
-        {activeTab === 'beranda' && (() => {
-          const topEquipment = [...equipmentList].sort(
-            (a, b) => (b.totalRentedCount || 0) - (a.totalRentedCount || 0)
-          )[0];
+            {/* =============================================================== */}
+            {/* TAB 1: BERANDA (1 Halaman Penuh: Insight + Master Stok + Rekap) */}
+            {/* =============================================================== */}
+            {activeTab === 'beranda' && (() => {
+              const topEquipment = [...equipmentList].sort(
+                (a, b) => (b.totalRentedCount || 0) - (a.totalRentedCount || 0)
+              )[0];
 
-          const revenueByDate = new Map<string, number>();
-          orders
-            .filter((o) => o.status !== 'Batal')
-            .forEach((o) => {
-              const key = o.pickupDate || 'Lainnya';
-              revenueByDate.set(key, (revenueByDate.get(key) || 0) + o.totalAmount);
-            });
-          const trendEntries = Array.from(revenueByDate.entries())
-            .sort(([a], [b]) => a.localeCompare(b))
-            .slice(-7);
+              const revenueByDate = new Map<string, number>();
+              orders
+                .filter((o) => o.status !== 'Batal')
+                .forEach((o) => {
+                  const key = o.pickupDate || 'Lainnya';
+                  revenueByDate.set(key, (revenueByDate.get(key) || 0) + o.totalAmount);
+                });
+              const trendEntries = Array.from(revenueByDate.entries())
+                .sort(([a], [b]) => a.localeCompare(b))
+                .slice(-7);
 
-          const stokDisewa = overview.totalPrepared + overview.totalInUse;
-          const stokRusak = overview.totalDamaged + overview.totalRepairing;
+              const stokDisewa = overview.totalPrepared + overview.totalInUse;
+              const stokRusak = overview.totalDamaged + overview.totalRepairing;
 
-          const recapCount = dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length;
+              const recapCount = dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length;
 
-          return (
-            <div className="space-y-4">
-              {/* Sub-menu Beranda: tampil selalu di style non-Cardy, atau saat membuka sub-tab di Cardy */}
-              {(!isCardy || berandaTab !== 'all') && (
-                <div
-                  role="tablist"
-                  aria-label="Sub-menu Beranda"
-                  className="-mx-4 px-4 pt-1 flex items-center gap-5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none"
-                >
-                  {(
-                    [
-                      { id: 'all', label: 'Overview' },
-                      { id: 'master', label: 'Master Produk' },
-                      { id: 'insight', label: 'Insight' },
-                      { id: 'rekap', label: 'Rekap Harian', count: recapCount },
-                    ] as const
-                  ).map((tab) => {
-                    const isActive = berandaTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => setBerandaTab(tab.id)}
-                        className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${isActive
-                          ? 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
-                          : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
-                          }`}
-                      >
-                        <span>{tab.label}</span>
-                        {'count' in tab && (tab.count ?? 0) > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-[6px] text-[11px] font-semibold tabular-nums leading-none bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
-                            {tab.count}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div className="space-y-4">
-
-                {/* TAB OVERVIEW: TENANG & RINGKAS (Detail lengkap ada di tab Master Produk / Insight / Rekap Harian) */}
-                {berandaTab === 'all' && (() => {
-                  const totalAssetSafe = Math.max(1, overview.totalAsset);
-                  const pctReady = Math.round((overview.totalReady / totalAssetSafe) * 100);
-                  const pctInUse = Math.round((stokDisewa / totalAssetSafe) * 100);
-                  const pctMaint = Math.max(0, 100 - pctReady - pctInUse);
-                  const maintenanceCount = overview.totalDirty + overview.totalWashing + stokRusak;
-
-                  const lateIds = new Set(dailyRecap.terlambat.map((o) => o.id));
-                  const runningOrdersAll = [
-                    ...dailyRecap.terlambat.map((o) => ({ order: o, urgent: true })),
-                    ...orders
-                      .filter(
-                        (o) =>
-                          !lateIds.has(o.id) &&
-                          (o.status === 'Diajukan' || o.status === 'Disiapkan' || o.status === 'Diambil')
-                      )
-                      .map((o) => ({ order: o, urgent: false })),
-                  ];
-                  const urgentRecapOrders = runningOrdersAll.slice(0, 5);
-
-                  if (isCardy) {
-                    return (
-                      <div className="space-y-4 text-[#000000]">
-                        {/* Cardy Pay Headline Balance */}
-                        <div className="flex items-baseline gap-2 pt-0.5">
-                          <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#000000] leading-none tabular-nums">
-                            {formatRupiah(overview.totalActiveRevenue)}
-                          </span>
-                          <span className="text-[12px] font-medium text-[#8C877E]">
-                            Pendapatan
-                          </span>
-                        </div>
-
-                        {/* 2 Stone Metric Tiles (exact Cardy Pay Positions / Cash layout) */}
-                        <div className="grid grid-cols-2 gap-3 tabular-nums">
+              return (
+                <div className="space-y-4">
+                  {/* Sub-menu Beranda: tampil selalu di style non-Cardy, atau saat membuka sub-tab di Cardy */}
+                  {(!isCardy || berandaTab !== 'all') && (
+                    <div
+                      role="tablist"
+                      aria-label="Sub-menu Beranda"
+                      className="-mx-4 px-4 pt-1 flex items-center gap-5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none"
+                    >
+                      {(
+                        [
+                          { id: 'all', label: 'Overview' },
+                          { id: 'master', label: 'Master Produk' },
+                          { id: 'insight', label: 'Insight' },
+                          { id: 'rekap', label: 'Rekap Harian', count: recapCount },
+                        ] as const
+                      ).map((tab) => {
+                        const isActive = berandaTab === tab.id;
+                        return (
                           <button
+                            key={tab.id}
                             type="button"
-                            onClick={() => setBerandaTab('master')}
-                            className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
-                          >
-                            <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
-                              <span>Siap Sewa</span>
-                              <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
-                            </div>
-                            <div className="font-display text-[19px] font-extrabold text-[#000000] mt-1 leading-tight">
-                              {overview.totalReady} Unit
-                            </div>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('stok')}
-                            className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
-                          >
-                            <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
-                              <span>Sedang Sewa</span>
-                              <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
-                            </div>
-                            <div className="font-display text-[19px] font-extrabold text-[#000000] mt-1 leading-tight">
-                              {stokDisewa} Unit
-                            </div>
-                          </button>
-                        </div>
-
-                        {/* Section Header + Black "Hari ini" Pill */}
-                        <div className="flex items-center justify-between pt-0.5">
-                          <div className="flex items-center gap-2.5">
-                            <span className="text-[15px] font-bold text-[#000000] tracking-[-0.01em]">
-                              Ringkasan Stok
-                            </span>
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#F6F4F1] text-[10px] font-semibold">
-                              Hari ini
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setBerandaTab('master')}
-                            className="text-[11px] font-semibold text-[#6E6A63] hover:text-[#000000] cursor-pointer"
-                          >
-                            Master &rarr;
-                          </button>
-                        </div>
-
-                        {/* Bento: Tall Black Ring Gauge + Coral Analitik + Black Rekap */}
-                        <div className="grid grid-cols-2 gap-3">
-                          <button
-                            type="button"
-                            onClick={() => setBerandaTab('master')}
-                            className="text-center rounded-[24px] bg-[#000000] text-[#F6F4F1] p-4 flex flex-col items-center justify-between min-h-[202px] cursor-pointer"
-                          >
-                            <div
-                              className="w-[92px] h-[92px] rounded-full flex items-center justify-center mt-1"
-                              style={{
-                                background: `conic-gradient(#F95C4B 0% ${overview.availabilityRate}%, #2A2A2C ${overview.availabilityRate}% 100%)`,
-                              }}
-                            >
-                              <div className="w-[70px] h-[70px] rounded-full bg-[#000000] flex items-center justify-center font-display text-[18px] font-extrabold text-[#F6F4F1] tabular-nums">
-                                {overview.availabilityRate}%
-                              </div>
-                            </div>
-                            <div className="text-[11px] text-[#9E9B95] leading-snug">
-                              Unit Siap Sewa
-                              <br />
-                              dari {overview.totalAsset} aset
-                            </div>
-                            <div className="font-display text-[15px] font-extrabold text-[#F95C4B] tabular-nums">
-                              {overview.totalReady} Unit
-                            </div>
-                          </button>
-
-                          <div className="flex flex-col gap-3">
-                            <button
-                              type="button"
-                              onClick={() => setBerandaTab('insight')}
-                              className="flex-1 text-left rounded-[22px] bg-[#F95C4B] hover:bg-[#E8503F] text-[#FFFFFF] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
-                            >
-                              <div className="w-7 h-7 rounded-[9px] bg-white/20 flex items-center justify-center">
-                                <TrendingUp className="w-3.5 h-3.5 text-white" />
-                              </div>
-                              <div className="tabular-nums mt-2">
-                                <div className="text-[11px] text-white/85">
-                                  Analitik Bisnis
-                                </div>
-                                <div className="font-display text-[16px] font-extrabold leading-tight mt-0.5">
-                                  {formatRupiah(overview.recordedRevenue)}
-                                </div>
-                              </div>
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => setBerandaTab('rekap')}
-                              className="flex-1 text-left rounded-[22px] bg-[#000000] hover:bg-[#1A1A1A] text-[#F6F4F1] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
-                            >
-                              <div className="w-7 h-7 rounded-[9px] bg-white/12 flex items-center justify-center">
-                                <PackageCheck className="w-3.5 h-3.5 text-[#F6F4F1]" />
-                              </div>
-                              <div className="tabular-nums mt-2">
-                                <div className="text-[11px] text-[#9E9B95]">
-                                  Rekap Harian
-                                </div>
-                                <div className="font-display text-[16px] font-extrabold leading-tight mt-0.5">
-                                  {dailyRecap.totalPreparedOrders} Siap/Ambil
-                                </div>
-                              </div>
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Pesanan Berjalan (5) — Clean Cardy List */}
-                        <div className="rounded-[22px] bg-[#FFFFFF] border border-black/8 p-4 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[12.5px] font-extrabold text-[#000000]">
-                              Pesanan Berjalan ({runningOrdersAll.length})
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setActiveTab('pesanan')}
-                              className="text-[11px] font-bold text-[#F95C4B] hover:underline cursor-pointer"
-                            >
-                              Semua &rarr;
-                            </button>
-                          </div>
-
-                          {urgentRecapOrders.length === 0 ? (
-                            <div className="py-2 text-[11px] text-[#6E6A63] flex items-center justify-between">
-                              <span>Belum ada pesanan berjalan saat ini.</span>
-                              <button
-                                type="button"
-                                onClick={() => openQuickOrder('ai-extract')}
-                                className="px-3 py-1 rounded-full bg-[#000000] text-[#F6F4F1] text-[10px] font-bold cursor-pointer"
-                              >
-                                + Pesanan
-                              </button>
-                            </div>
-                          ) : (
-                            <div className="divide-y divide-black/6">
-                              {urgentRecapOrders.map(({ order, urgent }) => (
-                                <button
-                                  key={order.id}
-                                  type="button"
-                                  onClick={() => {
-                                    setOrderSearchQuery(order.receiptCode);
-                                    setOrderFilter('Semua');
-                                    setActiveTab('pesanan');
-                                  }}
-                                  className="w-full py-2.5 first:pt-1 last:pb-0 flex items-center justify-between gap-2 text-left cursor-pointer hover:opacity-80 transition-opacity"
-                                >
-                                  <div className="flex items-center gap-2.5 min-w-0">
-                                    <div className="w-8 h-8 rounded-[10px] bg-[#000000] text-[#F6F4F1] text-[10.5px] font-bold flex items-center justify-center shrink-0">
-                                      {order.customerName.slice(0, 2).toUpperCase()}
-                                    </div>
-                                    <div className="min-w-0">
-                                      <div className="text-[12.5px] font-bold text-[#000000] truncate">
-                                        {order.customerName}
-                                      </div>
-                                      <div className="text-[10.5px] text-[#6E6A63] tabular-nums truncate">
-                                        {order.receiptCode} &middot; {order.items.length} item
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <span
-                                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                                      urgent || order.status === 'Disiapkan'
-                                        ? 'bg-[#F95C4B] text-[#FFFFFF]'
-                                        : order.status === 'Diajukan'
-                                        ? 'bg-[#000000] text-[#F6F4F1]'
-                                        : 'bg-[#E4DED2] text-[#000000]'
-                                    }`}
-                                  >
-                                    {urgent ? 'Terlambat' : order.status}
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div className="space-y-3">
-                      {/* 1. MASTER STOK — BRIGHT SPOTLIGHT CARD (ala Hiking Explorer) */}
-                      <div className="rounded-[22px] bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] p-4 space-y-2.5 shadow-sm">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="text-[11px] font-medium text-[#586B5E]">
-                              Master Stok Siap
-                            </div>
-                            <div className="flex items-baseline gap-2 mt-1 tabular-nums">
-                              <span className="font-display text-[26px] font-semibold text-[#111B14] leading-none tracking-tight">
-                                {overview.availabilityRate}%
-                              </span>
-                              <span className="text-[11px] font-medium text-[#3D6F52] truncate">
-                                {overview.totalReady}/{overview.totalAsset} unit
-                              </span>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setBerandaTab('master')}
-                            aria-label="Buka Master Produk"
-                            className="w-9 h-9 rounded-full bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-                          >
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
-                        </div>
-
-                        <div className="h-1.5 w-full rounded-full bg-[#DDE7E0] overflow-hidden flex gap-0.5">
-                          {pctReady > 0 && (
-                            <div
-                              className="bg-[#3D6F52] h-full rounded-full transition-all"
-                              style={{ width: `${pctReady}%` }}
-                            />
-                          )}
-                          {pctInUse > 0 && (
-                            <div
-                              className="bg-[#8BB59B] h-full rounded-full transition-all"
-                              style={{ width: `${pctInUse}%` }}
-                            />
-                          )}
-                          {pctMaint > 0 && (
-                            <div
-                              className="bg-[#D49B35] h-full rounded-full transition-all"
-                              style={{ width: `${pctMaint}%` }}
-                            />
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-2.5 text-[11px] text-[#586B5E] tabular-nums">
-                          <span>Siap <strong className="font-semibold text-[#111B14]">{overview.totalReady}</strong></span>
-                          <span>&middot;</span>
-                          <span>Sewa <strong className="font-semibold text-[#111B14]">{stokDisewa}</strong></span>
-                          <span>&middot;</span>
-                          <span>Rawat <strong className="font-semibold text-[#B47B15]">{maintenanceCount}</strong></span>
-                        </div>
-                      </div>
-
-                      {/* 2. BENTO 2-KOLOM: FRESH TRAIL GREEN (Insight) + CHARCOAL (Rekap) */}
-                      <div className="grid grid-cols-2 gap-3">
-                        <button
-                          type="button"
-                          onClick={() => setBerandaTab('insight')}
-                          className="text-left rounded-[22px] bg-[#3D6F52] hover:bg-[#356348] text-[#F4F6F3] p-4 flex flex-col justify-between gap-3 cursor-pointer transition-colors shadow-sm"
-                        >
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="text-[11px] font-medium text-[#D8ECE0]">
-                              Analitik Bisnis
-                            </span>
-                            <span className="w-6 h-6 rounded-full bg-white/15 inline-flex items-center justify-center shrink-0">
-                              <ChevronRight className="w-3.5 h-3.5 text-[#F4F6F3]" />
-                            </span>
-                          </div>
-
-                          <div className="min-w-0">
-                            <div className="font-display text-[17px] font-semibold text-[#F4F6F3] tabular-nums truncate">
-                              {formatRupiah(overview.totalActiveRevenue)}
-                            </div>
-                            <div className="text-[11px] text-[#D8ECE0] tabular-nums truncate mt-0.5">
-                              Lunas {formatRupiah(overview.recordedRevenue)}
-                            </div>
-                          </div>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setBerandaTab('rekap')}
-                          className="text-left rounded-[22px] bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] p-4 flex flex-col justify-between gap-3 cursor-pointer transition-colors"
-                        >
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="text-[11px] font-medium text-[var(--sabana-muted)]">
-                              Rekap Harian
-                            </span>
-                            {dailyRecap.terlambat.length > 0 ? (
-                              <span className="px-1.5 py-0.5 rounded-full glass-crimson-tint text-[9px] font-semibold text-[var(--sabana-crimson)] tabular-nums">
-                                {dailyRecap.terlambat.length} telat
-                              </span>
-                            ) : (
-                              <span className="w-6 h-6 rounded-full bg-[var(--sabana-control-muted)] inline-flex items-center justify-center shrink-0">
-                                <ChevronRight className="w-3.5 h-3.5 text-[var(--sabana-ink-secondary)]" />
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="min-w-0 tabular-nums">
-                            <div className="font-display text-[17px] font-semibold text-[var(--sabana-ink)] leading-snug">
-                              {dailyRecap.totalPreparedOrders}{' '}
-                              <span className="text-[11px] font-normal text-[var(--sabana-muted)]">siap/ambil</span>
-                            </div>
-                            <div className="text-[11px] text-[var(--sabana-muted)] truncate mt-0.5">
-                              {dailyRecap.totalUnitsOut} di luar &middot; {dailyRecap.kembali.length} retur
-                            </div>
-                          </div>
-                        </button>
-                      </div>
-
-                      {/* 3. PESANAN BERJALAN — SOFT MINT ACTION CARD */}
-                      <div className="rounded-[22px] bg-[#E6EFE8] text-[#111B14] border border-[#CFE0D4] p-4 space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[12px] font-semibold text-[#111B14]">
-                            Pesanan Berjalan ({runningOrdersAll.length})
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('pesanan')}
-                            className="text-[11px] font-semibold text-[#3D6F52] hover:underline cursor-pointer"
-                          >
-                            Semua &rarr;
-                          </button>
-                        </div>
-
-                        {urgentRecapOrders.length === 0 ? (
-                          <div className="py-1.5 text-[11px] text-[#4B6353] flex items-center justify-between">
-                            <span>Belum ada pesanan berjalan saat ini.</span>
-                            <button
-                              type="button"
-                              onClick={() => openQuickOrder('ai-extract')}
-                              className="px-2.5 py-1 rounded-full bg-[#111B14] text-[#F4F6F3] text-[10px] font-semibold cursor-pointer"
-                            >
-                              + Pesanan
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="divide-y divide-[#CFE0D4]">
-                            {urgentRecapOrders.map(({ order, urgent }) => (
-                              <button
-                                key={order.id}
-                                type="button"
-                                onClick={() => {
-                                  setOrderSearchQuery(order.receiptCode);
-                                  setOrderFilter('Semua');
-                                  setActiveTab('pesanan');
-                                }}
-                                className="w-full py-2 first:pt-1 last:pb-0 flex items-center justify-between gap-2 text-left cursor-pointer hover:opacity-80 transition-opacity"
-                              >
-                                <div className="min-w-0">
-                                  <div className="text-[12.5px] font-semibold text-[#111B14] truncate">
-                                    {order.customerName}
-                                  </div>
-                                  <div className="text-[11px] text-[#4B6353] tabular-nums truncate">
-                                    {order.receiptCode} &middot; {order.items.length} item
-                                  </div>
-                                </div>
-                                <span
-                                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
-                                    urgent
-                                      ? 'bg-[#C22D2D] text-[#F4F6F3]'
-                                      : 'bg-[#111B14] text-[#F4F6F3]'
-                                  }`}
-                                >
-                                  {urgent ? 'Terlambat' : order.status}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                {/* 1. BUSINESS INSIGHT (Detail) */}
-                {berandaTab === 'insight' && (
-                  isCardy ? (() => {
-                    const latestTrendVal =
-                      trendEntries.length > 0
-                        ? trendEntries[trendEntries.length - 1][1]
-                        : overview.totalActiveRevenue;
-                    const recentInsightOrders = orders.filter((o) => o.status !== 'Batal').slice(0, 4);
-                    return (
-                      <section className="space-y-4 text-[#000000]">
-                        {/* Top Period Pills (Coral active + muted) */}
-                        <div className="flex items-center justify-between gap-2">
-                          {(['Harian', 'Mingguan', 'Bulanan', 'Tahunan'] as const).map((label, idx) => (
-                            <span
-                              key={label}
-                              className={`px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold ${
-                                idx === 0
-                                  ? 'bg-[#F95C4B] text-[#FFFFFF]'
-                                  : 'text-[#8C877E]'
+                            role="tab"
+                            aria-selected={isActive}
+                            onClick={() => setBerandaTab(tab.id)}
+                            className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${isActive
+                              ? 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
+                              : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
                               }`}
-                            >
-                              {label}
-                            </span>
-                          ))}
-                        </div>
-
-                        {/* Full-width Clean Black Line Chart on Paper with Coral Callout */}
-                        <div className="relative pt-3">
-                          <div className="flex justify-end pr-4 mb-1">
-                            <span className="px-2.5 py-0.5 rounded-[8px] bg-[#F95C4B] text-[#FFFFFF] text-[10.5px] font-bold tabular-nums shadow-sm">
-                              {formatRupiah(latestTrendVal)}
-                            </span>
-                          </div>
-                          <svg viewBox="0 0 320 96" className="w-full h-[96px] overflow-visible">
-                            <path
-                              d="M 4 82 C 34 80, 46 28, 72 32 C 98 36, 108 62, 134 50 C 160 38, 174 16, 198 22 C 222 28, 240 12, 266 28 C 288 42, 302 52, 316 58"
-                              fill="none"
-                              stroke="#000000"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                            />
-                            <circle cx="266" cy="28" r="5" fill="#F6F4F1" stroke="#F95C4B" strokeWidth="3" />
-                          </svg>
-
-                          {/* Day Window Chips (2H, 4H, 5H, 6H, 7H) */}
-                          <div className="flex items-center justify-between gap-2 pt-2">
-                            {(['2H', '4H', '5H', '6H', '7H'] as const).map((d, i) => (
-                              <span
-                                key={d}
-                                className={`px-3 py-1 rounded-full text-[11px] font-semibold tabular-nums ${
-                                  i === 0
-                                    ? 'bg-[#FFFFFF] text-[#000000] shadow-xs'
-                                    : 'text-[#8C877E]'
-                                }`}
-                              >
-                                {d}
+                          >
+                            <span>{tab.label}</span>
+                            {'count' in tab && (tab.count ?? 0) > 0 && (
+                              <span className="px-1.5 py-0.5 rounded-[6px] text-[11px] font-semibold tabular-nums leading-none bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
+                                {tab.count}
                               </span>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Riwayat Transaksi */}
-                        <div className="space-y-2.5 pt-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[14px] font-bold text-[#000000]">
-                              Riwayat Transaksi
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setActiveTab('pesanan')}
-                              className="text-[11px] font-semibold text-[#6E6A63] hover:text-[#000000] cursor-pointer"
-                            >
-                              Hari ini &or;
-                            </button>
-                          </div>
-
-                          <div className="space-y-2">
-                            {recentInsightOrders.length === 0 ? (
-                              <div className="rounded-[18px] bg-[#FFFFFF] border border-black/6 p-4 text-[12px] text-[#6E6A63]">
-                                Belum ada transaksi tercatat.
-                              </div>
-                            ) : (
-                              recentInsightOrders.map((ord) => (
-                                <button
-                                  key={ord.id}
-                                  type="button"
-                                  onClick={() => {
-                                    setOrderSearchQuery(ord.receiptCode);
-                                    setOrderFilter('Semua');
-                                    setActiveTab('pesanan');
-                                  }}
-                                  className="w-full flex items-center justify-between gap-3 py-1.5 text-left cursor-pointer hover:opacity-80 transition-opacity"
-                                >
-                                  <div className="flex items-center gap-3 min-w-0">
-                                    <span className="w-10 h-10 rounded-[12px] bg-[#000000] text-[#F6F4F1] flex items-center justify-center shrink-0">
-                                      <ReceiptText className="w-4 h-4" />
-                                    </span>
-                                    <div className="min-w-0">
-                                      <div className="text-[13px] font-bold text-[#000000] truncate">
-                                        {ord.customerName}
-                                      </div>
-                                      <div className="text-[11px] text-[#8C877E] truncate">
-                                        {ord.status} &middot; {ord.receiptCode}
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <span className="text-[13px] font-bold text-[#000000] tabular-nums shrink-0">
-                                    + {formatRupiah(ord.totalAmount)}
-                                  </span>
-                                </button>
-                              ))
                             )}
-                          </div>
-                        </div>
-                      </section>
-                    );
-                  })() : (
-                    <section className="space-y-3">
-                      <RevenueInsightBarChart
-                        trendEntries={trendEntries}
-                        totalActiveRevenue={overview.totalActiveRevenue}
-                        recordedRevenue={overview.recordedRevenue}
-                        activeOrderCount={overview.activeOrderCount}
-                        topCategoryLabel={topEquipment ? `${topEquipment.category} · ${topEquipment.name}` : 'Tenda & Carrier'}
-                        compact
-                      />
-
-                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 grid grid-cols-2 gap-2 text-[11px]">
-                        <div className="p-2.5 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] min-w-0">
-                          <div className="text-[var(--sabana-muted)]">Forecasting Sewa</div>
-                          <div className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] truncate mt-0.5">
-                            {topEquipment ? topEquipment.category : 'Tenda & Carrier'}
-                          </div>
-                          <div className="text-[var(--sabana-muted)] truncate">
-                            {topEquipment ? topEquipment.name : 'Menunggu data'}
-                          </div>
-                        </div>
-                        <div className="p-2.5 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] min-w-0">
-                          <div className="text-[var(--sabana-muted)]">Pengeluaran</div>
-                          <div className="font-semibold text-[var(--sabana-ink)] truncate mt-0.5">
-                            Belum Tersedia
-                          </div>
-                          <div className="text-[var(--sabana-muted)] truncate">
-                            Sumber data belum ada
-                          </div>
-                        </div>
-                      </div>
-                    </section>
-                  )
-                )}
-
-                {/* 2. MASTER DATA PRODUK */}
-                {berandaTab === 'master' && (
-                  isCardy ? (
-                    <section className="space-y-4 text-[#000000]">
-                      {/* Headline Kesiapan */}
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-[#000000] leading-none tabular-nums">
-                          {overview.availabilityRate}%
-                        </span>
-                        <span className="text-[12px] font-medium text-[#8C877E] tabular-nums">
-                          Siap ({overview.totalReady}/{overview.totalAsset} unit)
-                        </span>
-                      </div>
-
-                      {/* Black Chart Card with White Curve + Coral Callout */}
-                      <div className="rounded-[24px] bg-[#000000] text-[#F6F4F1] p-4 space-y-3 shadow-[0_14px_30px_rgba(0,0,0,0.18)]">
-                        <div className="flex items-center justify-between text-[10.5px] text-[#9E9B95]">
-                          <span>Distribusi Unit</span>
-                          <span className="px-2 py-0.5 rounded-[7px] bg-[#F95C4B] text-[#FFFFFF] font-bold tabular-nums">
-                            Ready {overview.totalReady}
-                          </span>
-                        </div>
-
-                        <svg viewBox="0 0 280 80" className="w-full h-[80px]">
-                          <path
-                            d="M 4 66 C 32 68, 46 28, 72 34 C 98 40, 112 58, 138 40 C 164 22, 184 12, 208 26 C 232 40, 250 48, 276 52"
-                            fill="none"
-                            stroke="#F6F4F1"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                          />
-                          <circle cx="208" cy="26" r="4.5" fill="#F95C4B" stroke="#000000" strokeWidth="2" />
-                        </svg>
-
-                        <div className="grid grid-cols-5 gap-1 text-center text-[10px] font-semibold tabular-nums">
-                          <div className="py-1 rounded-[8px] bg-[#262626] text-[#F6F4F1]">
-                            Ready {overview.totalReady}
-                          </div>
-                          <div className="py-1 rounded-[8px] text-[#9E9B95]">
-                            Sewa {stokDisewa}
-                          </div>
-                          <div className="py-1 rounded-[8px] text-[#9E9B95]">
-                            Kotor {overview.totalDirty}
-                          </div>
-                          <div className="py-1 rounded-[8px] text-[#9E9B95]">
-                            Cuci {overview.totalWashing}
-                          </div>
-                          <div className="py-1 rounded-[8px] text-[#F95C4B]">
-                            Rusak {stokRusak}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Alat Teratas Strip ("Recepients" style) */}
-                      <div className="space-y-2">
-                        <div className="text-[13px] font-bold text-[#000000]">Alat Teratas</div>
-                        <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-0.5">
-                          {equipmentList.slice(0, 4).map((eq) => (
-                            <button
-                              key={eq.id}
-                              type="button"
-                              onClick={() => {
-                                setExpandedStockId(eq.id);
-                                setActiveTab('stok');
-                              }}
-                              title={eq.name}
-                              className="w-11 h-11 rounded-full overflow-hidden border border-black/10 bg-[#E4DED2] shrink-0 cursor-pointer"
-                            >
-                              <img
-                                src={eq.imageUrl}
-                                alt={eq.name}
-                                className="w-full h-full object-cover"
-                                onError={(e) => {
-                                  (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
-                                }}
-                              />
-                            </button>
-                          ))}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedCategory(null);
-                              setActiveTab('stok');
-                            }}
-                            className="w-11 h-11 rounded-full bg-[#000000] text-[#F6F4F1] text-[11px] font-bold flex items-center justify-center shrink-0 cursor-pointer tabular-nums"
-                          >
-                            +{equipmentList.length}
                           </button>
-                        </div>
-                      </div>
+                        );
+                      })}
+                    </div>
+                  )}
 
-                      {/* Daftar Master Alat */}
-                      <div className="space-y-2.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[14px] font-bold text-[#000000]">
-                            Daftar Master Alat
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedCategory(null);
-                              setActiveTab('stok');
-                            }}
-                            className="text-[11px] font-semibold text-[#6E6A63] hover:text-[#000000] cursor-pointer"
-                          >
-                            Semua &or;
-                          </button>
-                        </div>
+                  <div className="space-y-4">
 
-                        <div className="space-y-2">
-                          {equipmentList.slice(0, 5).map((eq) => {
-                            const showInUse = eq.stockInUse > 0 && eq.stockReady < 3;
-                            return (
-                              <button
-                                key={eq.id}
-                                type="button"
-                                onClick={() => {
-                                  setExpandedStockId(eq.id);
-                                  setActiveTab('stok');
-                                }}
-                                className="w-full py-1.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:opacity-80 transition-opacity"
-                              >
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <span className="w-10 h-10 rounded-[12px] bg-[#000000] text-[#F6F4F1] flex items-center justify-center shrink-0">
-                                    <Layers className="w-4 h-4" />
-                                  </span>
-                                  <div className="min-w-0">
-                                    <div className="text-[13px] font-bold text-[#000000] truncate">
-                                      {eq.name}
-                                    </div>
-                                    <div className="text-[11px] text-[#8C877E] truncate">
-                                      {eq.category} &middot; Total {eq.totalStock}
-                                    </div>
-                                  </div>
-                                </div>
-                                <span
-                                  className={`text-[12.5px] font-bold tabular-nums shrink-0 ${
-                                    showInUse ? 'text-[#F95C4B]' : 'text-[#000000]'
-                                  }`}
-                                >
-                                  {showInUse ? `Disewa: ${eq.stockInUse}` : `Siap: ${eq.stockReady}`}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </section>
-                  ) : (
-                    <section className="space-y-3">
-                      <StockDistributionPieChart
-                        ready={overview.totalReady}
-                        inUse={stokDisewa}
-                        dirty={overview.totalDirty}
-                        washing={overview.totalWashing}
-                        damaged={stokRusak}
-                        totalAsset={overview.totalAsset}
-                        availabilityRate={overview.availabilityRate}
-                        compact
-                        onDetailClick={() => {
-                          setSelectedCategory(null);
-                          setActiveTab('stok');
-                        }}
-                      />
+                    {/* TAB OVERVIEW: TENANG & RINGKAS (Detail lengkap ada di tab Master Produk / Insight / Rekap Harian) */}
+                    {berandaTab === 'all' && (() => {
+                      const totalAssetSafe = Math.max(1, overview.totalAsset);
+                      const pctReady = Math.round((overview.totalReady / totalAssetSafe) * 100);
+                      const pctInUse = Math.round((stokDisewa / totalAssetSafe) * 100);
+                      const pctMaint = Math.max(0, 100 - pctReady - pctInUse);
+                      const maintenanceCount = overview.totalDirty + overview.totalWashing + stokRusak;
 
-                      <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums pt-0.5">
-                        <div className="py-1.5 px-1 rounded-[10px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold">
-                          Ready {overview.totalReady}
-                        </div>
-                        <div className="py-1.5 px-1 rounded-[10px] glass-amber-tint text-[var(--sabana-amber)] font-medium">
-                          Kotor {overview.totalDirty}
-                        </div>
-                        <div className="py-1.5 px-1 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] font-medium">
-                          Dicuci {overview.totalWashing}
-                        </div>
-                        <div className="py-1.5 px-1 rounded-[10px] glass-crimson-tint text-[var(--sabana-crimson)] font-medium">
-                          Rusak {stokRusak}
-                        </div>
-                      </div>
+                      const lateIds = new Set(dailyRecap.terlambat.map((o) => o.id));
+                      const runningOrdersAll = [
+                        ...dailyRecap.terlambat.map((o) => ({ order: o, urgent: true })),
+                        ...orders
+                          .filter(
+                            (o) =>
+                              !lateIds.has(o.id) &&
+                              (o.status === 'Diajukan' || o.status === 'Disiapkan' || o.status === 'Diambil')
+                          )
+                          .map((o) => ({ order: o, urgent: false })),
+                      ];
+                      const urgentRecapOrders = runningOrdersAll.slice(0, 5);
 
-                      {/* Daftar Ringkas Stok Alat di Master Produk Detail */}
-                      <div className="divide-y divide-[var(--sabana-border)] pt-1">
-                        {equipmentList.slice(0, 5).map((eq) => {
-                          const showInUse = eq.stockInUse > 0 && eq.stockReady < 3;
-                          return (
-                            <div
-                              key={eq.id}
-                              className="py-2.5 flex items-center justify-between gap-2.5"
-                            >
-                              <div className="min-w-0">
-                                <div className="text-[12px] font-semibold text-[var(--sabana-ink)] truncate">
-                                  {eq.name}
-                                </div>
-                                <div className="text-[11px] text-[var(--sabana-muted)] truncate">
-                                  {eq.category} &middot; Total {eq.totalStock}
-                                </div>
-                              </div>
-                              <span
-                                className={`px-2.5 py-1 rounded-[8px] text-[11px] font-semibold tabular-nums shrink-0 ${showInUse
-                                  ? 'glass-amber-tint text-[var(--sabana-amber)]'
-                                  : 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
-                                  }`}
-                              >
-                                {showInUse ? `Disewa: ${eq.stockInUse}` : `Siap: ${eq.stockReady}`}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </section>
-                  )
-                )}
-
-                {/* 3. REKAP HARIAN OPERASIONAL TOKO (Mountain Trail 4-Surface Layout) */}
-                {berandaTab === 'rekap' && (() => {
-                  const loadBars = Math.min(
-                    10,
-                    Math.max(
-                      2,
-                      dailyRecap.totalPreparedOrders +
-                        dailyRecap.terlambat.length * 2 +
-                        (dailyRecap.totalUnitsOut > 0 ? 2 : 0)
-                    )
-                  );
-                  const loadLabel =
-                    dailyRecap.terlambat.length > 0
-                      ? `${dailyRecap.terlambat.length} Terlambat`
-                      : dailyRecap.totalPreparedOrders >= 8
-                        ? 'Beban Padat'
-                        : dailyRecap.totalPreparedOrders >= 3
-                          ? 'Operasional Aktif'
-                          : 'Terkendali';
-                  const barHeights = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
-
-                  return (
-                    <section className="space-y-3.5 pt-1">
-                      {isCardy ? (() => {
-                        const returnedTodayCount = orders.filter((o) => o.status === 'Dikembalikan').length;
-                        const recapGaugePct = Math.min(100, loadBars * 10);
+                      if (isCardy) {
                         return (
                           <div className="space-y-4 text-[#000000]">
-                            {/* Headline + Pill Date Picker */}
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-baseline gap-2">
-                                <span className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-[#000000] leading-none tabular-nums">
-                                  {dailyRecap.totalPreparedOrders}
-                                </span>
-                                <span className="text-[12px] font-medium text-[#8C877E]">
-                                  Siap / Ambil
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E4DED2] shrink-0">
-                                <Calendar className="w-3.5 h-3.5 text-[#000000] shrink-0" />
-                                <input
-                                  type="date"
-                                  aria-label="Pilih tanggal rekap harian"
-                                  value={selectedRecapDate}
-                                  onChange={(e) => setSelectedRecapDate(e.target.value)}
-                                  className="text-[11.5px] font-semibold text-[#000000] bg-transparent focus:outline-none tabular-nums"
-                                />
-                              </div>
+                            {/* Cardy Pay Headline Balance */}
+                            <div className="flex items-baseline gap-2 pt-0.5">
+                              <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#000000] leading-none tabular-nums">
+                                {formatRupiah(overview.totalActiveRevenue)}
+                              </span>
+                              <span className="text-[12px] font-medium text-[#8C877E]">
+                                Pendapatan
+                              </span>
                             </div>
 
-                            {/* 2 Stone Metric Tiles */}
+                            {/* 2 Stone Metric Tiles (exact Cardy Pay Positions / Cash layout) */}
                             <div className="grid grid-cols-2 gap-3 tabular-nums">
                               <button
                                 type="button"
-                                onClick={() => setActiveTab('pesanan')}
+                                onClick={() => setBerandaTab('master')}
                                 className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
                               >
                                 <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
-                                  <span>Siap Ambil</span>
+                                  <span>Siap Sewa</span>
                                   <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
                                 </div>
                                 <div className="font-display text-[19px] font-extrabold text-[#000000] mt-1 leading-tight">
-                                  {dailyRecap.ambil.length} Order
+                                  {overview.totalReady} Unit
                                 </div>
                               </button>
                               <button
@@ -1667,1506 +880,2201 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
                               >
                                 <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
-                                  <span>Unit di Luar</span>
+                                  <span>Sedang Sewa</span>
                                   <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
                                 </div>
                                 <div className="font-display text-[19px] font-extrabold text-[#000000] mt-1 leading-tight">
-                                  {dailyRecap.totalUnitsOut} Unit
+                                  {stokDisewa} Unit
                                 </div>
                               </button>
                             </div>
 
-                            {/* Section Header + Black Load Pill */}
-                            <div className="flex items-center gap-2.5">
-                              <span className="text-[15px] font-bold text-[#000000] tracking-[-0.01em]">
-                                Beban Operasional
-                              </span>
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#F6F4F1] text-[10px] font-semibold">
-                                {loadLabel}
-                              </span>
+                            {/* Section Header + Black "Hari ini" Pill */}
+                            <div className="flex items-center justify-between pt-0.5">
+                              <div className="flex items-center gap-2.5">
+                                <span className="text-[15px] font-bold text-[#000000] tracking-[-0.01em]">
+                                  Ringkasan Stok
+                                </span>
+                                <span className="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#F6F4F1] text-[10px] font-semibold">
+                                  Hari ini
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setBerandaTab('master')}
+                                className="text-[11px] font-semibold text-[#6E6A63] hover:text-[#000000] cursor-pointer"
+                              >
+                                Master &rarr;
+                              </button>
                             </div>
 
-                            {/* Bento: Black Ring Gauge + Coral Terlambat + Black Selesai */}
+                            {/* Bento: Tall Black Ring Gauge + Coral Analitik + Black Rekap */}
                             <div className="grid grid-cols-2 gap-3">
-                              <div className="text-center rounded-[24px] bg-[#000000] text-[#F6F4F1] p-4 flex flex-col items-center justify-between min-h-[196px]">
+                              <button
+                                type="button"
+                                onClick={() => setBerandaTab('master')}
+                                className="text-center rounded-[24px] bg-[#000000] text-[#F6F4F1] p-4 flex flex-col items-center justify-between min-h-[202px] cursor-pointer"
+                              >
                                 <div
-                                  className="w-[88px] h-[88px] rounded-full flex items-center justify-center mt-1"
+                                  className="w-[92px] h-[92px] rounded-full flex items-center justify-center mt-1"
                                   style={{
-                                    background: `conic-gradient(#F95C4B 0% ${recapGaugePct}%, #2A2A2C ${recapGaugePct}% 100%)`,
+                                    background: `conic-gradient(#F95C4B 0% ${overview.availabilityRate}%, #2A2A2C ${overview.availabilityRate}% 100%)`,
                                   }}
                                 >
-                                  <div className="w-[66px] h-[66px] rounded-full bg-[#000000] flex items-center justify-center font-display text-[17px] font-extrabold text-[#F6F4F1] tabular-nums">
-                                    {recapGaugePct}%
+                                  <div className="w-[70px] h-[70px] rounded-full bg-[#000000] flex items-center justify-center font-display text-[18px] font-extrabold text-[#F6F4F1] tabular-nums">
+                                    {overview.availabilityRate}%
                                   </div>
                                 </div>
                                 <div className="text-[11px] text-[#9E9B95] leading-snug">
-                                  Jadwal Hari Ini
+                                  Unit Siap Sewa
                                   <br />
-                                  {dailyRecap.totalPreparedOrders} order aktif
+                                  dari {overview.totalAsset} aset
                                 </div>
-                                <div className="font-display text-[14.5px] font-extrabold text-[#F95C4B] tabular-nums">
-                                  {dailyRecap.totalUnitsOut} Unit Keluar
+                                <div className="font-display text-[15px] font-extrabold text-[#F95C4B] tabular-nums">
+                                  {overview.totalReady} Unit
                                 </div>
-                              </div>
+                              </button>
 
                               <div className="flex flex-col gap-3">
                                 <button
                                   type="button"
-                                  onClick={() => setActiveTab('pesanan')}
+                                  onClick={() => setBerandaTab('insight')}
                                   className="flex-1 text-left rounded-[22px] bg-[#F95C4B] hover:bg-[#E8503F] text-[#FFFFFF] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
                                 >
                                   <div className="w-7 h-7 rounded-[9px] bg-white/20 flex items-center justify-center">
-                                    <AlertTriangle className="w-3.5 h-3.5 text-white" />
+                                    <TrendingUp className="w-3.5 h-3.5 text-white" />
                                   </div>
                                   <div className="tabular-nums mt-2">
-                                    <div className="text-[11px] text-white/85">Terlambat</div>
+                                    <div className="text-[11px] text-white/85">
+                                      Analitik Bisnis
+                                    </div>
                                     <div className="font-display text-[16px] font-extrabold leading-tight mt-0.5">
-                                      {dailyRecap.terlambat.length} Order
+                                      {formatRupiah(overview.recordedRevenue)}
                                     </div>
                                   </div>
                                 </button>
 
                                 <button
                                   type="button"
-                                  onClick={() => setActiveTab('pesanan')}
+                                  onClick={() => setBerandaTab('rekap')}
                                   className="flex-1 text-left rounded-[22px] bg-[#000000] hover:bg-[#1A1A1A] text-[#F6F4F1] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
                                 >
                                   <div className="w-7 h-7 rounded-[9px] bg-white/12 flex items-center justify-center">
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-[#F6F4F1]" />
+                                    <PackageCheck className="w-3.5 h-3.5 text-[#F6F4F1]" />
                                   </div>
                                   <div className="tabular-nums mt-2">
-                                    <div className="text-[11px] text-[#9E9B95]">Selesai Retur</div>
+                                    <div className="text-[11px] text-[#9E9B95]">
+                                      Rekap Harian
+                                    </div>
                                     <div className="font-display text-[16px] font-extrabold leading-tight mt-0.5">
-                                      {returnedTodayCount} Order
+                                      {dailyRecap.totalPreparedOrders} Siap/Ambil
                                     </div>
                                   </div>
                                 </button>
                               </div>
                             </div>
+
+                            {/* Pesanan Berjalan (5) — Clean Cardy List */}
+                            <div className="rounded-[22px] bg-[#FFFFFF] border border-black/8 p-4 space-y-2">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[12.5px] font-extrabold text-[#000000]">
+                                  Pesanan Berjalan ({runningOrdersAll.length})
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab('pesanan')}
+                                  className="text-[11px] font-bold text-[#F95C4B] hover:underline cursor-pointer"
+                                >
+                                  Semua &rarr;
+                                </button>
+                              </div>
+
+                              {urgentRecapOrders.length === 0 ? (
+                                <div className="py-2 text-[11px] text-[#6E6A63] flex items-center justify-between">
+                                  <span>Belum ada pesanan berjalan saat ini.</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => openQuickOrder('ai-extract')}
+                                    className="px-3 py-1 rounded-full bg-[#000000] text-[#F6F4F1] text-[10px] font-bold cursor-pointer"
+                                  >
+                                    + Pesanan
+                                  </button>
+                                </div>
+                              ) : (
+                                <div className="divide-y divide-black/6">
+                                  {urgentRecapOrders.map(({ order, urgent }) => (
+                                    <button
+                                      key={order.id}
+                                      type="button"
+                                      onClick={() => {
+                                        setOrderSearchQuery(order.receiptCode);
+                                        setOrderFilter('Semua');
+                                        setActiveTab('pesanan');
+                                      }}
+                                      className="w-full py-2.5 first:pt-1 last:pb-0 flex items-center justify-between gap-2 text-left cursor-pointer hover:opacity-80 transition-opacity"
+                                    >
+                                      <div className="flex items-center gap-2.5 min-w-0">
+                                        <div className="w-8 h-8 rounded-[10px] bg-[#000000] text-[#F6F4F1] text-[10.5px] font-bold flex items-center justify-center shrink-0">
+                                          {order.customerName.slice(0, 2).toUpperCase()}
+                                        </div>
+                                        <div className="min-w-0">
+                                          <div className="text-[12.5px] font-bold text-[#000000] truncate">
+                                            {order.customerName}
+                                          </div>
+                                          <div className="text-[10.5px] text-[#6E6A63] tabular-nums truncate">
+                                            {order.receiptCode} &middot; {order.items.length} item
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <span
+                                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${urgent || order.status === 'Disiapkan'
+                                            ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                                            : order.status === 'Diajukan'
+                                              ? 'bg-[#000000] text-[#F6F4F1]'
+                                              : 'bg-[#E4DED2] text-[#000000]'
+                                          }`}
+                                      >
+                                        {urgent ? 'Terlambat' : order.status}
+                                      </span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
                           </div>
                         );
-                      })() : (
-                        <>
-                          {/* Header + Pill Date Picker */}
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <h2 className="font-display text-[21px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] leading-tight">
-                                Rekap Harian
-                              </h2>
-                              <p className="text-[12px] text-[var(--sabana-muted)] mt-0.5">
-                                Jadwal persiapan, ambil &amp; retur
-                              </p>
+                      }
+
+                      return (
+                        <div className="space-y-3">
+                          {/* 1. MASTER STOK — BRIGHT SPOTLIGHT CARD (ala Hiking Explorer) */}
+                          <div className="rounded-[22px] bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] p-4 space-y-2.5 shadow-sm">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="text-[11px] font-medium text-[#586B5E]">
+                                  Master Stok Siap
+                                </div>
+                                <div className="flex items-baseline gap-2 mt-1 tabular-nums">
+                                  <span className="font-display text-[26px] font-semibold text-[#111B14] leading-none tracking-tight">
+                                    {overview.availabilityRate}%
+                                  </span>
+                                  <span className="text-[11px] font-medium text-[#3D6F52] truncate">
+                                    {overview.totalReady}/{overview.totalAsset} unit
+                                  </span>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setBerandaTab('master')}
+                                aria-label="Buka Master Produk"
+                                className="w-9 h-9 rounded-full bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                              >
+                                <ChevronRight className="w-4 h-4" />
+                              </button>
                             </div>
-                            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] shrink-0">
-                              <Calendar className="w-3.5 h-3.5 text-[#3D6F52] dark:text-[#9FC6AE] shrink-0" />
-                              <input
-                                type="date"
-                                aria-label="Pilih tanggal rekap harian"
-                                value={selectedRecapDate}
-                                onChange={(e) => setSelectedRecapDate(e.target.value)}
-                                className="text-[12px] font-medium text-[var(--sabana-ink)] bg-transparent focus:outline-none tabular-nums"
-                              />
+
+                            <div className="h-1.5 w-full rounded-full bg-[#DDE7E0] overflow-hidden flex gap-0.5">
+                              {pctReady > 0 && (
+                                <div
+                                  className="bg-[#3D6F52] h-full rounded-full transition-all"
+                                  style={{ width: `${pctReady}%` }}
+                                />
+                              )}
+                              {pctInUse > 0 && (
+                                <div
+                                  className="bg-[#8BB59B] h-full rounded-full transition-all"
+                                  style={{ width: `${pctInUse}%` }}
+                                />
+                              )}
+                              {pctMaint > 0 && (
+                                <div
+                                  className="bg-[#D49B35] h-full rounded-full transition-all"
+                                  style={{ width: `${pctMaint}%` }}
+                                />
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-2.5 text-[11px] text-[#586B5E] tabular-nums">
+                              <span>Siap <strong className="font-semibold text-[#111B14]">{overview.totalReady}</strong></span>
+                              <span>&middot;</span>
+                              <span>Sewa <strong className="font-semibold text-[#111B14]">{stokDisewa}</strong></span>
+                              <span>&middot;</span>
+                              <span>Rawat <strong className="font-semibold text-[#B47B15]">{maintenanceCount}</strong></span>
                             </div>
                           </div>
 
-                          {/* 2-Layer Combined Summary Card */}
-                          <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
-                            <div className="bg-[#3D6F52] text-[#F4F6F3] px-4 py-3 flex items-center justify-between gap-3">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <Compass className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />
-                                <span className="text-[13px] font-semibold tracking-[-0.01em] truncate">
-                                  {loadLabel}
+                          {/* 2. BENTO 2-KOLOM: FRESH TRAIL GREEN (Insight) + CHARCOAL (Rekap) */}
+                          <div className="grid grid-cols-2 gap-3">
+                            <button
+                              type="button"
+                              onClick={() => setBerandaTab('insight')}
+                              className="text-left rounded-[22px] bg-[#3D6F52] hover:bg-[#356348] text-[#F4F6F3] p-4 flex flex-col justify-between gap-3 cursor-pointer transition-colors shadow-sm"
+                            >
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="text-[11px] font-medium text-[#D8ECE0]">
+                                  Analitik Bisnis
+                                </span>
+                                <span className="w-6 h-6 rounded-full bg-white/15 inline-flex items-center justify-center shrink-0">
+                                  <ChevronRight className="w-3.5 h-3.5 text-[#F4F6F3]" />
                                 </span>
                               </div>
-                              <div
-                                className="flex items-end gap-[4px] h-[18px] shrink-0"
-                                aria-label={`Tingkat beban operasional ${loadBars} dari 10`}
+
+                              <div className="min-w-0">
+                                <div className="font-display text-[17px] font-semibold text-[#F4F6F3] tabular-nums truncate">
+                                  {formatRupiah(overview.totalActiveRevenue)}
+                                </div>
+                                <div className="text-[11px] text-[#D8ECE0] tabular-nums truncate mt-0.5">
+                                  Lunas {formatRupiah(overview.recordedRevenue)}
+                                </div>
+                              </div>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setBerandaTab('rekap')}
+                              className="text-left rounded-[22px] bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] p-4 flex flex-col justify-between gap-3 cursor-pointer transition-colors"
+                            >
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="text-[11px] font-medium text-[var(--sabana-muted)]">
+                                  Rekap Harian
+                                </span>
+                                {dailyRecap.terlambat.length > 0 ? (
+                                  <span className="px-1.5 py-0.5 rounded-full glass-crimson-tint text-[9px] font-semibold text-[var(--sabana-crimson)] tabular-nums">
+                                    {dailyRecap.terlambat.length} telat
+                                  </span>
+                                ) : (
+                                  <span className="w-6 h-6 rounded-full bg-[var(--sabana-control-muted)] inline-flex items-center justify-center shrink-0">
+                                    <ChevronRight className="w-3.5 h-3.5 text-[var(--sabana-ink-secondary)]" />
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="min-w-0 tabular-nums">
+                                <div className="font-display text-[17px] font-semibold text-[var(--sabana-ink)] leading-snug">
+                                  {dailyRecap.totalPreparedOrders}{' '}
+                                  <span className="text-[11px] font-normal text-[var(--sabana-muted)]">siap/ambil</span>
+                                </div>
+                                <div className="text-[11px] text-[var(--sabana-muted)] truncate mt-0.5">
+                                  {dailyRecap.totalUnitsOut} di luar &middot; {dailyRecap.kembali.length} retur
+                                </div>
+                              </div>
+                            </button>
+                          </div>
+
+                          {/* 3. PESANAN BERJALAN — SOFT MINT ACTION CARD */}
+                          <div className="rounded-[22px] bg-[#E6EFE8] text-[#111B14] border border-[#CFE0D4] p-4 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[12px] font-semibold text-[#111B14]">
+                                Pesanan Berjalan ({runningOrdersAll.length})
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab('pesanan')}
+                                className="text-[11px] font-semibold text-[#3D6F52] hover:underline cursor-pointer"
                               >
-                                {barHeights.map((h, idx) => (
-                                  <span
-                                    key={idx}
-                                    style={{ height: `${h}px` }}
-                                    className={`w-[3.5px] rounded-full transition-colors ${
-                                      idx < loadBars ? 'bg-[#F4F6F3]' : 'bg-[#F4F6F3]/25'
+                                Semua &rarr;
+                              </button>
+                            </div>
+
+                            {urgentRecapOrders.length === 0 ? (
+                              <div className="py-1.5 text-[11px] text-[#4B6353] flex items-center justify-between">
+                                <span>Belum ada pesanan berjalan saat ini.</span>
+                                <button
+                                  type="button"
+                                  onClick={() => openQuickOrder('ai-extract')}
+                                  className="px-2.5 py-1 rounded-full bg-[#111B14] text-[#F4F6F3] text-[10px] font-semibold cursor-pointer"
+                                >
+                                  + Pesanan
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="divide-y divide-[#CFE0D4]">
+                                {urgentRecapOrders.map(({ order, urgent }) => (
+                                  <button
+                                    key={order.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setOrderSearchQuery(order.receiptCode);
+                                      setOrderFilter('Semua');
+                                      setActiveTab('pesanan');
+                                    }}
+                                    className="w-full py-2 first:pt-1 last:pb-0 flex items-center justify-between gap-2 text-left cursor-pointer hover:opacity-80 transition-opacity"
+                                  >
+                                    <div className="min-w-0">
+                                      <div className="text-[12.5px] font-semibold text-[#111B14] truncate">
+                                        {order.customerName}
+                                      </div>
+                                      <div className="text-[11px] text-[#4B6353] tabular-nums truncate">
+                                        {order.receiptCode} &middot; {order.items.length} item
+                                      </div>
+                                    </div>
+                                    <span
+                                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${urgent
+                                          ? 'bg-[#C22D2D] text-[#F4F6F3]'
+                                          : 'bg-[#111B14] text-[#F4F6F3]'
+                                        }`}
+                                    >
+                                      {urgent ? 'Terlambat' : order.status}
+                                    </span>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    {/* 1. BUSINESS INSIGHT (Detail) */}
+                    {berandaTab === 'insight' && (
+                      isCardy ? (() => {
+                        const latestTrendVal =
+                          trendEntries.length > 0
+                            ? trendEntries[trendEntries.length - 1][1]
+                            : overview.totalActiveRevenue;
+                        const recentInsightOrders = orders.filter((o) => o.status !== 'Batal').slice(0, 4);
+                        return (
+                          <section className="space-y-4 text-[#000000]">
+                            {/* Top Period Pills (Coral active + muted) */}
+                            <div className="flex items-center justify-between gap-2">
+                              {(['Harian', 'Mingguan', 'Bulanan', 'Tahunan'] as const).map((label, idx) => (
+                                <span
+                                  key={label}
+                                  className={`px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold ${idx === 0
+                                      ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                                      : 'text-[#8C877E]'
                                     }`}
-                                  />
+                                >
+                                  {label}
+                                </span>
+                              ))}
+                            </div>
+
+                            {/* Full-width Clean Black Line Chart on Paper with Coral Callout */}
+                            <div className="relative pt-3">
+                              <div className="flex justify-end pr-4 mb-1">
+                                <span className="px-2.5 py-0.5 rounded-[8px] bg-[#F95C4B] text-[#FFFFFF] text-[10.5px] font-bold tabular-nums shadow-sm">
+                                  {formatRupiah(latestTrendVal)}
+                                </span>
+                              </div>
+                              <svg viewBox="0 0 320 96" className="w-full h-[96px] overflow-visible">
+                                <path
+                                  d="M 4 82 C 34 80, 46 28, 72 32 C 98 36, 108 62, 134 50 C 160 38, 174 16, 198 22 C 222 28, 240 12, 266 28 C 288 42, 302 52, 316 58"
+                                  fill="none"
+                                  stroke="#000000"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                />
+                                <circle cx="266" cy="28" r="5" fill="#F6F4F1" stroke="#F95C4B" strokeWidth="3" />
+                              </svg>
+
+                              {/* Day Window Chips (2H, 4H, 5H, 6H, 7H) */}
+                              <div className="flex items-center justify-between gap-2 pt-2">
+                                {(['2H', '4H', '5H', '6H', '7H'] as const).map((d, i) => (
+                                  <span
+                                    key={d}
+                                    className={`px-3 py-1 rounded-full text-[11px] font-semibold tabular-nums ${i === 0
+                                        ? 'bg-[#FFFFFF] text-[#000000] shadow-xs'
+                                        : 'text-[#8C877E]'
+                                      }`}
+                                  >
+                                    {d}
+                                  </span>
                                 ))}
                               </div>
                             </div>
 
-                            <div className="grid grid-cols-3 divide-x divide-[var(--sabana-border)] py-3.5 text-center tabular-nums">
-                              <div className="px-2">
-                                <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
-                                  {dailyRecap.totalPreparedOrders}
-                                </div>
-                                <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
-                                  Siap/Ambil
-                                </div>
-                              </div>
-                              <div className="px-2">
-                                <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
-                                  {dailyRecap.totalUnitsOut}
-                                </div>
-                                <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
-                                  Unit di Luar
-                                </div>
-                              </div>
-                              <div className="px-2">
-                                <div
-                                  className={`font-display text-[19px] font-bold leading-tight ${
-                                    dailyRecap.totalMaintenanceUnits > 0
-                                      ? 'text-[#F59E0B]'
-                                      : 'text-[var(--sabana-ink)]'
-                                  }`}
-                                >
-                                  {dailyRecap.totalMaintenanceUnits}
-                                </div>
-                                <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
-                                  Cuci/Servis
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </>
-                      )}
-
-                      {/* Single-Row Horizontal Filter Pills */}
-                      <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5 text-[12px] font-medium">
-                        {(
-                          [
-                            { id: 'disiapkan', label: `Disiapkan (${dailyRecap.disiapkan.length})` },
-                            { id: 'ambil', label: `Ambil (${dailyRecap.ambil.length})` },
-                            { id: 'kembali', label: `Kembali (${dailyRecap.kembali.length})` },
-                            { id: 'terlambat', label: `Terlambat (${dailyRecap.terlambat.length})` },
-                          ] as const
-                        ).map((tab) => {
-                          const isActive = recapTab === tab.id;
-                          const isLate = tab.id === 'terlambat';
-                          return (
-                            <button
-                              key={tab.id}
-                              type="button"
-                              onClick={() => setRecapTab(tab.id)}
-                              className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-center whitespace-nowrap tabular-nums transition-colors cursor-pointer ${
-                                isActive
-                                  ? isLate
-                                    ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
-                                    : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
-                                  : isLate && dailyRecap.terlambat.length > 0
-                                    ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
-                                    : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
-                              }`}
-                            >
-                              {tab.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {/* Bright Spotlight Order Cards */}
-                      <div className="space-y-3">
-                        {filteredRecapOrders.length === 0 ? (
-                          <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] text-[13px]">
-                            Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
-                          </div>
-                        ) : (
-                          filteredRecapOrders.map((ord) => (
-                            <div
-                              key={ord.id}
-                              className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-3"
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="min-w-0">
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[11px] font-semibold text-[#111B14] tabular-nums">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#3D6F52]" />
-                                    <span>{ord.receiptCode}</span>
-                                  </span>
-                                  <h4 className="font-display text-[17px] font-bold text-[#111B14] truncate mt-1.5 leading-snug">
-                                    {ord.customerName}
-                                  </h4>
-                                  <div className="text-[12px] text-[#586B5E] tabular-nums">
-                                    {ord.customerPhone}
-                                    {ord.guaranteeType ? ` · Jaminan ${ord.guaranteeType}` : ''}
-                                  </div>
-                                </div>
-                                <span className="px-2.5 py-1 rounded-full bg-[#111B14]/[0.07] text-[11px] font-semibold text-[#111B14] shrink-0">
-                                  {ord.status}
+                            {/* Riwayat Transaksi */}
+                            <div className="space-y-2.5 pt-1">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[14px] font-bold text-[#000000]">
+                                  Riwayat Transaksi
                                 </span>
-                              </div>
-
-                              {/* Checklist Barang Gudang (Soft Mint) */}
-                              <div className="p-3 rounded-[14px] bg-[#E6EFE8] border border-[#CFE0D4] space-y-1.5">
-                                <div className="text-[11px] font-semibold text-[#4B6353]">
-                                  Checklist Alat Gudang
-                                </div>
-                                {ord.items.map((item) => {
-                                  const liveStock = resolvedDetailedStocks.find(
-                                    (s) => s.id === item.equipmentId
-                                  );
-                                  return (
-                                    <div
-                                      key={item.id}
-                                      className="flex items-center justify-between text-[12px] gap-2"
-                                    >
-                                      <span className="font-medium text-[#111B14] truncate">
-                                        {item.qty}x {item.name}
-                                        {item.variant ? ` (${item.variant})` : ''}
-                                      </span>
-                                      <span className="text-[11px] font-semibold text-[#2F5941] shrink-0 tabular-nums">
-                                        Ready: {liveStock ? liveStock.stockReady : 0}
-                                      </span>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-
-                              {/* Footer: Total + Dark Pill CTA (Track Your Hike style) */}
-                              <div className="flex items-center justify-between gap-2 pt-0.5">
-                                <div>
-                                  <div className="text-[10px] font-medium text-[#586B5E]">
-                                    Total Sewa
-                                  </div>
-                                  <span className="font-display text-[16px] font-bold text-[#111B14] tabular-nums">
-                                    {formatRupiah(ord.totalAmount)}
-                                  </span>
-                                </div>
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    setOrderSearchQuery(ord.receiptCode);
-                                    setOrderFilter('Semua');
-                                    setActiveTab('pesanan');
-                                  }}
-                                  className="min-h-[40px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center gap-2.5 cursor-pointer transition-colors"
+                                  onClick={() => setActiveTab('pesanan')}
+                                  className="text-[11px] font-semibold text-[#6E6A63] hover:text-[#000000] cursor-pointer"
                                 >
-                                  <span>Kelola</span>
-                                  <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
-                                    <ArrowRight className="w-3.5 h-3.5" />
-                                  </span>
+                                  Hari ini &or;
                                 </button>
                               </div>
+
+                              <div className="space-y-2">
+                                {recentInsightOrders.length === 0 ? (
+                                  <div className="rounded-[18px] bg-[#FFFFFF] border border-black/6 p-4 text-[12px] text-[#6E6A63]">
+                                    Belum ada transaksi tercatat.
+                                  </div>
+                                ) : (
+                                  recentInsightOrders.map((ord) => (
+                                    <button
+                                      key={ord.id}
+                                      type="button"
+                                      onClick={() => {
+                                        setOrderSearchQuery(ord.receiptCode);
+                                        setOrderFilter('Semua');
+                                        setActiveTab('pesanan');
+                                      }}
+                                      className="w-full flex items-center justify-between gap-3 py-1.5 text-left cursor-pointer hover:opacity-80 transition-opacity"
+                                    >
+                                      <div className="flex items-center gap-3 min-w-0">
+                                        <span className="w-10 h-10 rounded-[12px] bg-[#000000] text-[#F6F4F1] flex items-center justify-center shrink-0">
+                                          <ReceiptText className="w-4 h-4" />
+                                        </span>
+                                        <div className="min-w-0">
+                                          <div className="text-[13px] font-bold text-[#000000] truncate">
+                                            {ord.customerName}
+                                          </div>
+                                          <div className="text-[11px] text-[#8C877E] truncate">
+                                            {ord.status} &middot; {ord.receiptCode}
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <span className="text-[13px] font-bold text-[#000000] tabular-nums shrink-0">
+                                        + {formatRupiah(ord.totalAmount)}
+                                      </span>
+                                    </button>
+                                  ))
+                                )}
+                              </div>
                             </div>
-                          ))
-                        )}
-                      </div>
+                          </section>
+                        );
+                      })() : (
+                        <section className="space-y-3">
+                          <RevenueInsightBarChart
+                            trendEntries={trendEntries}
+                            totalActiveRevenue={overview.totalActiveRevenue}
+                            recordedRevenue={overview.recordedRevenue}
+                            activeOrderCount={overview.activeOrderCount}
+                            topCategoryLabel={topEquipment ? `${topEquipment.category} · ${topEquipment.name}` : 'Tenda & Carrier'}
+                            compact
+                          />
 
-                      {/* Pengingat Singkat Gudang (Soft Mint Strip) */}
-                      <div className="bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14] rounded-[20px] p-3.5 flex items-start gap-3">
-                        <div className="w-9 h-9 rounded-full bg-[#D2E3D7] text-[#2F5941] flex items-center justify-center shrink-0 mt-0.5">
-                          <AlertTriangle className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="text-[12.5px] font-bold text-[#111B14]">
-                            Checklist Serah Terima Gudang
+                          <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 grid grid-cols-2 gap-2 text-[11px]">
+                            <div className="p-2.5 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] min-w-0">
+                              <div className="text-[var(--sabana-muted)]">Forecasting Sewa</div>
+                              <div className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] truncate mt-0.5">
+                                {topEquipment ? topEquipment.category : 'Tenda & Carrier'}
+                              </div>
+                              <div className="text-[var(--sabana-muted)] truncate">
+                                {topEquipment ? topEquipment.name : 'Menunggu data'}
+                              </div>
+                            </div>
+                            <div className="p-2.5 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] min-w-0">
+                              <div className="text-[var(--sabana-muted)]">Pengeluaran</div>
+                              <div className="font-semibold text-[var(--sabana-ink)] truncate mt-0.5">
+                                Belum Tersedia
+                              </div>
+                              <div className="text-[var(--sabana-muted)] truncate">
+                                Sumber data belum ada
+                              </div>
+                            </div>
                           </div>
-                          <p className="text-[11.5px] text-[#4B6353] leading-relaxed">
-                            Pastikan tenda diangin-anginkan, tes nyala kompor/headlamp, dan tahan
-                            identitas asli sebelum serah terima.
-                          </p>
+                        </section>
+                      )
+                    )}
+
+                    {/* 2. MASTER DATA PRODUK */}
+                    {berandaTab === 'master' && (
+                      isCardy ? (
+                        <section className="space-y-4 text-[#000000]">
+                          {/* Headline Kesiapan */}
+                          <div className="flex items-baseline gap-2">
+                            <span className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-[#000000] leading-none tabular-nums">
+                              {overview.availabilityRate}%
+                            </span>
+                            <span className="text-[12px] font-medium text-[#8C877E] tabular-nums">
+                              Siap ({overview.totalReady}/{overview.totalAsset} unit)
+                            </span>
+                          </div>
+
+                          {/* Black Chart Card with White Curve + Coral Callout */}
+                          <div className="rounded-[24px] bg-[#000000] text-[#F6F4F1] p-4 space-y-3 shadow-[0_14px_30px_rgba(0,0,0,0.18)]">
+                            <div className="flex items-center justify-between text-[10.5px] text-[#9E9B95]">
+                              <span>Distribusi Unit</span>
+                              <span className="px-2 py-0.5 rounded-[7px] bg-[#F95C4B] text-[#FFFFFF] font-bold tabular-nums">
+                                Ready {overview.totalReady}
+                              </span>
+                            </div>
+
+                            <svg viewBox="0 0 280 80" className="w-full h-[80px]">
+                              <path
+                                d="M 4 66 C 32 68, 46 28, 72 34 C 98 40, 112 58, 138 40 C 164 22, 184 12, 208 26 C 232 40, 250 48, 276 52"
+                                fill="none"
+                                stroke="#F6F4F1"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                              />
+                              <circle cx="208" cy="26" r="4.5" fill="#F95C4B" stroke="#000000" strokeWidth="2" />
+                            </svg>
+
+                            <div className="grid grid-cols-5 gap-1 text-center text-[10px] font-semibold tabular-nums">
+                              <div className="py-1 rounded-[8px] bg-[#262626] text-[#F6F4F1]">
+                                Ready {overview.totalReady}
+                              </div>
+                              <div className="py-1 rounded-[8px] text-[#9E9B95]">
+                                Sewa {stokDisewa}
+                              </div>
+                              <div className="py-1 rounded-[8px] text-[#9E9B95]">
+                                Kotor {overview.totalDirty}
+                              </div>
+                              <div className="py-1 rounded-[8px] text-[#9E9B95]">
+                                Cuci {overview.totalWashing}
+                              </div>
+                              <div className="py-1 rounded-[8px] text-[#F95C4B]">
+                                Rusak {stokRusak}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Alat Teratas Strip ("Recepients" style) */}
+                          <div className="space-y-2">
+                            <div className="text-[13px] font-bold text-[#000000]">Alat Teratas</div>
+                            <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-0.5">
+                              {equipmentList.slice(0, 4).map((eq) => (
+                                <button
+                                  key={eq.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setExpandedStockId(eq.id);
+                                    setActiveTab('stok');
+                                  }}
+                                  title={eq.name}
+                                  className="w-11 h-11 rounded-full overflow-hidden border border-black/10 bg-[#E4DED2] shrink-0 cursor-pointer"
+                                >
+                                  <img
+                                    src={eq.imageUrl}
+                                    alt={eq.name}
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                      (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                                    }}
+                                  />
+                                </button>
+                              ))}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedCategory(null);
+                                  setActiveTab('stok');
+                                }}
+                                className="w-11 h-11 rounded-full bg-[#000000] text-[#F6F4F1] text-[11px] font-bold flex items-center justify-center shrink-0 cursor-pointer tabular-nums"
+                              >
+                                +{equipmentList.length}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Daftar Master Alat */}
+                          <div className="space-y-2.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[14px] font-bold text-[#000000]">
+                                Daftar Master Alat
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedCategory(null);
+                                  setActiveTab('stok');
+                                }}
+                                className="text-[11px] font-semibold text-[#6E6A63] hover:text-[#000000] cursor-pointer"
+                              >
+                                Semua &or;
+                              </button>
+                            </div>
+
+                            <div className="space-y-2">
+                              {equipmentList.slice(0, 5).map((eq) => {
+                                const showInUse = eq.stockInUse > 0 && eq.stockReady < 3;
+                                return (
+                                  <button
+                                    key={eq.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setExpandedStockId(eq.id);
+                                      setActiveTab('stok');
+                                    }}
+                                    className="w-full py-1.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:opacity-80 transition-opacity"
+                                  >
+                                    <div className="flex items-center gap-3 min-w-0">
+                                      <span className="w-10 h-10 rounded-[12px] bg-[#000000] text-[#F6F4F1] flex items-center justify-center shrink-0">
+                                        <Layers className="w-4 h-4" />
+                                      </span>
+                                      <div className="min-w-0">
+                                        <div className="text-[13px] font-bold text-[#000000] truncate">
+                                          {eq.name}
+                                        </div>
+                                        <div className="text-[11px] text-[#8C877E] truncate">
+                                          {eq.category} &middot; Total {eq.totalStock}
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <span
+                                      className={`text-[12.5px] font-bold tabular-nums shrink-0 ${showInUse ? 'text-[#F95C4B]' : 'text-[#000000]'
+                                        }`}
+                                    >
+                                      {showInUse ? `Disewa: ${eq.stockInUse}` : `Siap: ${eq.stockReady}`}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </section>
+                      ) : (
+                        <section className="space-y-3">
+                          <StockDistributionPieChart
+                            ready={overview.totalReady}
+                            inUse={stokDisewa}
+                            dirty={overview.totalDirty}
+                            washing={overview.totalWashing}
+                            damaged={stokRusak}
+                            totalAsset={overview.totalAsset}
+                            availabilityRate={overview.availabilityRate}
+                            compact
+                            onDetailClick={() => {
+                              setSelectedCategory(null);
+                              setActiveTab('stok');
+                            }}
+                          />
+
+                          <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums pt-0.5">
+                            <div className="py-1.5 px-1 rounded-[10px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] font-semibold">
+                              Ready {overview.totalReady}
+                            </div>
+                            <div className="py-1.5 px-1 rounded-[10px] glass-amber-tint text-[var(--sabana-amber)] font-medium">
+                              Kotor {overview.totalDirty}
+                            </div>
+                            <div className="py-1.5 px-1 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] font-medium">
+                              Dicuci {overview.totalWashing}
+                            </div>
+                            <div className="py-1.5 px-1 rounded-[10px] glass-crimson-tint text-[var(--sabana-crimson)] font-medium">
+                              Rusak {stokRusak}
+                            </div>
+                          </div>
+
+                          {/* Daftar Ringkas Stok Alat di Master Produk Detail */}
+                          <div className="divide-y divide-[var(--sabana-border)] pt-1">
+                            {equipmentList.slice(0, 5).map((eq) => {
+                              const showInUse = eq.stockInUse > 0 && eq.stockReady < 3;
+                              return (
+                                <div
+                                  key={eq.id}
+                                  className="py-2.5 flex items-center justify-between gap-2.5"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="text-[12px] font-semibold text-[var(--sabana-ink)] truncate">
+                                      {eq.name}
+                                    </div>
+                                    <div className="text-[11px] text-[var(--sabana-muted)] truncate">
+                                      {eq.category} &middot; Total {eq.totalStock}
+                                    </div>
+                                  </div>
+                                  <span
+                                    className={`px-2.5 py-1 rounded-[8px] text-[11px] font-semibold tabular-nums shrink-0 ${showInUse
+                                      ? 'glass-amber-tint text-[var(--sabana-amber)]'
+                                      : 'glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
+                                      }`}
+                                  >
+                                    {showInUse ? `Disewa: ${eq.stockInUse}` : `Siap: ${eq.stockReady}`}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </section>
+                      )
+                    )}
+
+                    {/* 3. REKAP HARIAN OPERASIONAL TOKO (Mountain Trail 4-Surface Layout) */}
+                    {berandaTab === 'rekap' && (() => {
+                      const loadBars = Math.min(
+                        10,
+                        Math.max(
+                          2,
+                          dailyRecap.totalPreparedOrders +
+                          dailyRecap.terlambat.length * 2 +
+                          (dailyRecap.totalUnitsOut > 0 ? 2 : 0)
+                        )
+                      );
+                      const loadLabel =
+                        dailyRecap.terlambat.length > 0
+                          ? `${dailyRecap.terlambat.length} Terlambat`
+                          : dailyRecap.totalPreparedOrders >= 8
+                            ? 'Beban Padat'
+                            : dailyRecap.totalPreparedOrders >= 3
+                              ? 'Operasional Aktif'
+                              : 'Terkendali';
+                      const barHeights = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+                      return (
+                        <section className="space-y-3.5 pt-1">
+                          {isCardy ? (() => {
+                            const returnedTodayCount = orders.filter((o) => o.status === 'Dikembalikan').length;
+                            const recapGaugePct = Math.min(100, loadBars * 10);
+                            return (
+                              <div className="space-y-4 text-[#000000]">
+                                {/* Headline + Pill Date Picker */}
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-baseline gap-2">
+                                    <span className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-[#000000] leading-none tabular-nums">
+                                      {dailyRecap.totalPreparedOrders}
+                                    </span>
+                                    <span className="text-[12px] font-medium text-[#8C877E]">
+                                      Siap / Ambil
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E4DED2] shrink-0">
+                                    <Calendar className="w-3.5 h-3.5 text-[#000000] shrink-0" />
+                                    <input
+                                      type="date"
+                                      aria-label="Pilih tanggal rekap harian"
+                                      value={selectedRecapDate}
+                                      onChange={(e) => setSelectedRecapDate(e.target.value)}
+                                      className="text-[11.5px] font-semibold text-[#000000] bg-transparent focus:outline-none tabular-nums"
+                                    />
+                                  </div>
+                                </div>
+
+                                {/* 2 Stone Metric Tiles */}
+                                <div className="grid grid-cols-2 gap-3 tabular-nums">
+                                  <button
+                                    type="button"
+                                    onClick={() => setActiveTab('pesanan')}
+                                    className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
+                                  >
+                                    <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
+                                      <span>Siap Ambil</span>
+                                      <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
+                                    </div>
+                                    <div className="font-display text-[19px] font-extrabold text-[#000000] mt-1 leading-tight">
+                                      {dailyRecap.ambil.length} Order
+                                    </div>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setActiveTab('stok')}
+                                    className="text-left rounded-[18px] bg-[#E4DED2] hover:bg-[#DBD3C4] px-3.5 py-3 transition-colors cursor-pointer"
+                                  >
+                                    <div className="flex items-center justify-between text-[11.5px] font-medium text-[#6E6A63]">
+                                      <span>Unit di Luar</span>
+                                      <ChevronRight className="w-3.5 h-3.5 text-[#6E6A63]" />
+                                    </div>
+                                    <div className="font-display text-[19px] font-extrabold text-[#000000] mt-1 leading-tight">
+                                      {dailyRecap.totalUnitsOut} Unit
+                                    </div>
+                                  </button>
+                                </div>
+
+                                {/* Section Header + Black Load Pill */}
+                                <div className="flex items-center gap-2.5">
+                                  <span className="text-[15px] font-bold text-[#000000] tracking-[-0.01em]">
+                                    Beban Operasional
+                                  </span>
+                                  <span className="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#F6F4F1] text-[10px] font-semibold">
+                                    {loadLabel}
+                                  </span>
+                                </div>
+
+                                {/* Bento: Black Ring Gauge + Coral Terlambat + Black Selesai */}
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div className="text-center rounded-[24px] bg-[#000000] text-[#F6F4F1] p-4 flex flex-col items-center justify-between min-h-[196px]">
+                                    <div
+                                      className="w-[88px] h-[88px] rounded-full flex items-center justify-center mt-1"
+                                      style={{
+                                        background: `conic-gradient(#F95C4B 0% ${recapGaugePct}%, #2A2A2C ${recapGaugePct}% 100%)`,
+                                      }}
+                                    >
+                                      <div className="w-[66px] h-[66px] rounded-full bg-[#000000] flex items-center justify-center font-display text-[17px] font-extrabold text-[#F6F4F1] tabular-nums">
+                                        {recapGaugePct}%
+                                      </div>
+                                    </div>
+                                    <div className="text-[11px] text-[#9E9B95] leading-snug">
+                                      Jadwal Hari Ini
+                                      <br />
+                                      {dailyRecap.totalPreparedOrders} order aktif
+                                    </div>
+                                    <div className="font-display text-[14.5px] font-extrabold text-[#F95C4B] tabular-nums">
+                                      {dailyRecap.totalUnitsOut} Unit Keluar
+                                    </div>
+                                  </div>
+
+                                  <div className="flex flex-col gap-3">
+                                    <button
+                                      type="button"
+                                      onClick={() => setActiveTab('pesanan')}
+                                      className="flex-1 text-left rounded-[22px] bg-[#F95C4B] hover:bg-[#E8503F] text-[#FFFFFF] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
+                                    >
+                                      <div className="w-7 h-7 rounded-[9px] bg-white/20 flex items-center justify-center">
+                                        <AlertTriangle className="w-3.5 h-3.5 text-white" />
+                                      </div>
+                                      <div className="tabular-nums mt-2">
+                                        <div className="text-[11px] text-white/85">Terlambat</div>
+                                        <div className="font-display text-[16px] font-extrabold leading-tight mt-0.5">
+                                          {dailyRecap.terlambat.length} Order
+                                        </div>
+                                      </div>
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => setActiveTab('pesanan')}
+                                      className="flex-1 text-left rounded-[22px] bg-[#000000] hover:bg-[#1A1A1A] text-[#F6F4F1] p-3.5 flex flex-col justify-between cursor-pointer transition-colors"
+                                    >
+                                      <div className="w-7 h-7 rounded-[9px] bg-white/12 flex items-center justify-center">
+                                        <CheckCircle2 className="w-3.5 h-3.5 text-[#F6F4F1]" />
+                                      </div>
+                                      <div className="tabular-nums mt-2">
+                                        <div className="text-[11px] text-[#9E9B95]">Selesai Retur</div>
+                                        <div className="font-display text-[16px] font-extrabold leading-tight mt-0.5">
+                                          {returnedTodayCount} Order
+                                        </div>
+                                      </div>
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })() : (
+                            <>
+                              {/* Header + Pill Date Picker */}
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <h2 className="font-display text-[21px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] leading-tight">
+                                    Rekap Harian
+                                  </h2>
+                                  <p className="text-[12px] text-[var(--sabana-muted)] mt-0.5">
+                                    Jadwal persiapan, ambil &amp; retur
+                                  </p>
+                                </div>
+                                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] shrink-0">
+                                  <Calendar className="w-3.5 h-3.5 text-[#3D6F52] dark:text-[#9FC6AE] shrink-0" />
+                                  <input
+                                    type="date"
+                                    aria-label="Pilih tanggal rekap harian"
+                                    value={selectedRecapDate}
+                                    onChange={(e) => setSelectedRecapDate(e.target.value)}
+                                    className="text-[12px] font-medium text-[var(--sabana-ink)] bg-transparent focus:outline-none tabular-nums"
+                                  />
+                                </div>
+                              </div>
+
+                              {/* 2-Layer Combined Summary Card */}
+                              <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
+                                <div className="bg-[#3D6F52] text-[#F4F6F3] px-4 py-3 flex items-center justify-between gap-3">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <Compass className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />
+                                    <span className="text-[13px] font-semibold tracking-[-0.01em] truncate">
+                                      {loadLabel}
+                                    </span>
+                                  </div>
+                                  <div
+                                    className="flex items-end gap-[4px] h-[18px] shrink-0"
+                                    aria-label={`Tingkat beban operasional ${loadBars} dari 10`}
+                                  >
+                                    {barHeights.map((h, idx) => (
+                                      <span
+                                        key={idx}
+                                        style={{ height: `${h}px` }}
+                                        className={`w-[3.5px] rounded-full transition-colors ${idx < loadBars ? 'bg-[#F4F6F3]' : 'bg-[#F4F6F3]/25'
+                                          }`}
+                                      />
+                                    ))}
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-3 divide-x divide-[var(--sabana-border)] py-3.5 text-center tabular-nums">
+                                  <div className="px-2">
+                                    <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                                      {dailyRecap.totalPreparedOrders}
+                                    </div>
+                                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                                      Siap/Ambil
+                                    </div>
+                                  </div>
+                                  <div className="px-2">
+                                    <div className="font-display text-[19px] font-bold text-[var(--sabana-ink)] leading-tight">
+                                      {dailyRecap.totalUnitsOut}
+                                    </div>
+                                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                                      Unit di Luar
+                                    </div>
+                                  </div>
+                                  <div className="px-2">
+                                    <div
+                                      className={`font-display text-[19px] font-bold leading-tight ${dailyRecap.totalMaintenanceUnits > 0
+                                          ? 'text-[#F59E0B]'
+                                          : 'text-[var(--sabana-ink)]'
+                                        }`}
+                                    >
+                                      {dailyRecap.totalMaintenanceUnits}
+                                    </div>
+                                    <div className="text-[11px] font-medium text-[var(--sabana-muted)] mt-0.5">
+                                      Cuci/Servis
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </>
+                          )}
+
+                          {/* Single-Row Horizontal Filter Pills */}
+                          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5 text-[12px] font-medium">
+                            {(
+                              [
+                                { id: 'disiapkan', label: `Disiapkan (${dailyRecap.disiapkan.length})` },
+                                { id: 'ambil', label: `Ambil (${dailyRecap.ambil.length})` },
+                                { id: 'kembali', label: `Kembali (${dailyRecap.kembali.length})` },
+                                { id: 'terlambat', label: `Terlambat (${dailyRecap.terlambat.length})` },
+                              ] as const
+                            ).map((tab) => {
+                              const isActive = recapTab === tab.id;
+                              const isLate = tab.id === 'terlambat';
+                              return (
+                                <button
+                                  key={tab.id}
+                                  type="button"
+                                  onClick={() => setRecapTab(tab.id)}
+                                  className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-center whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
+                                      ? isLate
+                                        ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
+                                        : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                                      : isLate && dailyRecap.terlambat.length > 0
+                                        ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
+                                        : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
+                                    }`}
+                                >
+                                  {tab.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {/* Bright Spotlight Order Cards */}
+                          <div className="space-y-3">
+                            {filteredRecapOrders.length === 0 ? (
+                              <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] text-[13px]">
+                                Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
+                              </div>
+                            ) : (
+                              filteredRecapOrders.map((ord) => (
+                                <div
+                                  key={ord.id}
+                                  className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-3"
+                                >
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[11px] font-semibold text-[#111B14] tabular-nums">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#3D6F52]" />
+                                        <span>{ord.receiptCode}</span>
+                                      </span>
+                                      <h4 className="font-display text-[17px] font-bold text-[#111B14] truncate mt-1.5 leading-snug">
+                                        {ord.customerName}
+                                      </h4>
+                                      <div className="text-[12px] text-[#586B5E] tabular-nums">
+                                        {ord.customerPhone}
+                                        {ord.guaranteeType ? ` · Jaminan ${ord.guaranteeType}` : ''}
+                                      </div>
+                                    </div>
+                                    <span className="px-2.5 py-1 rounded-full bg-[#111B14]/[0.07] text-[11px] font-semibold text-[#111B14] shrink-0">
+                                      {ord.status}
+                                    </span>
+                                  </div>
+
+                                  {/* Checklist Barang Gudang (Soft Mint) */}
+                                  <div className="p-3 rounded-[14px] bg-[#E6EFE8] border border-[#CFE0D4] space-y-1.5">
+                                    <div className="text-[11px] font-semibold text-[#4B6353]">
+                                      Checklist Alat Gudang
+                                    </div>
+                                    {ord.items.map((item) => {
+                                      const liveStock = resolvedDetailedStocks.find(
+                                        (s) => s.id === item.equipmentId
+                                      );
+                                      return (
+                                        <div
+                                          key={item.id}
+                                          className="flex items-center justify-between text-[12px] gap-2"
+                                        >
+                                          <span className="font-medium text-[#111B14] truncate">
+                                            {item.qty}x {item.name}
+                                            {item.variant ? ` (${item.variant})` : ''}
+                                          </span>
+                                          <span className="text-[11px] font-semibold text-[#2F5941] shrink-0 tabular-nums">
+                                            Ready: {liveStock ? liveStock.stockReady : 0}
+                                          </span>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+
+                                  {/* Footer: Total + Dark Pill CTA (Track Your Hike style) */}
+                                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                                    <div>
+                                      <div className="text-[10px] font-medium text-[#586B5E]">
+                                        Total Sewa
+                                      </div>
+                                      <span className="font-display text-[16px] font-bold text-[#111B14] tabular-nums">
+                                        {formatRupiah(ord.totalAmount)}
+                                      </span>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOrderSearchQuery(ord.receiptCode);
+                                        setOrderFilter('Semua');
+                                        setActiveTab('pesanan');
+                                      }}
+                                      className="min-h-[40px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center gap-2.5 cursor-pointer transition-colors"
+                                    >
+                                      <span>Kelola</span>
+                                      <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                        <ArrowRight className="w-3.5 h-3.5" />
+                                      </span>
+                                    </button>
+                                  </div>
+                                </div>
+                              ))
+                            )}
+                          </div>
+
+                          {/* Pengingat Singkat Gudang (Soft Mint Strip) */}
+                          <div className="bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14] rounded-[20px] p-3.5 flex items-start gap-3">
+                            <div className="w-9 h-9 rounded-full bg-[#D2E3D7] text-[#2F5941] flex items-center justify-center shrink-0 mt-0.5">
+                              <AlertTriangle className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0 space-y-0.5">
+                              <div className="text-[12.5px] font-bold text-[#111B14]">
+                                Checklist Serah Terima Gudang
+                              </div>
+                              <p className="text-[11.5px] text-[#4B6353] leading-relaxed">
+                                Pastikan tenda diangin-anginkan, tes nyala kompor/headlamp, dan tahan
+                                identitas asli sebelum serah terima.
+                              </p>
+                            </div>
+                          </div>
+                        </section>
+                      );
+                    })()}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* =============================================================== */}
+            {/* TAB 3: PESANAN (Mountain Trail 4-Surface Layout)                */}
+            {/* =============================================================== */}
+            {activeTab === 'pesanan' && (() => {
+              const diajukanCount = orders.filter((o) => o.status === 'Diajukan').length;
+              const disiapkanCount = orders.filter((o) => o.status === 'Disiapkan').length;
+              const diambilCount = orders.filter((o) => o.status === 'Diambil').length;
+              const dikembalikanCount = orders.filter((o) => o.status === 'Dikembalikan').length;
+              const batalCount = orders.filter((o) => o.status === 'Batal').length;
+              const activeOrderCount = diajukanCount + disiapkanCount + diambilCount;
+              const orderLoadBars = Math.min(10, Math.max(2, Math.ceil(activeOrderCount / 2) + 1));
+              const orderBarHeights = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+              return (
+                <div className="space-y-3.5">
+                  {/* 2-Layer Combined Summary Card */}
+                  <div
+                    className={`rounded-[22px] overflow-hidden border ${isCardy
+                        ? 'border-black/5 bg-[#E4DED2]'
+                        : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
+                      }`}
+                  >
+                    <div
+                      className={`px-4 py-3 flex items-center justify-between gap-3 ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                        }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        {!isCardy && <ShoppingBag className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />}
+                        <span className="text-[13px] font-semibold tracking-[-0.01em] truncate tabular-nums">
+                          {activeOrderCount > 0 ? `${activeOrderCount} Pesanan Aktif` : 'Semua Terkendali'}
+                        </span>
+                      </div>
+                      <div
+                        className="flex items-end gap-[4px] h-[18px] shrink-0"
+                        aria-label={`Beban antrean pesanan ${orderLoadBars} dari 10`}
+                      >
+                        {orderBarHeights.map((h, idx) => (
+                          <span
+                            key={idx}
+                            style={{ height: `${h}px` }}
+                            className={`w-[3.5px] rounded-full transition-colors ${idx < orderLoadBars
+                                ? isCardy
+                                  ? 'bg-[#F95C4B]'
+                                  : 'bg-[#F4F6F3]'
+                                : isCardy
+                                  ? 'bg-white/20'
+                                  : 'bg-[#F4F6F3]/25'
+                              }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <div
+                      className={`grid grid-cols-3 divide-x py-3.5 text-center tabular-nums ${isCardy ? 'divide-black/8' : 'divide-[var(--sabana-border)]'
+                        }`}
+                    >
+                      <div className="px-2">
+                        <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
+                          {diajukanCount}
+                        </div>
+                        <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
+                          Diajukan
                         </div>
                       </div>
-                    </section>
-                  );
-                })()}
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* =============================================================== */}
-        {/* TAB 3: PESANAN (Mountain Trail 4-Surface Layout)                */}
-        {/* =============================================================== */}
-        {activeTab === 'pesanan' && (() => {
-          const diajukanCount = orders.filter((o) => o.status === 'Diajukan').length;
-          const disiapkanCount = orders.filter((o) => o.status === 'Disiapkan').length;
-          const diambilCount = orders.filter((o) => o.status === 'Diambil').length;
-          const dikembalikanCount = orders.filter((o) => o.status === 'Dikembalikan').length;
-          const batalCount = orders.filter((o) => o.status === 'Batal').length;
-          const activeOrderCount = diajukanCount + disiapkanCount + diambilCount;
-          const orderLoadBars = Math.min(10, Math.max(2, Math.ceil(activeOrderCount / 2) + 1));
-          const orderBarHeights = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
-
-          return (
-            <div className="space-y-3.5">
-              {/* 2-Layer Combined Summary Card */}
-              <div
-                className={`rounded-[22px] overflow-hidden border ${
-                  isCardy
-                    ? 'border-black/5 bg-[#E4DED2]'
-                    : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
-                }`}
-              >
-                <div
-                  className={`px-4 py-3 flex items-center justify-between gap-3 ${
-                    isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    {!isCardy && <ShoppingBag className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />}
-                    <span className="text-[13px] font-semibold tracking-[-0.01em] truncate tabular-nums">
-                      {activeOrderCount > 0 ? `${activeOrderCount} Pesanan Aktif` : 'Semua Terkendali'}
-                    </span>
+                      <div className="px-2">
+                        <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
+                          {disiapkanCount}
+                        </div>
+                        <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
+                          Disiapkan
+                        </div>
+                      </div>
+                      <div className="px-2">
+                        <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
+                          {diambilCount}
+                        </div>
+                        <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
+                          Diambil
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div
-                    className="flex items-end gap-[4px] h-[18px] shrink-0"
-                    aria-label={`Beban antrean pesanan ${orderLoadBars} dari 10`}
-                  >
-                    {orderBarHeights.map((h, idx) => (
-                      <span
-                        key={idx}
-                        style={{ height: `${h}px` }}
-                        className={`w-[3.5px] rounded-full transition-colors ${
-                          idx < orderLoadBars
-                            ? isCardy
-                              ? 'bg-[#F95C4B]'
-                              : 'bg-[#F4F6F3]'
-                            : isCardy
-                            ? 'bg-white/20'
-                            : 'bg-[#F4F6F3]/25'
+
+                  {/* Pill Search Bar */}
+                  <div className="relative">
+                    {!isCardy && (
+                      <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
+                    )}
+                    <input
+                      type="text"
+                      aria-label="Cari pesanan"
+                      value={orderSearchQuery}
+                      onChange={(e) => setOrderSearchQuery(e.target.value)}
+                      placeholder="Cari nama penyewa atau kode resi..."
+                      className={`w-full min-h-[44px] border text-[13px] pr-10 py-2.5 rounded-full focus:outline-none transition-colors ${isCardy
+                          ? 'bg-[#E4DED2] border-transparent focus:bg-[#FFFFFF] focus:border-[#000000] text-[#000000] placeholder-[#6E6A63] pl-4'
+                          : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] pl-11'
                         }`}
-                      />
-                    ))}
+                    />
+                    {orderSearchQuery.trim() && (
+                      <button
+                        type="button"
+                        aria-label="Hapus pencarian pesanan"
+                        onClick={() => setOrderSearchQuery('')}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
-                </div>
-                <div
-                  className={`grid grid-cols-3 divide-x py-3.5 text-center tabular-nums ${
-                    isCardy ? 'divide-black/8' : 'divide-[var(--sabana-border)]'
-                  }`}
-                >
-                  <div className="px-2">
-                    <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
-                      {diajukanCount}
-                    </div>
-                    <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
-                      Diajukan
-                    </div>
+
+                  {/* Single-Row Horizontal Status Filter Pills */}
+                  <div className="-mx-4 px-4 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x text-[12px] font-medium">
+                    {(
+                      [
+                        { id: 'Semua', label: `Semua (${orders.length})` },
+                        { id: 'Diajukan', label: `Diajukan (${diajukanCount})` },
+                        { id: 'Disiapkan', label: `Disiapkan (${disiapkanCount})` },
+                        { id: 'Diambil', label: `Diambil (${diambilCount})` },
+                        { id: 'Dikembalikan', label: `Kembali (${dikembalikanCount})` },
+                        { id: 'Batal', label: `Batal (${batalCount})` },
+                      ] as const
+                    ).map((tab) => {
+                      const isActive = orderFilter === tab.id;
+                      const isBatal = tab.id === 'Batal';
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setOrderFilter(tab.id)}
+                          className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
+                              ? isCardy
+                                ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
+                                : isBatal
+                                  ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
+                                  : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                              : isCardy
+                                ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4]'
+                                : isBatal && batalCount > 0
+                                  ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
+                                  : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
+                            }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                  <div className="px-2">
-                    <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
-                      {disiapkanCount}
-                    </div>
-                    <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
-                      Disiapkan
-                    </div>
-                  </div>
-                  <div className="px-2">
-                    <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
-                      {diambilCount}
-                    </div>
-                    <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
-                      Diambil
-                    </div>
-                  </div>
-                </div>
-              </div>
 
-              {/* Pill Search Bar */}
-              <div className="relative">
-                {!isCardy && (
-                  <Search className="w-4 h-4 stroke-[1.6] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
-                )}
-                <input
-                  type="text"
-                  aria-label="Cari pesanan"
-                  value={orderSearchQuery}
-                  onChange={(e) => setOrderSearchQuery(e.target.value)}
-                  placeholder="Cari nama penyewa atau kode resi..."
-                  className={`w-full min-h-[44px] border text-[13px] pr-10 py-2.5 rounded-full focus:outline-none transition-colors ${
-                    isCardy
-                      ? 'bg-[#E4DED2] border-transparent focus:bg-[#FFFFFF] focus:border-[#000000] text-[#000000] placeholder-[#6E6A63] pl-4'
-                      : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] pl-11'
-                  }`}
-                />
-                {orderSearchQuery.trim() && (
-                  <button
-                    type="button"
-                    aria-label="Hapus pencarian pesanan"
-                    onClick={() => setOrderSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              {/* Single-Row Horizontal Status Filter Pills */}
-              <div className="-mx-4 px-4 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x text-[12px] font-medium">
-                {(
-                  [
-                    { id: 'Semua', label: `Semua (${orders.length})` },
-                    { id: 'Diajukan', label: `Diajukan (${diajukanCount})` },
-                    { id: 'Disiapkan', label: `Disiapkan (${disiapkanCount})` },
-                    { id: 'Diambil', label: `Diambil (${diambilCount})` },
-                    { id: 'Dikembalikan', label: `Kembali (${dikembalikanCount})` },
-                    { id: 'Batal', label: `Batal (${batalCount})` },
-                  ] as const
-                ).map((tab) => {
-                  const isActive = orderFilter === tab.id;
-                  const isBatal = tab.id === 'Batal';
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setOrderFilter(tab.id)}
-                      className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap tabular-nums transition-colors cursor-pointer ${
-                        isActive
-                          ? isCardy
-                            ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
-                            : isBatal
-                            ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
-                            : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
-                          : isCardy
-                          ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4]'
-                          : isBatal && batalCount > 0
-                            ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
-                            : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Indikator Pencarian / Filter Aktif di Pesanan */}
-              {(orderSearchQuery.trim() || orderFilter !== 'Semua') && (
-                <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
-                  <span className="truncate">
-                    Menampilkan <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">{filteredOrders.length}</strong> pesanan
-                    {orderSearchQuery.trim() ? ` untuk "${orderSearchQuery.trim()}"` : ''}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOrderSearchQuery('');
-                      setOrderFilter('Semua');
-                    }}
-                    className="text-[#9FC6AE] font-semibold shrink-0 cursor-pointer hover:underline"
-                  >
-                    Reset
-                  </button>
-                </div>
-              )}
-
-              {/* Bright Spotlight Orders List */}
-              <div className="space-y-3">
-                {filteredOrders.length === 0 ? (
-                  <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] space-y-2.5">
-                    <Package className="w-7 h-7 mx-auto opacity-50" />
-                    <p className="text-[13px] font-medium">Tidak ada pesanan yang cocok.</p>
-                    {(orderSearchQuery.trim() || orderFilter !== 'Semua') && (
+                  {/* Indikator Pencarian / Filter Aktif di Pesanan */}
+                  {(orderSearchQuery.trim() || orderFilter !== 'Semua') && (
+                    <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
+                      <span className="truncate">
+                        Menampilkan <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">{filteredOrders.length}</strong> pesanan
+                        {orderSearchQuery.trim() ? ` untuk "${orderSearchQuery.trim()}"` : ''}
+                      </span>
                       <button
                         type="button"
                         onClick={() => {
                           setOrderSearchQuery('');
                           setOrderFilter('Semua');
                         }}
-                        className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
+                        className="text-[#9FC6AE] font-semibold shrink-0 cursor-pointer hover:underline"
                       >
-                        Reset Filter
+                        Reset
                       </button>
-                    )}
-                  </div>
-                ) : (
-                  filteredOrders.map((ord) => {
-                    const statusBadgeMap: Record<OrderStatus, string> = {
-                      Diajukan: 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]',
-                      Disiapkan: 'bg-[#E6EFE8] text-[#2F5941] border border-[#CFE0D4]',
-                      Diambil: 'bg-[#3D6F52] text-[#F4F6F3]',
-                      Dikembalikan: 'bg-[#111B14]/[0.08] text-[#111B14]',
-                      Batal: 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]',
-                    };
-
-                    const sourceLabel =
-                      ord.source === 'chat-ai'
-                        ? 'Chat AI'
-                        : ord.source === 'offline-walkin'
-                          ? 'Offline Walk-in'
-                          : 'Katalog Online';
-
-                    return (
-                      <div
-                        key={ord.id}
-                        className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-3"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14] font-semibold tabular-nums">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#3D6F52]" />
-                                <span>{ord.receiptCode}</span>
-                              </span>
-                              <span className="text-[#586B5E]">&middot;</span>
-                              <span className="text-[#586B5E] font-medium">{sourceLabel}</span>
-                            </div>
-                            <h4 className="font-display text-[17px] font-bold text-[#111B14] mt-1.5 truncate leading-snug">
-                              {ord.customerName}
-                            </h4>
-                          </div>
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${statusBadgeMap[ord.status]}`}
-                          >
-                            {ord.status}
-                          </span>
-                        </div>
-
-                        {/* Inner Detail Block (Soft Mint) */}
-                        <div className="bg-[#E6EFE8] border border-[#CFE0D4] rounded-[14px] p-3 text-[12px] space-y-1.5">
-                          <div className="flex items-center justify-between gap-2 tabular-nums">
-                            <span className="text-[#4B6353]">Periode</span>
-                            <span className="font-semibold text-[#111B14]">
-                              {ord.pickupDate} &ndash; {ord.returnDate}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-2 tabular-nums">
-                            <span className="text-[#4B6353]">Total</span>
-                            <span className="font-bold text-[#111B14]">
-                              {formatRupiah(ord.totalAmount)}{' '}
-                              <span
-                                className={`font-semibold ${
-                                  ord.paymentRecorded ? 'text-[#2F5941]' : 'text-[#B45309]'
-                                }`}
-                              >
-                                &middot; {ord.paymentRecorded ? 'Lunas' : 'Belum lunas'}
-                              </span>
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[#4B6353]">Kontak</span>
-                            <span className="font-medium text-[#111B14] tabular-nums">
-                              {ord.customerPhone}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[#4B6353]">Jaminan</span>
-                            <span className="font-medium text-[#111B14]">
-                              {ord.guaranteeType || 'Belum diserahkan'}
-                            </span>
-                          </div>
-                          <div className="pt-2 border-t border-[#CFE0D4] space-y-1">
-                            <div className="text-[11px] font-semibold text-[#4B6353]">Alat sewa</div>
-                            {ord.items.map((i) => (
-                              <div
-                                key={i.id}
-                                className="flex items-baseline justify-between gap-2 text-[#111B14]"
-                              >
-                                <span className="font-medium truncate">
-                                  {i.qty}x {i.name}
-                                </span>
-                                {i.variant && (
-                                  <span className="text-[11px] text-[#4B6353] shrink-0">
-                                    {i.variant}
-                                  </span>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-
-                          {ord.statusHistory && ord.statusHistory.length > 0 && (
-                            <div className="pt-2 border-t border-[#CFE0D4]">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedOrderHistoryId(
-                                    expandedOrderHistoryId === ord.id ? null : ord.id
-                                  )
-                                }
-                                className="w-full flex items-center justify-between text-[11px] font-semibold text-[#2F5941] cursor-pointer py-0.5"
-                              >
-                                <span>Riwayat Status ({ord.statusHistory.length})</span>
-                                <ChevronDown
-                                  className={`w-3.5 h-3.5 transition-transform ${
-                                    expandedOrderHistoryId === ord.id ? 'rotate-180' : ''
-                                  }`}
-                                />
-                              </button>
-                              {expandedOrderHistoryId === ord.id && (
-                                <div className="mt-2 space-y-2 pl-2 border-l border-[#3D6F52]/35">
-                                  {ord.statusHistory.map((entry, idx) => (
-                                    <div key={`${ord.id}-hist-${idx}`} className="relative pl-2.5 text-[11px]">
-                                      <span className="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-[#3D6F52]" />
-                                      <div className="flex items-center justify-between gap-2">
-                                        <span className="font-semibold text-[#111B14]">
-                                          {entry.status}
-                                        </span>
-                                        <span className="text-[10px] text-[#4B6353] tabular-nums">
-                                          {entry.changedAt
-                                            ? new Date(entry.changedAt).toLocaleString('id-ID', {
-                                                day: '2-digit',
-                                                month: 'short',
-                                                hour: '2-digit',
-                                                minute: '2-digit',
-                                              })
-                                            : '-'}
-                                        </span>
-                                      </div>
-                                      <div className="text-[10px] text-[#4B6353]">
-                                        Oleh {entry.changedBy}
-                                        {entry.note ? ` · ${entry.note}` : ''}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Action Row (Mountain Trail Pill Controls) */}
-                        <div className="flex items-center gap-2 pt-0.5">
-                          {ord.status === 'Diajukan' && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => onUpdateOrderStatus(ord.id, 'Disiapkan')}
-                                className="min-h-[40px] px-3.5 rounded-full bg-[#E6EFE8] hover:bg-[#D2E3D7] border border-[#CFE0D4] text-[#111B14] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
-                              >
-                                Siapkan
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
-                                className="flex-1 min-h-[40px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors"
-                              >
-                                <span>Serah Terima</span>
-                                <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
-                                  <ArrowRight className="w-3.5 h-3.5" />
-                                </span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
-                                className="min-h-[40px] px-3.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
-                              >
-                                Batal
-                              </button>
-                            </>
-                          )}
-
-                          {ord.status === 'Disiapkan' && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
-                                className="flex-1 min-h-[40px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors"
-                              >
-                                <span>Serah Terima</span>
-                                <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
-                                  <ArrowRight className="w-3.5 h-3.5" />
-                                </span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
-                                className="min-h-[40px] px-3.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
-                              >
-                                Batal
-                              </button>
-                            </>
-                          )}
-
-                          {ord.status === 'Diambil' && (
-                            <button
-                              type="button"
-                              onClick={() => onOpenReturnModal(ord)}
-                              className="w-full min-h-[42px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors"
-                            >
-                              <span>Inspeksi Pengembalian</span>
-                              <span className="w-7 h-7 rounded-full bg-[#D97706] text-[#F4F6F3] flex items-center justify-center shrink-0">
-                                <ChevronRight className="w-4 h-4" />
-                              </span>
-                            </button>
-                          )}
-
-                          {ord.status === 'Dikembalikan' && (
-                            <div className="w-full text-center text-[12px] font-semibold text-[#2F5941] py-2 bg-[#E6EFE8] border border-[#CFE0D4] rounded-full">
-                              Alat dikembalikan &amp; kondisi diperiksa
-                            </div>
-                          )}
-
-                          {ord.status === 'Batal' && (
-                            <div className="w-full text-center text-[12px] font-semibold text-[#B91C1C] py-2 bg-[#FEE2E2] border border-[#FECACA] rounded-full">
-                              Pesanan dibatalkan
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* =============================================================== */}
-        {/* TAB 4: STOK (Mountain Trail 4-Surface Layout)                   */}
-        {/* =============================================================== */}
-        {activeTab === 'stok' && (() => {
-          const totalReadyUnits = resolvedDetailedStocks.reduce((acc, s) => acc + s.stockReady, 0);
-          const totalOutUnits = resolvedDetailedStocks.reduce(
-            (acc, s) => acc + (s.stockPrepared || 0) + s.stockInUse,
-            0
-          );
-          const totalCareUnits = resolvedDetailedStocks.reduce(
-            (acc, s) =>
-              acc + s.stockDirty + (s.stockWashing || 0) + s.stockDamaged + (s.stockRepairing || 0),
-            0
-          );
-          const totalFleetUnits = Math.max(1, totalReadyUnits + totalOutUnits + totalCareUnits);
-          const readyPct = Math.round((totalReadyUnits / totalFleetUnits) * 100);
-          const readyBars = Math.min(10, Math.max(1, Math.round((readyPct / 100) * 10)));
-          const stockBarHeights = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
-          const selectedStockItem = expandedStockId
-            ? equipmentList.find((s) => s.id === expandedStockId) || null
-            : null;
-
-          return (
-            <div className="space-y-3.5">
-              {!selectedStockItem && (
-                <>
-              {/* 2-Layer Combined Summary Card */}
-              <div
-                className={`rounded-[22px] overflow-hidden border ${
-                  isCardy
-                    ? 'border-black/5 bg-[#E4DED2]'
-                    : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
-                }`}
-              >
-                <div
-                  className={`px-4 py-3 flex items-center justify-between gap-3 ${
-                    isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    {!isCardy && <Layers className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />}
-                    <span className="text-[13px] font-semibold tracking-[-0.01em] truncate tabular-nums">
-                      Kesiapan Stok {readyPct}%
-                    </span>
-                  </div>
-                  <div
-                    className="flex items-end gap-[4px] h-[18px] shrink-0"
-                    aria-label={`Kesiapan stok ${readyBars} dari 10`}
-                  >
-                    {stockBarHeights.map((h, idx) => (
-                      <span
-                        key={idx}
-                        style={{ height: `${h}px` }}
-                        className={`w-[3.5px] rounded-full transition-colors ${
-                          idx < readyBars
-                            ? isCardy
-                              ? 'bg-[#F95C4B]'
-                              : 'bg-[#F4F6F3]'
-                            : isCardy
-                            ? 'bg-white/20'
-                            : 'bg-[#F4F6F3]/25'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-                <div
-                  className={`grid grid-cols-3 divide-x py-3.5 text-center tabular-nums ${
-                    isCardy ? 'divide-black/8' : 'divide-[var(--sabana-border)]'
-                  }`}
-                >
-                  <div className="px-2">
-                    <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
-                      {totalReadyUnits}
                     </div>
-                    <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
-                      Siap Sewa
-                    </div>
-                  </div>
-                  <div className="px-2">
-                    <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
-                      {totalOutUnits}
-                    </div>
-                    <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
-                      Di Luar
-                    </div>
-                  </div>
-                  <div className="px-2">
-                    <div
-                      className={`font-display text-[19px] font-bold leading-tight ${
-                        totalCareUnits > 0
-                          ? isCardy
-                            ? 'text-[#F95C4B]'
-                            : 'text-[#F59E0B]'
-                          : isCardy
-                          ? 'text-[#000000]'
-                          : 'text-[var(--sabana-ink)]'
-                      }`}
-                    >
-                      {totalCareUnits}
-                    </div>
-                    <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
-                      Perawatan
-                    </div>
-                  </div>
-                </div>
-              </div>
+                  )}
 
-              {/* Pill Search Bar */}
-              <div className="relative">
-                {!isCardy && (
-                  <Search className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
-                )}
-                <input
-                  type="text"
-                  aria-label="Cari stok alat"
-                  value={stockSearchQuery}
-                  onChange={(e) => setStockSearchQuery(e.target.value)}
-                  placeholder="Cari alat, merek, atau kategori..."
-                  className={`w-full min-h-[44px] border text-[13px] pr-10 py-2 rounded-full focus:outline-none transition-colors ${
-                    isCardy
-                      ? 'bg-[#E4DED2] border-transparent focus:bg-[#FFFFFF] focus:border-[#000000] text-[#000000] placeholder-[#6E6A63] pl-4'
-                      : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] pl-11'
-                  }`}
-                />
-                {stockSearchQuery.trim() && (
-                  <button
-                    type="button"
-                    aria-label="Hapus pencarian stok"
-                    onClick={() => setStockSearchQuery('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer transition-colors"
-                  >
-                    <X className="w-4 h-4 stroke-[1.75]" />
-                  </button>
-                )}
-              </div>
-
-              {/* Category Tabs */}
-              <div
-                role="tablist"
-                aria-label="Kategori Stok Alat"
-                className="-mx-4 px-4 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x"
-              >
-                {STOK_CATEGORIES.map((cat) => {
-                  const isActive = selectedCategory === cat;
-                  const tabKey = cat || 'all';
-                  return (
-                    <button
-                      key={tabKey}
-                      ref={(el) => {
-                        stockCategoryTabRefs.current[tabKey] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                        isActive
-                          ? isCardy
-                            ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
-                            : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
-                          : isCardy
-                          ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4] font-medium'
-                          : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] font-medium'
-                      }`}
-                    >
-                      {cat || 'Semua'}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Indikator Pencarian / Filter Aktif di Stok */}
-              {(stockSearchQuery.trim() || selectedCategory !== null) && (
-                <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
-                  <span className="truncate">
-                    Menampilkan <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">{filteredEquipment.length}</strong> alat
-                    {stockSearchQuery.trim() ? ` untuk "${stockSearchQuery.trim()}"` : ''}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStockSearchQuery('');
-                      setSelectedCategory(null);
-                    }}
-                    className="text-[#9FC6AE] font-semibold shrink-0 cursor-pointer hover:underline"
-                  >
-                    Reset
-                  </button>
-                </div>
-              )}
-                </>
-              )}
-
-              {/* Bright Spotlight Equipment Cards (Compact List -> Drill-Down Page) */}
-              {(() => {
-                if (selectedStockItem) {
-                  return (
-                    <div className="space-y-3.5">
-                      {/* Back Header */}
-                      <div className="flex items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setExpandedStockId(null);
-                            setConfirmAfkir(null);
-                          }}
-                          className="min-h-[38px] pl-1.5 pr-3.5 py-1 rounded-full bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
-                        >
-                          <span
-                            className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
-                              isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
-                            }`}
-                          >
-                            <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
-                          </span>
-                          <span>Kembali ke Stok</span>
-                        </button>
-                        <span className="px-3 py-1 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-muted)] truncate">
-                          {selectedStockItem.category}
-                        </span>
-                      </div>
-
-                      {/* Hero Alat */}
-                      <div
-                        className={`rounded-[24px] p-4 flex items-center gap-3.5 shadow-sm ${
-                          isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
-                        }`}
-                      >
-                        <div
-                          className={`w-16 h-16 rounded-[16px] overflow-hidden border shrink-0 ${
-                            isCardy
-                              ? 'bg-[#1A1A1A] border-white/15'
-                              : 'bg-[#2F5941] border-white/20'
-                          }`}
-                        >
-                          <img
-                            src={selectedStockItem.imageUrl}
-                            alt={selectedStockItem.name}
-                            className="w-full h-full object-cover"
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
-                            }}
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div
-                            className={`text-[11px] font-medium truncate ${
-                              isCardy ? 'text-[#E4DED2]' : 'text-[#D8ECE0]'
-                            }`}
-                          >
-                            {selectedStockItem.brand} &middot; Total {selectedStockItem.totalStock} unit
-                          </div>
-                          <h3 className="font-display text-[17px] font-bold text-[#F4F6F3] leading-snug line-clamp-2 mt-0.5">
-                            {selectedStockItem.name}
-                          </h3>
-                          <div className="flex items-center gap-2 mt-1 tabular-nums">
-                            <span className="text-[13px] font-bold text-[#F4F6F3]">
-                              {formatRupiah(selectedStockItem.rentalPricePerDay)}
-                              <span
-                                className={`text-[11px] font-normal ${
-                                  isCardy ? 'text-[#9E9B95]' : 'text-[#D8ECE0]'
-                                }`}
-                              >
-                                /hr
-                              </span>
-                            </span>
-                            <span className="opacity-50">&middot;</span>
-                            <span
-                              className={`text-[11px] font-semibold ${
-                                isCardy ? 'text-[#F95C4B]' : 'text-[#A8F0C6]'
-                              }`}
-                            >
-                              Ready {selectedStockItem.stockReady} unit
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Panel Detail 8 Kondisi & Aksi */}
-                      <div
-                        className={`rounded-[24px] p-4 space-y-4 border ${
-                          isCardy
-                            ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
-                            : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
-                        }`}
-                      >
-                        {/* Ringkasan 8 Kondisi */}
-                        <div className="space-y-2">
-                          <div
-                            className={`text-[11.5px] font-bold ${
-                              isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'
-                            }`}
-                          >
-                            Ringkasan Kondisi Unit
-                          </div>
-                          <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
-                            <div
-                              className={`py-2 px-1 rounded-[12px] ${
-                                isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
-                              }`}
-                            >
-                              <div className="text-[10.5px] opacity-85">Ready</div>
-                              <div className="text-[14px] font-bold">{selectedStockItem.stockReady}</div>
-                            </div>
-                            <div
-                              className={`py-2 px-1 rounded-[12px] border ${
-                                isCardy
-                                  ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
-                                  : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
-                              }`}
-                            >
-                              <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
-                                Siap
-                              </div>
-                              <div className="text-[14px] font-semibold">{selectedStockItem.stockPrepared || 0}</div>
-                            </div>
-                            <div
-                              className={`py-2 px-1 rounded-[12px] border ${
-                                isCardy
-                                  ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
-                                  : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
-                              }`}
-                            >
-                              <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
-                                Ambil
-                              </div>
-                              <div className="text-[14px] font-semibold">{selectedStockItem.stockInUse}</div>
-                            </div>
-                            <div className="py-2 px-1 rounded-[12px] bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E]">
-                              <div className="text-[10.5px]">Kotor</div>
-                              <div className="text-[14px] font-semibold">{selectedStockItem.stockDirty}</div>
-                            </div>
-                            <div
-                              className={`py-2 px-1 rounded-[12px] border ${
-                                isCardy
-                                  ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
-                                  : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
-                              }`}
-                            >
-                              <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
-                                Cuci
-                              </div>
-                              <div className="text-[14px] font-semibold">{selectedStockItem.stockWashing || 0}</div>
-                            </div>
-                            <div className="py-2 px-1 rounded-[12px] bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C]">
-                              <div className="text-[10.5px]">Rusak</div>
-                              <div className="text-[14px] font-semibold">{selectedStockItem.stockDamaged}</div>
-                            </div>
-                            <div className="py-2 px-1 rounded-[12px] bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E]">
-                              <div className="text-[10.5px]">Servis</div>
-                              <div className="text-[14px] font-semibold">{selectedStockItem.stockRepairing || 0}</div>
-                            </div>
-                            <div
-                              className={`py-2 px-1 rounded-[12px] border ${
-                                isCardy
-                                  ? 'bg-[#F6F4F1] border-black/8 text-[#6E6A63]'
-                                  : 'bg-[#111B14]/[0.07] border-[#D2DFD6] text-[#586B5E]'
-                              }`}
-                            >
-                              <div className="text-[10.5px]">Afkir</div>
-                              <div className="text-[14px] font-semibold">{selectedStockItem.stockDiscarded || 0}</div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Stepper Total Aset */}
-                        {onAdjustTotalAsset && (
-                          <div
-                            className={`flex items-center justify-between p-3.5 rounded-[16px] border ${
-                              isCardy
-                                ? 'bg-[#E4DED2] border-black/5'
-                                : 'bg-[#E6EFE8] border-[#CFE0D4]'
-                            }`}
-                          >
-                            <div>
-                              <div className="text-[12.5px] font-bold text-[#111B14]">
-                                Total Aset Gudang
-                              </div>
-                              <div className={`text-[11px] tabular-nums ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
-                                {selectedStockItem.totalStock} unit tercatat
-                              </div>
-                            </div>
-                            <div
-                              className={`flex items-center gap-1 rounded-full p-1 border ${
-                                isCardy
-                                  ? 'bg-[#FFFFFF] border-black/8'
-                                  : 'bg-[#F4F6F3] border-[#CFE0D4]'
-                              }`}
-                            >
-                              <button
-                                type="button"
-                                disabled={selectedStockItem.stockReady === 0}
-                                onClick={() => onAdjustTotalAsset(selectedStockItem.id, -1)}
-                                className="min-h-[30px] px-3 rounded-full text-[#B91C1C] hover:bg-[#FEE2E2] text-[12px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                              >
-                                -1
-                              </button>
-                              <span className="text-[12.5px] font-bold text-[#111B14] px-2 tabular-nums">
-                                {selectedStockItem.totalStock}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => onAdjustTotalAsset(selectedStockItem.id, 1)}
-                                className="min-h-[30px] px-3 rounded-full bg-[#3D6F52] text-[#F4F6F3] hover:bg-[#2F5941] text-[12px] font-semibold cursor-pointer transition-colors"
-                              >
-                                +1
-                              </button>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Alur Perawatan & Afkir */}
-                        {onUpdateCondition && (
-                          <div className="space-y-3.5 pt-1">
-                            <div className="space-y-1.5">
-                              <div className="text-[11.5px] font-bold text-[#4B6353]">
-                                Alur Kebersihan (Kotor &rarr; Cuci &rarr; Ready)
-                              </div>
-                              <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold tabular-nums">
-                                <button
-                                  type="button"
-                                  disabled={selectedStockItem.stockReady === 0}
-                                  onClick={() => onUpdateCondition(selectedStockItem, 'markDirtyToWash')}
-                                  className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#FEF3C7] text-[#92400E] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                >
-                                  + Kotor ({selectedStockItem.stockReady})
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={selectedStockItem.stockDirty === 0}
-                                  onClick={() => onUpdateCondition(selectedStockItem, 'kotorToCuci')}
-                                  className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                >
-                                  Dicuci ({selectedStockItem.stockDirty})
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={(selectedStockItem.stockWashing || 0) === 0}
-                                  onClick={() => onUpdateCondition(selectedStockItem, 'cuciToReady')}
-                                  className="min-h-[38px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                >
-                                  Ready ({selectedStockItem.stockWashing || 0})
-                                </button>
-                              </div>
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <div className="text-[11.5px] font-bold text-[#4B6353]">
-                                Alur Perbaikan (Rusak &rarr; Servis &rarr; Ready)
-                              </div>
-                              <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold tabular-nums">
-                                <button
-                                  type="button"
-                                  disabled={selectedStockItem.stockReady === 0}
-                                  onClick={() => onUpdateCondition(selectedStockItem, 'markDamagedToRepair')}
-                                  className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#FEE2E2] text-[#B91C1C] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                >
-                                  + Rusak ({selectedStockItem.stockReady})
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={selectedStockItem.stockDamaged === 0}
-                                  onClick={() => onUpdateCondition(selectedStockItem, 'rusakToPerbaiki')}
-                                  className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                >
-                                  Servis ({selectedStockItem.stockDamaged})
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={(selectedStockItem.stockRepairing || 0) === 0}
-                                  onClick={() => onUpdateCondition(selectedStockItem, 'perbaikiToReady')}
-                                  className="min-h-[38px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                >
-                                  Ready ({selectedStockItem.stockRepairing || 0})
-                                </button>
-                              </div>
-                            </div>
-
-                            <div className="pt-2 border-t border-[#D2DFD6] space-y-2">
-                              {confirmAfkir ? (
-                                <div className="p-3 rounded-[16px] bg-[#FEE2E2] border border-[#FECACA] flex items-center justify-between gap-2 text-[11.5px]">
-                                  <span className="font-semibold text-[#B91C1C]">
-                                    Hapus 1 unit {confirmAfkir} permanen?
-                                  </span>
-                                  <div className="flex items-center gap-1.5 shrink-0">
-                                    <button
-                                      type="button"
-                                      onClick={() => setConfirmAfkir(null)}
-                                      className="px-3 py-1 rounded-full bg-[#FFFFFF] text-[#111B14] font-semibold cursor-pointer"
-                                    >
-                                      Batal
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        onUpdateCondition(
-                                          selectedStockItem,
-                                          confirmAfkir === 'kotor' ? 'afkirKotor' : 'afkirRusak'
-                                        );
-                                        setConfirmAfkir(null);
-                                      }}
-                                      className="px-3 py-1 rounded-full bg-[#C22D2D] text-[#FFFFFF] font-semibold cursor-pointer"
-                                    >
-                                      Ya, Hapus
-                                    </button>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div className="grid grid-cols-2 gap-2 text-[11.5px] font-semibold">
-                                  <button
-                                    type="button"
-                                    disabled={selectedStockItem.stockDirty === 0}
-                                    onClick={() => setConfirmAfkir('kotor')}
-                                    className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                    <span>Hapus Unit Kotor</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={selectedStockItem.stockDamaged === 0}
-                                    onClick={() => setConfirmAfkir('rusak')}
-                                    className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                    <span>Hapus Unit Rusak</span>
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                }
-
-                return (
+                  {/* Bright Spotlight Orders List */}
                   <div className="space-y-3">
-                    {filteredEquipment.length === 0 ? (
-                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] space-y-3">
-                        <Search className="w-6 h-6 mx-auto opacity-45 stroke-[1.75]" />
-                        <p className="text-[13px] font-normal">
-                          Tidak ada alat yang cocok dengan pencarian atau kategori ini
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setStockSearchQuery('');
-                            setSelectedCategory(null);
-                          }}
-                          className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
-                        >
-                          Reset filter
-                        </button>
+                    {filteredOrders.length === 0 ? (
+                      <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] space-y-2.5">
+                        <Package className="w-7 h-7 mx-auto opacity-50" />
+                        <p className="text-[13px] font-medium">Tidak ada pesanan yang cocok.</p>
+                        {(orderSearchQuery.trim() || orderFilter !== 'Semua') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOrderSearchQuery('');
+                              setOrderFilter('Semua');
+                            }}
+                            className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
+                          >
+                            Reset Filter
+                          </button>
+                        )}
                       </div>
                     ) : (
-                      filteredEquipment.map((eq) => {
-                        const rentedCount = (eq.stockPrepared || 0) + eq.stockInUse;
-                        const washCount = eq.stockDirty + (eq.stockWashing || 0);
-                        const repairCount = eq.stockDamaged + (eq.stockRepairing || 0);
+                      filteredOrders.map((ord) => {
+                        const statusBadgeMap: Record<OrderStatus, string> = {
+                          Diajukan: 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]',
+                          Disiapkan: 'bg-[#E6EFE8] text-[#2F5941] border border-[#CFE0D4]',
+                          Diambil: 'bg-[#3D6F52] text-[#F4F6F3]',
+                          Dikembalikan: 'bg-[#111B14]/[0.08] text-[#111B14]',
+                          Batal: 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]',
+                        };
+
+                        const sourceLabel =
+                          ord.source === 'chat-ai'
+                            ? 'Chat AI'
+                            : ord.source === 'offline-walkin'
+                              ? 'Offline Walk-in'
+                              : 'Katalog Online';
 
                         return (
                           <div
-                            key={eq.id}
-                            className={`rounded-[22px] p-4 transition-colors border ${
-                              isCardy
-                                ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
-                                : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
-                            }`}
+                            key={ord.id}
+                            className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-3"
                           >
-                            {/* Top Row: Studio Photo + Title & Price */}
-                            <div className="flex items-center gap-3">
-                              <div
-                                className={`w-14 h-14 rounded-[14px] overflow-hidden border shrink-0 ${
-                                  isCardy
-                                    ? 'bg-[#E4DED2] border-black/5'
-                                    : 'bg-[#E6EFE8] border-[#CFE0D4]'
-                                }`}
-                              >
-                                <img
-                                  src={eq.imageUrl}
-                                  alt={eq.name}
-                                  className="w-full h-full object-cover"
-                                  onError={(e) => {
-                                    (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
-                                  }}
-                                />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className={`text-[11px] font-medium truncate ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
-                                    {eq.category}
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] text-[#111B14] font-semibold tabular-nums">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#3D6F52]" />
+                                    <span>{ord.receiptCode}</span>
                                   </span>
-                                  <span className={`text-[13px] font-bold tabular-nums shrink-0 ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
-                                    {formatRupiah(eq.rentalPricePerDay)}
-                                    <span className={`text-[11px] font-medium ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>/hr</span>
-                                  </span>
+                                  <span className="text-[#586B5E]">&middot;</span>
+                                  <span className="text-[#586B5E] font-medium">{sourceLabel}</span>
                                 </div>
-                                <h4 className={`font-display text-[15px] font-bold truncate mt-0.5 leading-snug ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
-                                  {eq.name}
+                                <h4 className="font-display text-[17px] font-bold text-[#111B14] mt-1.5 truncate leading-snug">
+                                  {ord.customerName}
                                 </h4>
-                                <div className={`text-[11px] truncate mt-0.5 tabular-nums ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
-                                  {eq.brand} &middot; Total {eq.totalStock} unit
-                                </div>
                               </div>
+                              <span
+                                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${statusBadgeMap[ord.status]}`}
+                              >
+                                {ord.status}
+                              </span>
                             </div>
 
-                            {/* Bottom Row: Status Tags + Pill Kelola CTA */}
-                            <div className={`flex items-center justify-between gap-2 mt-3 pt-3 border-t ${isCardy ? 'border-black/8' : 'border-[#D2DFD6]'}`}>
-                              <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
-                                <span
-                                  className={`px-2.5 py-0.5 rounded-full font-semibold ${
-                                    isCardy
-                                      ? 'bg-[#E4DED2] text-[#000000]'
-                                      : 'bg-[#E6EFE8] border border-[#CFE0D4] text-[#2F5941]'
-                                  }`}
-                                >
-                                  Ready {eq.stockReady}
+                            {/* Inner Detail Block (Soft Mint) */}
+                            <div className="bg-[#E6EFE8] border border-[#CFE0D4] rounded-[14px] p-3 text-[12px] space-y-1.5">
+                              <div className="flex items-center justify-between gap-2 tabular-nums">
+                                <span className="text-[#4B6353]">Periode</span>
+                                <span className="font-semibold text-[#111B14]">
+                                  {ord.pickupDate} &ndash; {ord.returnDate}
                                 </span>
-                                {rentedCount > 0 && (
+                              </div>
+                              <div className="flex items-center justify-between gap-2 tabular-nums">
+                                <span className="text-[#4B6353]">Total</span>
+                                <span className="font-bold text-[#111B14]">
+                                  {formatRupiah(ord.totalAmount)}{' '}
                                   <span
-                                    className={`px-2.5 py-0.5 rounded-full font-semibold ${
-                                      isCardy
-                                        ? 'bg-[#000000] text-[#F6F4F1]'
-                                        : 'bg-[#111B14]/[0.07] text-[#111B14]'
-                                    }`}
+                                    className={`font-semibold ${ord.paymentRecorded ? 'text-[#2F5941]' : 'text-[#B45309]'
+                                      }`}
                                   >
-                                    Sewa {rentedCount}
+                                    &middot; {ord.paymentRecorded ? 'Lunas' : 'Belum lunas'}
                                   </span>
-                                )}
-                                {washCount > 0 && (
-                                  <span className="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] font-semibold">
-                                    Cuci {washCount}
-                                  </span>
-                                )}
-                                {repairCount > 0 && (
-                                  <span
-                                    className={`px-2.5 py-0.5 rounded-full font-semibold ${
-                                      isCardy
-                                        ? 'bg-[#F95C4B]/15 text-[#F95C4B]'
-                                        : 'bg-[#FEE2E2] text-[#B91C1C]'
-                                    }`}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[#4B6353]">Kontak</span>
+                                <span className="font-medium text-[#111B14] tabular-nums">
+                                  {ord.customerPhone}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[#4B6353]">Jaminan</span>
+                                <span className="font-medium text-[#111B14]">
+                                  {ord.guaranteeType || 'Belum diserahkan'}
+                                </span>
+                              </div>
+                              <div className="pt-2 border-t border-[#CFE0D4] space-y-1">
+                                <div className="text-[11px] font-semibold text-[#4B6353]">Alat sewa</div>
+                                {ord.items.map((i) => (
+                                  <div
+                                    key={i.id}
+                                    className="flex items-baseline justify-between gap-2 text-[#111B14]"
                                   >
-                                    Rusak {repairCount}
-                                  </span>
-                                )}
+                                    <span className="font-medium truncate">
+                                      {i.qty}x {i.name}
+                                    </span>
+                                    {i.variant && (
+                                      <span className="text-[11px] text-[#4B6353] shrink-0">
+                                        {i.variant}
+                                      </span>
+                                    )}
+                                  </div>
+                                ))}
                               </div>
 
-                              <button
-                                type="button"
-                                onClick={() => setExpandedStockId(eq.id)}
-                                className={`min-h-[36px] pl-3.5 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors shrink-0 ${
-                                  isCardy
-                                    ? 'bg-[#000000] hover:bg-[#1A1A1A] text-[#F6F4F1]'
-                                    : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
-                                }`}
-                              >
-                                <span>Kelola</span>
-                                <span
-                                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                                    isCardy
-                                      ? 'bg-[#F95C4B] text-[#FFFFFF]'
-                                      : 'bg-[#3D6F52] text-[#F4F6F3]'
-                                  }`}
+                              {ord.statusHistory && ord.statusHistory.length > 0 && (
+                                <div className="pt-2 border-t border-[#CFE0D4]">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setExpandedOrderHistoryId(
+                                        expandedOrderHistoryId === ord.id ? null : ord.id
+                                      )
+                                    }
+                                    className="w-full flex items-center justify-between text-[11px] font-semibold text-[#2F5941] cursor-pointer py-0.5"
+                                  >
+                                    <span>Riwayat Status ({ord.statusHistory.length})</span>
+                                    <ChevronDown
+                                      className={`w-3.5 h-3.5 transition-transform ${expandedOrderHistoryId === ord.id ? 'rotate-180' : ''
+                                        }`}
+                                    />
+                                  </button>
+                                  {expandedOrderHistoryId === ord.id && (
+                                    <div className="mt-2 space-y-2 pl-2 border-l border-[#3D6F52]/35">
+                                      {ord.statusHistory.map((entry, idx) => (
+                                        <div key={`${ord.id}-hist-${idx}`} className="relative pl-2.5 text-[11px]">
+                                          <span className="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-[#3D6F52]" />
+                                          <div className="flex items-center justify-between gap-2">
+                                            <span className="font-semibold text-[#111B14]">
+                                              {entry.status}
+                                            </span>
+                                            <span className="text-[10px] text-[#4B6353] tabular-nums">
+                                              {entry.changedAt
+                                                ? new Date(entry.changedAt).toLocaleString('id-ID', {
+                                                  day: '2-digit',
+                                                  month: 'short',
+                                                  hour: '2-digit',
+                                                  minute: '2-digit',
+                                                })
+                                                : '-'}
+                                            </span>
+                                          </div>
+                                          <div className="text-[10px] text-[#4B6353]">
+                                            Oleh {entry.changedBy}
+                                            {entry.note ? ` · ${entry.note}` : ''}
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Action Row (Mountain Trail Pill Controls) */}
+                            <div className="flex items-center gap-2 pt-0.5">
+                              {ord.status === 'Diajukan' && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => onUpdateOrderStatus(ord.id, 'Disiapkan')}
+                                    className="min-h-[40px] px-3.5 rounded-full bg-[#E6EFE8] hover:bg-[#D2E3D7] border border-[#CFE0D4] text-[#111B14] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
+                                  >
+                                    Siapkan
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
+                                    className="flex-1 min-h-[40px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                                  >
+                                    <span>Serah Terima</span>
+                                    <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                      <ArrowRight className="w-3.5 h-3.5" />
+                                    </span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
+                                    className="min-h-[40px] px-3.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
+                                  >
+                                    Batal
+                                  </button>
+                                </>
+                              )}
+
+                              {ord.status === 'Disiapkan' && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
+                                    className="flex-1 min-h-[40px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                                  >
+                                    <span>Serah Terima</span>
+                                    <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                      <ArrowRight className="w-3.5 h-3.5" />
+                                    </span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
+                                    className="min-h-[40px] px-3.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
+                                  >
+                                    Batal
+                                  </button>
+                                </>
+                              )}
+
+                              {ord.status === 'Diambil' && (
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenReturnModal(ord)}
+                                  className="w-full min-h-[42px] pl-4 pr-1.5 py-1 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors"
                                 >
-                                  <ArrowRight className="w-3.5 h-3.5 stroke-[2]" />
-                                </span>
-                              </button>
+                                  <span>Inspeksi Pengembalian</span>
+                                  <span className="w-7 h-7 rounded-full bg-[#D97706] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                                    <ChevronRight className="w-4 h-4" />
+                                  </span>
+                                </button>
+                              )}
+
+                              {ord.status === 'Dikembalikan' && (
+                                <div className="w-full text-center text-[12px] font-semibold text-[#2F5941] py-2 bg-[#E6EFE8] border border-[#CFE0D4] rounded-full">
+                                  Alat dikembalikan &amp; kondisi diperiksa
+                                </div>
+                              )}
+
+                              {ord.status === 'Batal' && (
+                                <div className="w-full text-center text-[12px] font-semibold text-[#B91C1C] py-2 bg-[#FEE2E2] border border-[#FECACA] rounded-full">
+                                  Pesanan dibatalkan
+                                </div>
+                              )}
                             </div>
                           </div>
                         );
                       })
                     )}
                   </div>
-                );
-              })()}
-            </div>
-          );
-        })()}
+                </div>
+              );
+            })()}
 
-        {/* =============================================================== */}
-        {/* TAB 5: PROFIL & LOGIN (Gear Filters Fresh Trail Green Style)    */}
-        {/* =============================================================== */}
-        {activeTab === 'profil' && (
-          <div className="space-y-4">
-            {currentUser ? (
-              <div className="space-y-4">
-                {/* Hero Profil Pegawai */}
-                <div
-                  className={`rounded-[28px] p-5 space-y-5 shadow-[0_18px_38px_-14px_rgba(0,0,0,0.35)] ${
-                    isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
-                  }`}
-                >
-                  {/* Top Bar: Outlet Status + Edit Circle */}
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold ${
-                        isCardy
-                          ? 'bg-[#F95C4B] text-[#FFFFFF]'
-                          : 'bg-white/15 border border-white/15 text-[#F4F6F3]'
-                      }`}
-                    >
-                      <span className={`w-1.5 h-1.5 rounded-full ${isCardy ? 'bg-white' : 'bg-[#A8F0C6]'}`} />
-                      <span>Aktif &middot; Gudang Jombor</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProfileNameDraft(currentUser.name);
-                        setIsEditingProfile((prev) => !prev);
-                      }}
-                      aria-label={isEditingProfile ? 'Batal edit profil' : 'Edit nama profil'}
-                      className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-[#F4F6F3] flex items-center justify-center cursor-pointer transition-colors shrink-0"
-                    >
-                      {isEditingProfile ? (
-                        <X className="w-4 h-4 stroke-[2]" />
-                      ) : (
-                        <Pencil className="w-3.5 h-3.5 stroke-[2]" />
-                      )}
-                    </button>
-                  </div>
+            {/* =============================================================== */}
+            {/* TAB 4: STOK (Mountain Trail 4-Surface Layout)                   */}
+            {/* =============================================================== */}
+            {activeTab === 'stok' && (() => {
+              const totalReadyUnits = resolvedDetailedStocks.reduce((acc, s) => acc + s.stockReady, 0);
+              const totalOutUnits = resolvedDetailedStocks.reduce(
+                (acc, s) => acc + (s.stockPrepared || 0) + s.stockInUse,
+                0
+              );
+              const totalCareUnits = resolvedDetailedStocks.reduce(
+                (acc, s) =>
+                  acc + s.stockDirty + (s.stockWashing || 0) + s.stockDamaged + (s.stockRepairing || 0),
+                0
+              );
+              const totalFleetUnits = Math.max(1, totalReadyUnits + totalOutUnits + totalCareUnits);
+              const readyPct = Math.round((totalReadyUnits / totalFleetUnits) * 100);
+              const readyBars = Math.min(10, Math.max(1, Math.round((readyPct / 100) * 10)));
+              const stockBarHeights = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+              const selectedStockItem = expandedStockId
+                ? equipmentList.find((s) => s.id === expandedStockId) || null
+                : null;
 
-                  {/* Centered Stone Avatar + Name & Role */}
-                  {isCardy ? (
-                    <div className="flex flex-col items-center text-center py-1 space-y-2.5">
-                      <div className="w-[72px] h-[72px] rounded-full bg-[#E4DED2] text-[#000000] font-display text-[22px] font-extrabold flex items-center justify-center shadow-sm">
-                        {currentUser.name
-                          .split(' ')
-                          .map((part) => part[0])
-                          .filter(Boolean)
-                          .slice(0, 2)
-                          .join('')
-                          .toUpperCase() || 'SA'}
-                      </div>
-                      <div className="space-y-0.5 min-w-0 max-w-full">
-                        <h3 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] text-[#FFFFFF] truncate">
-                          {currentUser.name}
-                        </h3>
-                        <p className="text-[12.5px] font-medium text-[#9E9B95] truncate">
-                          {currentUser.role} &middot; {currentUser.username || currentUser.email}
-                        </p>
-                      </div>
-                    </div>
-                  ) : (
+              return (
+                <div className="space-y-3.5">
+                  {!selectedStockItem && (
                     <>
-                      {/* Editorial Name & Role */}
-                      <div className="space-y-1">
-                        <h3 className="font-display text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[#F4F6F3] truncate">
-                          {currentUser.name}
-                        </h3>
-                        <p className="text-[13px] font-medium text-[#F4F6F3]/85 truncate">
-                          {currentUser.role} &middot; {currentUser.username || currentUser.email}
-                        </p>
+                      {/* 2-Layer Combined Summary Card */}
+                      <div
+                        className={`rounded-[22px] overflow-hidden border ${isCardy
+                            ? 'border-black/5 bg-[#E4DED2]'
+                            : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
+                          }`}
+                      >
+                        <div
+                          className={`px-4 py-3 flex items-center justify-between gap-3 ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                            }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            {!isCardy && <Layers className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />}
+                            <span className="text-[13px] font-semibold tracking-[-0.01em] truncate tabular-nums">
+                              Kesiapan Stok {readyPct}%
+                            </span>
+                          </div>
+                          <div
+                            className="flex items-end gap-[4px] h-[18px] shrink-0"
+                            aria-label={`Kesiapan stok ${readyBars} dari 10`}
+                          >
+                            {stockBarHeights.map((h, idx) => (
+                              <span
+                                key={idx}
+                                style={{ height: `${h}px` }}
+                                className={`w-[3.5px] rounded-full transition-colors ${idx < readyBars
+                                    ? isCardy
+                                      ? 'bg-[#F95C4B]'
+                                      : 'bg-[#F4F6F3]'
+                                    : isCardy
+                                      ? 'bg-white/20'
+                                      : 'bg-[#F4F6F3]/25'
+                                  }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        <div
+                          className={`grid grid-cols-3 divide-x py-3.5 text-center tabular-nums ${isCardy ? 'divide-black/8' : 'divide-[var(--sabana-border)]'
+                            }`}
+                        >
+                          <div className="px-2">
+                            <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
+                              {totalReadyUnits}
+                            </div>
+                            <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
+                              Siap Sewa
+                            </div>
+                          </div>
+                          <div className="px-2">
+                            <div className={`font-display text-[19px] font-bold leading-tight ${isCardy ? 'text-[#000000]' : 'text-[var(--sabana-ink)]'}`}>
+                              {totalOutUnits}
+                            </div>
+                            <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
+                              Di Luar
+                            </div>
+                          </div>
+                          <div className="px-2">
+                            <div
+                              className={`font-display text-[19px] font-bold leading-tight ${totalCareUnits > 0
+                                  ? isCardy
+                                    ? 'text-[#F95C4B]'
+                                    : 'text-[#F59E0B]'
+                                  : isCardy
+                                    ? 'text-[#000000]'
+                                    : 'text-[var(--sabana-ink)]'
+                                }`}
+                            >
+                              {totalCareUnits}
+                            </div>
+                            <div className={`text-[11px] font-medium mt-0.5 ${isCardy ? 'text-[#6E6A63]' : 'text-[var(--sabana-muted)]'}`}>
+                              Perawatan
+                            </div>
+                          </div>
+                        </div>
                       </div>
 
-                      {/* Centered Avatar + Translucent Side Circles */}
-                      <div className="flex items-center justify-between gap-4 px-3 py-1">
-                        <div
-                          title="Role terverifikasi"
-                          className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
-                        >
-                          <ShieldCheck className="w-5 h-5 stroke-[1.8]" />
-                        </div>
+                      {/* Pill Search Bar */}
+                      <div className="relative">
+                        {!isCardy && (
+                          <Search className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[var(--sabana-muted)] pointer-events-none" />
+                        )}
+                        <input
+                          type="text"
+                          aria-label="Cari stok alat"
+                          value={stockSearchQuery}
+                          onChange={(e) => setStockSearchQuery(e.target.value)}
+                          placeholder="Cari alat, merek, atau kategori..."
+                          className={`w-full min-h-[44px] border text-[13px] pr-10 py-2 rounded-full focus:outline-none transition-colors ${isCardy
+                              ? 'bg-[#E4DED2] border-transparent focus:bg-[#FFFFFF] focus:border-[#000000] text-[#000000] placeholder-[#6E6A63] pl-4'
+                              : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] pl-11'
+                            }`}
+                        />
+                        {stockSearchQuery.trim() && (
+                          <button
+                            type="button"
+                            aria-label="Hapus pencarian stok"
+                            onClick={() => setStockSearchQuery('')}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer transition-colors"
+                          >
+                            <X className="w-4 h-4 stroke-[1.75]" />
+                          </button>
+                        )}
+                      </div>
 
-                        <div className="flex flex-col items-center">
-                          <div className="w-20 h-20 rounded-full border-2 bg-[#111B14] border-white/25 text-[#F4F6F3] font-display text-[24px] font-bold flex items-center justify-center shadow-lg">
+                      {/* Category Tabs */}
+                      <div
+                        role="tablist"
+                        aria-label="Kategori Stok Alat"
+                        className="-mx-4 px-4 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x"
+                      >
+                        {STOK_CATEGORIES.map((cat) => {
+                          const isActive = selectedCategory === cat;
+                          const tabKey = cat || 'all';
+                          return (
+                            <button
+                              key={tabKey}
+                              ref={(el) => {
+                                stockCategoryTabRefs.current[tabKey] = el;
+                              }}
+                              type="button"
+                              role="tab"
+                              aria-selected={isActive}
+                              onClick={() => setSelectedCategory(cat)}
+                              className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${isActive
+                                  ? isCardy
+                                    ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
+                                    : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                                  : isCardy
+                                    ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4] font-medium'
+                                    : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] font-medium'
+                                }`}
+                            >
+                              {cat || 'Semua'}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Indikator Pencarian / Filter Aktif di Stok */}
+                      {(stockSearchQuery.trim() || selectedCategory !== null) && (
+                        <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
+                          <span className="truncate">
+                            Menampilkan <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">{filteredEquipment.length}</strong> alat
+                            {stockSearchQuery.trim() ? ` untuk "${stockSearchQuery.trim()}"` : ''}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setStockSearchQuery('');
+                              setSelectedCategory(null);
+                            }}
+                            className="text-[#9FC6AE] font-semibold shrink-0 cursor-pointer hover:underline"
+                          >
+                            Reset
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {/* Bright Spotlight Equipment Cards (Compact List -> Drill-Down Page) */}
+                  {(() => {
+                    if (selectedStockItem) {
+                      return (
+                        <div className="space-y-3.5">
+                          {/* Back Header */}
+                          <div className="flex items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setExpandedStockId(null);
+                                setConfirmAfkir(null);
+                              }}
+                              className="min-h-[38px] pl-1.5 pr-3.5 py-1 rounded-full bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                            >
+                              <span
+                                className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                                  }`}
+                              >
+                                <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
+                              </span>
+                              <span>Kembali ke Stok</span>
+                            </button>
+                            <span className="px-3 py-1 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-muted)] truncate">
+                              {selectedStockItem.category}
+                            </span>
+                          </div>
+
+                          {/* Hero Alat */}
+                          <div
+                            className={`rounded-[24px] p-4 flex items-center gap-3.5 shadow-sm ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                              }`}
+                          >
+                            <div
+                              className={`w-16 h-16 rounded-[16px] overflow-hidden border shrink-0 ${isCardy
+                                  ? 'bg-[#1A1A1A] border-white/15'
+                                  : 'bg-[#2F5941] border-white/20'
+                                }`}
+                            >
+                              <img
+                                src={selectedStockItem.imageUrl}
+                                alt={selectedStockItem.name}
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                                }}
+                              />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div
+                                className={`text-[11px] font-medium truncate ${isCardy ? 'text-[#E4DED2]' : 'text-[#D8ECE0]'
+                                  }`}
+                              >
+                                {selectedStockItem.brand} &middot; Total {selectedStockItem.totalStock} unit
+                              </div>
+                              <h3 className="font-display text-[17px] font-bold text-[#F4F6F3] leading-snug line-clamp-2 mt-0.5">
+                                {selectedStockItem.name}
+                              </h3>
+                              <div className="flex items-center gap-2 mt-1 tabular-nums">
+                                <span className="text-[13px] font-bold text-[#F4F6F3]">
+                                  {formatRupiah(selectedStockItem.rentalPricePerDay)}
+                                  <span
+                                    className={`text-[11px] font-normal ${isCardy ? 'text-[#9E9B95]' : 'text-[#D8ECE0]'
+                                      }`}
+                                  >
+                                    /hr
+                                  </span>
+                                </span>
+                                <span className="opacity-50">&middot;</span>
+                                <span
+                                  className={`text-[11px] font-semibold ${isCardy ? 'text-[#F95C4B]' : 'text-[#A8F0C6]'
+                                    }`}
+                                >
+                                  Ready {selectedStockItem.stockReady} unit
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Panel Detail 8 Kondisi & Aksi */}
+                          <div
+                            className={`rounded-[24px] p-4 space-y-4 border ${isCardy
+                                ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
+                                : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
+                              }`}
+                          >
+                            {/* Ringkasan 8 Kondisi */}
+                            <div className="space-y-2">
+                              <div
+                                className={`text-[11.5px] font-bold ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'
+                                  }`}
+                              >
+                                Ringkasan Kondisi Unit
+                              </div>
+                              <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
+                                <div
+                                  className={`py-2 px-1 rounded-[12px] ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                                    }`}
+                                >
+                                  <div className="text-[10.5px] opacity-85">Ready</div>
+                                  <div className="text-[14px] font-bold">{selectedStockItem.stockReady}</div>
+                                </div>
+                                <div
+                                  className={`py-2 px-1 rounded-[12px] border ${isCardy
+                                      ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
+                                      : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
+                                    }`}
+                                >
+                                  <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
+                                    Siap
+                                  </div>
+                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockPrepared || 0}</div>
+                                </div>
+                                <div
+                                  className={`py-2 px-1 rounded-[12px] border ${isCardy
+                                      ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
+                                      : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
+                                    }`}
+                                >
+                                  <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
+                                    Ambil
+                                  </div>
+                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockInUse}</div>
+                                </div>
+                                <div className="py-2 px-1 rounded-[12px] bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E]">
+                                  <div className="text-[10.5px]">Kotor</div>
+                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockDirty}</div>
+                                </div>
+                                <div
+                                  className={`py-2 px-1 rounded-[12px] border ${isCardy
+                                      ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
+                                      : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
+                                    }`}
+                                >
+                                  <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
+                                    Cuci
+                                  </div>
+                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockWashing || 0}</div>
+                                </div>
+                                <div className="py-2 px-1 rounded-[12px] bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C]">
+                                  <div className="text-[10.5px]">Rusak</div>
+                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockDamaged}</div>
+                                </div>
+                                <div className="py-2 px-1 rounded-[12px] bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E]">
+                                  <div className="text-[10.5px]">Servis</div>
+                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockRepairing || 0}</div>
+                                </div>
+                                <div
+                                  className={`py-2 px-1 rounded-[12px] border ${isCardy
+                                      ? 'bg-[#F6F4F1] border-black/8 text-[#6E6A63]'
+                                      : 'bg-[#111B14]/[0.07] border-[#D2DFD6] text-[#586B5E]'
+                                    }`}
+                                >
+                                  <div className="text-[10.5px]">Afkir</div>
+                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockDiscarded || 0}</div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Stepper Total Aset */}
+                            {onAdjustTotalAsset && (
+                              <div
+                                className={`flex items-center justify-between p-3.5 rounded-[16px] border ${isCardy
+                                    ? 'bg-[#E4DED2] border-black/5'
+                                    : 'bg-[#E6EFE8] border-[#CFE0D4]'
+                                  }`}
+                              >
+                                <div>
+                                  <div className="text-[12.5px] font-bold text-[#111B14]">
+                                    Total Aset Gudang
+                                  </div>
+                                  <div className={`text-[11px] tabular-nums ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
+                                    {selectedStockItem.totalStock} unit tercatat
+                                  </div>
+                                </div>
+                                <div
+                                  className={`flex items-center gap-1 rounded-full p-1 border ${isCardy
+                                      ? 'bg-[#FFFFFF] border-black/8'
+                                      : 'bg-[#F4F6F3] border-[#CFE0D4]'
+                                    }`}
+                                >
+                                  <button
+                                    type="button"
+                                    disabled={selectedStockItem.stockReady === 0}
+                                    onClick={() => onAdjustTotalAsset(selectedStockItem.id, -1)}
+                                    className="min-h-[30px] px-3 rounded-full text-[#B91C1C] hover:bg-[#FEE2E2] text-[12px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                  >
+                                    -1
+                                  </button>
+                                  <span className="text-[12.5px] font-bold text-[#111B14] px-2 tabular-nums">
+                                    {selectedStockItem.totalStock}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => onAdjustTotalAsset(selectedStockItem.id, 1)}
+                                    className="min-h-[30px] px-3 rounded-full bg-[#3D6F52] text-[#F4F6F3] hover:bg-[#2F5941] text-[12px] font-semibold cursor-pointer transition-colors"
+                                  >
+                                    +1
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Alur Perawatan & Afkir */}
+                            {onUpdateCondition && (
+                              <div className="space-y-3.5 pt-1">
+                                <div className="space-y-1.5">
+                                  <div className="text-[11.5px] font-bold text-[#4B6353]">
+                                    Alur Kebersihan (Kotor &rarr; Cuci &rarr; Ready)
+                                  </div>
+                                  <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold tabular-nums">
+                                    <button
+                                      type="button"
+                                      disabled={selectedStockItem.stockReady === 0}
+                                      onClick={() => onUpdateCondition(selectedStockItem, 'markDirtyToWash')}
+                                      className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#FEF3C7] text-[#92400E] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                    >
+                                      + Kotor ({selectedStockItem.stockReady})
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={selectedStockItem.stockDirty === 0}
+                                      onClick={() => onUpdateCondition(selectedStockItem, 'kotorToCuci')}
+                                      className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                    >
+                                      Dicuci ({selectedStockItem.stockDirty})
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={(selectedStockItem.stockWashing || 0) === 0}
+                                      onClick={() => onUpdateCondition(selectedStockItem, 'cuciToReady')}
+                                      className="min-h-[38px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                    >
+                                      Ready ({selectedStockItem.stockWashing || 0})
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                  <div className="text-[11.5px] font-bold text-[#4B6353]">
+                                    Alur Perbaikan (Rusak &rarr; Servis &rarr; Ready)
+                                  </div>
+                                  <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold tabular-nums">
+                                    <button
+                                      type="button"
+                                      disabled={selectedStockItem.stockReady === 0}
+                                      onClick={() => onUpdateCondition(selectedStockItem, 'markDamagedToRepair')}
+                                      className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#FEE2E2] text-[#B91C1C] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                    >
+                                      + Rusak ({selectedStockItem.stockReady})
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={selectedStockItem.stockDamaged === 0}
+                                      onClick={() => onUpdateCondition(selectedStockItem, 'rusakToPerbaiki')}
+                                      className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                    >
+                                      Servis ({selectedStockItem.stockDamaged})
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={(selectedStockItem.stockRepairing || 0) === 0}
+                                      onClick={() => onUpdateCondition(selectedStockItem, 'perbaikiToReady')}
+                                      className="min-h-[38px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                    >
+                                      Ready ({selectedStockItem.stockRepairing || 0})
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <div className="pt-2 border-t border-[#D2DFD6] space-y-2">
+                                  {confirmAfkir ? (
+                                    <div className="p-3 rounded-[16px] bg-[#FEE2E2] border border-[#FECACA] flex items-center justify-between gap-2 text-[11.5px]">
+                                      <span className="font-semibold text-[#B91C1C]">
+                                        Hapus 1 unit {confirmAfkir} permanen?
+                                      </span>
+                                      <div className="flex items-center gap-1.5 shrink-0">
+                                        <button
+                                          type="button"
+                                          onClick={() => setConfirmAfkir(null)}
+                                          className="px-3 py-1 rounded-full bg-[#FFFFFF] text-[#111B14] font-semibold cursor-pointer"
+                                        >
+                                          Batal
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            onUpdateCondition(
+                                              selectedStockItem,
+                                              confirmAfkir === 'kotor' ? 'afkirKotor' : 'afkirRusak'
+                                            );
+                                            setConfirmAfkir(null);
+                                          }}
+                                          className="px-3 py-1 rounded-full bg-[#C22D2D] text-[#FFFFFF] font-semibold cursor-pointer"
+                                        >
+                                          Ya, Hapus
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div className="grid grid-cols-2 gap-2 text-[11.5px] font-semibold">
+                                      <button
+                                        type="button"
+                                        disabled={selectedStockItem.stockDirty === 0}
+                                        onClick={() => setConfirmAfkir('kotor')}
+                                        className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
+                                        <span>Hapus Unit Kotor</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={selectedStockItem.stockDamaged === 0}
+                                        onClick={() => setConfirmAfkir('rusak')}
+                                        className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
+                                        <span>Hapus Unit Rusak</span>
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="space-y-3">
+                        {filteredEquipment.length === 0 ? (
+                          <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] space-y-3">
+                            <Search className="w-6 h-6 mx-auto opacity-45 stroke-[1.75]" />
+                            <p className="text-[13px] font-normal">
+                              Tidak ada alat yang cocok dengan pencarian atau kategori ini
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setStockSearchQuery('');
+                                setSelectedCategory(null);
+                              }}
+                              className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
+                            >
+                              Reset filter
+                            </button>
+                          </div>
+                        ) : (
+                          filteredEquipment.map((eq) => {
+                            const rentedCount = (eq.stockPrepared || 0) + eq.stockInUse;
+                            const washCount = eq.stockDirty + (eq.stockWashing || 0);
+                            const repairCount = eq.stockDamaged + (eq.stockRepairing || 0);
+
+                            return (
+                              <div
+                                key={eq.id}
+                                className={`rounded-[22px] p-4 transition-colors border ${isCardy
+                                    ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
+                                    : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
+                                  }`}
+                              >
+                                {/* Top Row: Studio Photo + Title & Price */}
+                                <div className="flex items-center gap-3">
+                                  <div
+                                    className={`w-14 h-14 rounded-[14px] overflow-hidden border shrink-0 ${isCardy
+                                        ? 'bg-[#E4DED2] border-black/5'
+                                        : 'bg-[#E6EFE8] border-[#CFE0D4]'
+                                      }`}
+                                  >
+                                    <img
+                                      src={eq.imageUrl}
+                                      alt={eq.name}
+                                      className="w-full h-full object-cover"
+                                      onError={(e) => {
+                                        (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                                      }}
+                                    />
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className={`text-[11px] font-medium truncate ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
+                                        {eq.category}
+                                      </span>
+                                      <span className={`text-[13px] font-bold tabular-nums shrink-0 ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
+                                        {formatRupiah(eq.rentalPricePerDay)}
+                                        <span className={`text-[11px] font-medium ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>/hr</span>
+                                      </span>
+                                    </div>
+                                    <h4 className={`font-display text-[15px] font-bold truncate mt-0.5 leading-snug ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
+                                      {eq.name}
+                                    </h4>
+                                    <div className={`text-[11px] truncate mt-0.5 tabular-nums ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
+                                      {eq.brand} &middot; Total {eq.totalStock} unit
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Bottom Row: Status Tags + Pill Kelola CTA */}
+                                <div className={`flex items-center justify-between gap-2 mt-3 pt-3 border-t ${isCardy ? 'border-black/8' : 'border-[#D2DFD6]'}`}>
+                                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                                    <span
+                                      className={`px-2.5 py-0.5 rounded-full font-semibold ${isCardy
+                                          ? 'bg-[#E4DED2] text-[#000000]'
+                                          : 'bg-[#E6EFE8] border border-[#CFE0D4] text-[#2F5941]'
+                                        }`}
+                                    >
+                                      Ready {eq.stockReady}
+                                    </span>
+                                    {rentedCount > 0 && (
+                                      <span
+                                        className={`px-2.5 py-0.5 rounded-full font-semibold ${isCardy
+                                            ? 'bg-[#000000] text-[#F6F4F1]'
+                                            : 'bg-[#111B14]/[0.07] text-[#111B14]'
+                                          }`}
+                                      >
+                                        Sewa {rentedCount}
+                                      </span>
+                                    )}
+                                    {washCount > 0 && (
+                                      <span className="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] font-semibold">
+                                        Cuci {washCount}
+                                      </span>
+                                    )}
+                                    {repairCount > 0 && (
+                                      <span
+                                        className={`px-2.5 py-0.5 rounded-full font-semibold ${isCardy
+                                            ? 'bg-[#F95C4B]/15 text-[#F95C4B]'
+                                            : 'bg-[#FEE2E2] text-[#B91C1C]'
+                                          }`}
+                                      >
+                                        Rusak {repairCount}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => setExpandedStockId(eq.id)}
+                                    className={`min-h-[36px] pl-3.5 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors shrink-0 ${isCardy
+                                        ? 'bg-[#000000] hover:bg-[#1A1A1A] text-[#F6F4F1]'
+                                        : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
+                                      }`}
+                                  >
+                                    <span>Kelola</span>
+                                    <span
+                                      className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isCardy
+                                          ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                                          : 'bg-[#3D6F52] text-[#F4F6F3]'
+                                        }`}
+                                    >
+                                      <ArrowRight className="w-3.5 h-3.5 stroke-[2]" />
+                                    </span>
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
+              );
+            })()}
+
+            {/* =============================================================== */}
+            {/* TAB 5: PROFIL & LOGIN (Gear Filters Fresh Trail Green Style)    */}
+            {/* =============================================================== */}
+            {activeTab === 'profil' && (
+              <div className="space-y-4">
+                {currentUser ? (
+                  <div className="space-y-4">
+                    {/* Hero Profil Pegawai */}
+                    <div
+                      className={`rounded-[28px] p-5 space-y-5 shadow-[0_18px_38px_-14px_rgba(0,0,0,0.35)] ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                        }`}
+                    >
+                      {/* Top Bar: Outlet Status + Edit Circle */}
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold ${isCardy
+                              ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                              : 'bg-white/15 border border-white/15 text-[#F4F6F3]'
+                            }`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${isCardy ? 'bg-white' : 'bg-[#A8F0C6]'}`} />
+                          <span>Aktif &middot; Gudang Jombor</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProfileNameDraft(currentUser.name);
+                            setIsEditingProfile((prev) => !prev);
+                          }}
+                          aria-label={isEditingProfile ? 'Batal edit profil' : 'Edit nama profil'}
+                          className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-[#F4F6F3] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                        >
+                          {isEditingProfile ? (
+                            <X className="w-4 h-4 stroke-[2]" />
+                          ) : (
+                            <Pencil className="w-3.5 h-3.5 stroke-[2]" />
+                          )}
+                        </button>
+                      </div>
+
+                      {/* Centered Stone Avatar + Name & Role */}
+                      {isCardy ? (
+                        <div className="flex flex-col items-center text-center py-1 space-y-2.5">
+                          <div className="w-[72px] h-[72px] rounded-full bg-[#E4DED2] text-[#000000] font-display text-[22px] font-extrabold flex items-center justify-center shadow-sm">
                             {currentUser.name
                               .split(' ')
                               .map((part) => part[0])
@@ -3175,366 +3083,398 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               .join('')
                               .toUpperCase() || 'SA'}
                           </div>
-                          <span className="text-[11px] font-medium text-[#F4F6F3]/80 mt-1.5">
-                            Pegawai Sabana
+                          <div className="space-y-0.5 min-w-0 max-w-full">
+                            <h3 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] text-[#FFFFFF] truncate">
+                              {currentUser.name}
+                            </h3>
+                            <p className="text-[12.5px] font-medium text-[#9E9B95] truncate">
+                              {currentUser.role} &middot; {currentUser.username || currentUser.email}
+                            </p>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          {/* Editorial Name & Role */}
+                          <div className="space-y-1">
+                            <h3 className="font-display text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[#F4F6F3] truncate">
+                              {currentUser.name}
+                            </h3>
+                            <p className="text-[13px] font-medium text-[#F4F6F3]/85 truncate">
+                              {currentUser.role} &middot; {currentUser.username || currentUser.email}
+                            </p>
+                          </div>
+
+                          {/* Centered Avatar + Translucent Side Circles */}
+                          <div className="flex items-center justify-between gap-4 px-3 py-1">
+                            <div
+                              title="Role terverifikasi"
+                              className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
+                            >
+                              <ShieldCheck className="w-5 h-5 stroke-[1.8]" />
+                            </div>
+
+                            <div className="flex flex-col items-center">
+                              <div className="w-20 h-20 rounded-full border-2 bg-[#111B14] border-white/25 text-[#F4F6F3] font-display text-[24px] font-bold flex items-center justify-center shadow-lg">
+                                {currentUser.name
+                                  .split(' ')
+                                  .map((part) => part[0])
+                                  .filter(Boolean)
+                                  .slice(0, 2)
+                                  .join('')
+                                  .toUpperCase() || 'SA'}
+                              </div>
+                              <span className="text-[11px] font-medium text-[#F4F6F3]/80 mt-1.5">
+                                Pegawai Sabana
+                              </span>
+                            </div>
+
+                            <div
+                              title="Sabana Adventure Basecamp"
+                              className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
+                            >
+                              <Tent className="w-5 h-5 stroke-[1.8]" />
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {profileSaveFeedback && (
+                        <div className="px-3.5 py-2 rounded-full bg-[#111B14]/35 border border-white/15 text-[12px] font-medium text-[#F4F6F3] flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-[#A8F0C6] shrink-0" />
+                          <span>{profileSaveFeedback}</span>
+                        </div>
+                      )}
+
+                      {isEditingProfile && (
+                        <form
+                          onSubmit={handleSaveProfileName}
+                          className="p-3.5 rounded-[18px] bg-[#111B14]/25 border border-white/15 space-y-3"
+                        >
+                          <div>
+                            <label
+                              htmlFor="edit-profile-name"
+                              className="block text-[11px] font-semibold text-[#F4F6F3]/85 mb-1.5"
+                            >
+                              Nama tampilan
+                            </label>
+                            <input
+                              id="edit-profile-name"
+                              type="text"
+                              required
+                              minLength={2}
+                              value={profileNameDraft}
+                              onChange={(e) => setProfileNameDraft(e.target.value)}
+                              placeholder="Nama pegawai"
+                              className="w-full min-h-[42px] px-4 py-2 rounded-full bg-white/15 border border-white/20 focus:border-[#F4F6F3] focus:outline-none text-[13px] text-[#F4F6F3] placeholder-[#F4F6F3]/60"
+                            />
+                            <p className="text-[11px] text-[#F4F6F3]/70 mt-1.5">
+                              Tersimpan di sesi perangkat dan langsung memperbarui avatar header
+                            </p>
+                          </div>
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setIsEditingProfile(false)}
+                              className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[12px] font-semibold text-[#F4F6F3] cursor-pointer transition-colors"
+                            >
+                              Batal
+                            </button>
+                            <button
+                              type="submit"
+                              disabled={profileNameDraft.trim().length < 2}
+                              className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] hover:bg-[#E6EFE8] text-[#111B14] text-[12px] font-semibold disabled:opacity-40 cursor-pointer transition-colors"
+                            >
+                              Simpan
+                            </button>
+                          </div>
+                        </form>
+                      )}
+
+                      {/* Signature Bottom Pill CTA (Monitor | Tampilan Desktop | ›››) */}
+                      {onSwitchToDesktop && (
+                        <button
+                          type="button"
+                          onClick={onSwitchToDesktop}
+                          className={`w-full min-h-[58px] p-1.5 rounded-full flex items-center justify-between gap-3 cursor-pointer transition-all shadow-[0_14px_28px_-10px_rgba(0,0,0,0.45)] ${isCardy
+                              ? 'bg-[#F6F4F1] hover:bg-[#E4DED2] text-[#000000]'
+                              : 'bg-[#111B14] hover:bg-[#19261D] text-[#F4F6F3]'
+                            }`}
+                        >
+                          <span
+                            className={`w-11 h-11 rounded-full text-[#FFFFFF] flex items-center justify-center shrink-0 ${isCardy ? 'bg-[#F95C4B]' : 'bg-[#3D6F52]'
+                              }`}
+                          >
+                            <Monitor className="w-4 h-4 stroke-[2]" />
                           </span>
-                        </div>
-
-                        <div
-                          title="Sabana Adventure Basecamp"
-                          className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
-                        >
-                          <Tent className="w-5 h-5 stroke-[1.8]" />
-                        </div>
-                      </div>
-                    </>
-                  )}
-
-                  {profileSaveFeedback && (
-                    <div className="px-3.5 py-2 rounded-full bg-[#111B14]/35 border border-white/15 text-[12px] font-medium text-[#F4F6F3] flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#A8F0C6] shrink-0" />
-                      <span>{profileSaveFeedback}</span>
-                    </div>
-                  )}
-
-                  {isEditingProfile && (
-                    <form
-                      onSubmit={handleSaveProfileName}
-                      className="p-3.5 rounded-[18px] bg-[#111B14]/25 border border-white/15 space-y-3"
-                    >
-                      <div>
-                        <label
-                          htmlFor="edit-profile-name"
-                          className="block text-[11px] font-semibold text-[#F4F6F3]/85 mb-1.5"
-                        >
-                          Nama tampilan
-                        </label>
-                        <input
-                          id="edit-profile-name"
-                          type="text"
-                          required
-                          minLength={2}
-                          value={profileNameDraft}
-                          onChange={(e) => setProfileNameDraft(e.target.value)}
-                          placeholder="Nama pegawai"
-                          className="w-full min-h-[42px] px-4 py-2 rounded-full bg-white/15 border border-white/20 focus:border-[#F4F6F3] focus:outline-none text-[13px] text-[#F4F6F3] placeholder-[#F4F6F3]/60"
-                        />
-                        <p className="text-[11px] text-[#F4F6F3]/70 mt-1.5">
-                          Tersimpan di sesi perangkat dan langsung memperbarui avatar header
-                        </p>
-                      </div>
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setIsEditingProfile(false)}
-                          className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[12px] font-semibold text-[#F4F6F3] cursor-pointer transition-colors"
-                        >
-                          Batal
-                        </button>
-                        <button
-                          type="submit"
-                          disabled={profileNameDraft.trim().length < 2}
-                          className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] hover:bg-[#E6EFE8] text-[#111B14] text-[12px] font-semibold disabled:opacity-40 cursor-pointer transition-colors"
-                        >
-                          Simpan
-                        </button>
-                      </div>
-                    </form>
-                  )}
-
-                  {/* Signature Bottom Pill CTA (Monitor | Tampilan Desktop | ›››) */}
-                  {onSwitchToDesktop && (
-                    <button
-                      type="button"
-                      onClick={onSwitchToDesktop}
-                      className={`w-full min-h-[58px] p-1.5 rounded-full flex items-center justify-between gap-3 cursor-pointer transition-all shadow-[0_14px_28px_-10px_rgba(0,0,0,0.45)] ${
-                        isCardy
-                          ? 'bg-[#F6F4F1] hover:bg-[#E4DED2] text-[#000000]'
-                          : 'bg-[#111B14] hover:bg-[#19261D] text-[#F4F6F3]'
-                      }`}
-                    >
-                      <span
-                        className={`w-11 h-11 rounded-full text-[#FFFFFF] flex items-center justify-center shrink-0 ${
-                          isCardy ? 'bg-[#F95C4B]' : 'bg-[#3D6F52]'
-                        }`}
-                      >
-                        <Monitor className="w-4 h-4 stroke-[2]" />
-                      </span>
-                      <span className="font-display text-[13.5px] font-semibold tracking-[-0.01em] truncate">
-                        Tampilan Desktop
-                      </span>
-                      <span className={`pr-4 flex items-center -space-x-1.5 shrink-0 ${isCardy ? 'text-[#6E6A63]' : 'text-[#F4F6F3]/75'}`}>
-                        <ChevronRight className="w-4 h-4 opacity-45" />
-                        <ChevronRight className="w-4 h-4 opacity-75" />
-                        <ChevronRight className="w-4 h-4" />
-                      </span>
-                    </button>
-                  )}
-                </div>
-
-                {/* Pengaturan Gaya Tampilan (Switch Style dari Profil) */}
-                <div className="bg-[var(--sabana-surface)] text-[var(--sabana-ink)] border border-[var(--sabana-border)] rounded-[22px] p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-[13px] font-bold text-[var(--sabana-ink)]">
-                        Gaya Tampilan
-                      </div>
-                      <div className="text-[11px] text-[var(--sabana-muted)]">
-                        Pilih tema gelap atau varian terang
-                      </div>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    {(
-                      [
-                        {
-                          id: 'hiking-dark' as const,
-                          label: 'Hiking Gelap',
-                          dots: ['#111B14', '#3D6F52'],
-                        },
-                        {
-                          id: 'cardy-light' as const,
-                          label: 'Cardy Paper',
-                          dots: ['#F6F4F1', '#F95C4B'],
-                        },
-                        {
-                          id: 'forest-light' as const,
-                          label: 'Trail Terang',
-                          dots: ['#F2F5F2', '#3D6F52'],
-                        },
-                      ] as const
-                    ).map((opt) => {
-                      const active = stylePreset === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => handleSelectStyle(opt.id)}
-                          aria-pressed={active}
-                          className={`p-2.5 rounded-[16px] border text-left transition-all cursor-pointer space-y-2 ${
-                            active
-                              ? isCardy
-                                ? 'bg-[#000000] text-[#F6F4F1] border-[#000000]'
-                                : 'bg-[#3D6F52] text-[#F4F6F3] border-[#3D6F52]'
-                              : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] border-[var(--sabana-border)] hover:opacity-90'
-                          }`}
-                        >
-                          <div className="flex items-center gap-1">
-                            {opt.dots.map((hex, i) => (
-                              <span
-                                key={i}
-                                style={{ backgroundColor: hex }}
-                                className="w-3.5 h-3.5 rounded-full border border-black/15"
-                              />
-                            ))}
-                          </div>
-                          <div className="text-[11px] font-bold leading-tight truncate">
-                            {opt.label}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Aplikasi PWA */}
-                {(isStandalonePwa || canInstallPwa || isIosSafari) && (
-                  <div
-                    className={`rounded-[22px] overflow-hidden text-[13px] border ${
-                      isCardy
-                        ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
-                        : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
-                    }`}
-                  >
-                    <div className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                            isCardy
-                              ? 'bg-[#E4DED2] text-[#000000]'
-                              : 'bg-[#E6EFE8] text-[#2F5941]'
-                          }`}
-                        >
-                          <Download className="w-4 h-4 stroke-[1.8]" />
-                        </span>
-                        <div className="min-w-0">
-                          <div className={`font-semibold ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
-                            Aplikasi PWA
-                          </div>
-                          <div className={`text-[11px] truncate ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
-                            {isStandalonePwa
-                              ? 'Terpasang sebagai aplikasi'
-                              : canInstallPwa
-                              ? 'Pasang di layar utama perangkat'
-                              : 'Safari: ketuk Share lalu Tambah ke Layar Utama'}
-                          </div>
-                        </div>
-                      </div>
-                      {canInstallPwa && !isStandalonePwa && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const outcome = await triggerInstallPrompt();
-                            if (outcome === 'accepted') {
-                              onShowToast?.('success', 'Sabana Adventure berhasil dipasang!');
-                            }
-                          }}
-                          className={`min-h-[34px] px-3.5 rounded-full text-xs font-semibold cursor-pointer transition-colors shrink-0 ${
-                            isCardy
-                              ? 'bg-[#000000] hover:bg-[#F95C4B] text-[#FFFFFF]'
-                              : 'bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3]'
-                          }`}
-                        >
-                          Pasang
+                          <span className="font-display text-[13.5px] font-semibold tracking-[-0.01em] truncate">
+                            Tampilan Desktop
+                          </span>
+                          <span className={`pr-4 flex items-center -space-x-1.5 shrink-0 ${isCardy ? 'text-[#6E6A63]' : 'text-[#F4F6F3]/75'}`}>
+                            <ChevronRight className="w-4 h-4 opacity-45" />
+                            <ChevronRight className="w-4 h-4 opacity-75" />
+                            <ChevronRight className="w-4 h-4" />
+                          </span>
                         </button>
                       )}
                     </div>
-                  </div>
-                )}
 
-                {/* Aksi Keluar */}
-                {onLogout && (
-                  <button
-                    type="button"
-                    onClick={onLogout}
-                    className={`w-full min-h-[50px] px-4 py-3 rounded-full border flex items-center justify-between text-[13px] font-semibold transition-colors cursor-pointer ${
-                      isCardy
-                        ? 'bg-[#FFFFFF] hover:bg-[#F95C4B]/10 border-black/8 text-[#F95C4B]'
-                        : 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-crimson-surface)] border-[var(--sabana-border)] text-[var(--sabana-crimson)]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <LogOut className="w-4 h-4 stroke-[1.8]" />
-                      <span>Keluar dari Akun</span>
+                    {/* Pengaturan Gaya Tampilan (Switch Style dari Profil) */}
+                    <div className="bg-[var(--sabana-surface)] text-[var(--sabana-ink)] border border-[var(--sabana-border)] rounded-[22px] p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-[13px] font-bold text-[var(--sabana-ink)]">
+                            Gaya Tampilan
+                          </div>
+                          <div className="text-[11px] text-[var(--sabana-muted)]">
+                            Pilih tema gelap atau varian terang
+                          </div>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {(
+                          [
+                            {
+                              id: 'hiking-dark' as const,
+                              label: 'Hiking Gelap',
+                              dots: ['#111B14', '#3D6F52'],
+                            },
+                            {
+                              id: 'cardy-light' as const,
+                              label: 'Cardy Paper',
+                              dots: ['#F6F4F1', '#F95C4B'],
+                            },
+                            {
+                              id: 'forest-light' as const,
+                              label: 'Trail Terang',
+                              dots: ['#F2F5F2', '#3D6F52'],
+                            },
+                          ] as const
+                        ).map((opt) => {
+                          const active = stylePreset === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => handleSelectStyle(opt.id)}
+                              aria-pressed={active}
+                              className={`p-2.5 rounded-[16px] border text-left transition-all cursor-pointer space-y-2 ${active
+                                  ? isCardy
+                                    ? 'bg-[#000000] text-[#F6F4F1] border-[#000000]'
+                                    : 'bg-[#3D6F52] text-[#F4F6F3] border-[#3D6F52]'
+                                  : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] border-[var(--sabana-border)] hover:opacity-90'
+                                }`}
+                            >
+                              <div className="flex items-center gap-1">
+                                {opt.dots.map((hex, i) => (
+                                  <span
+                                    key={i}
+                                    style={{ backgroundColor: hex }}
+                                    className="w-3.5 h-3.5 rounded-full border border-black/15"
+                                  />
+                                ))}
+                              </div>
+                              <div className="text-[11px] font-bold leading-tight truncate">
+                                {opt.label}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 stroke-[1.8] opacity-65" />
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div
-                className={`rounded-[28px] p-5 space-y-5 shadow-[0_18px_38px_-14px_rgba(0,0,0,0.45)] ${
-                  isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
-                }`}
-              >
-                <div>
-                  <h3 className="font-display text-[24px] font-bold tracking-[-0.02em] text-[#F4F6F3]">
-                    Masuk ke Sabana
-                  </h3>
-                  <p className="text-[12.5px] text-[#F4F6F3]/80 mt-1">
-                    Kelola transaksi rental alat outdoor dengan cepat dan terstruktur
-                  </p>
-                </div>
 
-                {loginSuccessToast && (
-                  <div className="bg-[#111B14]/35 border border-white/15 text-[#F4F6F3] text-[12px] font-medium p-3 rounded-full flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#A8F0C6] shrink-0" />
-                    <span>Berhasil masuk ke akun admin</span>
-                  </div>
-                )}
+                    {/* Aplikasi PWA */}
+                    {(isStandalonePwa || canInstallPwa || isIosSafari) && (
+                      <div
+                        className={`rounded-[22px] overflow-hidden text-[13px] border ${isCardy
+                            ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
+                            : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
+                          }`}
+                      >
+                        <div className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isCardy
+                                  ? 'bg-[#E4DED2] text-[#000000]'
+                                  : 'bg-[#E6EFE8] text-[#2F5941]'
+                                }`}
+                            >
+                              <Download className="w-4 h-4 stroke-[1.8]" />
+                            </span>
+                            <div className="min-w-0">
+                              <div className={`font-semibold ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
+                                Aplikasi PWA
+                              </div>
+                              <div className={`text-[11px] truncate ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
+                                {isStandalonePwa
+                                  ? 'Terpasang sebagai aplikasi'
+                                  : canInstallPwa
+                                    ? 'Pasang di layar utama perangkat'
+                                    : 'Safari: ketuk Share lalu Tambah ke Layar Utama'}
+                              </div>
+                            </div>
+                          </div>
+                          {canInstallPwa && !isStandalonePwa && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const outcome = await triggerInstallPrompt();
+                                if (outcome === 'accepted') {
+                                  onShowToast?.('success', 'Sabana Adventure berhasil dipasang!');
+                                }
+                              }}
+                              className={`min-h-[34px] px-3.5 rounded-full text-xs font-semibold cursor-pointer transition-colors shrink-0 ${isCardy
+                                  ? 'bg-[#000000] hover:bg-[#F95C4B] text-[#FFFFFF]'
+                                  : 'bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3]'
+                                }`}
+                            >
+                              Pasang
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
-                <form onSubmit={handleMobileLogin} className="space-y-4">
-                  <div>
-                    <label
-                      htmlFor="mobile-username"
-                      className="block text-[12px] font-semibold text-[#F4F6F3]/90 mb-1.5"
-                    >
-                      Username
-                    </label>
-                    <div className="relative">
-                      <User className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[#F4F6F3]/75" />
-                      <input
-                        id="mobile-username"
-                        type="text"
-                        required
-                        value={loginUsername}
-                        onChange={(e) => setLoginUsername(e.target.value)}
-                        placeholder="Username pegawai"
-                        className="w-full min-h-[46px] text-[14px] pl-11 pr-4 py-2.5 bg-white/15 border border-white/20 rounded-full focus:bg-white/22 focus:outline-none focus:border-[#F4F6F3] text-[#F4F6F3] placeholder-[#F4F6F3]/65 transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="mobile-password"
-                      className="block text-[12px] font-semibold text-[#F4F6F3]/90 mb-1.5"
-                    >
-                      Kata Sandi
-                    </label>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[#F4F6F3]/75" />
-                      <input
-                        id="mobile-password"
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        value={loginPassword}
-                        onChange={(e) => setLoginPassword(e.target.value)}
-                        placeholder="Kata sandi"
-                        className="w-full min-h-[46px] text-[14px] pl-11 pr-11 py-2.5 bg-white/15 border border-white/20 rounded-full focus:bg-white/22 focus:outline-none focus:border-[#F4F6F3] text-[#F4F6F3] placeholder-[#F4F6F3]/65 transition-colors"
-                      />
+                    {/* Aksi Keluar */}
+                    {onLogout && (
                       <button
                         type="button"
-                        aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#F4F6F3]/75 hover:text-[#F4F6F3] cursor-pointer"
+                        onClick={onLogout}
+                        className={`w-full min-h-[50px] px-4 py-3 rounded-full border flex items-center justify-between text-[13px] font-semibold transition-colors cursor-pointer ${isCardy
+                            ? 'bg-[#FFFFFF] hover:bg-[#F95C4B]/10 border-black/8 text-[#F95C4B]'
+                            : 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-crimson-surface)] border-[var(--sabana-border)] text-[var(--sabana-crimson)]'
+                          }`}
                       >
-                        {showPassword ? <EyeOff className="w-4 h-4 stroke-[1.75]" /> : <Eye className="w-4 h-4 stroke-[1.75]" />}
+                        <div className="flex items-center gap-3">
+                          <LogOut className="w-4 h-4 stroke-[1.8]" />
+                          <span>Keluar dari Akun</span>
+                        </div>
+                        <ChevronRight className="w-4 h-4 stroke-[1.8] opacity-65" />
                       </button>
-                    </div>
+                    )}
                   </div>
-
-                  <div className="flex items-center justify-between text-[12.5px]">
-                    <label className="flex items-center gap-2 cursor-pointer text-[#F4F6F3]/85">
-                      <input
-                        type="checkbox"
-                        checked={rememberMe}
-                        onChange={(e) => setRememberMe(e.target.checked)}
-                        className="w-4 h-4 rounded-[4px] accent-[#111B14]"
-                      />
-                      <span>Ingat saya</span>
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => onSwitchToLogin?.()}
-                      className="font-semibold text-[#F4F6F3] hover:underline cursor-pointer"
-                    >
-                      Lupa sandi?
-                    </button>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isLoggingIn}
-                    className="w-full min-h-[58px] p-1.5 rounded-full bg-[#111B14] hover:bg-[#19261D] disabled:opacity-60 text-[#F4F6F3] flex items-center justify-between gap-3 transition-all cursor-pointer shadow-[0_14px_28px_-10px_rgba(0,0,0,0.55)]"
+                ) : (
+                  <div
+                    className={`rounded-[28px] p-5 space-y-5 shadow-[0_18px_38px_-14px_rgba(0,0,0,0.45)] ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                      }`}
                   >
-                    <span className="w-11 h-11 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
-                      <LogIn className="w-4 h-4 stroke-[2]" />
-                    </span>
-                    <span className="font-display text-[14px] font-semibold">
-                      {isLoggingIn ? 'Memproses...' : 'Masuk Sekarang'}
-                    </span>
-                    <span className="pr-4 flex items-center -space-x-1.5 text-[#F4F6F3]/75 shrink-0">
-                      <ChevronRight className="w-4 h-4 opacity-45" />
-                      <ChevronRight className="w-4 h-4 opacity-75" />
-                      <ChevronRight className="w-4 h-4" />
-                    </span>
-                  </button>
-                </form>
+                    <div>
+                      <h3 className="font-display text-[24px] font-bold tracking-[-0.02em] text-[#F4F6F3]">
+                        Masuk ke Sabana
+                      </h3>
+                      <p className="text-[12.5px] text-[#F4F6F3]/80 mt-1">
+                        Kelola transaksi rental alat outdoor dengan cepat dan terstruktur
+                      </p>
+                    </div>
+
+                    {loginSuccessToast && (
+                      <div className="bg-[#111B14]/35 border border-white/15 text-[#F4F6F3] text-[12px] font-medium p-3 rounded-full flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-[#A8F0C6] shrink-0" />
+                        <span>Berhasil masuk ke akun admin</span>
+                      </div>
+                    )}
+
+                    <form onSubmit={handleMobileLogin} className="space-y-4">
+                      <div>
+                        <label
+                          htmlFor="mobile-username"
+                          className="block text-[12px] font-semibold text-[#F4F6F3]/90 mb-1.5"
+                        >
+                          Username
+                        </label>
+                        <div className="relative">
+                          <User className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[#F4F6F3]/75" />
+                          <input
+                            id="mobile-username"
+                            type="text"
+                            required
+                            value={loginUsername}
+                            onChange={(e) => setLoginUsername(e.target.value)}
+                            placeholder="Username pegawai"
+                            className="w-full min-h-[46px] text-[14px] pl-11 pr-4 py-2.5 bg-white/15 border border-white/20 rounded-full focus:bg-white/22 focus:outline-none focus:border-[#F4F6F3] text-[#F4F6F3] placeholder-[#F4F6F3]/65 transition-colors"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="mobile-password"
+                          className="block text-[12px] font-semibold text-[#F4F6F3]/90 mb-1.5"
+                        >
+                          Kata Sandi
+                        </label>
+                        <div className="relative">
+                          <Lock className="w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 text-[#F4F6F3]/75" />
+                          <input
+                            id="mobile-password"
+                            type={showPassword ? 'text' : 'password'}
+                            required
+                            value={loginPassword}
+                            onChange={(e) => setLoginPassword(e.target.value)}
+                            placeholder="Kata sandi"
+                            className="w-full min-h-[46px] text-[14px] pl-11 pr-11 py-2.5 bg-white/15 border border-white/20 rounded-full focus:bg-white/22 focus:outline-none focus:border-[#F4F6F3] text-[#F4F6F3] placeholder-[#F4F6F3]/65 transition-colors"
+                          />
+                          <button
+                            type="button"
+                            aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#F4F6F3]/75 hover:text-[#F4F6F3] cursor-pointer"
+                          >
+                            {showPassword ? <EyeOff className="w-4 h-4 stroke-[1.75]" /> : <Eye className="w-4 h-4 stroke-[1.75]" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-[12.5px]">
+                        <label className="flex items-center gap-2 cursor-pointer text-[#F4F6F3]/85">
+                          <input
+                            type="checkbox"
+                            checked={rememberMe}
+                            onChange={(e) => setRememberMe(e.target.checked)}
+                            className="w-4 h-4 rounded-[4px] accent-[#111B14]"
+                          />
+                          <span>Ingat saya</span>
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => onSwitchToLogin?.()}
+                          className="font-semibold text-[#F4F6F3] hover:underline cursor-pointer"
+                        >
+                          Lupa sandi?
+                        </button>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={isLoggingIn}
+                        className="w-full min-h-[58px] p-1.5 rounded-full bg-[#111B14] hover:bg-[#19261D] disabled:opacity-60 text-[#F4F6F3] flex items-center justify-between gap-3 transition-all cursor-pointer shadow-[0_14px_28px_-10px_rgba(0,0,0,0.55)]"
+                      >
+                        <span className="w-11 h-11 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
+                          <LogIn className="w-4 h-4 stroke-[2]" />
+                        </span>
+                        <span className="font-display text-[14px] font-semibold">
+                          {isLoggingIn ? 'Memproses...' : 'Masuk Sekarang'}
+                        </span>
+                        <span className="pr-4 flex items-center -space-x-1.5 text-[#F4F6F3]/75 shrink-0">
+                          <ChevronRight className="w-4 h-4 opacity-45" />
+                          <ChevronRight className="w-4 h-4 opacity-75" />
+                          <ChevronRight className="w-4 h-4" />
+                        </span>
+                      </button>
+                    </form>
+                  </div>
+                )}
+
+                {/* Footer Copyright */}
+                <footer className="pt-2 pb-4 text-center space-y-0.5">
+                  <div className="text-[11px] font-medium text-[var(--sabana-muted)]">
+                    Sabana Adventure &middot; Penyewaan Alat Outdoor Yogyakarta
+                  </div>
+                  <div className="text-[11px] text-[var(--sabana-muted)]/80 tabular-nums">
+                    &copy; 2026 Capstone Project Team A26-CS204
+                  </div>
+                </footer>
               </div>
             )}
-
-            {/* Footer Copyright */}
-            <footer className="pt-2 pb-4 text-center space-y-0.5">
-              <div className="text-[11px] font-medium text-[var(--sabana-muted)]">
-                Sabana Adventure &middot; Penyewaan Alat Outdoor Yogyakarta
-              </div>
-              <div className="text-[11px] text-[var(--sabana-muted)]/80 tabular-nums">
-                &copy; 2026 Capstone Project Team A26-CS204
-              </div>
-            </footer>
-          </div>
-        )}
           </>
         )}
       </main>
@@ -3546,7 +3486,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
           <nav
             aria-label="Navigasi Utama Mobile"
-            className="flex-1 h-[58px] rounded-full bg-[#000000] p-1.5 grid grid-cols-4 items-center shadow-[0_12px_32px_rgba(0,0,0,0.28)]"
+            className="flex-1 h-[58px] rounded-full bg-[#000000] p-1.5 flex items-center justify-between gap-1 shadow-[0_12px_32px_rgba(0,0,0,0.28)]"
           >
             {(
               [
@@ -3565,24 +3505,27 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     setIsQuickOrderOpen(false);
                     setActiveTab(id);
                   }}
+                  aria-label={label}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${
+                  className={`relative h-[46px] rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer ${
                     isActive
-                      ? 'bg-[#F6F4F1] text-[#000000]'
-                      : 'text-[#F6F4F1]/60 hover:text-[#F6F4F1]'
+                      ? 'px-4 bg-[#E4DED2] text-[#000000] gap-1.5 shrink-0'
+                      : 'flex-1 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
                   }`}
                 >
-                  <div className="relative">
-                    <Icon className={`w-4.5 h-4.5 ${isActive ? 'stroke-[2.4]' : 'stroke-[1.7]'}`} />
+                  <div className="relative flex items-center justify-center">
+                    <Icon className={`w-[18px] h-[18px] ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
                     {badge && badge > 0 ? (
-                      <span className="absolute -top-1 -right-2 w-4 h-4 bg-[#F95C4B] text-[#FFFFFF] text-[9.5px] font-bold rounded-full flex items-center justify-center tabular-nums">
+                      <span className="absolute -top-1.5 -right-2 w-4 h-4 bg-[#F95C4B] text-[#FFFFFF] text-[9.5px] font-bold rounded-full flex items-center justify-center tabular-nums">
                         {badge}
                       </span>
                     ) : null}
                   </div>
-                  <span className={`text-[9.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-extrabold' : 'font-medium'}`}>
-                    {label}
-                  </span>
+                  {isActive && (
+                    <span className="text-[12px] font-bold whitespace-nowrap">
+                      {label}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -3610,86 +3553,84 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           aria-label="Navigasi Utama Mobile"
           className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] rounded-full bg-[var(--sabana-surface)]/72 dark:bg-[#1E2720]/68 backdrop-blur-2xl border border-black/10 dark:border-white/14 shadow-[0_12px_36px_rgba(0,0,0,0.28)] ring-1 ring-inset ring-white/15"
         >
-        <div className="grid grid-cols-5 h-[58px] px-2 items-center">
-          {[
-            { id: 'beranda' as const, label: 'Beranda', icon: Tent },
-            { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
-          ].map(({ id, label, icon: Icon, badge }) => {
-            const isActive = activeTab === id && !isQuickOrderOpen;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  setIsQuickOrderOpen(false);
-                  setActiveTab(id);
-                }}
-                aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${
-                  isActive
-                    ? 'text-[var(--sabana-ink)]'
-                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-                }`}
-              >
-                <div className="relative">
-                  <Icon className={`w-5 h-5 transition-all ${isActive ? 'stroke-[2.6]' : 'stroke-[1.5]'}`} />
-                  {badge && badge > 0 ? (
-                    <span className="absolute -top-1 -right-2 w-4 h-4 bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
-                      {badge}
-                    </span>
-                  ) : null}
-                </div>
-                <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
-                  {label}
-                </span>
-              </button>
-            );
-          })}
+          <div className="grid grid-cols-5 h-[58px] px-2 items-center">
+            {[
+              { id: 'beranda' as const, label: 'Beranda', icon: Tent },
+              { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
+            ].map(({ id, label, icon: Icon, badge }) => {
+              const isActive = activeTab === id && !isQuickOrderOpen;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setIsQuickOrderOpen(false);
+                    setActiveTab(id);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${isActive
+                      ? 'text-[var(--sabana-ink)]'
+                      : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                    }`}
+                >
+                  <div className="relative">
+                    <Icon className={`w-5 h-5 transition-all ${isActive ? 'stroke-[2.6]' : 'stroke-[1.5]'}`} />
+                    {badge && badge > 0 ? (
+                      <span className="absolute -top-1 -right-2 w-4 h-4 bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
+                        {badge}
+                      </span>
+                    ) : null}
+                  </div>
+                  <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
+                    {label}
+                  </span>
+                </button>
+              );
+            })}
 
-          {/* Center Circular FAB (+) */}
-          <div className="flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() => openQuickOrder('ai-extract')}
-              aria-label="Tambah Pesanan"
-              title="Tambah Pesanan"
-              className="w-11 h-11 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] shadow-md flex items-center justify-center active:scale-95 transition-all cursor-pointer"
-            >
-              <Plus className="w-5 h-5 stroke-[2.4] text-[var(--sabana-on-primary)]" />
-            </button>
+            {/* Center Circular FAB (+) */}
+            <div className="flex items-center justify-center">
+              <button
+                type="button"
+                onClick={() => openQuickOrder('ai-extract')}
+                aria-label="Tambah Pesanan"
+                title="Tambah Pesanan"
+                className="w-11 h-11 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] shadow-md flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+              >
+                <Plus className="w-5 h-5 stroke-[2.4] text-[var(--sabana-on-primary)]" />
+              </button>
+            </div>
+
+            {[
+              { id: 'stok' as const, label: 'Stok', icon: Layers },
+              { id: 'profil' as const, label: 'Profil', icon: User },
+            ].map(({ id, label, icon: Icon }) => {
+              const isActive = activeTab === id && !isQuickOrderOpen;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setIsQuickOrderOpen(false);
+                    setActiveTab(id);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${isActive
+                      ? 'text-[var(--sabana-ink)]'
+                      : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                    }`}
+                >
+                  <div className="relative">
+                    <Icon className={`w-5 h-5 transition-all ${isActive ? 'stroke-[2.6]' : 'stroke-[1.5]'}`} />
+                  </div>
+                  <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
+                    {label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-
-          {[
-            { id: 'stok' as const, label: 'Stok', icon: Layers },
-            { id: 'profil' as const, label: 'Profil', icon: User },
-          ].map(({ id, label, icon: Icon }) => {
-            const isActive = activeTab === id && !isQuickOrderOpen;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  setIsQuickOrderOpen(false);
-                  setActiveTab(id);
-                }}
-                aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${
-                  isActive
-                    ? 'text-[var(--sabana-ink)]'
-                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-                }`}
-              >
-                <div className="relative">
-                  <Icon className={`w-5 h-5 transition-all ${isActive ? 'stroke-[2.6]' : 'stroke-[1.5]'}`} />
-                </div>
-                <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
-                  {label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+        </nav>
       )}
 
       {/* ================================================================= */}
