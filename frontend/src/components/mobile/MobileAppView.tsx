@@ -1378,52 +1378,35 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     {berandaTab === 'master' && (
                       isCardy ? (
                         <section className="space-y-4 text-[#000000]">
-                          {/* Headline Kesiapan */}
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-display text-[30px] font-extrabold tracking-[-0.03em] text-[#000000] leading-none tabular-nums">
-                              {overview.availabilityRate}%
-                            </span>
-                            <span className="text-[12px] font-medium text-[#8C877E] tabular-nums">
-                              Siap ({overview.totalReady}/{overview.totalAsset} unit)
-                            </span>
-                          </div>
+                          {/* Circular Donut Chart (Cardy Paper Palette) */}
+                          <StockDistributionPieChart
+                            ready={overview.totalReady}
+                            inUse={stokDisewa}
+                            dirty={overview.totalDirty}
+                            washing={overview.totalWashing}
+                            damaged={stokRusak}
+                            totalAsset={overview.totalAsset}
+                            availabilityRate={overview.availabilityRate}
+                            compact
+                            variant="cardy"
+                            onDetailClick={() => {
+                              setSelectedCategory(null);
+                              setActiveTab('stok');
+                            }}
+                          />
 
-                          {/* Black Chart Card with White Curve + Coral Callout */}
-                          <div className="rounded-[24px] bg-[#000000] text-[#F6F4F1] p-4 space-y-3 shadow-[0_14px_30px_rgba(0,0,0,0.18)]">
-                            <div className="flex items-center justify-between text-[10.5px] text-[#9E9B95]">
-                              <span>Distribusi Unit</span>
-                              <span className="px-2 py-0.5 rounded-[7px] bg-[#F95C4B] text-[#FFFFFF] font-bold tabular-nums">
-                                Ready {overview.totalReady}
-                              </span>
+                          <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums">
+                            <div className="py-1.5 px-1 rounded-[10px] bg-[#000000] text-[#F6F4F1] font-semibold">
+                              Ready {overview.totalReady}
                             </div>
-
-                            <svg viewBox="0 0 280 80" className="w-full h-[80px]">
-                              <path
-                                d="M 4 66 C 32 68, 46 28, 72 34 C 98 40, 112 58, 138 40 C 164 22, 184 12, 208 26 C 232 40, 250 48, 276 52"
-                                fill="none"
-                                stroke="#F6F4F1"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                              />
-                              <circle cx="208" cy="26" r="4.5" fill="#F95C4B" stroke="#000000" strokeWidth="2" />
-                            </svg>
-
-                            <div className="grid grid-cols-5 gap-1 text-center text-[10px] font-semibold tabular-nums">
-                              <div className="py-1 rounded-[8px] bg-[#262626] text-[#F6F4F1]">
-                                Ready {overview.totalReady}
-                              </div>
-                              <div className="py-1 rounded-[8px] text-[#9E9B95]">
-                                Sewa {stokDisewa}
-                              </div>
-                              <div className="py-1 rounded-[8px] text-[#9E9B95]">
-                                Kotor {overview.totalDirty}
-                              </div>
-                              <div className="py-1 rounded-[8px] text-[#9E9B95]">
-                                Cuci {overview.totalWashing}
-                              </div>
-                              <div className="py-1 rounded-[8px] text-[#F95C4B]">
-                                Rusak {stokRusak}
-                              </div>
+                            <div className="py-1.5 px-1 rounded-[10px] bg-[#E4DED2] text-[#000000] font-semibold">
+                              Kotor {overview.totalDirty}
+                            </div>
+                            <div className="py-1.5 px-1 rounded-[10px] bg-[#FFFFFF] border border-black/8 text-[#6E6A63] font-medium">
+                              Dicuci {overview.totalWashing}
+                            </div>
+                            <div className="py-1.5 px-1 rounded-[10px] bg-[#F95C4B]/15 text-[#F95C4B] font-semibold">
+                              Rusak {stokRusak}
                             </div>
                           </div>
 
