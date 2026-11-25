@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeThemePreference, resolveTheme } from './theme';
+import { normalizeStylePreset, normalizeThemePreference, resolveTheme } from './theme';
 
 test('normalizeThemePreference defaults unknown values to dark', () => {
   assert.equal(normalizeThemePreference(undefined), 'dark');
@@ -15,4 +15,12 @@ test('resolveTheme respects explicit light/dark and resolves system preference',
   assert.equal(resolveTheme('dark', false), 'dark');
   assert.equal(resolveTheme('system', true), 'dark');
   assert.equal(resolveTheme('system', false), 'light');
+});
+
+test('normalizeStylePreset defaults unknown values to hiking-dark', () => {
+  assert.equal(normalizeStylePreset(undefined), 'hiking-dark');
+  assert.equal(normalizeStylePreset(null), 'hiking-dark');
+  assert.equal(normalizeStylePreset('unknown'), 'hiking-dark');
+  assert.equal(normalizeStylePreset('cardy-light'), 'cardy-light');
+  assert.equal(normalizeStylePreset('forest-light'), 'forest-light');
 });

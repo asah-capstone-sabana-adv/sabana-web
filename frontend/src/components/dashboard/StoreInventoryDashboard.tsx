@@ -84,6 +84,12 @@ import {
   TableRow,
 } from '../ui/table';
 import { SabanaLogo } from '../SabanaLogo';
+import {
+  applyStylePreset,
+  readStylePreset,
+  saveStylePreset,
+  type StylePreset,
+} from '../../utils/theme';
 import { FilterPanel } from './FilterPanel';
 import { InventoryGrid } from './InventoryGrid';
 import { DetailDrawer } from './DetailDrawer';
@@ -204,6 +210,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
   // Customer Catalog Portal Modal State (Diagram Page 1 & 2)
   const [isCustomerCatalogOpen, setIsCustomerCatalogOpen] = useState(false);
+  const [stylePreset, setStylePreset] = useState<StylePreset>(() => readStylePreset());
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileNameDraft, setProfileNameDraft] = useState('');
@@ -3578,6 +3585,36 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)]" />
                   <span>Aktif</span>
                 </span>
+              </div>
+            </div>
+
+            <div className="rounded-[14px] border border-[var(--sabana-border)] p-3 space-y-2 text-xs">
+              <div className="font-medium text-[var(--sabana-ink)]">Gaya Tampilan</div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    { id: 'hiking-dark' as const, label: 'Hiking Gelap' },
+                    { id: 'cardy-light' as const, label: 'Cardy Paper' },
+                    { id: 'forest-light' as const, label: 'Trail Terang' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      saveStylePreset(opt.id);
+                      applyStylePreset(opt.id);
+                      setStylePreset(opt.id);
+                    }}
+                    className={`px-2.5 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                      stylePreset === opt.id
+                        ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)]'
+                        : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] hover:opacity-85'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
               </div>
             </div>
 
