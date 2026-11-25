@@ -3725,7 +3725,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             onClick={() => openQuickOrder('ai-extract')}
             aria-label="Tambah Pesanan AI Ekstraksi"
             title="Tambah Pesanan AI Ekstraksi"
-            className="w-[58px] h-[58px] rounded-full bg-[#000000] hover:bg-[#1E1E1E] text-[#F95C4B] shadow-[0_12px_32px_rgba(0,0,0,0.3)] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+            className="w-[58px] h-[58px] rounded-full bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_12px_32px_rgba(0,0,0,0.3)] flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
           >
             <svg
               viewBox="0 0 24 24"
