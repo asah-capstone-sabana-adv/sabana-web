@@ -3087,8 +3087,67 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </div>
                       )}
 
+                      {isEditingProfile && (
+                        <form
+                          onSubmit={handleSaveProfileName}
+                          className="rounded-[22px] bg-[#FFFFFF] border border-black/8 p-4 space-y-3"
+                        >
+                          <label
+                            htmlFor="cardy-edit-profile-name"
+                            className="block text-[11px] uppercase tracking-[0.06em] font-semibold text-[#706F6C]"
+                          >
+                            Ubah Nama Tampilan
+                          </label>
+                          <input
+                            id="cardy-edit-profile-name"
+                            type="text"
+                            required
+                            minLength={2}
+                            maxLength={40}
+                            value={profileNameDraft}
+                            onChange={(e) => setProfileNameDraft(e.target.value)}
+                            placeholder="Nama pegawai..."
+                            className="w-full px-3.5 py-2.5 text-[14px] rounded-[14px] bg-[#F6F4F1] border border-black/10 text-[#141414] focus:outline-none focus:ring-2 focus:ring-[#141414]/20"
+                          />
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setIsEditingProfile(false)}
+                              className="px-3.5 py-2 rounded-full bg-[#E4DED2] text-[12px] font-semibold text-[#141414] cursor-pointer"
+                            >
+                              Batal
+                            </button>
+                            <button
+                              type="submit"
+                              disabled={profileNameDraft.trim().length < 2}
+                              className="px-4 py-2 rounded-full bg-[#141414] hover:bg-[#222222] text-[#FFFFFF] text-[12px] font-semibold disabled:opacity-40 cursor-pointer"
+                            >
+                              Simpan
+                            </button>
+                          </div>
+                        </form>
+                      )}
+
                       {/* Minimalist Behance Profile Menu List */}
                       <div className="space-y-2 pt-1">
+                        {/* Edit Profil */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProfileNameDraft(currentUser.name);
+                            setIsEditingProfile((prev) => !prev);
+                          }}
+                          className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3.5">
+                            <Pencil className="w-5 h-5 stroke-[1.75] text-[#141414]" />
+                            <span className="text-[15px] font-semibold text-[#141414]">
+                              Edit Profil
+                            </span>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-[#706F6C]" />
+                        </button>
+
                         {/* Mode Desktop (Card Setting Teal Toggle Row) */}
                         {onSwitchToDesktop && (
                           <button
