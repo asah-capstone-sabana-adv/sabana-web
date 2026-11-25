@@ -449,7 +449,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {!isManagingStockDetail && (
         <header
           className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda
-            ? 'bg-[#F6F4F1]/55 backdrop-blur-md border-b border-black/8'
+            ? 'bg-transparent border-b border-black/8'
             : isCardy && (activeTab === 'pesanan' || activeTab === 'stok')
               ? 'bg-[#EAE4D8]/95 backdrop-blur-md border-b border-black/10'
               : isCardyProfil || isCardy
@@ -825,15 +825,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <div
                     role="tablist"
                     aria-label="Sub-menu Beranda"
-                    className={`-mx-4 px-4 pt-1 flex items-center justify-between gap-3 overflow-x-auto border-b scrollbar-none snap-x ${isCardyBeranda ? 'border-black/10' : 'border-[var(--sabana-border)]'
+                    className={`-mx-4 px-4 pr-5 pt-1 flex items-center justify-between gap-3.5 overflow-x-auto border-b scrollbar-none snap-x ${isCardyBeranda ? 'border-black/10' : 'border-[var(--sabana-border)]'
                       }`}
                   >
                     {(
                       [
                         { id: 'all', label: 'Overview' },
                         { id: 'master', label: 'Master Stok' },
-                        { id: 'insight', label: 'Insight' },
-                        { id: 'rekap', label: 'Rekap', count: recapCount },
+                        { id: 'insight', label: 'Insight Bisnis' },
+                        { id: 'rekap', label: 'Rekap Harian', count: recapCount },
                       ] as const
                     ).map((tab) => {
                       const isActive = berandaTab === tab.id;
@@ -844,7 +844,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           role="tab"
                           aria-selected={isActive}
                           onClick={() => setBerandaTab(tab.id)}
-                          className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
+                          className={`pb-2.5 text-[12.5px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
                             isActive
                               ? isCardy
                                 ? 'border-[#E63C3A] text-[#141414] font-bold'
