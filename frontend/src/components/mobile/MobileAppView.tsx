@@ -3053,126 +3053,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       )}
 
                       {/* Minimalist Behance Profile Menu List */}
-                      <div className="space-y-4 pt-1">
-                        {/* 1. Keamanan Akun + Inline Edit Nama + Coral Progress Bar */}
-                        <div className="space-y-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProfileNameDraft(currentUser.name);
-                              setIsEditingProfile((prev) => !prev);
-                            }}
-                            className="w-full flex items-center justify-between py-1 text-left cursor-pointer group"
-                          >
-                            <div className="flex items-center gap-3.5">
-                              <Lock className="w-5 h-5 stroke-[1.75] text-[#141414]" />
-                              <span className="text-[15px] font-semibold text-[#141414]">
-                                Keamanan Akun
-                              </span>
-                            </div>
-                            <ChevronRight className="w-4 h-4 text-[#91908D] group-hover:text-[#141414] transition-colors" />
-                          </button>
-                          <div className="pl-[34px] space-y-1.5">
-                            <div className="h-1.5 w-full max-w-[200px] rounded-full bg-[#DEDCD6] overflow-hidden">
-                              <div className="h-full w-[72%] rounded-full bg-[#E63C3A]" />
-                            </div>
-                            <div className="text-[11.5px] font-medium text-[#8C877E]">
-                              Sesi Aktif &middot; Gudang Jombor
-                            </div>
-                          </div>
-
-                          {isEditingProfile && (
-                            <form
-                              onSubmit={handleSaveProfileName}
-                              className="mt-2 p-3.5 rounded-[16px] bg-[#FFFFFF] border border-black/10 space-y-3"
-                            >
-                              <div>
-                                <label
-                                  htmlFor="edit-profile-name"
-                                  className="block text-[11px] font-semibold text-[#706F6C] mb-1.5"
-                                >
-                                  Nama tampilan
-                                </label>
-                                <input
-                                  id="edit-profile-name"
-                                  type="text"
-                                  required
-                                  minLength={2}
-                                  value={profileNameDraft}
-                                  onChange={(e) => setProfileNameDraft(e.target.value)}
-                                  placeholder="Nama pegawai"
-                                  className="w-full min-h-[42px] px-3.5 py-2 rounded-[12px] bg-[#F6F4F1] border border-black/15 focus:border-[#141414] focus:outline-none text-[13px] text-[#141414]"
-                                />
-                              </div>
-                              <div className="flex items-center justify-end gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => setIsEditingProfile(false)}
-                                  className="min-h-[34px] px-3.5 rounded-full bg-[#E4DED2] text-[12px] font-semibold text-[#141414] cursor-pointer"
-                                >
-                                  Batal
-                                </button>
-                                <button
-                                  type="submit"
-                                  disabled={profileNameDraft.trim().length < 2}
-                                  className="min-h-[34px] px-4 rounded-full bg-[#E63C3A] text-[#FFFFFF] text-[12px] font-semibold disabled:opacity-40 cursor-pointer"
-                                >
-                                  Simpan
-                                </button>
-                              </div>
-                            </form>
-                          )}
-                        </div>
-
-                        {/* 2. Preferensi Gaya Tampilan (3 Presets) */}
-                        <div className="space-y-2.5 pt-1 border-t border-black/6">
-                          <div className="flex items-center justify-between py-1">
-                            <div className="flex items-center gap-3.5">
-                              <Sun className="w-5 h-5 stroke-[1.75] text-[#141414]" />
-                              <span className="text-[15px] font-semibold text-[#141414]">
-                                Preferensi Gaya
-                              </span>
-                            </div>
-                            <span className="text-[11px] font-medium text-[#8C877E]">3 preset</span>
-                          </div>
-                          <div className="grid grid-cols-3 gap-2">
-                            {(
-                              [
-                                { id: 'hiking-dark' as const, label: 'Hiking Gelap', dots: ['#111B14', '#3D6F52'] },
-                                { id: 'cardy-light' as const, label: 'Cardy Paper', dots: ['#E6E5DF', '#E63C3A'] },
-                                { id: 'forest-light' as const, label: 'Trail Terang', dots: ['#F2F5F2', '#3D6F52'] },
-                              ] as const
-                            ).map((opt) => {
-                              const active = stylePreset === opt.id;
-                              return (
-                                <button
-                                  key={opt.id}
-                                  type="button"
-                                  onClick={() => handleSelectStyle(opt.id)}
-                                  aria-pressed={active}
-                                  className={`p-2.5 rounded-[14px] border text-left transition-all cursor-pointer space-y-1.5 ${
-                                    active
-                                      ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                                      : 'bg-[#FFFFFF] text-[#141414] border-black/10 hover:bg-[#E4DED2]'
-                                  }`}
-                                >
-                                  <div className="flex items-center gap-1">
-                                    {opt.dots.map((hex, i) => (
-                                      <span
-                                        key={i}
-                                        style={{ backgroundColor: hex }}
-                                        className="w-3 h-3 rounded-full border border-black/15"
-                                      />
-                                    ))}
-                                  </div>
-                                  <div className="text-[11px] font-bold leading-tight truncate">{opt.label}</div>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* 3. Mode Desktop (Card Setting Teal Toggle Row) */}
+                      <div className="space-y-2 pt-1">
+                        {/* Mode Desktop (Card Setting Teal Toggle Row) */}
                         {onSwitchToDesktop && (
                           <button
                             type="button"
@@ -3191,23 +3073,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             >
                               <span className="w-5 h-5 rounded-full bg-[#FFFFFF] shadow-xs" />
                             </span>
-                          </button>
-                        )}
-
-                        {/* 4. Katalog Pelanggan Trailora */}
-                        {onOpenCustomerCatalog && (
-                          <button
-                            type="button"
-                            onClick={onOpenCustomerCatalog}
-                            className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
-                          >
-                            <div className="flex items-center gap-3.5">
-                              <ShoppingBag className="w-5 h-5 stroke-[1.75] text-[#141414]" />
-                              <span className="text-[15px] font-semibold text-[#141414]">
-                                Katalog Trailora
-                              </span>
-                            </div>
-                            <ChevronRight className="w-4 h-4 text-[#91908D]" />
                           </button>
                         )}
 
