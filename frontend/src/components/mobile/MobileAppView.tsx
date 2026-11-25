@@ -430,7 +430,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {!isManagingStockDetail && (
         <header
-          className={`pt-[env(safe-area-inset-top)] min-h-[calc(52px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda || isCardyProfil
+          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda || isCardyProfil
             ? 'bg-[#F6F4F1]/95 backdrop-blur-md'
             : isCardy
               ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/6'
@@ -438,8 +438,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             }`}
         >
           {isCardyBeranda ? (
-            <div className="text-[15px] tracking-[-0.01em] text-[#6E6A63] truncate">
-              Halo, <span className="font-bold text-[#000000]">{staffGreetingName}!</span>
+            <div className="w-full flex items-center justify-between gap-3 py-1">
+              <h1 className="font-display text-[20px] font-medium tracking-[-0.02em] text-[#6E6A63] truncate">
+                Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}!</span>
+              </h1>
+              <span className="px-2.5 py-1 rounded-full bg-[#E4DED2] text-[#6E6A63] text-[11px] font-semibold shrink-0">
+                Sabana Admin
+              </span>
             </div>
           ) : isCardyProfil ? (
             <>
@@ -784,18 +789,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
               return (
                 <div className="space-y-4">
-                  {/* Sub-menu Beranda: selalu tampil agar perpindahan Overview / Master / Insight / Rekap jelas */}
+                  {/* Sub-menu Beranda: selalu tampil agar perpindahan antar sub-halaman jelas */}
                   <div
                     role="tablist"
                     aria-label="Sub-menu Beranda"
-                    className="-mx-4 px-4 pt-1 flex items-center gap-5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none"
+                    className="-mx-4 px-4 pt-1 flex items-center gap-4 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none snap-x"
                   >
                     {(
                       [
                         { id: 'all', label: 'Overview' },
-                        { id: 'master', label: 'Master' },
-                        { id: 'insight', label: 'Insight' },
-                        { id: 'rekap', label: 'Rekap', count: recapCount },
+                        { id: 'master', label: 'Master Data Produk' },
+                        { id: 'insight', label: 'Insight Bisnis' },
+                        { id: 'rekap', label: 'Rekap Harian', count: recapCount },
                       ] as const
                     ).map((tab) => {
                       const isActive = berandaTab === tab.id;
@@ -806,7 +811,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           role="tab"
                           aria-selected={isActive}
                           onClick={() => setBerandaTab(tab.id)}
-                          className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
+                          className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
                             isActive
                               ? isCardy
                                 ? 'border-[#E63C3A] text-[#141414] font-bold'
