@@ -945,16 +945,43 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     <span>Insight Bisnis</span>
                                     <span>&rarr;</span>
                                   </div>
-                                  <svg viewBox="0 0 120 26" className="w-full h-[26px] my-1 overflow-visible">
-                                    <path
-                                      d="M 2 22 C 18 22, 26 8, 42 12 C 58 16, 68 6, 86 10 C 100 13, 110 4, 118 6"
-                                      fill="none"
-                                      stroke="#FFFFFF"
-                                      strokeWidth="2"
-                                      strokeLinecap="round"
-                                    />
-                                    <circle cx="118" cy="6" r="3" fill="#FFFFFF" />
-                                  </svg>
+                                  {(() => {
+                                    const pts =
+                                      trendEntries.length === 0
+                                        ? [
+                                            { x: 2, y: 20 },
+                                            { x: 118, y: 20 },
+                                          ]
+                                        : trendEntries.length === 1
+                                          ? [
+                                              { x: 2, y: 14 },
+                                              { x: 118, y: 14 },
+                                            ]
+                                          : (() => {
+                                              const vals = trendEntries.map(([, v]) => v);
+                                              const minV = Math.min(...vals);
+                                              const maxV = Math.max(...vals);
+                                              const range = maxV - minV;
+                                              return vals.map((v, i) => ({
+                                                x: 2 + (i / (vals.length - 1)) * 116,
+                                                y: range === 0 ? 14 : 22 - ((v - minV) / range) * 18,
+                                              }));
+                                            })();
+                                    const lastPt = pts[pts.length - 1];
+                                    return (
+                                      <svg viewBox="0 0 120 26" className="w-full h-[26px] my-1 overflow-visible">
+                                        <polyline
+                                          points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
+                                          fill="none"
+                                          stroke="#FFFFFF"
+                                          strokeWidth="2"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                        />
+                                        <circle cx={lastPt.x} cy={lastPt.y} r="3" fill="#FFFFFF" />
+                                      </svg>
+                                    );
+                                  })()}
                                   <div className="tabular-nums">
                                     <div className="font-display text-[15px] font-extrabold leading-tight">
                                       {formatRupiah(overview.recordedRevenue)}
