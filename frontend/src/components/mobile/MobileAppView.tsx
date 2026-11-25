@@ -259,6 +259,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   );
   const [recapTab, setRecapTab] = useState<'disiapkan' | 'ambil' | 'kembali' | 'terlambat'>('disiapkan');
   const [expandedStockId, setExpandedStockId] = useState<string | null>(null);
+  const [confirmAfkir, setConfirmAfkir] = useState<'kotor' | 'rusak' | null>(null);
   const [expandedOrderHistoryId, setExpandedOrderHistoryId] = useState<string | null>(null);
 
   // Bottom Sheet 2-Tab "Tambah Pesanan"
@@ -544,7 +545,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <>
             <div className="flex items-baseline gap-2 min-w-0">
               <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[var(--sabana-ink)] truncate">
-                Kelola Stock
+                Kelola Stok
               </h1>
               <span className="text-[12px] font-medium text-[var(--sabana-muted)] tabular-nums shrink-0">
                 {filteredEquipment.length} alat
@@ -942,7 +943,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         >
                           <div className="flex items-center justify-between gap-1">
                             <span className="text-[11px] font-medium text-[#D8ECE0]">
-                              Business Insight
+                              Analitik Bisnis
                             </span>
                             <span className="w-6 h-6 rounded-full bg-white/15 inline-flex items-center justify-center shrink-0">
                               <ChevronRight className="w-3.5 h-3.5 text-[#F4F6F3]" />
@@ -1966,7 +1967,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       <div className="flex items-center justify-between gap-2">
                         <button
                           type="button"
-                          onClick={() => setExpandedStockId(null)}
+                          onClick={() => {
+                            setExpandedStockId(null);
+                            setConfirmAfkir(null);
+                          }}
                           className="min-h-[38px] pl-1.5 pr-3.5 py-1 rounded-full bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
                         >
                           <span className="w-7 h-7 rounded-full bg-[#3D6F52] text-[#F4F6F3] flex items-center justify-center shrink-0">
@@ -2093,16 +2097,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <div className="space-y-3.5 pt-1">
                             <div className="space-y-1.5">
                               <div className="text-[11.5px] font-bold text-[#4B6353]">
-                                Alur Kebersihan
+                                Alur Kebersihan (Kotor &rarr; Cuci &rarr; Ready)
                               </div>
-                              <div className="grid grid-cols-3 gap-2 text-[11.5px] font-semibold">
+                              <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold tabular-nums">
                                 <button
                                   type="button"
                                   disabled={selectedStockItem.stockReady === 0}
                                   onClick={() => onUpdateCondition(selectedStockItem, 'markDirtyToWash')}
                                   className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#FEF3C7] text-[#92400E] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
                                 >
-                                  + Kotor
+                                  + Kotor ({selectedStockItem.stockReady})
                                 </button>
                                 <button
                                   type="button"
@@ -2110,7 +2114,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   onClick={() => onUpdateCondition(selectedStockItem, 'kotorToCuci')}
                                   className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
                                 >
-                                  Dicuci
+                                  Dicuci ({selectedStockItem.stockDirty})
                                 </button>
                                 <button
                                   type="button"
@@ -2118,23 +2122,23 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   onClick={() => onUpdateCondition(selectedStockItem, 'cuciToReady')}
                                   className="min-h-[38px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
                                 >
-                                  Ready
+                                  Ready ({selectedStockItem.stockWashing || 0})
                                 </button>
                               </div>
                             </div>
 
                             <div className="space-y-1.5">
                               <div className="text-[11.5px] font-bold text-[#4B6353]">
-                                Alur Perbaikan
+                                Alur Perbaikan (Rusak &rarr; Servis &rarr; Ready)
                               </div>
-                              <div className="grid grid-cols-3 gap-2 text-[11.5px] font-semibold">
+                              <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold tabular-nums">
                                 <button
                                   type="button"
                                   disabled={selectedStockItem.stockReady === 0}
                                   onClick={() => onUpdateCondition(selectedStockItem, 'markDamagedToRepair')}
                                   className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#FEE2E2] text-[#B91C1C] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
                                 >
-                                  + Rusak
+                                  + Rusak ({selectedStockItem.stockReady})
                                 </button>
                                 <button
                                   type="button"
@@ -2142,7 +2146,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   onClick={() => onUpdateCondition(selectedStockItem, 'rusakToPerbaiki')}
                                   className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
                                 >
-                                  Servis
+                                  Servis ({selectedStockItem.stockDamaged})
                                 </button>
                                 <button
                                   type="button"
@@ -2150,30 +2154,62 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   onClick={() => onUpdateCondition(selectedStockItem, 'perbaikiToReady')}
                                   className="min-h-[38px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
                                 >
-                                  Ready
+                                  Ready ({selectedStockItem.stockRepairing || 0})
                                 </button>
                               </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#D2DFD6] text-[11.5px] font-semibold">
-                              <button
-                                type="button"
-                                disabled={selectedStockItem.stockDirty === 0}
-                                onClick={() => onUpdateCondition(selectedStockItem, 'afkirKotor')}
-                                className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                              >
-                                <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                <span>Hapus Unit Kotor</span>
-                              </button>
-                              <button
-                                type="button"
-                                disabled={selectedStockItem.stockDamaged === 0}
-                                onClick={() => onUpdateCondition(selectedStockItem, 'afkirRusak')}
-                                className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                              >
-                                <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                <span>Hapus Unit Rusak</span>
-                              </button>
+                            <div className="pt-2 border-t border-[#D2DFD6] space-y-2">
+                              {confirmAfkir ? (
+                                <div className="p-3 rounded-[16px] bg-[#FEE2E2] border border-[#FECACA] flex items-center justify-between gap-2 text-[11.5px]">
+                                  <span className="font-semibold text-[#B91C1C]">
+                                    Hapus 1 unit {confirmAfkir} permanen?
+                                  </span>
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmAfkir(null)}
+                                      className="px-3 py-1 rounded-full bg-[#FFFFFF] text-[#111B14] font-semibold cursor-pointer"
+                                    >
+                                      Batal
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        onUpdateCondition(
+                                          selectedStockItem,
+                                          confirmAfkir === 'kotor' ? 'afkirKotor' : 'afkirRusak'
+                                        );
+                                        setConfirmAfkir(null);
+                                      }}
+                                      className="px-3 py-1 rounded-full bg-[#C22D2D] text-[#FFFFFF] font-semibold cursor-pointer"
+                                    >
+                                      Ya, Hapus
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="grid grid-cols-2 gap-2 text-[11.5px] font-semibold">
+                                  <button
+                                    type="button"
+                                    disabled={selectedStockItem.stockDirty === 0}
+                                    onClick={() => setConfirmAfkir('kotor')}
+                                    className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
+                                    <span>Hapus Unit Kotor</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={selectedStockItem.stockDamaged === 0}
+                                    onClick={() => setConfirmAfkir('rusak')}
+                                    className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
+                                    <span>Hapus Unit Rusak</span>
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           </div>
                         )}
