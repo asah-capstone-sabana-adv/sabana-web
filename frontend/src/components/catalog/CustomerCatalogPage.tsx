@@ -73,31 +73,30 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
       <div
         aria-busy="true"
         aria-label="Memuat katalog perlengkapan Sabana Adventure"
-        className="min-h-screen bg-[#3D6F52] flex flex-col text-[#F4F6F3] font-sans"
+        className="min-h-screen bg-[#FFFFFF] flex flex-col text-[#111B14] font-sans"
       >
-        <header className="bg-[#3D6F52]/90 border-b border-white/15 h-[60px] px-4 sm:px-6 flex items-center justify-between">
+        <header className="bg-white/95 border-b border-[#E4EAE5] h-[60px] px-4 sm:px-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <Skeleton className="w-9 h-9 rounded-[12px] bg-white/20" />
+            <Skeleton className="w-9 h-9 rounded-[12px] bg-[#E6EFE8]" />
             <div className="space-y-1.5">
-              <Skeleton className="h-3.5 w-28 rounded-full bg-white/25" />
-              <Skeleton className="h-2.5 w-20 rounded-full bg-white/15" />
+              <Skeleton className="h-3.5 w-28 rounded-full bg-[#DCE5DE]" />
+              <Skeleton className="h-2.5 w-20 rounded-full bg-[#E6EFE8]" />
             </div>
           </div>
-          <Skeleton className="h-9 w-24 rounded-full bg-[#111B14]/65" />
+          <div className="flex items-center gap-2">
+            <Skeleton className="w-9 h-9 rounded-full bg-[#F1F4F0]" />
+            <Skeleton className="w-9 h-9 rounded-full bg-[#F1F4F0]" />
+          </div>
         </header>
 
         <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
-          <Skeleton className="h-11 w-full rounded-full bg-white/15" />
-          <Skeleton className="h-[185px] sm:h-[205px] w-full rounded-[22px] bg-[#111B14]/45" />
+          <Skeleton className="h-[185px] sm:h-[210px] w-full rounded-[24px] bg-[#1E3A2B]/85" />
 
-          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <div
-                key={n}
-                className="p-3 rounded-[20px] bg-white/12 border border-white/15 flex flex-col items-center gap-2"
-              >
-                <Skeleton className="w-11 h-11 rounded-full bg-[#F4F6F3]/85" />
-                <Skeleton className="h-2.5 w-10 rounded-full bg-white/20" />
+          <div className="flex items-center gap-4 overflow-hidden pb-1">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <div key={n} className="flex flex-col items-center gap-2 shrink-0">
+                <Skeleton className={`w-12 h-12 rounded-full ${n === 1 ? 'bg-[#1E3A2B]' : 'bg-[#F1F4F0]'}`} />
+                <Skeleton className="h-2.5 w-10 rounded-full bg-[#E4EAE5]" />
               </div>
             ))}
           </div>
@@ -106,16 +105,12 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="bg-[#F4F6F3] border border-[#D2DFD6] rounded-[22px] p-3 space-y-3"
+                className="bg-[#FFFFFF] border border-[#E4EAE5] rounded-[20px] p-3 space-y-3"
               >
-                <Skeleton className="aspect-[4/3] w-full rounded-[16px] bg-[#E6EFE8]" />
+                <Skeleton className="aspect-[4/3] w-full rounded-[16px] bg-[#F1F4F0]" />
                 <div className="space-y-1.5">
-                  <Skeleton className="h-2.5 w-20 rounded-full bg-[#D2DFD6]" />
-                  <Skeleton className="h-3.5 w-full rounded-full bg-[#CFE0D4]" />
-                </div>
-                <div className="pt-2 border-t border-[#D2DFD6] flex items-center justify-between">
-                  <Skeleton className="h-4 w-16 rounded-full bg-[#D2DFD6]" />
-                  <Skeleton className="w-8 h-8 rounded-full bg-[#111B14]/25" />
+                  <Skeleton className="h-3.5 w-3/4 rounded-full bg-[#E4EAE5]" />
+                  <Skeleton className="h-3 w-1/2 rounded-full bg-[#F1F4F0]" />
                 </div>
               </div>
             ))}
@@ -127,26 +122,26 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
 
   if (errorMessage && stockItems.length === 0) {
     return (
-      <div className="min-h-screen bg-[#3D6F52] flex flex-col items-center justify-center p-6 text-center text-[#F4F6F3] font-sans">
+      <div className="min-h-screen bg-[#FFFFFF] flex flex-col items-center justify-center p-6 text-center text-[#111B14] font-sans">
         <img
           src="/sabana-logo.svg"
           alt="Sabana Adventure"
           className="w-12 h-12 rounded-[14px] shadow-md mb-4 opacity-90"
         />
-        <h2 className="font-display text-lg font-bold text-[#F4F6F3] mb-1">Katalog Sedang Tidak Tersedia</h2>
-        <p className="text-sm text-[#F4F6F3]/80 max-w-md mb-6">{errorMessage}</p>
+        <h2 className="font-display text-lg font-bold text-[#111B14] mb-1">Katalog Sedang Tidak Tersedia</h2>
+        <p className="text-sm text-[#586B5E] max-w-md mb-6">{errorMessage}</p>
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => void loadData()}
-            className="px-5 py-2.5 rounded-full bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3] text-xs font-semibold transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[#1E3A2B] hover:bg-[#2B4F3B] text-[#FFFFFF] text-xs font-semibold transition-colors cursor-pointer"
           >
             Coba Lagi
           </button>
           <button
             type="button"
             onClick={onNavigateToLogin}
-            className="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[#F4F6F3] text-xs font-semibold transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[#F1F4F0] hover:bg-[#E6EFE8] border border-[#D2DFD6] text-[#111B14] text-xs font-semibold transition-colors cursor-pointer"
           >
             Masuk Pegawai
           </button>
