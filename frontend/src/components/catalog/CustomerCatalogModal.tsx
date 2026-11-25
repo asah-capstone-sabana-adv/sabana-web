@@ -497,7 +497,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 Perlengkapan outdoor terawat untuk setiap pendakianmu.
               </p>
               <div className="pt-3 font-trailora-script text-[22px] leading-none text-[#2D4F39] -rotate-6 inline-block">
-                Good Things <br /> Outside
+                Siap Temani <br /> Pendakianmu
               </div>
             </div>
 
@@ -758,7 +758,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                           </div>
 
                           <div className="px-0.5">
-                            <h3 className="text-[13px] font-bold text-[#111B14] leading-snug line-clamp-1">
+                            <div className="text-[10.5px] font-medium text-[#586B5E] truncate">
+                              {item.brand}
+                              {item.specifications?.capacity ? ` · ${item.specifications.capacity}` : ` · ${item.category}`}
+                            </div>
+                            <h3 className="text-[13px] font-bold text-[#111B14] leading-snug line-clamp-1 mt-0.5">
                               {item.name}
                             </h3>
                             <div className="flex items-center justify-between gap-1 mt-1">
@@ -770,11 +774,6 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                                 <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                                 <span>4.9</span>
                               </span>
-                            </div>
-                            <div className="flex items-center gap-1 mt-1.5">
-                              <span className="w-2.5 h-2.5 rounded-full bg-[#1E3A2B]" />
-                              <span className="w-2.5 h-2.5 rounded-full bg-[#586B5E]" />
-                              <span className="w-2.5 h-2.5 rounded-full bg-[#C7B299]" />
                             </div>
                           </div>
                         </div>
@@ -865,33 +864,9 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           {currentView === 'product-detail' && selectedProduct && (
             <div className="max-w-3xl mx-auto space-y-5 pb-20">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-7 items-start">
-                {/* Left: Main Image + Vertical Thumbnail Strip */}
-                <div className="md:col-span-6 flex gap-2.5">
-                  <div className="flex flex-col gap-2 shrink-0">
-                    {[
-                      selectedProduct.imageUrl || '/assets/products/tenda_catalog.jpg',
-                      '/assets/products/tenda_catalog.jpg',
-                      HERO_SLIDES[0]?.src || '/assets/products/tenda_catalog.jpg',
-                    ].map((thumb, idx) => (
-                      <div
-                        key={idx}
-                        className={`w-13 h-13 rounded-[14px] overflow-hidden bg-[#F1F4F0] border-2 ${
-                          idx === 0 ? 'border-[#1E3A2B]' : 'border-[#E4EAE5] opacity-75'
-                        }`}
-                      >
-                        <img
-                          src={thumb}
-                          alt={`${selectedProduct.name} preview ${idx + 1}`}
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
-                          }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="flex-1 aspect-square sm:aspect-[4/3] rounded-[24px] bg-[#F1F4F0] overflow-hidden relative border border-[#E4EAE5] flex items-center justify-center">
+                {/* Left: Clean Full Product Showcase */}
+                <div className="md:col-span-6">
+                  <div className="aspect-square sm:aspect-[4/3] rounded-[24px] bg-[#F1F4F0] overflow-hidden relative border border-[#E4EAE5] flex items-center justify-center">
                     <img
                       src={selectedProduct.imageUrl || '/assets/products/tenda_catalog.jpg'}
                       alt={selectedProduct.name}
@@ -901,7 +876,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       }}
                     />
                     <span className="pointer-events-none absolute bottom-3 right-3 font-trailora-script text-[17px] leading-tight text-white/90 drop-shadow-md -rotate-6 text-right">
-                      Ready for <br /> What&apos;s Next
+                      Siap Temani <br /> Trip Kamu
                     </span>
                     {selectedProduct.stockReady <= 0 && (
                       <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#C22D2D] text-[#FFFFFF] text-[11px] font-semibold">
@@ -1671,6 +1646,33 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               </button>
             </div>
 
+            {cart.length === 0 ? (
+              <div className="py-8 text-center space-y-3">
+                <div className="w-14 h-14 rounded-full bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] flex items-center justify-center mx-auto text-[var(--sabana-muted)]">
+                  <ShoppingBag className="w-6 h-6" />
+                </div>
+                <div className="space-y-1">
+                  <div className="font-display text-sm font-semibold text-[var(--sabana-ink)]">
+                    Keranjang Masih Kosong
+                  </div>
+                  <p className="text-xs text-[var(--sabana-muted)] max-w-xs mx-auto">
+                    Pilih tenda, carrier, atau perlengkapan outdoor terlebih dahulu untuk mengajukan booking.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCheckoutOpen(false);
+                    navigateToView('catalog-full');
+                  }}
+                  className="min-h-[40px] px-5 py-2 rounded-full bg-[#1E3A2B] hover:bg-[#2B4F3B] text-[#FFFFFF] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <span>Jelajahi Katalog</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <>
             {/* Ringkasan Item Super Compact */}
             <div className="px-3 py-2.5 bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] rounded-[12px] text-xs space-y-1.5">
               <div className="flex items-center justify-between gap-2">
@@ -1830,6 +1832,8 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 </button>
               </div>
             </form>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -1946,7 +1950,7 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
       <div className="absolute inset-0 bg-gradient-to-r from-[#13261C]/92 via-[#13261C]/62 to-transparent" />
 
       <span className="pointer-events-none absolute top-4 right-4 font-trailora-script text-[18px] leading-tight text-[#F4F6F3]/90 -rotate-6 text-right z-10 drop-shadow-xs">
-        Built <br /> for More
+        Siap <br /> Berpetualang
       </span>
 
       <div className="relative z-10 space-y-2 max-w-[230px] sm:max-w-sm text-[#FFFFFF]">
