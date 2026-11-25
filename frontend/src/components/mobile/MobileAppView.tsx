@@ -424,35 +424,49 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const staffGreetingName = currentUser?.name || currentUser?.username || 'Admin';
 
   return (
-    <div className="relative w-full min-h-screen bg-[var(--sabana-bg)] flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45]">
+    <div
+      className={`relative w-full min-h-screen flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyBeranda ? 'bg-[#172116]' : 'bg-[var(--sabana-bg)]'
+        }`}
+    >
+      {/* Full-screen fixed background on Beranda (Header to Bottom Nav) */}
+      {isCardyBeranda && (
+        <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
+          <div
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: "url('/assets/beranda-meadow-bg.jpg')" }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#172116]/55 via-[#172116]/25 to-[#121A11]/65" />
+        </div>
+      )}
+
       {/* ================================================================= */}
       {/* 1. TOP BAR (Minimalist Greeting on Cardy Beranda; Brand Header on others) */}
       {/* ================================================================= */}
       {!isManagingStockDetail && (
         <header
-          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda || isCardyProfil
-            ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/8'
-            : isCardy
+          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda
+            ? 'bg-[#172116]/30 backdrop-blur-md border-b border-white/15'
+            : isCardyProfil || isCardy
               ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/8'
               : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
             }`}
         >
           {isCardyBeranda ? (
             <div className="w-full flex items-center justify-between gap-3 py-1">
-              <h1 className="font-display text-[20px] font-medium tracking-[-0.02em] text-[#6E6A63] truncate">
-                Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}</span>
+              <h1 className="font-display text-[20px] font-medium tracking-[-0.02em] text-white/80 truncate">
+                Halo, <span className="font-extrabold text-[#FFFFFF]">{staffGreetingName}</span>
               </h1>
               <div className="flex items-center gap-1.5 shrink-0">
                 <img
                   src="/sabana-logo.svg"
                   alt="Sabana Adventure"
-                  className="w-7 h-7 rounded-full shrink-0"
+                  className="w-7 h-7 rounded-full shrink-0 ring-1 ring-white/25"
                 />
                 <div className="flex flex-col leading-none uppercase">
-                  <span className="font-sabana-brand text-[11px] font-normal text-[#141414] tracking-tight">
+                  <span className="font-sabana-brand text-[11px] font-normal text-[#FFFFFF] tracking-tight">
                     SABANA
                   </span>
-                  <span className="font-sabana-subtitle text-[9px] font-bold text-[#6E6A63] tracking-tight">
+                  <span className="font-sabana-subtitle text-[9px] font-bold text-white/75 tracking-tight">
                     ADVENTURE
                   </span>
                 </div>
@@ -637,7 +651,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <main
         {...mainSwipeHandlers}
-        className={`flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${isCardyBeranda
+        className={`relative z-10 flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${isCardyBeranda
           ? 'pt-1.5'
           : isManagingStockDetail
             ? 'pt-[calc(0.75rem+env(safe-area-inset-top))]'
@@ -805,7 +819,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <div
                     role="tablist"
                     aria-label="Sub-menu Beranda"
-                    className="-mx-4 px-4 pt-1 flex items-center justify-between gap-3 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none snap-x"
+                    className={`-mx-4 px-4 pt-1 flex items-center justify-between gap-3 overflow-x-auto border-b scrollbar-none snap-x ${isCardyBeranda ? 'border-white/20' : 'border-[var(--sabana-border)]'
+                      }`}
                   >
                     {(
                       [
@@ -826,9 +841,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
                             isActive
                               ? isCardy
-                                ? 'border-[#E63C3A] text-[#141414] font-bold'
+                                ? 'border-[#FFFFFF] text-[#FFFFFF] font-bold'
                                 : 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
-                              : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
+                              : isCardy
+                                ? 'border-transparent text-white/75 hover:text-[#FFFFFF] font-medium'
+                                : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
                           }`}
                         >
                           <span>{tab.label}</span>
@@ -836,7 +853,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <span
                               className={`px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums leading-none ${
                                 isCardy
-                                  ? 'bg-[#141414] text-[#FFFFFF]'
+                                  ? 'bg-white/20 text-[#FFFFFF] border border-white/25'
                                   : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
                               }`}
                             >
@@ -873,177 +890,164 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       if (isCardy) {
                         return (
-                          <div className="relative -mx-4 -mt-4 px-4 pt-4 pb-6 min-h-[calc(100dvh-150px)] overflow-hidden text-[#141414]">
-                            {/* Atmospheric Misty Mountain Background */}
-                            <div
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 bg-cover bg-bottom bg-no-repeat opacity-90"
-                              style={{ backgroundImage: "url('/assets/overview-mountain-bg.jpg')" }}
-                            />
-                            <div
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F6F4F1] via-[#F6F4F1]/78 to-[#F6F4F1]/15"
-                            />
+                          <div className="space-y-5 text-[#FFFFFF]">
+                            {/* Headline Omzet Aktif */}
+                            <div className="flex items-baseline gap-2.5 pt-1">
+                              <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#FFFFFF] leading-none tabular-nums drop-shadow-xs">
+                                {formatRupiah(overview.totalActiveRevenue)}
+                              </span>
+                              <span className="text-[13px] font-medium text-white/80">
+                                Omzet Aktif
+                              </span>
+                            </div>
 
-                            <div className="relative z-10 space-y-5">
-                              {/* Headline Omzet Aktif */}
-                              <div className="flex items-baseline gap-2.5 pt-1">
-                                <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#141414] leading-none tabular-nums">
-                                  {formatRupiah(overview.totalActiveRevenue)}
-                                </span>
-                                <span className="text-[13px] font-medium text-[#57534E]">
-                                  Omzet Aktif
-                                </span>
-                              </div>
-
-                              {/* 2 Stone Tiles (Non-duplikat: Order Berjalan & Unit Disewa) */}
-                              <div className="grid grid-cols-2 gap-3.5 tabular-nums">
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveTab('pesanan')}
-                                  className="text-left rounded-[18px] bg-[#DAD5CA]/88 hover:bg-[#CFC9BC]/95 backdrop-blur-sm px-4 py-4 transition-colors cursor-pointer"
-                                >
-                                  <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
-                                    <span>Order Berjalan</span>
-                                    <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
-                                  </div>
-                                  <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
-                                    {runningOrdersAll.length} Order
-                                  </div>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveTab('stok')}
-                                  className="text-left rounded-[18px] bg-[#DAD5CA]/88 hover:bg-[#CFC9BC]/95 backdrop-blur-sm px-4 py-4 transition-colors cursor-pointer"
-                                >
-                                  <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
-                                    <span>Unit Disewa</span>
-                                    <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
-                                  </div>
-                                  <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
-                                    {stokDisewa} Unit
-                                  </div>
-                                </button>
-                              </div>
-
-                              {/* Section Header + Live Pill */}
-                              <div className="flex items-center gap-2.5 pt-2">
-                                <span className="text-[16px] font-bold text-[#141414] tracking-[-0.01em]">
-                                  Ringkasan Hari Ini
-                                </span>
-                                <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10.5px] font-semibold">
-                                  Live
-                                </span>
-                              </div>
-
-                              {/* Bento: Kiri Chart Master Data | Kanan Atas Chart Insight Bisnis | Kanan Bawah Rekap Harian */}
-                              <div className="grid grid-cols-2 gap-3.5 items-stretch">
-                                {/* Kotak Kiri: Chart Master Data */}
-                                <button
-                                  type="button"
-                                  onClick={() => setBerandaTab('master')}
-                                  className="h-full min-h-[280px] text-center rounded-[26px] bg-[#141414]/95 text-[#F6F4F1] p-5 flex flex-col items-center justify-between cursor-pointer shadow-[0_12px_28px_rgba(0,0,0,0.18)]"
-                                >
-                                  <div
-                                    className="w-[106px] h-[106px] rounded-full flex items-center justify-center mt-1"
-                                    style={{
-                                      background: `conic-gradient(#E63C3A 0% ${overview.availabilityRate}%, #2A2A2C ${overview.availabilityRate}% 100%)`,
-                                    }}
-                                  >
-                                    <div className="w-[80px] h-[80px] rounded-full bg-[#141414] flex items-center justify-center font-display text-[20px] font-extrabold text-[#F6F4F1] tabular-nums">
-                                      {overview.availabilityRate}%
-                                    </div>
-                                  </div>
-                                  <div className="text-[12px] text-[#A8A49E] leading-snug tabular-nums my-1">
-                                    <div>Unit Siap Sewa</div>
-                                    <div>dari {overview.totalAsset} aset</div>
-                                  </div>
-                                  <div className="font-display text-[17px] font-extrabold text-[#E63C3A] tabular-nums">
-                                    {overview.totalReady} Unit
-                                  </div>
-                                </button>
-
-                                <div className="flex flex-col gap-3.5 h-full">
-                                  {/* Kotak Atas Kanan: Chart Insight Bisnis */}
-                                  <button
-                                    type="button"
-                                    onClick={() => setBerandaTab('insight')}
-                                    className="flex-1 min-h-[133px] text-left rounded-[24px] bg-[#E63C3A]/95 hover:bg-[#D43331] text-[#FFFFFF] p-4 flex flex-col justify-between cursor-pointer transition-colors shadow-[0_12px_28px_rgba(0,0,0,0.16)]"
-                                  >
-                                    <div className="flex items-center justify-between text-[11px] font-semibold text-white/90">
-                                      <span>Insight Bisnis</span>
-                                      <span>&rarr;</span>
-                                    </div>
-                                    {(() => {
-                                      const pts =
-                                        trendEntries.length === 0
-                                          ? [
-                                              { x: 2, y: 20 },
-                                              { x: 118, y: 20 },
-                                            ]
-                                          : trendEntries.length === 1
-                                            ? [
-                                                { x: 2, y: 14 },
-                                                { x: 118, y: 14 },
-                                              ]
-                                            : (() => {
-                                                const vals = trendEntries.map(([, v]) => v);
-                                                const minV = Math.min(...vals);
-                                                const maxV = Math.max(...vals);
-                                                const range = maxV - minV;
-                                                return vals.map((v, i) => ({
-                                                  x: 2 + (i / (vals.length - 1)) * 116,
-                                                  y: range === 0 ? 14 : 22 - ((v - minV) / range) * 18,
-                                                }));
-                                              })();
-                                      const lastPt = pts[pts.length - 1];
-                                      return (
-                                        <svg viewBox="0 0 120 26" className="w-full h-[26px] my-1 overflow-visible">
-                                          <polyline
-                                            points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
-                                            fill="none"
-                                            stroke="#FFFFFF"
-                                            strokeWidth="2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                          />
-                                          <circle cx={lastPt.x} cy={lastPt.y} r="3" fill="#FFFFFF" />
-                                        </svg>
-                                      );
-                                    })()}
-                                    <div className="tabular-nums">
-                                      <div className="text-[11px] text-white/85">Pendapatan Lunas</div>
-                                      <div className="font-display text-[17px] font-extrabold leading-tight mt-0.5">
-                                        {formatRupiah(overview.recordedRevenue)}
-                                      </div>
-                                    </div>
-                                  </button>
-
-                                  {/* Kotak Bawah Kanan: Rekap Harian */}
-                                  <button
-                                    type="button"
-                                    onClick={() => setBerandaTab('rekap')}
-                                    className="flex-1 min-h-[133px] text-left rounded-[24px] bg-[#141414]/95 hover:bg-[#222222] text-[#F6F4F1] p-4 flex flex-col justify-between cursor-pointer transition-colors shadow-[0_12px_28px_rgba(0,0,0,0.18)]"
-                                  >
-                                    <div className="flex items-center justify-between">
-                                      <span className="w-7 h-7 rounded-[9px] bg-white/10 flex items-center justify-center">
-                                        <Package className="w-4 h-4 text-[#F6F4F1] stroke-[1.7]" />
-                                      </span>
-                                      <span className="text-[11px] font-semibold text-[#9E9B95]">&rarr;</span>
-                                    </div>
-                                    <div className="tabular-nums">
-                                      <div className="text-[11px] text-[#9E9B95]">Rekap Harian</div>
-                                      <div className="font-display text-[17px] font-extrabold leading-tight mt-0.5">
-                                        {dailyRecap.totalPreparedOrders} Siap/Ambil
-                                      </div>
-                                      <div className="text-[10.5px] font-semibold text-[#E63C3A] mt-0.5">
-                                        {dailyRecap.terlambat.length > 0
-                                          ? `${dailyRecap.terlambat.length} Terlambat`
-                                          : `${dailyRecap.totalUnitsOut} di Luar`}
-                                      </div>
-                                    </div>
-                                  </button>
+                            {/* 2 Frosted Glass Tiles (Non-duplikat: Order Berjalan & Unit Disewa) */}
+                            <div className="grid grid-cols-2 gap-3.5 tabular-nums">
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab('pesanan')}
+                                className="text-left rounded-[18px] bg-white/15 hover:bg-white/22 backdrop-blur-md border border-white/25 px-4 py-4 transition-colors cursor-pointer"
+                              >
+                                <div className="flex items-center justify-between text-[12px] font-medium text-white/80">
+                                  <span>Order Berjalan</span>
+                                  <ChevronRight className="w-3.5 h-3.5 text-white/80" />
                                 </div>
+                                <div className="font-display text-[20px] font-extrabold text-[#FFFFFF] mt-2 leading-tight">
+                                  {runningOrdersAll.length} Order
+                                </div>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab('stok')}
+                                className="text-left rounded-[18px] bg-white/15 hover:bg-white/22 backdrop-blur-md border border-white/25 px-4 py-4 transition-colors cursor-pointer"
+                              >
+                                <div className="flex items-center justify-between text-[12px] font-medium text-white/80">
+                                  <span>Unit Disewa</span>
+                                  <ChevronRight className="w-3.5 h-3.5 text-white/80" />
+                                </div>
+                                <div className="font-display text-[20px] font-extrabold text-[#FFFFFF] mt-2 leading-tight">
+                                  {stokDisewa} Unit
+                                </div>
+                              </button>
+                            </div>
+
+                            {/* Section Header + Live Pill */}
+                            <div className="flex items-center gap-2.5 pt-2">
+                              <span className="text-[16px] font-bold text-[#FFFFFF] tracking-[-0.01em] drop-shadow-xs">
+                                Ringkasan Hari Ini
+                              </span>
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#141414]/80 border border-white/20 text-[#FFFFFF] text-[10.5px] font-semibold backdrop-blur-sm">
+                                Live
+                              </span>
+                            </div>
+
+                            {/* Bento: Kiri Chart Master Data | Kanan Atas Chart Insight Bisnis | Kanan Bawah Rekap Harian */}
+                            <div className="grid grid-cols-2 gap-3.5 items-stretch">
+                              {/* Kotak Kiri: Chart Master Data */}
+                              <button
+                                type="button"
+                                onClick={() => setBerandaTab('master')}
+                                className="h-full min-h-[280px] text-center rounded-[26px] bg-[#141414]/82 backdrop-blur-md border border-white/15 text-[#F6F4F1] p-5 flex flex-col items-center justify-between cursor-pointer shadow-[0_12px_28px_rgba(0,0,0,0.22)]"
+                              >
+                                <div
+                                  className="w-[106px] h-[106px] rounded-full flex items-center justify-center mt-1"
+                                  style={{
+                                    background: `conic-gradient(#E63C3A 0% ${overview.availabilityRate}%, #2A2A2C ${overview.availabilityRate}% 100%)`,
+                                  }}
+                                >
+                                  <div className="w-[80px] h-[80px] rounded-full bg-[#141414] flex items-center justify-center font-display text-[20px] font-extrabold text-[#F6F4F1] tabular-nums">
+                                    {overview.availabilityRate}%
+                                  </div>
+                                </div>
+                                <div className="text-[12px] text-[#C8C4BE] leading-snug tabular-nums my-1">
+                                  <div>Unit Siap Sewa</div>
+                                  <div>dari {overview.totalAsset} aset</div>
+                                </div>
+                                <div className="font-display text-[17px] font-extrabold text-[#E63C3A] tabular-nums">
+                                  {overview.totalReady} Unit
+                                </div>
+                              </button>
+
+                              <div className="flex flex-col gap-3.5 h-full">
+                                {/* Kotak Atas Kanan: Chart Insight Bisnis */}
+                                <button
+                                  type="button"
+                                  onClick={() => setBerandaTab('insight')}
+                                  className="flex-1 min-h-[133px] text-left rounded-[24px] bg-[#E63C3A]/92 hover:bg-[#D43331] backdrop-blur-md border border-white/20 text-[#FFFFFF] p-4 flex flex-col justify-between cursor-pointer transition-colors shadow-[0_12px_28px_rgba(0,0,0,0.2)]"
+                                >
+                                  <div className="flex items-center justify-between text-[11px] font-semibold text-white/90">
+                                    <span>Insight Bisnis</span>
+                                    <span>&rarr;</span>
+                                  </div>
+                                  {(() => {
+                                    const pts =
+                                      trendEntries.length === 0
+                                        ? [
+                                            { x: 2, y: 20 },
+                                            { x: 118, y: 20 },
+                                          ]
+                                        : trendEntries.length === 1
+                                          ? [
+                                              { x: 2, y: 14 },
+                                              { x: 118, y: 14 },
+                                            ]
+                                          : (() => {
+                                              const vals = trendEntries.map(([, v]) => v);
+                                              const minV = Math.min(...vals);
+                                              const maxV = Math.max(...vals);
+                                              const range = maxV - minV;
+                                              return vals.map((v, i) => ({
+                                                x: 2 + (i / (vals.length - 1)) * 116,
+                                                y: range === 0 ? 14 : 22 - ((v - minV) / range) * 18,
+                                              }));
+                                            })();
+                                    const lastPt = pts[pts.length - 1];
+                                    return (
+                                      <svg viewBox="0 0 120 26" className="w-full h-[26px] my-1 overflow-visible">
+                                        <polyline
+                                          points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
+                                          fill="none"
+                                          stroke="#FFFFFF"
+                                          strokeWidth="2"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                        />
+                                        <circle cx={lastPt.x} cy={lastPt.y} r="3" fill="#FFFFFF" />
+                                      </svg>
+                                    );
+                                  })()}
+                                  <div className="tabular-nums">
+                                    <div className="text-[11px] text-white/85">Pendapatan Lunas</div>
+                                    <div className="font-display text-[17px] font-extrabold leading-tight mt-0.5">
+                                      {formatRupiah(overview.recordedRevenue)}
+                                    </div>
+                                  </div>
+                                </button>
+
+                                {/* Kotak Bawah Kanan: Rekap Harian */}
+                                <button
+                                  type="button"
+                                  onClick={() => setBerandaTab('rekap')}
+                                  className="flex-1 min-h-[133px] text-left rounded-[24px] bg-[#141414]/82 hover:bg-[#1E1E1E]/90 backdrop-blur-md border border-white/15 text-[#F6F4F1] p-4 flex flex-col justify-between cursor-pointer transition-colors shadow-[0_12px_28px_rgba(0,0,0,0.22)]"
+                                >
+                                  <div className="flex items-center justify-between">
+                                    <span className="w-7 h-7 rounded-[9px] bg-white/10 flex items-center justify-center">
+                                      <Package className="w-4 h-4 text-[#F6F4F1] stroke-[1.7]" />
+                                    </span>
+                                    <span className="text-[11px] font-semibold text-[#C8C4BE]">&rarr;</span>
+                                  </div>
+                                  <div className="tabular-nums">
+                                    <div className="text-[11px] text-[#C8C4BE]">Rekap Harian</div>
+                                    <div className="font-display text-[17px] font-extrabold leading-tight mt-0.5">
+                                      {dailyRecap.totalPreparedOrders} Siap/Ambil
+                                    </div>
+                                    <div className="text-[10.5px] font-semibold text-[#E63C3A] mt-0.5">
+                                      {dailyRecap.terlambat.length > 0
+                                        ? `${dailyRecap.terlambat.length} Terlambat`
+                                        : `${dailyRecap.totalUnitsOut} di Luar`}
+                                    </div>
+                                  </div>
+                                </button>
                               </div>
                             </div>
                           </div>
@@ -3727,7 +3731,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
           maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
         }}
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80 to-transparent backdrop-blur-md"
+        className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isCardyBeranda
+          ? 'from-[#121A11]/75 via-[#121A11]/35'
+          : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
+          }`}
       />
       {isCardy ? (
         <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
