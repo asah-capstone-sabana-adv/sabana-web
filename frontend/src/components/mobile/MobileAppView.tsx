@@ -449,6 +449,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   const isCardyBeranda = isCardy && activeTab === 'beranda' && !isQuickOrderOpen;
   const isCardyProfil = isCardy && activeTab === 'profil' && !isQuickOrderOpen;
+  const isCardySageScreen = isCardy && !isCardyBeranda && !isQuickOrderOpen;
   const isBrandHeader = !isQuickOrderOpen && (activeTab === 'beranda' || activeTab === 'profil');
   const isManagingStockDetail = activeTab === 'stok' && !isQuickOrderOpen && !!expandedStockId;
   const staffGreetingName = currentUser?.name || currentUser?.username || 'Admin';
@@ -457,8 +458,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     <div
       className={`relative w-full min-h-screen flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyBeranda
         ? 'bg-[#EAEFF3]'
-        : isCardy && (activeTab === 'pesanan' || activeTab === 'stok')
-          ? 'bg-[#EAE4D8]'
+        : isCardySageScreen
+          ? 'bg-[#D6DEC9]'
           : 'bg-[var(--sabana-bg)]'
         }`}
     >
@@ -473,18 +474,27 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         </div>
       )}
 
+      {/* Full-screen fixed sage-cream background on Stok, Pesanan, and Profil */}
+      {isCardySageScreen && (
+        <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
+          <div
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: "url('/assets/sage-cream-bg.jpg')" }}
+          />
+          <div className="absolute inset-0 bg-[#F6F4F1]/18" />
+        </div>
+      )}
+
       {/* ================================================================= */}
       {/* 1. TOP BAR (Minimalist Greeting on Cardy Beranda; Brand Header on others) */}
       {/* ================================================================= */}
       {!isManagingStockDetail && (
         <header
-          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda
+          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda || isCardySageScreen
             ? 'bg-transparent border-b border-black/8'
-            : isCardy && (activeTab === 'pesanan' || activeTab === 'stok')
-              ? 'bg-[#EAE4D8]/95 backdrop-blur-md border-b border-black/10'
-              : isCardyProfil || isCardy
-                ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/8'
-                : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
+            : isCardyProfil || isCardy
+              ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/8'
+              : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
             }`}
         >
           {isCardyBeranda ? (
@@ -3146,13 +3156,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <h3 className="font-display text-[21px] font-extrabold tracking-[-0.02em] text-[#141414] mt-3">
                           {currentUser.name}
                         </h3>
-                        <p className="text-[12.5px] text-[#706F6C]">
+                        <p className="text-[12.5px] text-[#4A463F] font-medium">
                           {currentUser.role} &middot; {currentUser.username || currentUser.email}
                         </p>
                       </div>
 
                       {profileSaveFeedback && (
-                        <div className="px-3.5 py-2 rounded-full bg-[#E4DED2] text-[12px] font-medium text-[#141414] flex items-center gap-2">
+                        <div className="px-3.5 py-2 rounded-full bg-[#FFFFFF]/80 backdrop-blur-md border border-white/60 text-[12px] font-medium text-[#141414] flex items-center gap-2">
                           <CheckCircle2 className="w-4 h-4 text-[#14B8A6] shrink-0" />
                           <span>{profileSaveFeedback}</span>
                         </div>
@@ -3161,7 +3171,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       {isEditingProfile && (
                         <form
                           onSubmit={handleSaveProfileName}
-                          className="rounded-[22px] bg-[#FFFFFF] border border-black/8 p-4 space-y-3"
+                          className="rounded-[22px] bg-[#FFFFFF]/90 backdrop-blur-md border border-black/10 p-4 space-y-3 shadow-[0_6px_18px_rgba(20,20,20,0.06)]"
                         >
                           <label
                             htmlFor="cardy-edit-profile-name"
@@ -3200,7 +3210,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       )}
 
                       {/* Minimalist Behance Profile Menu List */}
-                      <div className="space-y-2 pt-1">
+                      <div className="rounded-[24px] bg-[#FFFFFF]/80 backdrop-blur-md border border-white/70 px-4 py-1 shadow-[0_8px_24px_rgba(20,20,20,0.06)] divide-y divide-black/6">
                         {/* Edit Profil */}
                         <button
                           type="button"
@@ -3208,7 +3218,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             setProfileNameDraft(currentUser.name);
                             setIsEditingProfile((prev) => !prev);
                           }}
-                          className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
+                          className="w-full flex items-center justify-between py-3 text-left cursor-pointer"
                         >
                           <div className="flex items-center gap-3.5">
                             <Pencil className="w-5 h-5 stroke-[1.75] text-[#141414]" />
@@ -3824,8 +3834,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         }}
         className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isCardyBeranda
           ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
-          : isCardy && (activeTab === 'pesanan' || activeTab === 'stok')
-            ? 'from-[#EAE4D8] via-[#EAE4D8]/85'
+          : isCardySageScreen
+            ? 'from-[#A5B8A1]/70 via-[#A5B8A1]/30'
             : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
           }`}
       />
