@@ -85,15 +85,15 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
   }, [fetchInsights]);
 
   const shellClass = cardy
-    ? 'rounded-[26px] bg-[#F6F4F1]/88 backdrop-blur-xl border border-white/75 shadow-[0_10px_28px_rgba(20,20,20,0.08)] text-[#141414]'
+    ? 'rounded-[26px] bg-[#F6F4F1]/88 dark:bg-[#1A1D1A]/90 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_10px_28px_rgba(20,20,20,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4)] text-[#141414] dark:text-[#F4F2EE]'
     : 'rounded-[18px] glass-card text-[var(--sabana-ink)]';
 
   const subCardClass = cardy
-    ? 'rounded-[16px] bg-white/85 border border-black/8 p-3'
+    ? 'rounded-[16px] bg-white/85 dark:bg-[#232723]/92 border border-black/8 dark:border-white/10 p-3'
     : 'rounded-[14px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] p-3';
 
-  const mutedText = cardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]';
-  const primaryText = cardy ? 'text-[#141414]' : 'text-[var(--sabana-ink)]';
+  const mutedText = cardy ? 'text-[#57534E] dark:text-[#A8A49B]' : 'text-[var(--sabana-muted)]';
+  const primaryText = cardy ? 'text-[#141414] dark:text-[#F4F2EE]' : 'text-[var(--sabana-ink)]';
 
   const isSynthetic =
     (data?.dataSource || '').toLowerCase().includes('sintetis') ||
@@ -358,7 +358,9 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                 )}
                 <span
                   className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-200 ${
-                    cardy ? 'bg-black/8 text-[#141414]' : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)]'
+                    cardy
+                      ? 'bg-black/8 dark:bg-white/10 text-[#141414] dark:text-[#F4F2EE]'
+                      : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)]'
                   } ${expanded ? 'rotate-180' : ''}`}
                 >
                   <ChevronDown className="w-4 h-4" />
@@ -367,13 +369,13 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
             </button>
 
             {expanded && data && (
-              <div className="px-4 pb-4 pt-1 space-y-3 border-t border-black/8">
+              <div className="px-4 pb-4 pt-1 space-y-3 border-t border-black/8 dark:border-white/10">
                 {renderForecastChartBlock()}
                 {onOpenDetail && (
                   <button
                     type="button"
                     onClick={onOpenDetail}
-                    className="w-full h-9 px-4 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    className="w-full h-9 px-4 rounded-full bg-[#141414] hover:bg-[#262626] dark:bg-[#F4F2EE] dark:hover:bg-[#FFFFFF] text-[#FFFFFF] dark:text-[#111111] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <span>Lihat Rekap &amp; Rekomendasi Lengkap</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#FF6B68]" />

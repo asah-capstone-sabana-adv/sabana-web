@@ -329,7 +329,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [profileSaveFeedback, setProfileSaveFeedback] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [stylePreset, setStylePreset] = useState<StylePreset>(() => readStylePreset());
-  const isCardy = stylePreset === 'cardy-light';
+  const isCardy = stylePreset === 'cardy-light' || stylePreset === 'cardy-dark';
+  const isCardyDark = stylePreset === 'cardy-dark';
 
   const handleSelectStyle = (next: StylePreset) => {
     saveStylePreset(next);
@@ -487,12 +488,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   return (
     <div
-      className={`relative w-full flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyBeranda
-        ? 'h-dvh overflow-hidden bg-[#EAEFF3]'
+      className={`relative w-full flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyDark ? 'cardy-dark-scope ' : ''}${isCardyBeranda
+        ? isCardyDark
+          ? 'h-dvh overflow-hidden bg-[#0E110E]'
+          : 'h-dvh overflow-hidden bg-[#EAEFF3]'
         : isCardySageScreen
-          ? 'h-dvh overflow-hidden bg-[#D6DEC9]'
+          ? isCardyDark
+            ? 'h-dvh overflow-hidden bg-[#101310]'
+            : 'h-dvh overflow-hidden bg-[#D6DEC9]'
           : isCardyQuickOrder
-            ? 'h-dvh overflow-hidden bg-[#F5F3EE] text-[#141414]'
+            ? isCardyDark
+              ? 'h-dvh overflow-hidden bg-[#101310] text-[#F4F2EE]'
+              : 'h-dvh overflow-hidden bg-[#F5F3EE] text-[#141414]'
             : 'min-h-screen bg-[var(--sabana-bg)]'
         }`}
     >
@@ -503,18 +510,28 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
             style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#F6F4F1]/40 via-transparent to-[#141414]/20" />
+          <div
+            className={`absolute inset-0 bg-gradient-to-b ${
+              isCardyDark
+                ? 'from-[#0C0F0C]/82 via-[#111510]/70 to-[#090B09]/92'
+                : 'from-[#F6F4F1]/40 via-transparent to-[#141414]/20'
+            }`}
+          />
         </div>
       )}
 
-      {/* Full-screen fixed sage-cream background on Stok, Pesanan, and Profil */}
+      {/* Full-screen fixed sage-cream background on Stok, Pesanan, and Pengaturan */}
       {isCardySageScreen && (
         <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
           <div
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
             style={{ backgroundImage: "url('/assets/sage-cream-bg.jpg')" }}
           />
-          <div className="absolute inset-0 bg-[#F6F4F1]/18" />
+          <div
+            className={`absolute inset-0 ${
+              isCardyDark ? 'bg-[#101310]/88' : 'bg-[#F6F4F1]/18'
+            }`}
+          />
         </div>
       )}
 
@@ -590,8 +607,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       onClick={() => setBerandaTab(tab.id)}
                       className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-[11.5px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1 transition-all cursor-pointer ${
                         isActive
-                          ? 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_2px_10px_rgba(20,20,20,0.08)]'
-                          : 'bg-black/10 hover:bg-black/16 backdrop-blur-md text-[#141414]/80 font-medium'
+                          ? isCardyDark
+                            ? 'cardy-dark-preserve-light font-bold shadow-[0_2px_10px_rgba(0,0,0,0.35)]'
+                            : 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_2px_10px_rgba(20,20,20,0.08)]'
+                          : isCardyDark
+                            ? 'bg-white/10 hover:bg-white/16 backdrop-blur-md text-[#E7E4DC] font-medium border border-white/10'
+                            : 'bg-black/10 hover:bg-black/16 backdrop-blur-md text-[#141414]/80 font-medium'
                       }`}
                     >
                       <span>{tab.label}</span>
@@ -600,7 +621,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           className={`min-w-[16px] h-4 px-1 rounded-full text-[9.5px] font-bold tabular-nums leading-none flex items-center justify-center ${
                             isActive
                               ? 'bg-[#141414] text-[#FFFFFF]'
-                              : 'bg-[#FFFFFF]/80 text-[#141414]'
+                              : isCardyDark
+                                ? 'bg-white/18 text-[#F4F2EE]'
+                                : 'bg-[#FFFFFF]/80 text-[#141414]'
                           }`}
                         >
                           {tab.count}
@@ -1215,7 +1238,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   />
                                   <div
                                     aria-hidden="true"
-                                    className="absolute inset-0 bg-gradient-to-b from-[#EAE8E1]/82 via-[#B8B498]/45 to-[#4C5035]/80"
+                                    className={`absolute inset-0 bg-gradient-to-b ${
+                                      isCardyDark
+                                        ? 'from-[#1F251D]/84 via-[#181E16]/76 to-[#111610]/92'
+                                        : 'from-[#EAE8E1]/82 via-[#B8B498]/45 to-[#4C5035]/80'
+                                    }`}
                                   />
                                   <div className="relative z-10 text-[12.5px] font-semibold text-[#141414]">
                                     Pendapatan Hari Ini
@@ -1265,14 +1292,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </div>
                                 </button>
 
-                                {/* Kanan Bawah: Warm Cream-Sand Frosted Card Rekap Harian */}
+                                {/* Kanan Bawah: Warm Cream-Sand / Obsidian Frosted Card Rekap Harian */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('rekap')}
-                                  className="flex-1 min-h-[129px] text-left rounded-[26px] bg-gradient-to-br from-[#F7F4EE]/86 via-[#EFE9DE]/80 to-[#E5DCCB]/86 hover:from-[#F7F4EE]/95 hover:to-[#E5DCCB]/95 backdrop-blur-xl border border-white/75 text-[#141414] p-4 flex flex-col justify-between cursor-pointer transition-all shadow-[0_10px_24px_rgba(20,20,20,0.08)]"
+                                  className={`flex-1 min-h-[129px] text-left rounded-[26px] bg-gradient-to-br backdrop-blur-xl border p-4 flex flex-col justify-between cursor-pointer transition-all ${
+                                    isCardyDark
+                                      ? 'from-[#1D201C]/92 via-[#191C18]/90 to-[#141713]/92 hover:from-[#232722]/95 hover:to-[#1A1D19]/95 border-white/12 text-[#F4F2EE] shadow-[0_12px_28px_rgba(0,0,0,0.35)]'
+                                      : 'from-[#F7F4EE]/86 via-[#EFE9DE]/80 to-[#E5DCCB]/86 hover:from-[#F7F4EE]/95 hover:to-[#E5DCCB]/95 border-white/75 text-[#141414] shadow-[0_10px_24px_rgba(20,20,20,0.08)]'
+                                  }`}
                                 >
                                   <div className="flex items-center gap-2">
-                                    <span className="w-7 h-7 rounded-[9px] bg-[#E3DAC8] flex items-center justify-center shrink-0">
+                                    <span
+                                      className={`w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0 ${
+                                        isCardyDark ? 'bg-white/10' : 'bg-[#E3DAC8]'
+                                      }`}
+                                    >
                                       <Package className="w-4 h-4 text-[#141414] stroke-[1.75]" />
                                     </span>
                                     <span className="text-[12.5px] font-semibold text-[#141414]">
@@ -1307,11 +1342,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
                             </div>
 
-                            {/* Baris 2: Full-Width Sky-to-Peach Frosted Card OMZET AKTIF */}
+                            {/* Baris 2: Full-Width Sky-to-Peach / Dusk-Slate Frosted Card OMZET AKTIF */}
                             <button
                               type="button"
                               onClick={() => setActiveTab('pesanan')}
-                              className="w-full text-left rounded-[26px] bg-gradient-to-br from-[#FFFFFF]/90 via-[#E4F4F9]/88 to-[#FCE5D4]/88 hover:from-[#FFFFFF]/95 hover:to-[#FCE5D4]/95 backdrop-blur-xl border border-white/80 text-[#141414] p-4 flex items-center justify-between gap-3 cursor-pointer transition-all shadow-[0_14px_32px_rgba(20,20,20,0.1)]"
+                              className={`w-full text-left rounded-[26px] bg-gradient-to-br backdrop-blur-xl border p-4 flex items-center justify-between gap-3 cursor-pointer transition-all ${
+                                isCardyDark
+                                  ? 'from-[#1C2124]/92 via-[#181C1E]/90 to-[#231D1B]/90 hover:from-[#22282C]/95 hover:to-[#29221F]/95 border-white/12 text-[#F4F2EE] shadow-[0_14px_32px_rgba(0,0,0,0.4)]'
+                                  : 'from-[#FFFFFF]/90 via-[#E4F4F9]/88 to-[#FCE5D4]/88 hover:from-[#FFFFFF]/95 hover:to-[#FCE5D4]/95 border-white/80 text-[#141414] shadow-[0_14px_32px_rgba(20,20,20,0.1)]'
+                              }`}
                             >
                               <div className="min-w-0 tabular-nums">
                                 <div className="font-dotmatrix text-[13px] font-bold tracking-[0.14em] uppercase text-[#57534E]">
@@ -1326,12 +1365,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
 
                               <div className="flex flex-col items-end gap-2.5 shrink-0">
-                                <span className="px-2.5 py-1 rounded-full bg-[#EAECE8]/90 border border-black/8 text-[#141414] text-[11px] font-semibold inline-flex items-center gap-1.5">
+                                <span
+                                  className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 ${
+                                    isCardyDark
+                                      ? 'bg-white/10 border-white/12 text-[#F4F2EE]'
+                                      : 'bg-[#EAECE8]/90 border-black/8 text-[#141414]'
+                                  }`}
+                                >
                                   <span>Live</span>
                                   <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
                                 </span>
                                 {/* Decorative Dotted Ring + Dark Arc Segment */}
-                                <svg viewBox="0 0 48 48" className="w-11 h-11 text-[#141414]/45" aria-hidden="true">
+                                <svg
+                                  viewBox="0 0 48 48"
+                                  className={`w-11 h-11 ${isCardyDark ? 'text-white/35' : 'text-[#141414]/45'}`}
+                                  aria-hidden="true"
+                                >
                                   <circle
                                     cx="24"
                                     cy="24"
@@ -1344,7 +1393,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <path
                                     d="M 24 8 A 16 16 0 0 1 38 16"
                                     fill="none"
-                                    stroke="#3F3E3B"
+                                    stroke={isCardyDark ? '#F4F2EE' : '#3F3E3B'}
                                     strokeWidth="2.4"
                                     strokeLinecap="round"
                                   />
@@ -2843,9 +2892,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             onClick={onOpenAddModal}
                             aria-label="Tambah Alat"
                             title="Tambah Alat"
-                            className={`w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isCardy
-                              ? 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
-                              : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                            className={`w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isCardyDark
+                              ? 'cardy-dark-preserve-light hover:opacity-90'
+                              : isCardy
+                                ? 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
+                                : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
                               }`}
                           >
                             <Plus className="w-4.5 h-4.5 stroke-[2.2]" />
@@ -3486,8 +3537,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <button
                           type="button"
                           role="switch"
-                          aria-checked={false}
-                          onClick={() => handleSelectStyle('hiking-dark')}
+                          aria-checked={isCardyDark}
+                          onClick={() => handleSelectStyle(isCardyDark ? 'cardy-light' : 'cardy-dark')}
                           className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
                         >
                           <div className="flex items-center gap-3.5">
@@ -3497,13 +3548,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 Tema Gelap
                               </div>
                               <div className="text-[11px] text-[#706F6C]">
-                                Mode nyaman untuk malam hari
+                                {isCardyDark
+                                  ? 'Aktif · palet gelap nyaman di mata'
+                                  : 'Mode nyaman untuk malam hari'}
                               </div>
                             </div>
                           </div>
                           <span
                             aria-hidden="true"
-                            className="w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 bg-[#D6D1C7] justify-start"
+                            className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${
+                              isCardyDark
+                                ? 'bg-[#14B8A6] justify-end'
+                                : 'bg-[#D6D1C7] justify-start'
+                            }`}
                           >
                             <span className="w-5 h-5 rounded-full bg-[#FFFFFF] shadow-xs" />
                           </span>
@@ -4154,11 +4211,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
               maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
             }}
-            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isCardyBeranda
-              ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
-              : isCardySageScreen
-                ? 'from-[#A5B8A1]/70 via-[#A5B8A1]/30'
-                : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
+            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isCardyDark
+              ? 'from-[#0B0E0C]/90 via-[#0B0E0C]/45'
+              : isCardyBeranda
+                ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
+                : isCardySageScreen
+                  ? 'from-[#A5B8A1]/70 via-[#A5B8A1]/30'
+                  : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
               }`}
           />
       {isCardy ? (
@@ -4166,7 +4225,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <LayoutGroup id="cardy-bottom-nav">
             <nav
               aria-label="Navigasi Utama Mobile"
-              className="flex-1 h-[58px] rounded-full bg-[#000000] p-1.5 flex items-center justify-between gap-1 shadow-[0_12px_32px_rgba(0,0,0,0.28)]"
+              className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 ${
+                isCardyDark
+                  ? 'bg-[#161916]/95 border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
+                  : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
+              }`}
             >
               {(
                 [
@@ -4197,15 +4260,27 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         layoutId="cardy-bottom-nav-pill"
                         style={{ borderRadius: 9999 }}
                         transition={{ type: 'spring', stiffness: 460, damping: 36, mass: 0.85 }}
-                        className="absolute inset-0 bg-[#E4DED2] will-change-transform"
+                        className={`absolute inset-0 will-change-transform ${
+                          isCardyDark ? 'cardy-dark-preserve-light' : 'bg-[#E4DED2]'
+                        }`}
                       />
                     )}
-                    <div className="relative z-10 flex items-center justify-center shrink-0">
+                    <div
+                      className={`relative z-10 flex items-center justify-center shrink-0 ${
+                        isActive && isCardyDark ? 'text-[#111111]' : ''
+                      }`}
+                    >
                       <Icon className={`w-[18px] h-[18px] transition-transform duration-200 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
                       {badge && badge > 0 ? (
                         <span
-                          className={`absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9.5px] font-bold rounded-full flex items-center justify-center tabular-nums ring-1 transition-colors duration-200 ${
-                            isActive ? 'ring-[#E4DED2]' : 'ring-[#000000]'
+                          className={`cardy-dark-preserve-badge absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9.5px] font-bold rounded-full flex items-center justify-center tabular-nums ring-1 transition-colors duration-200 ${
+                            isActive
+                              ? isCardyDark
+                                ? 'ring-[#F4F2EE]'
+                                : 'ring-[#E4DED2]'
+                              : isCardyDark
+                                ? 'ring-[#161916]'
+                                : 'ring-[#000000]'
                           }`}
                         >
                           {badge}
@@ -4217,7 +4292,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         initial={{ opacity: 0, scale: 0.94 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.16, ease: 'easeOut' }}
-                        className="relative z-10 text-[12px] font-bold whitespace-nowrap pl-0.5"
+                        className={`relative z-10 text-[12px] font-bold whitespace-nowrap pl-0.5 ${
+                          isCardyDark ? 'text-[#111111]' : ''
+                        }`}
                       >
                         {label}
                       </motion.span>
@@ -4233,7 +4310,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             onClick={() => openQuickOrder('ai-extract')}
             aria-label="Tambah Pesanan AI Ekstraksi"
             title="Tambah Pesanan AI Ekstraksi"
-            className="w-[58px] h-[58px] rounded-full bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)] flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer shrink-0"
+            className={`w-[58px] h-[58px] rounded-full flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer shrink-0 ${
+              isCardyDark
+                ? 'bg-[#161916]/95 hover:bg-[#232723] border border-white/12 text-[#F4F2EE] shadow-[0_10px_24px_rgba(0,0,0,0.45)]'
+                : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
+            }`}
           >
             <svg
               viewBox="0 0 24 24"
