@@ -507,21 +507,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         >
           {isCardyBeranda ? (
             <div className="w-full flex flex-col">
-              <div className="w-full min-h-[52px] flex items-center justify-between gap-3 py-1">
-                <h1 className="font-display text-[20px] font-medium tracking-[-0.02em] text-[#57534E] truncate">
+              <div className="w-full min-h-[72px] flex items-center justify-between gap-3 pt-3.5 pb-2.5">
+                <h1 className="font-display text-[26px] sm:text-[28px] leading-[1.1] font-medium tracking-[-0.03em] text-[#57534E] truncate">
                   Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}!</span>
                 </h1>
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   <img
                     src="/sabana-logo.svg"
                     alt="Sabana Adventure"
-                    className="w-7 h-7 rounded-full shrink-0"
+                    className="w-9 h-9 rounded-full shrink-0"
                   />
                   <div className="flex flex-col leading-none uppercase">
-                    <span className="font-sabana-brand text-[11px] font-normal text-[#141414] tracking-tight">
+                    <span className="font-sabana-brand text-[12.5px] font-normal text-[#141414] tracking-tight">
                       SABANA
                     </span>
-                    <span className="font-sabana-subtitle text-[9px] font-bold text-[#57534E] tracking-tight">
+                    <span className="font-sabana-subtitle text-[10px] font-bold text-[#57534E] tracking-tight">
                       ADVENTURE
                     </span>
                   </div>
@@ -532,7 +532,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <div
                 role="tablist"
                 aria-label="Sub-menu Beranda"
-                className="-mx-4 px-4 pr-5 pt-0.5 pb-2.5 flex items-center gap-2 overflow-x-auto scrollbar-none snap-x"
+                className="-mx-4 px-4 pr-5 pt-1 pb-3.5 flex items-center gap-1.5 overflow-x-auto scrollbar-none snap-x"
               >
                 {(
                   [
@@ -554,7 +554,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setBerandaTab(tab.id)}
-                      className={`px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1.5 transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-full text-[11.5px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1.5 transition-all cursor-pointer ${
                         isActive
                           ? 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_2px_10px_rgba(20,20,20,0.08)]'
                           : 'bg-black/10 hover:bg-black/16 backdrop-blur-md text-[#141414]/80 font-medium'
