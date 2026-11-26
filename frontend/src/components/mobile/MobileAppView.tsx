@@ -41,6 +41,8 @@ import {
   Download,
   Sparkles,
   PackageCheck,
+  Settings,
+  Cookie,
 } from 'lucide-react';
 import {
   isIosSafariUserAgent,
@@ -613,7 +615,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
               <div aria-hidden="true" />
               <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[#000000] truncate text-center">
-                Profil
+                Pengaturan
               </h1>
               <div className="flex justify-end">
                 <span className="px-2.5 py-0.5 rounded-full bg-[#E4DED2] text-[#6E6A63] text-[11px] font-semibold tabular-nums shrink-0">
@@ -3480,6 +3482,62 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <ChevronRight className="w-4 h-4 text-[#706F6C]" />
                         </button>
 
+                        {/* Tema Gelap Toggle */}
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={false}
+                          onClick={() => handleSelectStyle('hiking-dark')}
+                          className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3.5">
+                            <Moon className="w-5 h-5 stroke-[1.75] text-[#141414]" />
+                            <div>
+                              <div className="text-[15px] font-semibold text-[#141414]">
+                                Tema Gelap
+                              </div>
+                              <div className="text-[11px] text-[#706F6C]">
+                                Mode nyaman untuk malam hari
+                              </div>
+                            </div>
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            className="w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 bg-[#D6D1C7] justify-start"
+                          >
+                            <span className="w-5 h-5 rounded-full bg-[#FFFFFF] shadow-xs" />
+                          </span>
+                        </button>
+
+                        {/* Cookies & Penyimpanan Lokal */}
+                        <div className="flex items-center justify-between py-2.5 border-t border-black/6 gap-2">
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <Cookie className="w-5 h-5 stroke-[1.75] text-[#141414] shrink-0" />
+                            <div className="min-w-0">
+                              <div className="text-[15px] font-semibold text-[#141414]">
+                                Cookies &amp; Cache
+                              </div>
+                              <div className="text-[11px] text-[#706F6C] truncate">
+                                Sesi login &amp; preferensi tampilan lokal
+                              </div>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOrderSearchQuery('');
+                              setOrderFilter('Semua');
+                              setStockSearchQuery('');
+                              setSelectedCategory(null);
+                              handleSelectStyle('cardy-light');
+                              onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
+                            }}
+                            className="px-3 py-1.5 rounded-full bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414] text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
+                          >
+                            Reset
+                          </button>
+                        </div>
+
                         {/* Mode Desktop (Card Setting Teal Toggle Row) */}
                         {onSwitchToDesktop && (
                           <button
@@ -3729,67 +3787,78 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       )}
                     </div>
 
-                    {/* Pengaturan Gaya Tampilan (Switch Style dari Profil) */}
-                    <div className="bg-[var(--sabana-surface)] text-[var(--sabana-ink)] border border-[var(--sabana-border)] rounded-[22px] p-4 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <div className="text-[13px] font-bold text-[var(--sabana-ink)]">
-                            Gaya Tampilan
-                          </div>
-                          <div className="text-[11px] text-[var(--sabana-muted)]">
-                            Pilih tema gelap atau varian terang
+                    {/* Pengaturan Tema & Cookies (Mode Gelap) */}
+                    <div className="bg-[var(--sabana-surface)] text-[var(--sabana-ink)] border border-[var(--sabana-border)] rounded-[22px] px-4 py-1 divide-y divide-[var(--sabana-border)]">
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={stylePreset === 'hiking-dark'}
+                        onClick={() =>
+                          handleSelectStyle(
+                            stylePreset === 'hiking-dark' ? 'cardy-light' : 'hiking-dark'
+                          )
+                        }
+                        className="w-full flex items-center justify-between py-3 text-left cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-full bg-[#3D6F52]/20 text-[#9FC6AE] flex items-center justify-center shrink-0">
+                            {stylePreset === 'hiking-dark' ? (
+                              <Moon className="w-4 h-4 stroke-[1.8]" />
+                            ) : (
+                              <Sun className="w-4 h-4 stroke-[1.8]" />
+                            )}
+                          </span>
+                          <div>
+                            <div className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
+                              Tema Gelap
+                            </div>
+                            <div className="text-[11px] text-[var(--sabana-muted)]">
+                              {stylePreset === 'hiking-dark'
+                                ? 'Aktif · ketuk untuk kembali ke tema terang'
+                                : 'Nonaktif · ketuk untuk aktifkan tema gelap'}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2">
-                        {(
-                          [
-                            {
-                              id: 'hiking-dark' as const,
-                              label: 'Hiking Gelap',
-                              dots: ['#111B14', '#3D6F52'],
-                            },
-                            {
-                              id: 'cardy-light' as const,
-                              label: 'Cardy Paper',
-                              dots: ['#F6F4F1', '#F95C4B'],
-                            },
-                            {
-                              id: 'forest-light' as const,
-                              label: 'Trail Terang',
-                              dots: ['#F2F5F2', '#3D6F52'],
-                            },
-                          ] as const
-                        ).map((opt) => {
-                          const active = stylePreset === opt.id;
-                          return (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() => handleSelectStyle(opt.id)}
-                              aria-pressed={active}
-                              className={`p-2.5 rounded-[16px] border text-left transition-all cursor-pointer space-y-2 ${active
-                                ? isCardy
-                                  ? 'bg-[#000000] text-[#F6F4F1] border-[#000000]'
-                                  : 'bg-[#3D6F52] text-[#F4F6F3] border-[#3D6F52]'
-                                : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] border-[var(--sabana-border)] hover:opacity-90'
-                                }`}
-                            >
-                              <div className="flex items-center gap-1">
-                                {opt.dots.map((hex, i) => (
-                                  <span
-                                    key={i}
-                                    style={{ backgroundColor: hex }}
-                                    className="w-3.5 h-3.5 rounded-full border border-black/15"
-                                  />
-                                ))}
-                              </div>
-                              <div className="text-[11px] font-bold leading-tight truncate">
-                                {opt.label}
-                              </div>
-                            </button>
-                          );
-                        })}
+                        <span
+                          aria-hidden="true"
+                          className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${
+                            stylePreset === 'hiking-dark'
+                              ? 'bg-[#3D6F52] justify-end'
+                              : 'bg-white/20 justify-start'
+                          }`}
+                        >
+                          <span className="w-5 h-5 rounded-full bg-[#F4F6F3] shadow-xs" />
+                        </span>
+                      </button>
+
+                      <div className="flex items-center justify-between py-3 gap-2">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="w-8 h-8 rounded-full bg-white/10 text-[var(--sabana-ink)] flex items-center justify-center shrink-0">
+                            <Cookie className="w-4 h-4 stroke-[1.8]" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
+                              Cookies &amp; Cache
+                            </div>
+                            <div className="text-[11px] text-[var(--sabana-muted)] truncate">
+                              Sesi login &amp; preferensi tampilan lokal
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOrderSearchQuery('');
+                            setOrderFilter('Semua');
+                            setStockSearchQuery('');
+                            setSelectedCategory(null);
+                            handleSelectStyle('cardy-light');
+                            onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
+                          }}
+                          className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/18 text-[var(--sabana-ink)] text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
+                        >
+                          Reset
+                        </button>
                       </div>
                     </div>
 
@@ -4104,7 +4173,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   { id: 'beranda' as const, label: 'Beranda', icon: Tent },
                   { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
                   { id: 'stok' as const, label: 'Stok', icon: Layers },
-                  { id: 'profil' as const, label: 'Profil', icon: User },
+                  { id: 'profil' as const, label: 'Pengaturan', icon: Settings },
                 ] as const
               ).map(({ id, label, icon: Icon, badge }: { id: 'beranda' | 'pesanan' | 'stok' | 'profil'; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }) => {
                 const isActive = displayNavTab === id && !isQuickOrderOpen;
@@ -4117,7 +4186,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     aria-current={isActive ? 'page' : undefined}
                     className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-[flex-grow,padding,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive
-                        ? 'flex-[1.65] px-3.5 text-[#000000] gap-1.5'
+                        ? id === 'profil'
+                          ? 'flex-[1.9] px-3 text-[#000000] gap-1.5'
+                          : 'flex-[1.65] px-3.5 text-[#000000] gap-1.5'
                         : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
                     }`}
                   >
@@ -4229,7 +4300,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
             {[
               { id: 'stok' as const, label: 'Stok', icon: Layers },
-              { id: 'profil' as const, label: 'Profil', icon: User },
+              { id: 'profil' as const, label: 'Pengaturan', icon: Settings },
             ].map(({ id, label, icon: Icon }) => {
               const isActive = activeTab === id && !isQuickOrderOpen;
               return (
