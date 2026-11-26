@@ -540,7 +540,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {!isManagingStockDetail && (
         <header
-          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda
+          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 w-full max-w-[560px] mx-auto flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda
             ? 'bg-transparent'
             : isCardySageScreen
               ? 'bg-transparent border-b border-black/8'
@@ -764,10 +764,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         </header>
       )}
 
-      {/* Mobile Floating Alert Toast Notification */}
+      {/* Floating Alert Toast Notification */}
       {toast && (
         <div
-          className={`fixed left-4 right-4 z-[70] md:hidden pointer-events-none ${
+          className={`fixed left-4 right-4 max-w-[520px] mx-auto z-[70] pointer-events-none ${
             isCardyBeranda
               ? 'top-[calc(10.5rem+env(safe-area-inset-top))]'
               : isManagingStockDetail
@@ -820,7 +820,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               }
             : undefined
         }
-        className={`relative z-10 flex-1 px-4 space-y-4 ${isQuickOrderOpen
+        className={`relative z-10 flex-1 w-full max-w-[560px] mx-auto px-4 space-y-4 ${isQuickOrderOpen
           ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]'
           : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))]'
           } ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden' : ''
@@ -1287,7 +1287,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       {formatRupiah(overview.recordedRevenue)}
                                     </div>
                                     <div className="text-[11px] font-medium text-white/90 mt-0.5">
-                                      Lunas hari ini
+                                      Estimasi sewa hari ini
                                     </div>
                                   </div>
                                 </button>
@@ -4422,11 +4422,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           aria-modal="true"
           aria-label="Cek Resi Pesanan Mobile"
           onClick={() => setIsReceiptCheckOpen(false)}
-          className="fixed inset-0 z-50 md:hidden flex items-end justify-center bg-black/65 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-h-[85vh] bg-[var(--sabana-surface-elevated)] rounded-t-[24px] border-t border-[var(--sabana-border-strong)] flex flex-col overflow-hidden"
+            className="w-full max-w-[560px] max-h-[85vh] bg-[var(--sabana-surface-elevated)] rounded-t-[24px] border-t border-[var(--sabana-border-strong)] flex flex-col overflow-hidden"
           >
             <div className="pt-2.5 pb-1 flex justify-center">
               <span className="w-10 h-1 rounded-full bg-[var(--sabana-border-strong)]" />

@@ -263,9 +263,14 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
         </div>
 
         {data?.forecast?.catatan && data.forecast.catatan.length > 0 && (
-          <p className={`text-[10.5px] leading-relaxed ${mutedText}`}>
-            Catatan: {data.forecast.catatan[0]}
-          </p>
+          <div className={`text-[10.5px] leading-relaxed space-y-0.5 pt-1 border-t border-black/6 dark:border-white/8 ${mutedText}`}>
+            <div className="font-semibold">Keterbatasan &amp; Catatan Data:</div>
+            <ul className="list-disc pl-4 space-y-0.5">
+              {data.forecast.catatan.map((note, idx) => (
+                <li key={idx}>{note}</li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     );
@@ -309,7 +314,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                   </span>
                   {isSynthetic && (
                     <span className="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/30 text-[9.5px] font-bold">
-                      Simulasi
+                      Data Sintetis &middot; Prediksi
                     </span>
                   )}
                 </div>
@@ -402,7 +407,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
             </h2>
             {isSynthetic && (
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/30">
-                Data Simulasi
+                Data Sintetis &middot; Prediksi
               </span>
             )}
           </div>
@@ -462,7 +467,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
 
       {data && !error && (
         <>
-          {forecastWeeks.length > 0 && renderForecastChartBlock()}
+          {renderForecastChartBlock()}
 
           {recap && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 tabular-nums">
@@ -477,6 +482,12 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                   {recap.pesanan_dikembalikan.jumlah.toLocaleString('id-ID')} pesanan &middot;{' '}
                   {recap.pesanan_dikembalikan.unit_disewa.toLocaleString('id-ID')} unit &middot;{' '}
                   {recap.pesanan_dikembalikan.pelanggan_unik} pelanggan
+                </div>
+                <div className={`text-[10px] mt-1 ${mutedText} opacity-85`}>
+                  Dasar: {recap.dasar_rekap}
+                  {recap.rentang_tanggal_ambil
+                    ? ` (${recap.rentang_tanggal_ambil.mulai} s.d. ${recap.rentang_tanggal_ambil.akhir})`
+                    : ''}
                 </div>
               </div>
 
