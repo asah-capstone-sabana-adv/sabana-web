@@ -4041,11 +4041,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     onClick={() => handleSelectBottomTab(id)}
                     aria-label={label}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-[flex-grow,padding,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${
                       isActive
-                        ? id === 'profil'
-                          ? 'flex-[1.9] px-3 text-[#000000] gap-1.5'
-                          : 'flex-[1.65] px-3.5 text-[#000000] gap-1.5'
+                        ? 'flex-[1.85] px-2.5 text-[#000000] gap-1.5'
                         : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
                     }`}
                   >
@@ -4053,7 +4051,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       <motion.span
                         layoutId="cardy-bottom-nav-pill"
                         style={{ borderRadius: 9999 }}
-                        transition={{ type: 'spring', stiffness: 460, damping: 36, mass: 0.85 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
                         className={`absolute inset-0 will-change-transform ${
                           isCardyDark ? 'cardy-dark-preserve-light' : 'bg-[#E4DED2]'
                         }`}
