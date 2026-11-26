@@ -383,7 +383,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       {/* TAB 1: EKSTRAKSI WA AI (Warm Ivory Editorial + Dark Action Dock) */}
       {/* =============================================================== */}
       {sheetTab === 'ai-extract' && (
-        <div className="flex flex-col min-h-[calc(100dvh-13.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] justify-between gap-4">
+        <div className="flex flex-col min-h-[calc(100dvh-8.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] justify-between gap-4">
           <div className="flex-1 space-y-4">
             {/* Input State: Contoh Cepat + Open Canvas Textarea */}
             {!hasExtracted && !isAiProcessing && (
@@ -761,9 +761,9 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
             )}
           </div>
 
-          {/* Bottom-Pinned Dark Charcoal Action Dock (hanya saat input state) */}
+          {/* Bottom-Pinned Dark Charcoal Action Dock (menggantikan posisi bottom nav saat di Tambah Pesanan) */}
           {!hasExtracted && (
-            <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 pt-1">
+            <div className="sticky bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.15rem))] z-20 pt-1">
               <div className="rounded-[24px] bg-[#141414] text-[#FFFFFF] p-2.5 flex items-center justify-between gap-2 shadow-[0_12px_28px_rgba(20,20,20,0.22)]">
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
                   <button

@@ -781,7 +781,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               }
             : undefined
         }
-        className={`relative z-10 flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden' : ''
+        className={`relative z-10 flex-1 px-4 space-y-4 ${isQuickOrderOpen
+          ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]'
+          : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))]'
+          } ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden' : ''
           } ${isCardyBeranda
             ? 'pt-1.5'
             : isManagingStockDetail
@@ -4002,19 +4005,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {/* 3. FLOATING BOTTOM NAVIGATION BAR + BOTTOM BLUR SCRIM             */}
       {/* ================================================================= */}
-      <div
-        aria-hidden="true"
-        style={{
-          WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
-          maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
-        }}
-        className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isCardyBeranda
-          ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
-          : isCardySageScreen
-            ? 'from-[#A5B8A1]/70 via-[#A5B8A1]/30'
-            : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
-          }`}
-      />
+      {!isQuickOrderOpen && (
+        <>
+          <div
+            aria-hidden="true"
+            style={{
+              WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
+              maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
+            }}
+            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isCardyBeranda
+              ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
+              : isCardySageScreen
+                ? 'from-[#A5B8A1]/70 via-[#A5B8A1]/30'
+                : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
+              }`}
+          />
       {isCardy ? (
         <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
           <nav
@@ -4183,6 +4188,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             })}
           </div>
         </nav>
+      )}
+        </>
       )}
 
       {/* ================================================================= */}
