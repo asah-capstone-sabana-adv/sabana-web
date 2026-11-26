@@ -49,7 +49,8 @@ import {
   triggerInstallPrompt,
 } from '../../utils/pwa';
 import { updateSessionUserName } from '../../utils/authSession';
-import { authApi, insightsApi, type BusinessInsightItem } from '../../api';
+import { authApi } from '../../api';
+import { DsBusinessInsightPanel } from '../dashboard/DsBusinessInsightPanel';
 import {
   stepOrderedTab,
   useHorizontalSwipe,
@@ -314,25 +315,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [profileNameDraft, setProfileNameDraft] = useState(currentUser?.name || '');
   const [profileSaveFeedback, setProfileSaveFeedback] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
-  const [businessInsights, setBusinessInsights] = useState<BusinessInsightItem[]>([]);
   const [stylePreset, setStylePreset] = useState<StylePreset>(() => readStylePreset());
   const isCardy = stylePreset === 'cardy-light';
-
-  useEffect(() => {
-    if (activeTab !== 'beranda' || berandaTab !== 'insight' || businessInsights.length > 0) return;
-    let cancelled = false;
-    void insightsApi
-      .getBusinessInsights()
-      .then((res) => {
-        if (!cancelled && Array.isArray(res.insights)) {
-          setBusinessInsights(res.insights);
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab, berandaTab, businessInsights.length]);
 
   const handleSelectStyle = (next: StylePreset) => {
     saveStylePreset(next);
@@ -1691,28 +1675,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
                             </div>
 
-                            {businessInsights.length > 0 && (
-                              <div className="rounded-[24px] bg-[#F6F4F1]/82 backdrop-blur-md border border-white/60 p-4 space-y-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
-                                <div className="text-[14px] font-bold text-[#141414]">
-                                  Rekomendasi Operasional
-                                </div>
-                                <div className="space-y-2">
-                                  {businessInsights.slice(0, 2).map((item) => (
-                                    <div
-                                      key={item.category}
-                                      className="rounded-[16px] bg-[#FFFFFF]/85 border border-black/8 p-3 space-y-1"
-                                    >
-                                      <div className="text-[12.5px] font-bold text-[#141414]">
-                                        {item.title}
-                                      </div>
-                                      <p className="text-[11px] text-[#57534E] leading-relaxed">
-                                        {item.recommendation}
-                                      </p>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
+                            <DsBusinessInsightPanel compact cardy />
                           </section>
                         );
                       })() : (
@@ -1725,6 +1688,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             topCategoryLabel={topEquipment ? `${topEquipment.category} · ${topEquipment.name}` : 'Tenda & Carrier'}
                             compact
                           />
+
+                          <DsBusinessInsightPanel compact />
 
                           <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 grid grid-cols-2 gap-2 text-[11px]">
                             <div className="p-2.5 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] min-w-0">

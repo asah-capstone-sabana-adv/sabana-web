@@ -101,6 +101,7 @@ import { MobileAppView } from '../mobile/MobileAppView';
 import { QuickOrderWidget } from './QuickOrderWidget';
 import { StockDistributionPieChart } from './StockDistributionPieChart';
 import { RevenueInsightBarChart } from './RevenueInsightBarChart';
+import { DsBusinessInsightPanel } from './DsBusinessInsightPanel';
 import { updateSessionUserName } from '../../utils/authSession';
 import {
   isStandaloneDisplayMode,
@@ -2941,6 +2942,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                   availabilityRate={overview.availabilityRate}
                                   compact
                                 />
+                              </div>
+
+                              <div className="xl:col-span-12">
+                                <DsBusinessInsightPanel />
                               </div>
 
                               <div className="xl:col-span-12 p-4 rounded-[16px] glass-card flex flex-col justify-between gap-3">
