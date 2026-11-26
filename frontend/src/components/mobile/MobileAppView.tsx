@@ -456,11 +456,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   return (
     <div
-      className={`relative w-full min-h-screen flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyBeranda
-        ? 'bg-[#EAEFF3]'
+      className={`relative w-full flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyBeranda
+        ? 'h-dvh overflow-hidden bg-[#EAEFF3]'
         : isCardySageScreen
-          ? 'bg-[#D6DEC9]'
-          : 'bg-[var(--sabana-bg)]'
+          ? 'h-dvh overflow-hidden bg-[#D6DEC9]'
+          : 'min-h-screen bg-[var(--sabana-bg)]'
         }`}
     >
       {/* Full-screen fixed background on Beranda (Header to Bottom Nav) */}
@@ -490,11 +490,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {!isManagingStockDetail && (
         <header
-          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda || isCardySageScreen
-            ? 'bg-[#F6F4F1]/55 backdrop-blur-xl border-b border-black/8'
+          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda || isCardySageScreen
+            ? 'bg-transparent border-b border-black/8'
             : isCardyProfil || isCardy
-              ? 'bg-[#F6F4F1]/75 backdrop-blur-xl border-b border-black/8'
-              : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
+              ? 'bg-[#F6F4F1]/75 backdrop-blur-xl border-b border-black/8 sticky top-0'
+              : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)] sticky top-0'
             }`}
         >
           {isCardyBeranda ? (
@@ -697,11 +697,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       <main
         {...mainSwipeHandlers}
-        className={`relative z-10 flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${isCardyBeranda
-          ? 'pt-1.5'
-          : isManagingStockDetail
-            ? 'pt-[calc(0.75rem+env(safe-area-inset-top))]'
-            : 'pt-3.5'
+        style={
+          isCardyBeranda || isCardySageScreen
+            ? {
+                WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+                maskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+              }
+            : undefined
+        }
+        className={`relative z-10 flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${isCardyBeranda || isCardySageScreen ? 'overflow-y-auto overflow-x-hidden' : ''
+          } ${isCardyBeranda
+            ? 'pt-1.5'
+            : isManagingStockDetail
+              ? 'pt-[calc(0.75rem+env(safe-area-inset-top))]'
+              : 'pt-3.5'
           }`}
       >
         {isQuickOrderOpen ? (
