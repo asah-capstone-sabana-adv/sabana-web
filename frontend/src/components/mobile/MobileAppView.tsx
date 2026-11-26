@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { motion } from 'motion/react';
+import React, { useState, useMemo, useEffect, useRef, useTransition } from 'react';
+import { LayoutGroup, motion } from 'motion/react';
 import {
   Tent,
   Compass,
@@ -171,6 +171,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   onLogout,
 }) => {
   const [activeTab, setActiveTab] = useState<'beranda' | 'pesanan' | 'stok' | 'profil'>('beranda');
+  const [isTabTransitioning, startTabTransition] = useTransition();
+  const [optimisticNavTab, setOptimisticNavTab] = useState<'beranda' | 'pesanan' | 'stok' | 'profil' | null>(null);
+  const displayNavTab = isTabTransitioning && optimisticNavTab ? optimisticNavTab : activeTab;
+
+  const handleSelectBottomTab = (id: 'beranda' | 'pesanan' | 'stok' | 'profil') => {
+    setOptimisticNavTab(id);
+    setIsQuickOrderOpen(false);
+    startTabTransition(() => {
+      setActiveTab(id);
+    });
+  };
   const [berandaTab, setBerandaTab] = useState<'all' | 'master' | 'insight' | 'rekap'>('all');
 
   const MOBILE_PRIMARY_TABS = ['beranda', 'pesanan', 'stok', 'profil'] as const;
@@ -4083,71 +4094,68 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           />
       {isCardy ? (
         <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
-          <nav
-            aria-label="Navigasi Utama Mobile"
-            className="flex-1 h-[58px] rounded-full bg-[#000000] p-1.5 flex items-center justify-between gap-1 shadow-[0_12px_32px_rgba(0,0,0,0.28)]"
-          >
-            {(
-              [
-                { id: 'beranda' as const, label: 'Beranda', icon: Tent },
-                { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
-                { id: 'stok' as const, label: 'Stok', icon: Layers },
-                { id: 'profil' as const, label: 'Profil', icon: User },
-              ] as const
-            ).map(({ id, label, icon: Icon, badge }: { id: 'beranda' | 'pesanan' | 'stok' | 'profil'; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }) => {
-              const isActive = activeTab === id && !isQuickOrderOpen;
-              return (
-                <motion.button
-                  key={id}
-                  layout
-                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  type="button"
-                  onClick={() => {
-                    setIsQuickOrderOpen(false);
-                    setActiveTab(id);
-                  }}
-                  aria-label={label}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer ${
-                    isActive
-                      ? 'px-3.5 text-[#000000] gap-1.5 shrink-0'
-                      : 'flex-1 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="cardy-bottom-nav-pill"
-                      transition={{ type: 'spring', stiffness: 440, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-[#E4DED2]"
-                    />
-                  )}
-                  <div className="relative z-10 flex items-center justify-center">
-                    <Icon className={`w-[18px] h-[18px] ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
-                    {!isActive && badge && badge > 0 ? (
-                      <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9.5px] font-bold rounded-full flex items-center justify-center tabular-nums">
-                        {badge}
-                      </span>
-                    ) : null}
-                  </div>
-                  {isActive && (
-                    <motion.span
-                      initial={{ opacity: 0, x: -4 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.18, ease: 'easeOut' }}
-                      className="relative z-10 text-[12px] font-bold whitespace-nowrap flex items-center gap-1.5"
-                    >
-                      <span>{label}</span>
+          <LayoutGroup id="cardy-bottom-nav">
+            <nav
+              aria-label="Navigasi Utama Mobile"
+              className="flex-1 h-[58px] rounded-full bg-[#000000] p-1.5 flex items-center justify-between gap-1 shadow-[0_12px_32px_rgba(0,0,0,0.28)]"
+            >
+              {(
+                [
+                  { id: 'beranda' as const, label: 'Beranda', icon: Tent },
+                  { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
+                  { id: 'stok' as const, label: 'Stok', icon: Layers },
+                  { id: 'profil' as const, label: 'Profil', icon: User },
+                ] as const
+              ).map(({ id, label, icon: Icon, badge }: { id: 'beranda' | 'pesanan' | 'stok' | 'profil'; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }) => {
+                const isActive = displayNavTab === id && !isQuickOrderOpen;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => handleSelectBottomTab(id)}
+                    aria-label={label}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-[flex-grow,padding,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isActive
+                        ? 'flex-[1.65] px-3.5 text-[#000000] gap-1.5'
+                        : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="cardy-bottom-nav-pill"
+                        style={{ borderRadius: 9999 }}
+                        transition={{ type: 'spring', stiffness: 460, damping: 36, mass: 0.85 }}
+                        className="absolute inset-0 bg-[#E4DED2] will-change-transform"
+                      />
+                    )}
+                    <div className="relative z-10 flex items-center justify-center shrink-0">
+                      <Icon className={`w-[18px] h-[18px] transition-transform duration-200 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
                       {badge && badge > 0 ? (
-                        <span className="min-w-[18px] h-4 px-1.5 bg-[#E63C3A] text-[#FFFFFF] text-[9.5px] font-bold rounded-full flex items-center justify-center tabular-nums">
+                        <span
+                          className={`absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9.5px] font-bold rounded-full flex items-center justify-center tabular-nums ring-1 transition-colors duration-200 ${
+                            isActive ? 'ring-[#E4DED2]' : 'ring-[#000000]'
+                          }`}
+                        >
                           {badge}
                         </span>
                       ) : null}
-                    </motion.span>
-                  )}
-                </motion.button>
-              );
-            })}
-          </nav>
+                    </div>
+                    {isActive && (
+                      <motion.span
+                        initial={{ opacity: 0, scale: 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.16, ease: 'easeOut' }}
+                        className="relative z-10 text-[12px] font-bold whitespace-nowrap pl-0.5"
+                      >
+                        {label}
+                      </motion.span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </LayoutGroup>
 
           <button
             type="button"
