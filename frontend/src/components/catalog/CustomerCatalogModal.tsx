@@ -809,7 +809,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 onReturnDateChange={setReturnDate}
                 onExplore={() => {
                   setCurrentView('catalog-full');
-                  showInlineAlert(`Menampilkan stok tersedia untuk ${rentalDays} hari sewa`);
+                  showInlineAlert(`Jadwal sewa dipilih: ${rentalDays} hari sewa`);
                 }}
                 onCheckResi={() => setCurrentView('check-resi')}
               />
@@ -1009,9 +1009,9 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
                 <div className="grid grid-cols-2 gap-2.5">
                   {[
-                    { title: 'Cek Stok per Tanggal', desc: 'Pastikan alat tersedia sesuai jadwalmu', icon: Calendar },
-                    { title: 'Jaminan Mudah', desc: 'Cukup KTP / SIM / KTM / BPJS / NPWP', icon: Shield },
-                    { title: 'Booking Tanpa DP', desc: 'Ajukan lewat web, bayar saat ambil', icon: CheckCircle2 },
+                    { title: 'Estimasi Biaya Otomatis', desc: 'Hitung tarif sewa paket 2H1M & 3H2M otomatis', icon: Calendar },
+                    { title: 'Jaminan Mudah', desc: 'Cukup catat KTP / SIM / KTM / BPJS / NPWP', icon: Shield },
+                    { title: 'Booking Tanpa DP', desc: 'Ajukan lewat web, pegawai konfirmasi & bayar saat ambil', icon: CheckCircle2 },
                     { title: 'Buka Setiap Hari', desc: '08.00–21.00 WIB • Alat bersih & terawat', icon: Clock },
                   ].map((item) => {
                     const Icon = item.icon;
@@ -1047,18 +1047,18 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   {[
                     {
                       step: '01',
-                      title: 'Cek Ketersediaan',
-                      desc: 'Pilih tanggal ambil & kembali, lalu cek alat yang ready di katalog.',
+                      title: 'Pilih Jadwal & Alat',
+                      desc: 'Tentukan tanggal ambil & kembali, lalu pilih alat yang dibutuhkan di katalog.',
                     },
                     {
                       step: '02',
                       title: 'Ajukan Pesanan',
-                      desc: 'Pilih alat, isi kontak, dan kirim booking tanpa DP untuk dicek pegawai.',
+                      desc: 'Isi kontak & catatan, lalu kirim pengajuan tanpa DP untuk dikonfirmasi pegawai.',
                     },
                     {
                       step: '03',
                       title: 'Ambil di Toko',
-                      desc: 'Bayar via Tunai, QRIS, atau Transfer. Hitungan 2 hari = 1 hari sewa.',
+                      desc: 'Bayar saat ambil lewat Tunai, QRIS, atau Transfer dengan mencatat jenis jaminan.',
                     },
                   ].map((s) => (
                     <div
@@ -2356,7 +2356,7 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
             onClick={onExplore}
             className="h-9 px-4 rounded-full bg-[#FFFFFF] text-[#141414] hover:bg-[#F4F1EB] font-display text-[12px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
           >
-            <span>Cek Ketersediaan</span>
+            <span>Lihat Katalog</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#E63C3A]" />
           </button>
           <button
