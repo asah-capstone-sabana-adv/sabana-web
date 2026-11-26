@@ -461,62 +461,97 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
   });
 
   if (showWelcome) {
+    const readyCount = stockItems.filter((it) => it.stockReady > 0).length;
     return (
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Selamat Datang di Katalog Sabana Adventure"
-        className="fixed inset-0 z-50 bg-[#F5F3EE] text-[#141414] flex flex-col overflow-y-auto"
+        className="fixed inset-0 z-50 bg-[#EAEFF3] text-[#141414] flex flex-col overflow-y-auto"
       >
-        <div className="max-w-md w-full mx-auto flex-1 flex flex-col justify-between px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+        {/* Fixed Savannah Background (Admin UI Kit) */}
+        <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
+          <div
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#F6F4F1]/55 via-transparent to-[#141414]/25" />
+        </div>
+
+        <div className="relative z-10 max-w-md w-full mx-auto flex-1 flex flex-col justify-between px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           {/* Top Brand + Skip */}
           <div className="flex items-center justify-between gap-2 [&_span]:!text-[#141414]">
             <SabanaLogo variant="default" showSubtitle={false} />
             <button
               type="button"
               onClick={dismissWelcome}
-              className="text-[13px] font-medium text-[#57534E] hover:text-[#141414] px-2 py-1 cursor-pointer transition-colors"
+              className="px-3 py-1 rounded-full bg-[#F6F4F1]/75 hover:bg-[#FFFFFF] backdrop-blur-md border border-white/60 text-[12px] font-semibold text-[#141414] cursor-pointer transition-colors"
             >
               Lewati
             </button>
           </div>
 
-          {/* Asymmetrical Editorial Hero (Trailora Screen 1) */}
-          <div className="grid grid-cols-12 gap-3 items-center my-auto py-5 relative">
-            <div className="col-span-6 space-y-3 z-10">
-              <div className="text-[10px] font-semibold tracking-[0.24em] uppercase text-[#57534E]">
+          {/* Editorial Headline + Admin Frosted-Glass Bento Showcase (Tanpa Foto AI) */}
+          <div className="my-auto py-4 space-y-4">
+            <div className="space-y-1.5">
+              <div className="font-dotmatrix text-[11px] font-bold tracking-[0.22em] uppercase text-[#57534E]">
                 JELAJAHI
               </div>
-              <h1 className="font-trailora-display text-[35px] font-extrabold leading-[0.98] text-[#141414]">
-                Alat <br />
-                untuk <br />
-                <span className="text-[#E63C3A]">Petualang</span> <br />
-                Sejati
+              <h1 className="font-display text-[32px] font-extrabold leading-[1.04] tracking-[-0.03em] text-[#141414]">
+                Alat untuk <span className="text-[#E63C3A]">Petualang</span> Sejati
               </h1>
-              <p className="text-[12px] text-[#57534E] leading-relaxed pt-1">
-                Perlengkapan outdoor terawat untuk setiap pendakianmu.
+              <p className="text-[12.5px] text-[#3F3E3B] leading-relaxed">
+                Perlengkapan outdoor terawat &amp; siap pakai untuk setiap pendakianmu.
               </p>
-              <div className="pt-3 font-trailora-script text-[22px] leading-none text-[#E63C3A] -rotate-6 inline-block">
-                Siap Temani <br /> Pendakianmu
-              </div>
             </div>
 
-            <div className="col-span-6 relative">
-              <div className="absolute -inset-2 bg-[#EFECE6] rounded-[36px] -z-0" />
-              <div className="relative z-10 space-y-2.5">
-                <div className="aspect-[3/4] rounded-[24px] overflow-hidden bg-[#F4F1EB] border border-black/10 shadow-sm">
-                  <img
-                    src="/assets/catalog/trailora_welcome_man.jpg"
-                    alt="Pendaki Sabana Adventure"
-                    className="w-full h-full object-cover"
-                  />
+            <div className="grid grid-cols-2 gap-3 items-stretch">
+              {/* Kiri: Smoky Dark Frosted Glass */}
+              <div className="rounded-[24px] bg-[#252420]/72 backdrop-blur-xl border border-white/25 text-[#F6F4F1] p-4 flex flex-col justify-between gap-3 shadow-[0_14px_32px_rgba(0,0,0,0.2)]">
+                <div>
+                  <div className="font-dotmatrix text-[20px] font-bold leading-tight text-[#FFFFFF]">
+                    100%
+                    <br />
+                    TERAWAT
+                  </div>
                 </div>
-                <div className="aspect-[4/4.2] rounded-[22px] overflow-hidden bg-[#F4F1EB] border border-black/10 shadow-sm -translate-x-2">
-                  <img
-                    src="/assets/catalog/trailora_welcome_woman.jpg"
-                    alt="Perlengkapan Camping Sabana"
-                    className="w-full h-full object-cover"
-                  />
+                <div className="space-y-1.5 text-[11px]">
+                  <div className="rounded-full bg-[#111111]/85 border border-white/10 px-2.5 py-1.5 flex items-center gap-1.5 font-semibold text-[#FFFFFF]">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#FFFFFF] shrink-0" />
+                    <span className="truncate">Waterproof Test</span>
+                  </div>
+                  <div className="rounded-full bg-white/8 border border-white/20 px-2.5 py-1.5 text-[#F6F4F1] font-medium truncate text-center">
+                    Siap Pakai
+                  </div>
+                  <div className="rounded-full bg-white/8 border border-white/20 px-2.5 py-1.5 text-[#F6F4F1] font-medium truncate text-center">
+                    Bersih &amp; Higienis
+                  </div>
+                </div>
+              </div>
+
+              {/* Kanan: 2 Stacked Frosted Cards */}
+              <div className="flex flex-col gap-3">
+                <div className="flex-1 rounded-[22px] bg-[#F6F4F1]/82 backdrop-blur-xl border border-white/75 p-3.5 flex flex-col justify-between shadow-[0_10px_24px_rgba(20,20,20,0.08)]">
+                  <span className="w-8 h-8 rounded-[10px] bg-[#E3DAC8] flex items-center justify-center">
+                    <Tent className="w-4 h-4 text-[#141414]" />
+                  </span>
+                  <div className="mt-2">
+                    <div className="text-[12px] font-bold text-[#141414]">Tenda &amp; Carrier</div>
+                    <div className="text-[11px] font-semibold text-[#E63C3A] tabular-nums">
+                      {readyCount > 0 ? `${readyCount} Jenis Ready` : `${stockItems.length}+ Pilihan`}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex-1 rounded-[22px] bg-gradient-to-br from-[#FFFFFF]/88 via-[#E4F4F9]/85 to-[#FCE5D4]/85 backdrop-blur-xl border border-white/75 p-3.5 flex flex-col justify-between shadow-[0_10px_24px_rgba(20,20,20,0.08)]">
+                  <div className="font-dotmatrix text-[13px] font-bold leading-tight text-[#141414]">
+                    BOOKING
+                    <br />
+                    CEPAT
+                  </div>
+                  <div className="text-[11px] font-medium text-[#3F3E3B] mt-2">
+                    Cek Stok Real-time
+                  </div>
                 </div>
               </div>
             </div>
@@ -525,18 +560,18 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           {/* Bottom Dots + Get Started CTA */}
           <div className="flex items-center justify-between gap-4 pt-2">
             <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E4DED2]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E4DED2]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-black/20" />
+              <span className="w-1.5 h-1.5 rounded-full bg-black/20" />
               <span className="w-5 h-1.5 rounded-full bg-[#141414]" />
             </div>
 
             <button
               type="button"
               onClick={dismissWelcome}
-              className="flex-1 max-w-[230px] min-h-[50px] px-6 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] font-trailora-display text-[14px] font-semibold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
+              className="flex-1 max-w-[230px] min-h-[50px] px-6 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] font-display text-[14px] font-semibold inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_rgba(20,20,20,0.22)] cursor-pointer transition-colors"
             >
               <span>Mulai Jelajah</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 text-[#FF6B68]" />
             </button>
           </div>
         </div>
@@ -549,102 +584,162 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Halaman Katalog Pelanggan Sabana Adventure"
-      className="fixed inset-0 z-50 bg-[#F5F3EE] flex flex-col overflow-hidden text-[#141414]"
+      className={`fixed inset-0 z-50 h-dvh flex flex-col overflow-hidden text-[#141414] ${
+        currentView === 'home' ? 'bg-[#EAEFF3]' : 'bg-[#D6DEC9]'
+      }`}
     >
+      {/* Full-screen Fixed Atmospheric Background (Admin UI Kit) */}
+      <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage:
+              currentView === 'home'
+                ? "url('/assets/beranda-savana-bg.jpg')"
+                : "url('/assets/sage-cream-bg.jpg')",
+          }}
+        />
+        <div
+          className={`absolute inset-0 ${
+            currentView === 'home'
+              ? 'bg-gradient-to-b from-[#F6F4F1]/45 via-transparent to-[#141414]/20'
+              : 'bg-[#F6F4F1]/22'
+          }`}
+        />
+      </div>
+
       {/* ========================================================================= */}
-      {/* 1. TOP HEADER (Admin UI Kit Warm Cream Editorial Header)                  */}
+      {/* 1. TRANSPARENT HEADER (Admin UI Kit — stand-by di atas area scroll)       */}
       {/* ========================================================================= */}
-      <header className="bg-[#F5F3EE]/90 backdrop-blur-xl border-b border-black/8 shrink-0 sticky top-0 z-20 pt-[env(safe-area-inset-top)]">
+      <header className="bg-transparent border-b border-black/8 shrink-0 relative z-30 pt-[env(safe-area-inset-top)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-[60px] flex items-center justify-between gap-2">
           {currentView === 'product-detail' ? (
-            <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                type="button"
-                onClick={() => setCurrentView('catalog-full')}
-                aria-label="Kembali ke katalog"
-                className="w-10 h-10 rounded-full bg-[#F4F1EB] hover:bg-[#F4F1EB] border border-black/10 text-[#141414] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              >
-                <ArrowLeft className="w-4 h-4 stroke-[2]" />
-              </button>
-              <span className="font-display font-semibold text-sm text-[#141414] truncate max-w-[180px] sm:max-w-xs">
-                {selectedProduct?.category || 'Detail Produk'}
-              </span>
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setCurrentView('catalog-full')}
+                  aria-label="Kembali ke katalog"
+                  className="w-9 h-9 rounded-full bg-[#F6F4F1]/80 hover:bg-[#FFFFFF] backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-4 h-4 stroke-[2]" />
+                </button>
+              </div>
+              <h1 className="font-display text-[18px] font-bold tracking-[-0.02em] text-[#141414] truncate text-center">
+                Detail Alat
+              </h1>
+              <div className="flex items-center justify-end gap-1.5 shrink-0">
+                {selectedProduct && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (navigator.share) {
+                          void navigator.share({
+                            title: selectedProduct.name,
+                            text: `Sewa ${selectedProduct.name} di Sabana Adventure: ${formatRupiah(selectedProduct.rentalPricePerDay)}/hari`,
+                            url: window.location.href,
+                          });
+                        } else {
+                          navigator.clipboard.writeText(window.location.href);
+                          showInlineAlert('Tautan produk berhasil disalin!');
+                        }
+                      }}
+                      aria-label="Bagikan produk"
+                      className="w-9 h-9 rounded-full bg-[#F6F4F1]/80 hover:bg-[#FFFFFF] backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <Share2 className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => toggleWishlist(selectedProduct.id, e)}
+                      aria-label="Tambahkan ke favorit"
+                      className={`w-9 h-9 rounded-full flex items-center justify-center border backdrop-blur-md transition-colors cursor-pointer ${
+                        wishlist[selectedProduct.id]
+                          ? 'bg-[#FCEAE9] border-[#E63C3A]/35 text-[#E63C3A]'
+                          : 'bg-[#F6F4F1]/80 hover:bg-[#FFFFFF] border-white/65 text-[#141414]'
+                      }`}
+                    >
+                      <Heart className={`w-4 h-4 ${wishlist[selectedProduct.id] ? 'fill-current' : ''}`} />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          ) : currentView === 'catalog-full' || currentView === 'check-resi' ? (
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
+              <div>
+                <button
+                  type="button"
+                  onClick={() => navigateToView('home')}
+                  aria-label="Kembali ke beranda katalog"
+                  className="w-9 h-9 rounded-full bg-[#F6F4F1]/80 hover:bg-[#FFFFFF] backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <Home className="w-4 h-4 stroke-[1.9]" />
+                </button>
+              </div>
+              <h1 className="font-display text-[19px] font-bold tracking-[-0.02em] text-[#141414] truncate text-center">
+                {currentView === 'catalog-full' ? 'Katalog Alat' : 'Cek Resi'}
+              </h1>
+              <div className="flex items-center justify-end gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsCheckoutOpen(true)}
+                  aria-label="Buka keranjang booking"
+                  className="relative h-9 px-3 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums shrink-0 shadow-xs"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#E63C3A] text-[#FFFFFF] text-[10.5px] font-bold leading-none">
+                    {totalCartQty}
+                  </span>
+                </button>
+              </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2 min-w-0 overflow-hidden [&_span]:!text-[#141414]">
-              <SabanaLogo variant="default" showSubtitle={true} subtitle="Basecamp Jombor, Sleman" />
-            </div>
+            <>
+              <div className="flex items-center gap-2 min-w-0 overflow-hidden [&_span]:!text-[#141414]">
+                <SabanaLogo variant="default" showSubtitle={true} subtitle="Basecamp Jombor, Sleman" />
+              </div>
+
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => navigateToView('catalog-full')}
+                  aria-label="Cari perlengkapan"
+                  className="w-9 h-9 rounded-full bg-[#F6F4F1]/80 hover:bg-[#FFFFFF] backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <Search className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsCheckoutOpen(true)}
+                  aria-label="Buka keranjang booking"
+                  className="relative h-9 px-3 sm:px-3.5 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums shrink-0 shadow-xs"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Keranjang</span>
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#E63C3A] text-[#FFFFFF] text-[11px] font-bold leading-none">
+                    {totalCartQty}
+                  </span>
+                </button>
+              </div>
+            </>
           )}
-
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {currentView === 'product-detail' && selectedProduct ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (navigator.share) {
-                      void navigator.share({
-                        title: selectedProduct.name,
-                        text: `Sewa ${selectedProduct.name} di Sabana Adventure: ${formatRupiah(selectedProduct.rentalPricePerDay)}/hari`,
-                        url: window.location.href,
-                      });
-                    } else {
-                      navigator.clipboard.writeText(window.location.href);
-                      showInlineAlert('Tautan produk berhasil disalin!');
-                    }
-                  }}
-                  aria-label="Bagikan produk"
-                  className="w-9 h-9 rounded-full bg-[#F4F1EB] hover:bg-[#F4F1EB] border border-black/10 text-[#141414] flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <Share2 className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => toggleWishlist(selectedProduct.id, e)}
-                  aria-label="Tambahkan ke favorit"
-                  className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
-                    wishlist[selectedProduct.id]
-                      ? 'bg-[#FEE2E2] border-[#FECACA] text-[#C22D2D]'
-                      : 'bg-[#F4F1EB] hover:bg-[#F4F1EB] border-black/10 text-[#141414]'
-                  }`}
-                >
-                  <Heart className={`w-4 h-4 ${wishlist[selectedProduct.id] ? 'fill-current' : ''}`} />
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => navigateToView('catalog-full')}
-                aria-label="Cari perlengkapan"
-                className="w-9 h-9 rounded-full bg-[#F4F1EB] hover:bg-[#F4F1EB] text-[#141414] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              >
-                <Search className="w-4 h-4" />
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setIsCheckoutOpen(true)}
-              aria-label="Buka keranjang booking"
-              className="relative h-9 px-3 sm:px-3.5 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums shrink-0 shadow-xs"
-            >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Keranjang</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-[#E63C3A] text-[#FFFFFF] text-[11px] font-bold leading-none">
-                {totalCartQty}
-              </span>
-            </button>
-          </div>
         </div>
       </header>
 
       {/* ========================================================================= */}
-      {/* 2. MAIN SCROLLABLE STOREFRONT CONTENT                                     */}
+      {/* 2. MAIN SCROLLABLE STOREFRONT CONTENT (terisolasi di bawah header)        */}
       {/* ========================================================================= */}
       <div
         ref={scrollContainerRef}
         {...catalogSwipeHandlers}
-        className="flex-1 overflow-y-auto pb-28 md:pb-24 bg-[#F5F3EE]"
+        style={{
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+          maskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+        }}
+        className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden pb-28 md:pb-24 bg-transparent"
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-6">
           {inlineAlert && (
@@ -684,10 +779,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
                       >
                         <div
-                          className={`w-13 h-13 rounded-full flex items-center justify-center transition-colors border ${
+                          className={`w-13 h-13 rounded-full flex items-center justify-center transition-colors border backdrop-blur-md ${
                             isActive
                               ? 'bg-[#141414] border-[#141414] text-[#FFFFFF] shadow-sm'
-                              : 'bg-[#F4F1EB] border-black/8 text-[#141414] group-hover:bg-[#F4F1EB]'
+                              : 'bg-[#F6F4F1]/78 border-white/65 text-[#141414] group-hover:bg-[#FFFFFF]'
                           }`}
                         >
                           <Icon className="w-5 h-5 stroke-[1.7]" />
@@ -730,7 +825,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       <div
                         key={item.id}
                         onClick={() => openProductDetail(item)}
-                        className="bg-[#FFFFFF] border border-black/8 rounded-[20px] p-2.5 flex flex-col justify-between gap-2.5 hover:border-[#B5C9BC] hover:shadow-sm transition-colors cursor-pointer group"
+                        className="bg-[#F6F4F1]/82 hover:bg-[#F6F4F1]/95 backdrop-blur-xl border border-white/70 rounded-[22px] p-2.5 flex flex-col justify-between gap-2.5 shadow-[0_8px_22px_rgba(20,20,20,0.06)] transition-all cursor-pointer group"
                       >
                         <div className="space-y-2">
                           <div className="aspect-square w-full rounded-[16px] bg-[#F4F1EB] overflow-hidden relative flex items-center justify-center">
@@ -783,10 +878,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 </div>
               </section>
 
-              {/* Soft Mint Promo / Cek Resi Banner (Trailora Screen 2 Bottom Card) */}
+              {/* Frosted Glass Cek Resi Banner */}
               <div
                 onClick={() => navigateToView('check-resi')}
-                className="rounded-[22px] bg-[#F4F1EB] border border-black/10 p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#DCE9DF] transition-colors"
+                className="rounded-[22px] bg-[#F6F4F1]/82 hover:bg-[#F6F4F1]/95 backdrop-blur-xl border border-white/70 p-4 flex items-center justify-between gap-3 cursor-pointer shadow-[0_8px_22px_rgba(20,20,20,0.06)] transition-all"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-full bg-[#FFFFFF] text-[#141414] flex items-center justify-center shrink-0 shadow-2xs">
@@ -822,10 +917,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         setSelectedCategory(col.category);
                         setCurrentView('catalog-full');
                       }}
-                      className="group cursor-pointer rounded-[22px] overflow-hidden relative bg-[#F4F1EB] text-[#141414] border border-black/10 p-4.5 flex flex-col justify-between min-h-[150px] transition-colors"
+                      className="group cursor-pointer rounded-[24px] overflow-hidden relative bg-[#F6F4F1]/82 hover:bg-[#F6F4F1]/95 backdrop-blur-xl text-[#141414] border border-white/70 p-4.5 flex flex-col justify-between min-h-[142px] shadow-[0_10px_24px_rgba(20,20,20,0.06)] transition-all"
                     >
-                      <div className="space-y-1.5 z-10 max-w-[66%]">
-                        <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F4F1EB] text-[#141414] border border-black/10">
+                      <div className="space-y-1.5 z-10">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FCEAE9] text-[#E63C3A] border border-[#E63C3A]/20">
                           {col.tag}
                         </span>
                         <h3 className="font-display text-[16px] font-bold text-[#141414] leading-snug">
@@ -839,17 +934,8 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       <div className="pt-3 flex items-center justify-between z-10">
                         <span className="px-3.5 py-1.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-semibold inline-flex items-center gap-1.5">
                           <span>Lihat Paket</span>
-                          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                          <ArrowRight className="w-3 h-3 text-[#FF6B68] group-hover:translate-x-0.5 transition-transform" />
                         </span>
-                      </div>
-
-                      <div className="absolute right-0 bottom-0 top-0 w-2/5 opacity-90 pointer-events-none overflow-hidden rounded-r-[22px]">
-                        <img
-                          src={col.bgImg}
-                          alt={col.title}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#F4F1EB] via-[#F4F1EB]/50 to-transparent" />
                       </div>
                     </div>
                   ))}
@@ -983,17 +1069,17 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     {selectedProduct.specifications && (
                       <div className="flex flex-wrap gap-1.5">
                         {selectedProduct.specifications.capacity && (
-                          <span className="px-2.5 py-1 rounded-full bg-[#F4F1EB] border border-black/10 text-[11px] text-[#57534E]">
+                          <span className="px-2.5 py-1 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[11px] text-[#57534E]">
                             Kapasitas <strong className="text-[#141414]">{selectedProduct.specifications.capacity}</strong>
                           </span>
                         )}
                         {selectedProduct.specifications.weight && (
-                          <span className="px-2.5 py-1 rounded-full bg-[#F4F1EB] border border-black/10 text-[11px] text-[#57534E]">
+                          <span className="px-2.5 py-1 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[11px] text-[#57534E]">
                             Berat <strong className="text-[#141414]">{selectedProduct.specifications.weight}</strong>
                           </span>
                         )}
                         {selectedProduct.specifications.material && (
-                          <span className="px-2.5 py-1 rounded-full bg-[#F4F1EB] border border-black/10 text-[11px] text-[#57534E]">
+                          <span className="px-2.5 py-1 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[11px] text-[#57534E]">
                             Material <strong className="text-[#141414]">{selectedProduct.specifications.material}</strong>
                           </span>
                         )}
@@ -1004,25 +1090,25 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   {/* Strip 4 Ikon Jaminan */}
                   <div className="grid grid-cols-4 gap-2 pt-2 text-center">
                     <div className="flex flex-col items-center gap-1">
-                      <span className="w-8 h-8 rounded-full bg-[#F4F1EB] text-[#141414] flex items-center justify-center">
+                      <span className="w-8 h-8 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center">
                         <Shield className="w-4 h-4" />
                       </span>
                       <span className="text-[10px] font-medium text-[#57534E] leading-tight">Bersih &amp; Higienis</span>
                     </div>
                     <div className="flex flex-col items-center gap-1">
-                      <span className="w-8 h-8 rounded-full bg-[#F4F1EB] text-[#141414] flex items-center justify-center">
+                      <span className="w-8 h-8 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center">
                         <Tent className="w-4 h-4" />
                       </span>
                       <span className="text-[10px] font-medium text-[#57534E] leading-tight">Waterproof Test</span>
                     </div>
                     <div className="flex flex-col items-center gap-1">
-                      <span className="w-8 h-8 rounded-full bg-[#F4F1EB] text-[#141414] flex items-center justify-center">
+                      <span className="w-8 h-8 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center">
                         <Clock className="w-4 h-4" />
                       </span>
                       <span className="text-[10px] font-medium text-[#57534E] leading-tight">Siap Pakai</span>
                     </div>
                     <div className="flex flex-col items-center gap-1">
-                      <span className="w-8 h-8 rounded-full bg-[#F4F1EB] text-[#141414] flex items-center justify-center">
+                      <span className="w-8 h-8 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center">
                         <CheckCircle className="w-4 h-4" />
                       </span>
                       <span className="text-[10px] font-medium text-[#57534E] leading-tight">Jaminan Unit</span>
@@ -1031,8 +1117,8 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 </div>
               </div>
 
-              {/* Sticky Bottom Dual CTA Bar (Trailora Screen 3) */}
-              <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-xl border-t border-black/8 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+              {/* Sticky Bottom Dual CTA Bar (Frosted Glass + Coral Red Primary) */}
+              <div className="fixed bottom-0 inset-x-0 z-30 bg-[#F6F4F1]/85 backdrop-blur-xl border-t border-black/8 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
                 <div className="max-w-3xl mx-auto flex items-center gap-2.5">
                   <button
                     type="button"
@@ -1041,7 +1127,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       handleAddToCart(selectedProduct, detailSelectedQty);
                       showInlineAlert(`Ditambahkan: ${detailSelectedQty}x ${selectedProduct.name}`);
                     }}
-                    className="flex-1 min-h-[48px] px-4 rounded-full bg-[#FFFFFF] hover:bg-[#F4F1EB] border border-[#141414] text-[#141414] disabled:opacity-45 text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                    className="flex-1 min-h-[48px] px-4 rounded-full bg-white/80 hover:bg-white border border-[#141414]/25 text-[#141414] disabled:opacity-45 text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
                   >
                     <ShoppingBag className="w-4 h-4" />
                     <span>+ Keranjang</span>
@@ -1053,7 +1139,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       handleAddToCart(selectedProduct, detailSelectedQty);
                       setIsCheckoutOpen(true);
                     }}
-                    className="flex-1 min-h-[48px] px-4 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] disabled:opacity-45 text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
+                    className="flex-1 min-h-[48px] px-4 rounded-full bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] disabled:opacity-45 text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-[0_6px_16px_rgba(230,60,58,0.28)]"
                   >
                     <span>Booking Sekarang</span>
                   </button>
@@ -1082,7 +1168,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     <select
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value as any)}
-                      className="bg-[#F4F1EB] border border-black/10 rounded-full px-3 py-1.5 font-semibold text-[#141414] focus:outline-none cursor-pointer"
+                      className="bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 rounded-full px-3 py-1.5 font-semibold text-[#141414] focus:outline-none cursor-pointer"
                     >
                       <option value="popular">Populer</option>
                       <option value="price-asc">Harga: Termurah</option>
@@ -1101,7 +1187,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       value={catalogSearch}
                       onChange={(e) => setCatalogSearch(e.target.value)}
                       placeholder="Cari tenda, carrier, merek..."
-                      className="w-full min-h-[44px] pl-10 pr-10 py-2 bg-[#F4F1EB] border border-black/10 focus:bg-[#FFFFFF] focus:border-[#141414] rounded-full text-[13px] text-[#141414] placeholder-[#57534E] focus:outline-none transition-colors"
+                      className="w-full min-h-[44px] pl-10 pr-10 py-2 bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 focus:bg-white/95 focus:border-[#141414] rounded-full text-[13px] text-[#141414] placeholder-[#57534E] focus:outline-none transition-colors"
                     />
                     {catalogSearch && (
                       <button
@@ -1118,7 +1204,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsFilterModalOpen(true)}
-                    className="h-[44px] px-4 rounded-full bg-[#F4F1EB] hover:bg-[#F4F1EB] border border-black/10 text-xs font-semibold text-[#141414] flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-[44px] px-4 rounded-full bg-[#F6F4F1]/80 hover:bg-white/90 backdrop-blur-md border border-white/65 text-xs font-semibold text-[#141414] flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5 text-[#141414]" />
                     <span className="hidden sm:inline">Filter</span>
@@ -1138,7 +1224,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       className={`h-9 px-4 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                         isActive
                           ? 'bg-[#141414] text-[#FFFFFF] shadow-xs'
-                          : 'bg-[#F4F1EB] hover:bg-[#F4F1EB] text-[#57534E] border border-black/10'
+                          : 'bg-[#F6F4F1]/75 hover:bg-white/90 backdrop-blur-md text-[#57534E] border border-white/60'
                       }`}
                     >
                       {cat.label}
@@ -1149,7 +1235,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
               {/* Product Grid 2-Column */}
               {sortedItems.length === 0 ? (
-                <div className="bg-[#F4F1EB] border border-black/10 rounded-[24px] p-8 text-center space-y-3">
+                <div className="bg-[#F6F4F1]/82 backdrop-blur-xl border border-white/70 rounded-[24px] p-8 text-center space-y-3 shadow-[0_8px_22px_rgba(20,20,20,0.06)]">
                   <Search className="w-7 h-7 mx-auto text-[#57534E]" />
                   <p className="text-[13px] font-medium text-[#141414]">
                     Tidak ada perlengkapan yang cocok dengan filter Anda.
@@ -1173,7 +1259,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       <div
                         key={item.id}
                         onClick={() => openProductDetail(item)}
-                        className="bg-[#FFFFFF] text-[#141414] border border-black/8 rounded-[20px] p-2.5 flex flex-col justify-between gap-2.5 hover:border-[#B5C9BC] hover:shadow-sm transition-colors cursor-pointer group"
+                        className="bg-[#F6F4F1]/82 hover:bg-[#F6F4F1]/95 backdrop-blur-xl text-[#141414] border border-white/70 rounded-[22px] p-2.5 flex flex-col justify-between gap-2.5 shadow-[0_8px_22px_rgba(20,20,20,0.06)] transition-all cursor-pointer group"
                       >
                         <div className="space-y-2">
                           <div className="aspect-square w-full rounded-[16px] bg-[#F4F1EB] overflow-hidden relative flex items-center justify-center">
@@ -1241,18 +1327,18 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 </p>
               </div>
 
-              <div className="bg-[#FAF8F5] text-[#141414] border border-black/8 p-5 rounded-[24px] space-y-3 shadow-md">
+              <div className="bg-[#F6F4F1]/82 backdrop-blur-xl text-[#141414] border border-white/70 p-5 rounded-[24px] space-y-3 shadow-[0_8px_24px_rgba(20,20,20,0.06)]">
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={searchResiCode}
                     onChange={(e) => setSearchResiCode(e.target.value)}
                     placeholder="Contoh: SB-RES-2041"
-                    className="flex-1 px-4 py-2.5 rounded-full bg-[#F4F1EB] border border-black/10 focus:border-[#3D6F52] font-mono text-xs uppercase font-semibold text-[#141414] placeholder-[#57534E] focus:outline-none transition-colors"
+                    className="flex-1 px-4 py-2.5 rounded-full bg-white/75 border border-black/10 focus:bg-white focus:border-[#141414] font-mono text-xs uppercase font-semibold text-[#141414] placeholder-[#57534E] focus:outline-none transition-colors"
                   />
                   <button
                     onClick={() => handleSearchResi()}
-                    className="px-5 py-2.5 bg-[#141414] hover:bg-[#1E2720] text-[#FAF8F5] rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                    className="px-5 py-2.5 bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 shadow-[0_4px_12px_rgba(230,60,58,0.24)]"
                   >
                     Cek Resi
                   </button>
@@ -1268,7 +1354,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                           setSearchResiCode(ord.receiptCode);
                           handleSearchResi(ord.receiptCode);
                         }}
-                        className="px-3 py-1 rounded-full bg-[#F4F1EB] border border-black/10 hover:bg-[#D2E3D7] text-[#141414] text-[11px] font-mono font-semibold transition-colors cursor-pointer"
+                        className="px-3 py-1 rounded-full bg-white/75 border border-black/10 hover:bg-white text-[#141414] text-[11px] font-mono font-semibold transition-colors cursor-pointer"
                       >
                         {ord.receiptCode}
                       </button>
@@ -1278,7 +1364,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               </div>
 
               {resiNotFound && (
-                <div className="p-4 rounded-[20px] bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs flex items-center gap-3 shadow-sm">
+                <div className="p-4 rounded-[20px] bg-[#FEE2E2]/90 backdrop-blur-md border border-[#FECACA] text-[#B91C1C] text-xs flex items-center gap-3 shadow-sm">
                   <AlertCircle className="w-5 h-5 shrink-0" />
                   <div>
                     <div className="font-semibold">Kode Resi Tidak Ditemukan</div>
@@ -1290,7 +1376,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               )}
 
               {searchedOrder && (
-                <div className="bg-[#FAF8F5] text-[#141414] border border-black/8 rounded-[24px] p-5 sm:p-6 space-y-5 shadow-md">
+                <div className="bg-[#F6F4F1]/82 backdrop-blur-xl text-[#141414] border border-white/70 rounded-[24px] p-5 sm:p-6 space-y-5 shadow-[0_8px_24px_rgba(20,20,20,0.06)]">
                   <div className="flex items-start justify-between border-b border-black/8 pb-4">
                     <div>
                       <div className="text-[11px] font-semibold text-[#E63C3A]">
@@ -1914,42 +2000,42 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
   const current = HERO_SLIDES[slideIndex];
 
   return (
-    <section className="relative rounded-[24px] overflow-hidden min-h-[190px] sm:min-h-[215px] flex flex-col justify-center p-5 sm:p-6 border border-[#141414]/20 shadow-sm group bg-[#141414]">
-      {HERO_SLIDES.map((slide, idx) => {
-        const imgSrc = idx === 0 ? '/assets/catalog/trailora_hero_pack.jpg' : slide.src;
-        return (
-          <img
-            key={slide.id}
-            src={imgSrc}
-            alt={slide.alt}
-            aria-hidden={idx !== slideIndex}
-            className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${
-              idx === slideIndex ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
-        );
-      })}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#141414]/92 via-[#141414]/62 to-transparent" />
-
-      <span className="pointer-events-none absolute top-4 right-4 font-trailora-script text-[18px] leading-tight text-[#FAF8F5]/90 -rotate-6 text-right z-10 drop-shadow-xs">
-        Siap <br /> Berpetualang
-      </span>
-
-      <div className="relative z-10 space-y-2 max-w-[230px] sm:max-w-sm text-[#FFFFFF]">
-        <span className="inline-block text-[10.5px] font-medium tracking-wide text-[#CFE0D4]">
+    <section className="relative rounded-[26px] overflow-hidden min-h-[188px] flex flex-col justify-between p-5 sm:p-6 bg-[#252420]/74 backdrop-blur-xl border border-white/25 shadow-[0_14px_32px_rgba(0,0,0,0.2)]">
+      <div className="flex items-start justify-between gap-3">
+        <span className="font-dotmatrix text-[11px] font-bold tracking-[0.18em] uppercase text-[#E4E0D8]">
           {current.eyebrow}
         </span>
-        <h1 className="font-trailora-display text-[22px] sm:text-[26px] font-bold leading-[1.06] drop-shadow-xs">
+        {/* Decorative 6x3 Dot-Matrix Grid */}
+        <svg viewBox="0 0 36 18" className="w-8 h-4 text-white/35 shrink-0" aria-hidden="true">
+          {[0, 1, 2].map((r) =>
+            [0, 1, 2, 3, 4, 5].map((c) => (
+              <circle
+                key={`${r}-${c}`}
+                cx={3 + c * 6}
+                cy={3 + r * 6}
+                r="1.3"
+                fill="currentColor"
+              />
+            ))
+          )}
+        </svg>
+      </div>
+
+      <div className="space-y-2 max-w-md text-[#FFFFFF] my-2">
+        <h1 className="font-display text-[22px] sm:text-[26px] font-extrabold leading-[1.08] tracking-[-0.02em]">
           {current.headline}
         </h1>
-        <p className="text-[11px] sm:text-[12px] text-[#DCE5DE] leading-normal line-clamp-2">
+        <p className="text-[12px] text-[#E4E0D8] leading-relaxed line-clamp-2">
           {current.subline}
         </p>
-        <div className="pt-1.5 flex items-center gap-2">
+      </div>
+
+      <div className="pt-1 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onExplore}
-            className="h-9 px-4 rounded-full bg-[#FFFFFF] text-[#141414] hover:bg-[#F4F1EB] font-trailora-display text-[11.5px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+            className="h-9 px-4 rounded-full bg-[#FFFFFF] text-[#141414] hover:bg-[#F4F1EB] font-display text-[12px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
           >
             <span>Sewa Sekarang</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -1957,30 +2043,30 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
           <button
             type="button"
             onClick={onCheckResi}
-            className="h-9 px-3 rounded-full bg-black/35 hover:bg-black/55 text-[#FFFFFF] border border-white/20 text-[11px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer backdrop-blur-xs"
+            className="h-9 px-3.5 rounded-full bg-white/12 hover:bg-white/20 text-[#FFFFFF] border border-white/25 text-[11.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <ReceiptText className="w-3 h-3" />
+            <ReceiptText className="w-3.5 h-3.5" />
             <span>Cek Resi</span>
           </button>
         </div>
-      </div>
 
-      {/* Dot pagination indicator */}
-      <div className="absolute bottom-3.5 right-4 flex items-center gap-1.5 z-10" role="tablist" aria-label="Slide Hero Katalog">
-        {HERO_SLIDES.map((slide, idx) => (
-          <button
-            key={slide.id}
-            type="button"
-            aria-label={`Tampilkan slide ${idx + 1}: ${slide.eyebrow}`}
-            aria-selected={idx === slideIndex}
-            onClick={() => setSlideIndex(idx)}
-            className={`h-1.5 rounded-full transition-[width,background-color] cursor-pointer ${
-              idx === slideIndex
-                ? 'w-4 bg-[#E63C3A] shadow-xs'
-                : 'w-1.5 bg-white/40 hover:bg-white/70'
-            }`}
-          />
-        ))}
+        {/* Dot pagination indicator */}
+        <div className="flex items-center gap-1.5" role="tablist" aria-label="Slide Hero Katalog">
+          {HERO_SLIDES.map((slide, idx) => (
+            <button
+              key={slide.id}
+              type="button"
+              aria-label={`Tampilkan slide ${idx + 1}: ${slide.eyebrow}`}
+              aria-selected={idx === slideIndex}
+              onClick={() => setSlideIndex(idx)}
+              className={`h-1.5 rounded-full transition-[width,background-color] cursor-pointer ${
+                idx === slideIndex
+                  ? 'w-4 bg-[#FF6B68]'
+                  : 'w-1.5 bg-white/35 hover:bg-white/65'
+              }`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );
