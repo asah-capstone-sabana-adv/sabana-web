@@ -1053,23 +1053,23 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setBerandaTab('master')}
-                                className="h-full min-h-[280px] text-center rounded-[26px] bg-[#141414]/92 backdrop-blur-md border border-white/15 text-[#F6F4F1] p-5 flex flex-col items-center justify-between cursor-pointer shadow-[0_12px_28px_rgba(0,0,0,0.2)]"
+                                className="h-full min-h-[280px] text-center rounded-[26px] bg-[#141414]/95 backdrop-blur-md border border-white/15 text-[#F6F4F1] p-5 flex flex-col items-center justify-between cursor-pointer shadow-[0_12px_28px_rgba(0,0,0,0.24)]"
                               >
                                 <div
                                   className="w-[106px] h-[106px] rounded-full flex items-center justify-center mt-1"
                                   style={{
-                                    background: `conic-gradient(#E63C3A 0% ${overview.availabilityRate}%, #2A2A2C ${overview.availabilityRate}% 100%)`,
+                                    background: `conic-gradient(#FF5A57 0% ${overview.availabilityRate}%, #2A2A2C ${overview.availabilityRate}% 100%)`,
                                   }}
                                 >
-                                  <div className="w-[80px] h-[80px] rounded-full bg-[#141414] flex items-center justify-center font-display text-[20px] font-extrabold text-[#F6F4F1] tabular-nums">
+                                  <div className="w-[80px] h-[80px] rounded-full bg-[#141414] flex items-center justify-center font-display text-[20px] font-extrabold text-[#FFFFFF] tabular-nums">
                                     {overview.availabilityRate}%
                                   </div>
                                 </div>
-                                <div className="text-[12px] text-[#C8C4BE] leading-snug tabular-nums my-1">
+                                <div className="text-[12px] font-medium text-[#E4E0D8] leading-snug tabular-nums my-1">
                                   <div>Unit Siap Sewa</div>
                                   <div>dari {overview.totalAsset} aset</div>
                                 </div>
-                                <div className="font-display text-[17px] font-extrabold text-[#E63C3A] tabular-nums">
+                                <div className="font-display text-[17px] font-extrabold text-[#FF6B68] tabular-nums">
                                   {overview.totalReady} Unit
                                 </div>
                               </button>
@@ -1079,9 +1079,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('insight')}
-                                  className="flex-1 min-h-[133px] text-left rounded-[24px] bg-[#E63C3A]/92 hover:bg-[#D43331] backdrop-blur-md border border-white/20 text-[#FFFFFF] p-4 flex flex-col justify-between cursor-pointer transition-colors shadow-[0_12px_28px_rgba(0,0,0,0.2)]"
+                                  className="flex-1 min-h-[133px] text-left rounded-[24px] bg-[#D93432]/95 hover:bg-[#C92D2B] backdrop-blur-md border border-white/20 text-[#FFFFFF] p-4 flex flex-col justify-between cursor-pointer transition-colors shadow-[0_12px_28px_rgba(0,0,0,0.24)]"
                                 >
-                                  <div className="flex items-center justify-between text-[11px] font-semibold text-white/90">
+                                  <div className="flex items-center justify-between text-[11.5px] font-semibold text-white">
                                     <span>Insight Bisnis</span>
                                     <span>&rarr;</span>
                                   </div>
@@ -1123,8 +1123,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     );
                                   })()}
                                   <div className="tabular-nums">
-                                    <div className="text-[11px] text-white/85">Pendapatan Lunas</div>
-                                    <div className="font-display text-[17px] font-extrabold leading-tight mt-0.5">
+                                    <div className="text-[11.5px] font-medium text-white/95">Pendapatan Lunas</div>
+                                    <div className="font-display text-[17px] font-extrabold text-[#FFFFFF] leading-tight mt-0.5">
                                       {formatRupiah(overview.recordedRevenue)}
                                     </div>
                                   </div>
@@ -1134,20 +1134,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('rekap')}
-                                  className="flex-1 min-h-[133px] text-left rounded-[24px] bg-[#141414]/82 hover:bg-[#1E1E1E]/90 backdrop-blur-md border border-white/15 text-[#F6F4F1] p-4 flex flex-col justify-between cursor-pointer transition-colors shadow-[0_12px_28px_rgba(0,0,0,0.22)]"
+                                  className="flex-1 min-h-[133px] text-left rounded-[24px] bg-[#141414]/94 hover:bg-[#1E1E1E]/95 backdrop-blur-md border border-white/15 text-[#F6F4F1] p-4 flex flex-col justify-between cursor-pointer transition-colors shadow-[0_12px_28px_rgba(0,0,0,0.24)]"
                                 >
                                   <div className="flex items-center justify-between">
-                                    <span className="w-7 h-7 rounded-[9px] bg-white/10 flex items-center justify-center">
-                                      <Package className="w-4 h-4 text-[#F6F4F1] stroke-[1.7]" />
+                                    <span className="w-7 h-7 rounded-[9px] bg-white/12 flex items-center justify-center">
+                                      <Package className="w-4 h-4 text-[#FFFFFF] stroke-[1.7]" />
                                     </span>
-                                    <span className="text-[11px] font-semibold text-[#C8C4BE]">&rarr;</span>
+                                    <span className="text-[11.5px] font-semibold text-[#E4E0D8]">&rarr;</span>
                                   </div>
                                   <div className="tabular-nums">
-                                    <div className="text-[11px] text-[#C8C4BE]">Rekap Harian</div>
-                                    <div className="font-display text-[17px] font-extrabold leading-tight mt-0.5">
+                                    <div className="text-[11.5px] font-medium text-[#E4E0D8]">Rekap Harian</div>
+                                    <div className="font-display text-[17px] font-extrabold text-[#FFFFFF] leading-tight mt-0.5">
                                       {dailyRecap.totalPreparedOrders} Siap/Ambil
                                     </div>
-                                    <div className="text-[10.5px] font-semibold text-[#E63C3A] mt-0.5">
+                                    <div className="text-[11px] font-semibold text-[#FF6B68] mt-0.5">
                                       {dailyRecap.terlambat.length > 0
                                         ? `${dailyRecap.terlambat.length} Terlambat`
                                         : `${dailyRecap.totalUnitsOut} di Luar`}
