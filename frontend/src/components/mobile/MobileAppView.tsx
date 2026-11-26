@@ -537,7 +537,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <div
                 role="tablist"
                 aria-label="Sub-menu Beranda"
-                className="-mx-4 px-4 pr-5 pt-0.5 pb-3.5 flex items-center justify-between gap-1.5 overflow-x-auto scrollbar-none snap-x"
+                className="w-full pt-0.5 pb-3.5 flex items-center justify-between gap-1 overflow-x-auto scrollbar-none snap-x"
               >
                 {(
                   [
@@ -559,7 +559,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setBerandaTab(tab.id)}
-                      className={`px-3 py-1.5 rounded-full text-[11.5px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1.5 transition-all cursor-pointer ${
+                      className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-[11.5px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1 transition-all cursor-pointer ${
                         isActive
                           ? 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_2px_10px_rgba(20,20,20,0.08)]'
                           : 'bg-black/10 hover:bg-black/16 backdrop-blur-md text-[#141414]/80 font-medium'
@@ -568,10 +568,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       <span>{tab.label}</span>
                       {'count' in tab && (tab.count ?? 0) > 0 && (
                         <span
-                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums leading-none ${
+                          className={`min-w-[16px] h-4 px-1 rounded-full text-[9.5px] font-bold tabular-nums leading-none flex items-center justify-center ${
                             isActive
                               ? 'bg-[#141414] text-[#FFFFFF]'
-                              : 'bg-[#FFFFFF]/75 text-[#141414]'
+                              : 'bg-[#FFFFFF]/80 text-[#141414]'
                           }`}
                         >
                           {tab.count}
