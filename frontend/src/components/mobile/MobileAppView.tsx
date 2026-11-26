@@ -821,39 +821,37 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           isCardy ? (
             activeTab === 'beranda' ? (
               <div
-                className="min-h-[calc(100dvh-13.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col justify-between gap-3 pt-1"
+                className="pt-5 space-y-6"
                 aria-busy="true"
                 aria-label="Memuat data beranda"
               >
-                {/* Bagian Langit: Headline Omzet + 2 Glass Tiles di tengah langit, Section Header di bawah langit */}
-                <div className="flex-1 flex flex-col justify-between">
-                  <div className="my-auto space-y-4 py-2">
-                    <div className="flex items-baseline gap-2.5">
-                      <Skeleton className="h-8 w-44 rounded-full bg-black/15" />
-                      <Skeleton className="h-3.5 w-20 rounded-full bg-black/10" />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3.5">
-                      {[1, 2].map((n) => (
-                        <div
-                          key={n}
-                          className="rounded-[18px] bg-[#F6F4F1]/75 backdrop-blur-md border border-white/60 px-4 py-4 space-y-2.5"
-                        >
-                          <Skeleton className="h-3 w-24 rounded-full bg-black/10" />
-                          <Skeleton className="h-6 w-20 rounded-full bg-black/15" />
-                        </div>
-                      ))}
-                    </div>
+                {/* Bagian Langit: Headline Omzet + 2 Glass Tiles */}
+                <div className="space-y-3.5">
+                  <div className="flex items-baseline gap-2.5">
+                    <Skeleton className="h-8 w-44 rounded-full bg-black/15" />
+                    <Skeleton className="h-3.5 w-20 rounded-full bg-black/10" />
                   </div>
 
-                  <div className="flex items-center gap-2.5 pb-1">
-                    <Skeleton className="h-5 w-36 rounded-full bg-black/15" />
-                    <Skeleton className="h-5 w-10 rounded-full bg-[#141414]/85" />
+                  <div className="grid grid-cols-2 gap-3.5">
+                    {[1, 2].map((n) => (
+                      <div
+                        key={n}
+                        className="rounded-[18px] bg-[#F6F4F1]/75 backdrop-blur-md border border-white/60 px-4 py-4 space-y-2.5"
+                      >
+                        <Skeleton className="h-3 w-24 rounded-full bg-black/10" />
+                        <Skeleton className="h-6 w-20 rounded-full bg-black/15" />
+                      </div>
+                    ))}
                   </div>
                 </div>
 
-                {/* Bagian Sabana: 3 Bento Cards */}
-                <div className="shrink-0 pb-1">
+                {/* Bagian Bawah: Ringkasan Hari Ini (tepi langit) + 3 Bento Cards (sabana) */}
+                <div className="pt-2 space-y-3">
+                  <div className="flex items-center gap-2.5">
+                    <Skeleton className="h-5 w-36 rounded-full bg-black/15" />
+                    <Skeleton className="h-5 w-10 rounded-full bg-[#141414]/85" />
+                  </div>
+
                   <div className="grid grid-cols-2 gap-3.5 items-stretch">
                   <div className="h-full min-h-[280px] rounded-[26px] bg-[#141414]/95 backdrop-blur-md border border-white/15 p-5 flex flex-col items-center justify-between shadow-[0_12px_28px_rgba(0,0,0,0.24)]">
                     <div className="w-[106px] h-[106px] rounded-full border-[13px] border-white/12 flex items-center justify-center mt-1">
@@ -1138,50 +1136,51 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       if (isCardy) {
                         return (
-                          <div className="min-h-[calc(100dvh-13.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col justify-between gap-3 text-[#141414]">
-                            {/* Bagian Langit: Omzet + 2 Kotak di tengah langit, lalu Ringkasan Hari Ini di tepi langit */}
-                            <div className="flex-1 flex flex-col justify-between">
-                              <div className="my-auto space-y-4 py-2">
-                                <div className="flex items-baseline gap-2.5">
-                                  <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#141414] leading-none tabular-nums">
-                                    {formatRupiah(overview.totalActiveRevenue)}
-                                  </span>
-                                  <span className="text-[13px] font-medium text-[#57534E]">
-                                    Omzet Aktif
-                                  </span>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-3.5 tabular-nums">
-                                  <button
-                                    type="button"
-                                    onClick={() => setActiveTab('pesanan')}
-                                    className="text-left rounded-[18px] bg-[#F6F4F1]/75 hover:bg-[#F6F4F1]/90 backdrop-blur-md border border-white/65 px-4 py-4 transition-colors cursor-pointer"
-                                  >
-                                    <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
-                                      <span>Order Berjalan</span>
-                                      <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
-                                    </div>
-                                    <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
-                                      {runningOrdersAll.length} Order
-                                    </div>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setActiveTab('stok')}
-                                    className="text-left rounded-[18px] bg-[#F6F4F1]/75 hover:bg-[#F6F4F1]/90 backdrop-blur-md border border-white/65 px-4 py-4 transition-colors cursor-pointer"
-                                  >
-                                    <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
-                                      <span>Unit Disewa</span>
-                                      <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
-                                    </div>
-                                    <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
-                                      {stokDisewa} Unit
-                                    </div>
-                                  </button>
-                                </div>
+                          <div className="pt-5 space-y-6 text-[#141414]">
+                            {/* Bagian Langit: Omzet Aktif + Order Berjalan & Unit Disewa */}
+                            <div className="space-y-3.5">
+                              <div className="flex items-baseline gap-2.5">
+                                <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#141414] leading-none tabular-nums">
+                                  {formatRupiah(overview.totalActiveRevenue)}
+                                </span>
+                                <span className="text-[13px] font-medium text-[#57534E]">
+                                  Omzet Aktif
+                                </span>
                               </div>
 
-                              <div className="flex items-center gap-2.5 pb-1">
+                              <div className="grid grid-cols-2 gap-3.5 tabular-nums">
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab('pesanan')}
+                                  className="text-left rounded-[18px] bg-[#F6F4F1]/75 hover:bg-[#F6F4F1]/90 backdrop-blur-md border border-white/65 px-4 py-4 transition-colors cursor-pointer"
+                                >
+                                  <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
+                                    <span>Order Berjalan</span>
+                                    <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
+                                  </div>
+                                  <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
+                                    {runningOrdersAll.length} Order
+                                  </div>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab('stok')}
+                                  className="text-left rounded-[18px] bg-[#F6F4F1]/75 hover:bg-[#F6F4F1]/90 backdrop-blur-md border border-white/65 px-4 py-4 transition-colors cursor-pointer"
+                                >
+                                  <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
+                                    <span>Unit Disewa</span>
+                                    <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
+                                  </div>
+                                  <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
+                                    {stokDisewa} Unit
+                                  </div>
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Ringkasan Hari Ini (di tepi langit) + 3 Bento Cards (di sabana) */}
+                            <div className="pt-2 space-y-3">
+                              <div className="flex items-center gap-2.5">
                                 <span className="text-[16px] font-bold text-[#141414] tracking-[-0.01em] drop-shadow-[0_1px_2px_rgba(255,255,255,0.6)]">
                                   Ringkasan Hari Ini
                                 </span>
@@ -1189,10 +1188,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   Live
                                 </span>
                               </div>
-                            </div>
 
-                            {/* Bagian Sabana: 3 Bento Cards */}
-                            <div className="shrink-0 pb-1">
                               {/* Bento: Kiri Chart Master Data | Kanan Atas Chart Insight Bisnis | Kanan Bawah Rekap Harian */}
                               <div className="grid grid-cols-2 gap-3.5 items-stretch">
                               {/* Kotak Kiri: Chart Master Data */}
