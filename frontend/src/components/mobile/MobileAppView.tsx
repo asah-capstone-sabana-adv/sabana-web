@@ -508,18 +508,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           {isCardyBeranda ? (
             <div className="w-full flex flex-col">
               {/* Baris 1: Logo Sabana Adventure di tengah atas */}
-              <div className="w-full flex justify-center pt-3 pb-2">
-                <div className="flex items-center gap-2 shrink-0">
+              <div className="w-full flex justify-center pt-2.5 pb-1.5">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <img
                     src="/sabana-logo.svg"
                     alt="Sabana Adventure"
-                    className="w-9 h-9 rounded-full shrink-0"
+                    className="w-6 h-6 rounded-full shrink-0"
                   />
                   <div className="flex flex-col leading-none uppercase">
-                    <span className="font-sabana-brand text-[12.5px] font-normal text-[#141414] tracking-tight">
+                    <span className="font-sabana-brand text-[10.5px] font-normal text-[#141414] tracking-tight">
                       SABANA
                     </span>
-                    <span className="font-sabana-subtitle text-[10px] font-bold text-[#57534E] tracking-tight">
+                    <span className="font-sabana-subtitle text-[8.5px] font-bold text-[#57534E] tracking-tight">
                       ADVENTURE
                     </span>
                   </div>
