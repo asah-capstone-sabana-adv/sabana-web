@@ -500,7 +500,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           {isCardyBeranda ? (
             <div className="w-full flex items-center justify-between gap-3 py-1">
               <h1 className="font-display text-[20px] font-medium tracking-[-0.02em] text-[#57534E] truncate">
-                Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}</span>
+                Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}!</span>
               </h1>
               <div className="flex items-center gap-1.5 shrink-0">
                 <img
@@ -519,14 +519,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </div>
             </div>
           ) : isCardyProfil ? (
-            <>
-              <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[#000000] truncate">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
+              <div aria-hidden="true" />
+              <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[#000000] truncate text-center">
                 Profil
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#E4DED2] text-[#6E6A63] text-[11px] font-semibold tabular-nums shrink-0">
-                v2.6
-              </span>
-            </>
+              <div className="flex justify-end">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#E4DED2] text-[#6E6A63] text-[11px] font-semibold tabular-nums shrink-0">
+                  v2.6
+                </span>
+              </div>
+            </div>
           ) : isBrandHeader ? (
             <>
               <div className="flex items-center gap-2.5 min-w-0">
@@ -610,11 +613,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </button>
             </>
           ) : activeTab === 'pesanan' ? (
-            <>
-              <div className="flex items-center justify-between gap-2 w-full">
-                <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate">
-                  Kelola Pesanan
-                </h1>
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
+              <div aria-hidden="true" />
+              <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate text-center">
+                Kelola Pesanan
+              </h1>
+              <div className="flex justify-end">
                 <span
                   className={`px-2.5 py-0.5 text-[11px] font-bold tabular-nums shrink-0 ${isCardy
                     ? 'rounded-full bg-[#000000] text-[#F6F4F1]'
@@ -624,18 +628,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   {filteredOrders.length}
                 </span>
               </div>
-            </>
+            </div>
           ) : (
-            <>
-              <div className="flex items-baseline gap-2 min-w-0">
-                <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
+              <div aria-hidden="true" />
+              <div className="flex items-baseline justify-center gap-2 min-w-0">
+                <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate text-center">
                   Kelola Stok
                 </h1>
                 <span className="text-[12px] font-medium text-[var(--sabana-muted)] tabular-nums shrink-0">
                   {filteredEquipment.length} alat
                 </span>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center justify-end gap-2 shrink-0">
                 {onOpenAddModal && (
                   <button
                     type="button"
@@ -658,7 +663,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </button>
                 )}
               </div>
-            </>
+            </div>
           )}
         </header>
       )}
