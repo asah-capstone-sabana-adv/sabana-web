@@ -10,6 +10,7 @@ import {
   PenLine,
   User,
   Package,
+  ArrowLeft,
   ArrowRight,
   Search,
   ChevronDown,
@@ -83,6 +84,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
   const [walkInDraft, setWalkInDraft] = useState<BookingDraft>(() =>
     createEmptyBookingDraft()
   );
+  const [walkInStep, setWalkInStep] = useState<1 | 2 | 3>(1);
 
   const extractedCardRef = useRef<HTMLDivElement>(null);
   const aiTextareaRef = useRef<HTMLTextAreaElement>(null);
@@ -109,6 +111,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       onShowToast?.('success', 'Draf Ekstraksi WA AI dikosongkan.');
     } else {
       setWalkInDraft(createEmptyBookingDraft());
+      setWalkInStep(1);
       onShowToast?.('success', 'Form Kasir Walk-in direset.');
     }
   }, [resetSignal]);
@@ -296,6 +299,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       onSaveBookingOrder(newOrder);
       if (sheetTab === 'manual-walkin') {
         setWalkInDraft(createEmptyBookingDraft());
+        setWalkInStep(1);
       }
       onClose();
     } catch (error) {
@@ -317,6 +321,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
     if (ok) {
       if (sheetTab === 'manual-walkin') {
         setWalkInDraft(createEmptyBookingDraft());
+        setWalkInStep(1);
       }
       onClose();
     }
@@ -807,342 +812,556 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       )}
 
       {/* =============================================================== */}
-      {/* TAB 2: KASIR WALK-IN                                            */}
+      {/* TAB 2: KASIR WALK-IN (3-Step Progress Wizard)                   */}
       {/* =============================================================== */}
       {sheetTab === 'manual-walkin' && (
-        <div className="space-y-3.5">
-          <div className="space-y-3.5">
-            <div className="bg-[#FFFFFF] border border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.05)] rounded-[20px] p-4 space-y-3.5">
-              <div className="flex items-center justify-between pb-2.5 border-b border-black/8">
-                <span className="text-[13.5px] font-bold text-[#141414] flex items-center gap-1.5">
-                  <User className="w-4 h-4 text-[#E63C3A]" />
-                  <span>Data Pelanggan Walk-in</span>
-                </span>
-                <span className="text-[11px] font-medium text-[#57534E]">Wajib diisi</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5 text-[11px]">
-                <div className="col-span-2">
-                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
-                    Nama Pelanggan <span className="text-[#E63C3A]">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    aria-label="Nama Pelanggan Walk-in Mobile"
-                    value={walkInDraft.customerName}
-                    onChange={(e) =>
-                      setWalkInDraft({ ...walkInDraft, customerName: e.target.value })
-                    }
-                    placeholder="Nama lengkap..."
-                    className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
-                  />
-                </div>
-                <div className="col-span-2">
-                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
-                    No. WhatsApp / HP <span className="text-[#E63C3A]">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    aria-label="Nomor HP Walk-in Mobile"
-                    value={walkInDraft.customerPhone}
-                    onChange={(e) =>
-                      setWalkInDraft({ ...walkInDraft, customerPhone: e.target.value })
-                    }
-                    placeholder="0812-xxxx-xxxx"
-                    className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C] tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
-                    Tanggal Ambil
-                  </label>
-                  <input
-                    type="date"
-                    aria-label="Tanggal Ambil Walk-in Mobile"
-                    value={walkInDraft.pickupDate}
-                    onChange={(e) =>
-                      setWalkInDraft({ ...walkInDraft, pickupDate: e.target.value })
-                    }
-                    className="w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
-                    Tanggal Kembali
-                  </label>
-                  <input
-                    type="date"
-                    aria-label="Tanggal Kembali Walk-in Mobile"
-                    value={walkInDraft.returnDate}
-                    onChange={(e) =>
-                      setWalkInDraft({ ...walkInDraft, returnDate: e.target.value })
-                    }
-                    className="w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
-                    Asal Kota <span className="text-[#E63C3A]">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    aria-label="Asal Kota Walk-in Mobile"
-                    value={walkInDraft.customerOrigin || ''}
-                    onChange={(e) =>
-                      setWalkInDraft({ ...walkInDraft, customerOrigin: e.target.value })
-                    }
-                    placeholder="Contoh: Sleman"
-                    className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
-                    Pembayaran <span className="text-[#E63C3A]">*</span>
-                  </label>
-                  <select
-                    aria-label="Metode Pembayaran Walk-in Mobile"
-                    value={walkInDraft.paymentMethod || ''}
-                    onChange={(e) =>
-                      setWalkInDraft({
-                        ...walkInDraft,
-                        paymentMethod: (e.target.value || undefined) as BookingDraft['paymentMethod'],
-                      })
-                    }
-                    className="w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12.5px] text-[#141414]"
+        <div className="space-y-3.5 pb-4">
+          {/* Progress Stepper: 1. Data Pelanggan -> 2. Pilih Item -> 3. Konfirmasi */}
+          <div className="bg-[#FFFFFF] border border-black/8 shadow-[0_4px_14px_rgba(20,20,20,0.04)] rounded-[18px] p-3 space-y-2.5">
+            <div className="grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  { step: 1 as const, label: 'Data Pelanggan' },
+                  { step: 2 as const, label: 'Pilih Item' },
+                  { step: 3 as const, label: 'Konfirmasi' },
+                ] as const
+              ).map(({ step, label }) => {
+                const isDone = walkInStep > step;
+                const isCurrent = walkInStep === step;
+                const canJump = step < walkInStep;
+                return (
+                  <button
+                    key={step}
+                    type="button"
+                    disabled={!canJump}
+                    onClick={() => {
+                      if (canJump) setWalkInStep(step);
+                    }}
+                    className={`flex flex-col items-center gap-1 py-1 px-1 rounded-[12px] transition-colors ${
+                      canJump ? 'cursor-pointer hover:bg-[#FAF8F5]' : 'cursor-default'
+                    }`}
                   >
-                    <option value="">Pilih...</option>
-                    <option value="Tunai">Tunai</option>
-                    <option value="Transfer">Transfer</option>
-                    <option value="QRIS">QRIS</option>
-                  </select>
-                </div>
-                <div className="col-span-2">
-                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
-                    Jaminan Fisik (opsional)
-                  </label>
-                  <select
-                    aria-label="Jaminan Fisik Walk-in Mobile"
-                    value={walkInDraft.guaranteeType || ''}
-                    onChange={(e) =>
-                      setWalkInDraft({
-                        ...walkInDraft,
-                        guaranteeType: (e.target.value || undefined) as BookingDraft['guaranteeType'],
-                      })
-                    }
-                    className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12.5px] text-[#141414]"
-                  >
-                    <option value="">Pilih saat serah terima...</option>
-                    <option value="KTP">KTP Asli</option>
-                    <option value="SIM">SIM A / C</option>
-                    <option value="KTM">KTM</option>
-                    <option value="Kartu Pelajar">Kartu Pelajar</option>
-                  </select>
-                </div>
-                <div className="col-span-2">
-                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
-                    Catatan Kasir
-                  </label>
-                  <input
-                    type="text"
-                    aria-label="Catatan Kasir Walk-in Mobile"
-                    value={walkInDraft.notes || ''}
-                    onChange={(e) =>
-                      setWalkInDraft({ ...walkInDraft, notes: e.target.value })
-                    }
-                    placeholder="Opsional..."
-                    className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
-                  />
-                </div>
-              </div>
+                    <span
+                      className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center transition-colors ${
+                        isDone
+                          ? 'bg-[#141414] text-[#FFFFFF]'
+                          : isCurrent
+                            ? 'bg-[#E63C3A] text-[#FFFFFF] shadow-[0_2px_8px_rgba(230,60,58,0.28)]'
+                            : 'bg-[#EFECE6] text-[#78716C]'
+                      }`}
+                    >
+                      {isDone ? <CheckCircle2 className="w-3.5 h-3.5" /> : step}
+                    </span>
+                    <span
+                      className={`text-[10.5px] leading-tight text-center truncate max-w-full ${
+                        isCurrent
+                          ? 'font-bold text-[#141414]'
+                          : isDone
+                            ? 'font-semibold text-[#141414]'
+                            : 'font-medium text-[#78716C]'
+                      }`}
+                    >
+                      {label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+            <div className="h-1 w-full rounded-full bg-[#EFECE6] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#E63C3A] transition-all duration-300"
+                style={{ width: `${(walkInStep / 3) * 100}%` }}
+              />
+            </div>
+          </div>
 
-            {/* Daftar & Pemilih Alat Inline */}
-            <div className="glass-card rounded-[20px] p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-[var(--sabana-ink)] flex items-center gap-1.5">
-                  <Package className="w-4 h-4 text-[var(--sabana-growth)]" />
-                  <span>Peralatan Sewa ({walkInDraft.items.length})</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setIsPickerOpen((prev) => !prev)}
-                  className="min-h-[36px] px-3.5 py-1 rounded-[8px] glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8] text-[12px] font-medium flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Pilih Alat</span>
-                  {isPickerOpen ? (
-                    <ChevronUp className="w-3.5 h-3.5" />
-                  ) : (
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  )}
-                </button>
-              </div>
+          {/* STEP 1: ISI DATA PELANGGAN */}
+          {walkInStep === 1 && (
+            <div className="space-y-3.5">
+              <div className="bg-[#FFFFFF] border border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.05)] rounded-[20px] p-4 space-y-3.5">
+                <div className="flex items-center justify-between pb-2.5 border-b border-black/8">
+                  <span className="text-[13.5px] font-bold text-[#141414] flex items-center gap-1.5">
+                    <User className="w-4 h-4 text-[#E63C3A]" />
+                    <span>1. Data Pelanggan Walk-in</span>
+                  </span>
+                  <span className="text-[11px] font-medium text-[#57534E]">Wajib diisi</span>
+                </div>
 
-              {isPickerOpen && (
-                <div className="p-2.5 rounded-[14px] bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border-strong)] space-y-2">
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-full glass-input">
-                    <Search className="w-3.5 h-3.5 text-[var(--sabana-muted)] shrink-0" />
+                <div className="grid grid-cols-2 gap-2.5 text-[11px]">
+                  <div className="col-span-2">
+                    <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
+                      Nama Pelanggan <span className="text-[#E63C3A]">*</span>
+                    </label>
                     <input
                       type="text"
-                      aria-label="Cari alat gudang mobile"
-                      value={pickerQuery}
-                      onChange={(e) => setPickerQuery(e.target.value)}
-                      placeholder="Cari tenda, carrier, headlamp..."
-                      className="w-full bg-transparent text-[12px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] focus:outline-none"
+                      aria-label="Nama Pelanggan Walk-in Mobile"
+                      value={walkInDraft.customerName}
+                      onChange={(e) =>
+                        setWalkInDraft({ ...walkInDraft, customerName: e.target.value })
+                      }
+                      placeholder="Nama lengkap..."
+                      className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
                     />
                   </div>
-
-                  <div className="max-h-48 overflow-y-auto space-y-1.5">
-                    {filteredPickerStocks.map((stock) => {
-                      const activeVar =
-                        stock.variants && stock.variants.length > 0
-                          ? selectedVariants[stock.id] || stock.variants[0]
-                          : undefined;
-                      return (
-                        <div
-                          key={stock.id}
-                          className="p-2.5 rounded-[12px] glass-card space-y-1.5"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="text-[12px] font-semibold text-[var(--sabana-ink)] truncate">
-                                {stock.name}
-                              </div>
-                              <div className="text-[11px] text-[var(--sabana-muted)] tabular-nums">
-                                {formatRupiah(stock.rentalPricePerDay)}/hari &middot; Ready:{' '}
-                                <strong
-                                  className={
-                                    stock.stockReady > 0 ? 'text-[var(--sabana-growth)]' : 'text-[var(--sabana-crimson)]'
-                                  }
-                                >
-                                  {stock.stockReady} unit
-                                </strong>
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              disabled={stock.stockReady === 0}
-                              onClick={() => handleAddEquipment(stock, activeVar)}
-                              className="px-3 py-1.5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:bg-[var(--sabana-control-muted)] disabled:text-[var(--sabana-muted)] text-[var(--sabana-on-primary)] text-[11px] font-medium shrink-0 cursor-pointer transition-colors"
-                            >
-                              {stock.stockReady > 0 ? '+ Pilih' : 'Habis'}
-                            </button>
-                          </div>
-                          {stock.variants && stock.variants.length > 0 && (
-                            <div className="flex flex-wrap gap-1">
-                              {stock.variants.map((v) => (
-                                <button
-                                  key={v}
-                                  type="button"
-                                  onClick={() =>
-                                    setSelectedVariants((prev) => ({
-                                      ...prev,
-                                      [stock.id]: v,
-                                    }))
-                                  }
-                                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border cursor-pointer transition-colors ${activeVar === v
-                                    ? 'bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] border-[var(--sabana-primary-hover)]'
-                                    : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)] border-[var(--sabana-border)]'
-                                    }`}
-                                >
-                                  {v}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                  <div className="col-span-2">
+                    <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
+                      No. WhatsApp / HP <span className="text-[#E63C3A]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      aria-label="Nomor HP Walk-in Mobile"
+                      value={walkInDraft.customerPhone}
+                      onChange={(e) =>
+                        setWalkInDraft({ ...walkInDraft, customerPhone: e.target.value })
+                      }
+                      placeholder="0812-xxxx-xxxx"
+                      className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C] tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
+                      Tanggal Ambil
+                    </label>
+                    <input
+                      type="date"
+                      aria-label="Tanggal Ambil Walk-in Mobile"
+                      value={walkInDraft.pickupDate}
+                      onChange={(e) =>
+                        setWalkInDraft({ ...walkInDraft, pickupDate: e.target.value })
+                      }
+                      className="w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
+                      Tanggal Kembali
+                    </label>
+                    <input
+                      type="date"
+                      aria-label="Tanggal Kembali Walk-in Mobile"
+                      value={walkInDraft.returnDate}
+                      onChange={(e) =>
+                        setWalkInDraft({ ...walkInDraft, returnDate: e.target.value })
+                      }
+                      className="w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
+                      Asal Kota <span className="text-[#E63C3A]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      aria-label="Asal Kota Walk-in Mobile"
+                      value={walkInDraft.customerOrigin || ''}
+                      onChange={(e) =>
+                        setWalkInDraft({ ...walkInDraft, customerOrigin: e.target.value })
+                      }
+                      placeholder="Contoh: Sleman"
+                      className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
+                      Pembayaran <span className="text-[#E63C3A]">*</span>
+                    </label>
+                    <select
+                      aria-label="Metode Pembayaran Walk-in Mobile"
+                      value={walkInDraft.paymentMethod || ''}
+                      onChange={(e) =>
+                        setWalkInDraft({
+                          ...walkInDraft,
+                          paymentMethod: (e.target.value || undefined) as BookingDraft['paymentMethod'],
+                        })
+                      }
+                      className="w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12.5px] text-[#141414]"
+                    >
+                      <option value="">Pilih...</option>
+                      <option value="Tunai">Tunai</option>
+                      <option value="Transfer">Transfer</option>
+                      <option value="QRIS">QRIS</option>
+                    </select>
+                  </div>
+                  <div className="col-span-2">
+                    <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
+                      Jaminan Fisik (opsional)
+                    </label>
+                    <select
+                      aria-label="Jaminan Fisik Walk-in Mobile"
+                      value={walkInDraft.guaranteeType || ''}
+                      onChange={(e) =>
+                        setWalkInDraft({
+                          ...walkInDraft,
+                          guaranteeType: (e.target.value || undefined) as BookingDraft['guaranteeType'],
+                        })
+                      }
+                      className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12.5px] text-[#141414]"
+                    >
+                      <option value="">Pilih saat serah terima...</option>
+                      <option value="KTP">KTP Asli</option>
+                      <option value="SIM">SIM A / C</option>
+                      <option value="KTM">KTM</option>
+                      <option value="Kartu Pelajar">Kartu Pelajar</option>
+                    </select>
+                  </div>
+                  <div className="col-span-2">
+                    <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
+                      Catatan Kasir
+                    </label>
+                    <input
+                      type="text"
+                      aria-label="Catatan Kasir Walk-in Mobile"
+                      value={walkInDraft.notes || ''}
+                      onChange={(e) =>
+                        setWalkInDraft({ ...walkInDraft, notes: e.target.value })
+                      }
+                      placeholder="Opsional..."
+                      className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
+                    />
                   </div>
                 </div>
-              )}
+              </div>
 
-              {walkInDraft.items.length === 0 ? (
-                <div className="p-4 rounded-[12px] border border-dashed border-[var(--sabana-border)] bg-[var(--sabana-surface-muted)] text-center text-[12px] text-[var(--sabana-muted)]">
-                  Belum ada peralatan dipilih. Ketuk <strong className="text-[var(--sabana-ink-secondary)]">&ldquo;+ Pilih Alat&rdquo;</strong> di atas.
+              <button
+                type="button"
+                onClick={() => {
+                  if (!walkInDraft.customerName.trim()) {
+                    onShowToast?.('error', 'Nama pelanggan wajib diisi.');
+                    return;
+                  }
+                  if (!walkInDraft.customerPhone.trim()) {
+                    onShowToast?.('error', 'No. WhatsApp / HP wajib diisi.');
+                    return;
+                  }
+                  if (!walkInDraft.customerOrigin?.trim()) {
+                    onShowToast?.('error', 'Asal kota wajib diisi.');
+                    return;
+                  }
+                  if (!walkInDraft.paymentMethod) {
+                    onShowToast?.('error', 'Metode pembayaran wajib dipilih.');
+                    return;
+                  }
+                  setWalkInStep(2);
+                }}
+                className="w-full min-h-[46px] px-5 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-[0_8px_20px_rgba(20,20,20,0.14)]"
+              >
+                <span>Lanjut Pilih Item</span>
+                <ArrowRight className="w-4 h-4 text-[#FF6B68]" />
+              </button>
+            </div>
+          )}
+
+          {/* STEP 2: PILIH ITEM */}
+          {walkInStep === 2 && (
+            <div className="space-y-3.5">
+              {/* Pencarian & Daftar Alat */}
+              <div className="bg-[#FFFFFF] border border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.05)] rounded-[20px] p-4 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-black/8">
+                  <span className="text-[13.5px] font-bold text-[#141414] flex items-center gap-1.5">
+                    <Package className="w-4 h-4 text-[#E63C3A]" />
+                    <span>2. Pilih Peralatan Sewa</span>
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#FCEAE9] text-[#E63C3A] text-[11px] font-bold tabular-nums">
+                    {walkInDraft.items.length} dipilih
+                  </span>
                 </div>
-              ) : (
-                <div className="divide-y divide-[var(--sabana-border)] border border-[var(--sabana-border)] rounded-[12px] bg-[var(--sabana-surface-muted)]">
-                  {walkInDraft.items.map((it) => (
-                    <div
-                      key={it.id}
-                      className="px-3 py-2 flex items-center justify-between gap-2"
+
+                <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#F4F1EB] border border-black/8">
+                  <Search className="w-3.5 h-3.5 text-[#57534E] shrink-0" />
+                  <input
+                    type="text"
+                    aria-label="Cari alat gudang mobile"
+                    value={pickerQuery}
+                    onChange={(e) => setPickerQuery(e.target.value)}
+                    placeholder="Cari tenda, carrier, headlamp..."
+                    className="w-full bg-transparent text-[12.5px] text-[#141414] placeholder-[#78716C] focus:outline-none"
+                  />
+                </div>
+
+                <div className="max-h-56 overflow-y-auto space-y-2 pr-0.5">
+                  {filteredPickerStocks.map((stock) => {
+                    const activeVar =
+                      stock.variants && stock.variants.length > 0
+                        ? selectedVariants[stock.id] || stock.variants[0]
+                        : undefined;
+                    return (
+                      <div
+                        key={stock.id}
+                        className="p-2.5 rounded-[14px] bg-[#FAF8F5] border border-black/8 space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="text-[12.5px] font-semibold text-[#141414] truncate">
+                              {stock.name}
+                            </div>
+                            <div className="text-[11px] text-[#57534E] tabular-nums">
+                              {formatRupiah(stock.rentalPricePerDay)}/hari &middot; Ready:{' '}
+                              <strong
+                                className={
+                                  stock.stockReady > 0 ? 'text-[#141414]' : 'text-[#E63C3A]'
+                                }
+                              >
+                                {stock.stockReady} unit
+                              </strong>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={stock.stockReady === 0}
+                            onClick={() => handleAddEquipment(stock, activeVar)}
+                            className="px-3 py-1.5 rounded-full bg-[#141414] hover:bg-[#262626] disabled:opacity-40 text-[#FFFFFF] text-[11px] font-semibold shrink-0 cursor-pointer transition-colors"
+                          >
+                            {stock.stockReady > 0 ? '+ Pilih' : 'Habis'}
+                          </button>
+                        </div>
+                        {stock.variants && stock.variants.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {stock.variants.map((v) => (
+                              <button
+                                key={v}
+                                type="button"
+                                onClick={() =>
+                                  setSelectedVariants((prev) => ({
+                                    ...prev,
+                                    [stock.id]: v,
+                                  }))
+                                }
+                                className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border cursor-pointer transition-colors ${
+                                  activeVar === v
+                                    ? 'bg-[#FCEAE9] text-[#E63C3A] border-[#E63C3A]/40'
+                                    : 'bg-[#FFFFFF] text-[#57534E] border-black/8'
+                                }`}
+                              >
+                                {v}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Keranjang Item Dipilih */}
+              <div className="bg-[#FFFFFF] border border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.05)] rounded-[20px] p-4 space-y-2.5">
+                <div className="flex items-center justify-between text-[12px]">
+                  <span className="font-bold text-[#141414]">Item Terpilih ({walkInDraft.items.length})</span>
+                  <span className="font-bold text-[#141414] tabular-nums">
+                    {formatRupiah(costs.total)} ({rentalDays} hr)
+                  </span>
+                </div>
+
+                {walkInDraft.items.length === 0 ? (
+                  <div className="p-3.5 rounded-[14px] border border-dashed border-black/15 bg-[#FAF8F5] text-center text-[12px] text-[#57534E]">
+                    Belum ada alat dipilih. Ketuk <strong className="text-[#141414]">+ Pilih</strong> di atas.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-black/8 border border-black/8 rounded-[14px] bg-[#FAF8F5]">
+                    {walkInDraft.items.map((it) => (
+                      <div
+                        key={it.id}
+                        className="px-3 py-2 flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[12px] font-semibold text-[#141414] truncate">
+                            {it.name}
+                          </div>
+                          <div className="text-[11px] text-[#57534E] tabular-nums">
+                            {formatRupiah(it.pricePerDay)}/hari
+                            {it.variant ? ` · ${it.variant}` : ''}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            aria-label={`Kurangi ${it.name}`}
+                            onClick={() => handleUpdateQty(it.id, -1)}
+                            className="w-7 h-7 rounded-full bg-[#FFFFFF] border border-black/10 flex items-center justify-center text-[#57534E] hover:text-[#141414] cursor-pointer transition-colors"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
+                          <span className="w-5 text-center text-[12px] font-semibold text-[#141414] tabular-nums">
+                            {it.qty}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Tambah ${it.name}`}
+                            onClick={() => handleUpdateQty(it.id, 1)}
+                            className="w-7 h-7 rounded-full bg-[#FFFFFF] border border-black/10 flex items-center justify-center text-[#57534E] hover:text-[#141414] cursor-pointer transition-colors"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Hapus ${it.name}`}
+                            onClick={() => handleRemoveItem(it.id)}
+                            className="p-1.5 text-[#78716C] hover:text-[#E63C3A] cursor-pointer transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-[auto_1fr] gap-2">
+                <button
+                  type="button"
+                  onClick={() => setWalkInStep(1)}
+                  className="min-h-[46px] px-4 rounded-full bg-[#FFFFFF] hover:bg-[#FAF8F5] border border-black/10 text-[#141414] text-[12.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Kembali</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (walkInDraft.items.length === 0) {
+                      onShowToast?.('error', 'Pilih minimal 1 peralatan sewa terlebih dahulu.');
+                      return;
+                    }
+                    setWalkInStep(3);
+                  }}
+                  className="min-h-[46px] px-5 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-[0_8px_20px_rgba(20,20,20,0.14)]"
+                >
+                  <span>Lanjut Konfirmasi</span>
+                  <ArrowRight className="w-4 h-4 text-[#FF6B68]" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 3: KONFIRMASI */}
+          {walkInStep === 3 && (
+            <div className="space-y-3.5">
+              <div className="bg-[#FFFFFF] border border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.05)] rounded-[20px] p-4 space-y-3.5">
+                <div className="flex items-center justify-between pb-2.5 border-b border-black/8">
+                  <span className="text-[13.5px] font-bold text-[#141414] flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-[#E63C3A]" />
+                    <span>3. Konfirmasi Pesanan</span>
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#F4F1EB] text-[11px] font-semibold text-[#57534E] tabular-nums">
+                    {rentalDays} Hari
+                  </span>
+                </div>
+
+                {/* Ringkasan Pelanggan */}
+                <div className="rounded-[14px] bg-[#FAF8F5] border border-black/8 p-3 space-y-1.5 text-[12px]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-[#57534E] uppercase tracking-wider">
+                      Data Pelanggan
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setWalkInStep(1)}
+                      className="text-[11px] font-semibold text-[#E63C3A] hover:underline cursor-pointer"
                     >
-                      <div className="min-w-0">
-                        <div className="text-[12px] font-semibold text-[var(--sabana-ink)] truncate">
-                          {it.name}
-                        </div>
-                        <div className="text-[11px] text-[var(--sabana-muted)] tabular-nums">
-                          {formatRupiah(it.pricePerDay)}/hari
-                          {it.variant ? ` · ${it.variant}` : ''}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          aria-label={`Kurangi ${it.name}`}
-                          onClick={() => handleUpdateQty(it.id, -1)}
-                          className="w-7 h-7 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] flex items-center justify-center text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] cursor-pointer transition-colors"
-                        >
-                          <Minus className="w-3 h-3" />
-                        </button>
-                        <span className="w-5 text-center text-[12px] font-semibold text-[var(--sabana-ink)] tabular-nums">
-                          {it.qty}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label={`Tambah ${it.name}`}
-                          onClick={() => handleUpdateQty(it.id, 1)}
-                          className="w-7 h-7 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] flex items-center justify-center text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] cursor-pointer transition-colors"
-                        >
-                          <Plus className="w-3 h-3" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Hapus ${it.name}`}
-                          onClick={() => handleRemoveItem(it.id)}
-                          className="p-1.5 text-[var(--sabana-muted)] hover:text-[var(--sabana-crimson)] cursor-pointer transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                      Ubah
+                    </button>
+                  </div>
+                  <div className="font-bold text-[#141414] text-[13px]">
+                    {walkInDraft.customerName}
+                  </div>
+                  <div className="text-[#57534E] tabular-nums">
+                    {walkInDraft.customerPhone} &middot; {walkInDraft.customerOrigin}
+                  </div>
+                  <div className="text-[#57534E] tabular-nums">
+                    {walkInDraft.pickupDate} s/d {walkInDraft.returnDate} ({rentalDays} hari)
+                  </div>
+                  <div className="text-[#57534E]">
+                    Pembayaran: <strong className="text-[#141414]">{walkInDraft.paymentMethod}</strong>
+                    {walkInDraft.guaranteeType ? (
+                      <>
+                        {' '}
+                        &middot; Jaminan: <strong className="text-[#141414]">{walkInDraft.guaranteeType}</strong>
+                      </>
+                    ) : null}
+                  </div>
+                  {walkInDraft.notes ? (
+                    <div className="text-[#57534E] italic">Catatan: {walkInDraft.notes}</div>
+                  ) : null}
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* Ringkasan & Tombol Aksi Walk-in */}
-          <div className="bg-[#FFFFFF] border border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.05)] rounded-[20px] p-4 space-y-3">
-            <div className="flex items-center justify-between text-[13px]">
-              <span className="text-[#57534E] font-medium tabular-nums">
-                Total Sewa ({rentalDays} Hari)
-              </span>
-              <span className="font-display text-[18px] font-extrabold text-[#141414] tabular-nums">
-                {formatRupiah(costs.total)}
-              </span>
-            </div>
+                {/* Ringkasan Peralatan */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between px-0.5">
+                    <span className="text-[11px] font-semibold text-[#57534E] uppercase tracking-wider">
+                      Peralatan Sewa ({walkInDraft.items.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setWalkInStep(2)}
+                      className="text-[11px] font-semibold text-[#E63C3A] hover:underline cursor-pointer"
+                    >
+                      Ubah
+                    </button>
+                  </div>
+                  <div className="divide-y divide-black/8 border border-black/8 rounded-[14px] bg-[#FAF8F5]">
+                    {walkInDraft.items.map((it) => (
+                      <div
+                        key={it.id}
+                        className="px-3 py-2 flex items-center justify-between gap-2 text-[12px]"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-semibold text-[#141414]">
+                            {it.qty}x {it.name}
+                          </span>
+                          {it.variant && (
+                            <span className="text-[#57534E] text-[11px]"> ({it.variant})</span>
+                          )}
+                        </div>
+                        <span className="font-semibold text-[#141414] tabular-nums shrink-0">
+                          {formatRupiah(it.pricePerDay * it.qty * rentalDays)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={handleConfirmWalkIn}
-                className="w-full min-h-[44px] px-4 rounded-[14px] bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] text-[13px] font-bold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
-              >
-                <CheckCircle2 className="w-4 h-4 text-[#FFFFFF] shrink-0" />
-                <span>Konfirmasi Walk-in</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveBooking}
-                className="w-full min-h-[42px] px-4 rounded-[14px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
-              >
-                <span>Simpan Booking</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#14B8A6] shrink-0" />
-              </button>
+                {/* Total Sewa */}
+                <div className="rounded-[14px] bg-[#FCEAE9]/60 border border-[#E63C3A]/20 px-3.5 py-3 flex items-center justify-between">
+                  <span className="text-[13px] font-semibold text-[#141414] tabular-nums">
+                    Total Sewa ({rentalDays} Hari)
+                  </span>
+                  <span className="font-display text-[19px] font-extrabold text-[#141414] tabular-nums">
+                    {formatRupiah(costs.total)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={handleConfirmWalkIn}
+                  className="w-full min-h-[46px] px-4 rounded-full bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] text-[13px] font-bold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors shadow-[0_8px_20px_rgba(230,60,58,0.24)]"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-[#FFFFFF] shrink-0" />
+                  <span>Konfirmasi Walk-in</span>
+                </button>
+                <div className="grid grid-cols-[auto_1fr] gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setWalkInStep(2)}
+                    className="min-h-[42px] px-4 rounded-full bg-[#FFFFFF] hover:bg-[#FAF8F5] border border-black/10 text-[#141414] text-[12.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Kembali</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSaveBooking}
+                    className="min-h-[42px] px-4 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                  >
+                    <span>Simpan Booking</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#FF6B68] shrink-0" />
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
     </section>
