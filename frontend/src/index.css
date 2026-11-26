@@ -24,6 +24,11 @@
   letter-spacing: -0.03em;
 }
 
+.font-dotmatrix {
+  font-family: 'Doto', 'Outfit', sans-serif;
+  font-variation-settings: "ROND" 100;
+}
+
 .font-trailora-script {
   font-family: 'Caveat', cursive;
 }
@@ -589,4 +594,71 @@
 
 .sabana-ai-orb {
   animation: sabanaAiPulseGlow 2.6s ease-in-out infinite;
+}
+
+/* ========================================================================= */
+/* ORBIX-INSPIRED TYPOGRAPHY, MOTION & LAYERED SHADOWS                       */
+/* ========================================================================= */
+.font-serif-accent {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.orbix-pill-shadow {
+  box-shadow:
+    -1px 2px 6px rgba(0, 0, 0, 0.08),
+    -8px 14px 24px rgba(0, 0, 0, 0.08);
+}
+
+@keyframes orbixSpecularSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  45%, 100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+.orbix-specular {
+  position: relative;
+  overflow: hidden;
+}
+
+.orbix-specular::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  animation: orbixSpecularSweep 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes orbixMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.orbix-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: orbixMarquee 26s linear infinite;
+}
+
+.orbix-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbix-specular::after,
+  .orbix-marquee-track {
+    animation: none;
+  }
 }

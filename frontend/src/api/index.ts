@@ -8,3 +8,4 @@ export * from './inventory';
 export * from './orders';
 export * from './chat';
 export * from './public';
+export * from './insights';

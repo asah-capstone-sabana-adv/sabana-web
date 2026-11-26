@@ -87,13 +87,22 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     <div className="w-full max-w-[380px] mx-auto py-8 px-5 sm:px-6 flex flex-col justify-between min-h-dvh lg:min-h-0 lg:h-full">
       <div />
 
-      <div className="my-auto">
-        <div className="mb-7 text-center flex flex-col items-center">
-          <SabanaLogo layout="stacked" showSubtitle={false} />
-          <h1 className="font-display text-[24px] font-extrabold tracking-[-0.025em] text-[#141414] dark:text-[#F4F6F3] mt-3">
+      <div className="my-auto rounded-[28px] bg-white/45 backdrop-blur-xl border border-white/60 shadow-[0_18px_42px_rgba(34,29,22,0.12)] p-6">
+        <div className="mb-6 text-center flex flex-col items-center">
+          <SabanaLogo
+            layout="stacked"
+            showSubtitle={false}
+            title={
+              <span className="inline-flex items-baseline gap-1.5 uppercase text-[#1C1812]">
+                <span className="font-sabana-brand font-normal">SABANA</span>
+                <span className="font-sabana-subtitle font-bold text-[#E63C3A]">ADVENTURE</span>
+              </span>
+            }
+          />
+          <h1 className="font-display text-[22px] font-extrabold tracking-[-0.025em] text-[#1C1812] mt-3">
             Selamat Datang Kembali
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
+          <p className="text-[13px] text-[#5A4E3F] mt-1">
             Masuk ke akun pegawai Sabana Adventure
           </p>
         </div>
@@ -136,9 +145,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         {/* Form Login */}
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="login-username">Email atau Username</Label>
+            <Label htmlFor="login-username" className="text-[#2C251B] font-semibold">Email atau Username</Label>
             <div className="relative">
-              <User className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <User className="w-4 h-4 text-[#6B5D4C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 id="login-username"
                 name="username"
@@ -152,7 +161,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 }}
                 placeholder="Masukkan email atau username"
                 aria-invalid={!!errors.username}
-                className="pl-9 h-11 rounded-[14px] border-black/20 dark:border-white/20 bg-transparent"
+                className="pl-9 h-11 rounded-[14px] border-[#3B3022]/15 bg-white/65 focus:bg-white/85 backdrop-blur-md text-[#1C1812] placeholder:text-[#786B59]"
               />
             </div>
             {errors.username && (
@@ -161,9 +170,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="login-password">Kata Sandi</Label>
+            <Label htmlFor="login-password" className="text-[#2C251B] font-semibold">Kata Sandi</Label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Lock className="w-4 h-4 text-[#6B5D4C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 id="login-password"
                 name="password"
@@ -177,13 +186,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 }}
                 placeholder="Masukkan kata sandi"
                 aria-invalid={!!errors.password}
-                className="pl-9 pr-10 h-11 rounded-[14px] border-black/20 dark:border-white/20 bg-transparent"
+                className="pl-9 pr-10 h-11 rounded-[14px] border-[#3B3022]/15 bg-white/65 focus:bg-white/85 backdrop-blur-md text-[#1C1812] placeholder:text-[#786B59]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus:outline-none cursor-pointer"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md text-[#6B5D4C] hover:text-[#1C1812] focus:outline-none cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -199,9 +208,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded-[4px] border-border accent-primary cursor-pointer"
+                className="w-4 h-4 rounded-[4px] border-[#3B3022]/30 accent-[#E63C3A] cursor-pointer"
               />
-              <span className="text-[13px] text-muted-foreground">
+              <span className="text-[13px] text-[#4E4335]">
                 Ingat sesi
               </span>
             </label>
@@ -209,7 +218,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <button
               type="button"
               onClick={() => onOpenForgotPassword(username)}
-              className="text-[13px] font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8] hover:underline transition-colors cursor-pointer min-h-[36px] flex items-center"
+              className="text-[13px] font-semibold text-[#2A2218] hover:underline transition-colors cursor-pointer min-h-[36px] flex items-center"
             >
               Lupa sandi?
             </button>
@@ -241,7 +250,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 variant="outline"
                 size="lg"
                 onClick={onOpenCatalog}
-                className="w-full h-11 rounded-[14px] gap-2 border-black/15 dark:border-border/80 hover:bg-accent/60"
+                className="w-full h-11 rounded-[14px] gap-2 border-[#3B3022]/15 bg-white/60 hover:bg-white/80 backdrop-blur-md text-[#1C1812]"
               >
                 <ShoppingBag className="size-4 text-[#E63C3A]" />
                 <span>Buka Katalog Pelanggan</span>
@@ -252,13 +261,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       </div>
 
       <div>
-        <Separator className="mb-4" />
-        <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+        <Separator className="mb-4 bg-[#3B3022]/15" />
+        <div className="flex items-center justify-center gap-1.5 text-xs text-[#4E4335]">
           <span>Kendala akses?</span>
           <button
             type="button"
             onClick={onOpenSupport}
-            className="font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8] hover:underline cursor-pointer"
+            className="font-semibold text-[#1C1812] hover:underline cursor-pointer"
           >
             Hubungi Bantuan
           </button>
