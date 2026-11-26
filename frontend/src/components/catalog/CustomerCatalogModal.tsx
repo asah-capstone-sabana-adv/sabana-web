@@ -698,7 +698,19 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           ) : (
             <>
               <div className="flex items-center gap-2 min-w-0 overflow-hidden [&_span]:!text-[#141414]">
-                <SabanaLogo variant="default" showSubtitle={true} subtitle="Basecamp Jombor, Sleman" />
+                <SabanaLogo
+                  variant="default"
+                  showSubtitle={true}
+                  subtitle="Basecamp Jombor, Sleman"
+                  title={
+                    <span className="inline-flex items-baseline gap-1 sm:gap-1.5 uppercase truncate">
+                      <span className="font-sabana-brand font-normal">SABANA</span>
+                      <span className="font-sabana-subtitle font-bold !text-[#3D6F52]">
+                        ADVENTURE
+                      </span>
+                    </span>
+                  }
+                />
               </div>
 
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -779,19 +791,19 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
                       >
                         <div
-                          className={`w-13 h-13 rounded-full flex items-center justify-center transition-colors border backdrop-blur-md ${
+                          className={`w-13 h-13 rounded-full flex items-center justify-center transition-colors border backdrop-blur-md shadow-[0_4px_12px_rgba(20,20,20,0.06)] ${
                             isActive
-                              ? 'bg-[#141414] border-[#141414] text-[#FFFFFF] shadow-sm'
-                              : 'bg-[#F6F4F1]/78 border-white/65 text-[#141414] group-hover:bg-[#FFFFFF]'
+                              ? 'bg-[#141414] border-[#141414] text-[#FFFFFF]'
+                              : 'bg-[#F6F4F1]/85 border-white/75 text-[#141414] group-hover:bg-[#FFFFFF]'
                           }`}
                         >
                           <Icon className="w-5 h-5 stroke-[1.7]" />
                         </div>
                         <span
-                          className={`text-[11px] whitespace-nowrap pb-1 border-b-2 transition-colors ${
+                          className={`text-[11px] whitespace-nowrap px-2.5 py-0.5 rounded-full transition-colors ${
                             isActive
-                              ? 'font-bold text-[#141414] border-[#141414]'
-                              : 'font-medium text-[#57534E] border-transparent'
+                              ? 'font-bold bg-[#141414] text-[#FFFFFF]'
+                              : 'font-semibold bg-[#F6F4F1]/80 backdrop-blur-sm text-[#141414] border border-white/60'
                           }`}
                         >
                           {cat.label}
@@ -802,16 +814,16 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 </div>
               </section>
 
-              {/* Best Picks 2-Column Grid (Trailora Screen 2) */}
+              {/* Best Picks 2-Column Grid */}
               <section className="space-y-3.5">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-display text-[18px] font-bold text-[#141414]">
+                <div className="flex items-center justify-between gap-2 px-4 py-2 rounded-full bg-[#F6F4F1]/82 backdrop-blur-xl border border-white/70 shadow-[0_4px_14px_rgba(20,20,20,0.06)]">
+                  <h2 className="font-display text-[16px] sm:text-[18px] font-bold text-[#141414]">
                     Pilihan Terbaik
                   </h2>
                   <button
                     type="button"
                     onClick={() => setCurrentView('catalog-full')}
-                    className="text-xs font-semibold text-[#141414] hover:underline cursor-pointer flex items-center gap-0.5"
+                    className="text-xs font-semibold text-[#141414] hover:text-[#E63C3A] cursor-pointer flex items-center gap-0.5 transition-colors"
                   >
                     <span>Lihat Semua</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -904,7 +916,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               {/* Curated Collections */}
               <section className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-[17px] font-bold text-[#141414]">
+                  <h2 className="font-display text-[16px] sm:text-[17px] font-bold text-[#141414] px-4 py-2 rounded-full bg-[#F6F4F1]/82 backdrop-blur-xl border border-white/70 shadow-[0_4px_14px_rgba(20,20,20,0.06)]">
                     Paket Pendakian
                   </h2>
                 </div>
@@ -1149,36 +1161,13 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           )}
 
           {/* ===================================================================== */}
-          {/* VIEW 3: KATALOG FULL / CATEGORIES (Trailora Clean White)              */}
+          {/* VIEW 3: KATALOG FULL / CATEGORIES (Layout selaras Pesanan/Stok Admin) */}
           {/* ===================================================================== */}
           {currentView === 'catalog-full' && (
-            <div className="space-y-5">
-              {/* Top Title + Search & Filter Bar */}
+            <div className="space-y-4">
+              {/* Search Bar + Filter & Sort (selaras layout Pesanan/Stok Admin) */}
               <div className="space-y-3">
-                <div className="flex items-end justify-between gap-2">
-                  <div>
-                    <h1 className="font-display text-[24px] sm:text-[28px] font-bold text-[#141414] leading-tight tracking-[-0.02em]">
-                      Katalog Alat
-                    </h1>
-                    <p className="text-[12px] text-[#57534E] tabular-nums">
-                      {sortedItems.length} perlengkapan siap sewa
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-xs text-[#141414]">
-                    <select
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value as any)}
-                      className="bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 rounded-full px-3 py-1.5 font-semibold text-[#141414] focus:outline-none cursor-pointer"
-                    >
-                      <option value="popular">Populer</option>
-                      <option value="price-asc">Harga: Termurah</option>
-                      <option value="price-desc">Harga: Tertinggi</option>
-                      <option value="stock">Stok Terbanyak</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2">
                   <div className="relative flex-1">
                     <Search className="w-4 h-4 text-[#57534E] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
@@ -1187,7 +1176,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       value={catalogSearch}
                       onChange={(e) => setCatalogSearch(e.target.value)}
                       placeholder="Cari tenda, carrier, merek..."
-                      className="w-full min-h-[44px] pl-10 pr-10 py-2 bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 focus:bg-white/95 focus:border-[#141414] rounded-full text-[13px] text-[#141414] placeholder-[#57534E] focus:outline-none transition-colors"
+                      className="w-full min-h-[44px] pl-10 pr-10 py-2 bg-[#F6F4F1]/85 backdrop-blur-md border border-white/70 focus:bg-white/95 focus:border-[#141414] rounded-full text-[13px] text-[#141414] placeholder-[#57534E] focus:outline-none transition-colors shadow-[0_4px_12px_rgba(20,20,20,0.04)]"
                     />
                     {catalogSearch && (
                       <button
@@ -1204,33 +1193,58 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsFilterModalOpen(true)}
-                    className="h-[44px] px-4 rounded-full bg-[#F6F4F1]/80 hover:bg-white/90 backdrop-blur-md border border-white/65 text-xs font-semibold text-[#141414] flex items-center gap-1.5 transition-colors cursor-pointer"
+                    aria-label="Buka filter katalog"
+                    className="h-[44px] w-[44px] sm:w-auto sm:px-4 rounded-full bg-[#F6F4F1]/85 hover:bg-white/95 backdrop-blur-md border border-white/70 text-xs font-semibold text-[#141414] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-[0_4px_12px_rgba(20,20,20,0.04)]"
                   >
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#141414]" />
+                    <SlidersHorizontal className="w-4 h-4 text-[#141414]" />
                     <span className="hidden sm:inline">Filter</span>
                   </button>
                 </div>
-              </div>
 
-              {/* Horizontal Category Pills */}
-              <div className="-mx-4 px-4 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                {categories.map((cat) => {
-                  const isActive = selectedCategory === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setSelectedCategory(cat.id)}
-                      className={`h-9 px-4 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
-                        isActive
-                          ? 'bg-[#141414] text-[#FFFFFF] shadow-xs'
-                          : 'bg-[#F6F4F1]/75 hover:bg-white/90 backdrop-blur-md text-[#57534E] border border-white/60'
-                      }`}
-                    >
-                      {cat.label}
-                    </button>
-                  );
-                })}
+                {/* Single-Row Horizontal Category Pills */}
+                <div className="relative -mx-4">
+                  <div className="px-4 pr-8 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x text-[12px] font-medium">
+                    {categories.map((cat) => {
+                      const isActive = selectedCategory === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => setSelectedCategory(cat.id)}
+                          className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-[#141414] text-[#FFFFFF] font-semibold shadow-xs'
+                              : 'bg-[#F6F4F1]/80 hover:bg-white/95 backdrop-blur-md text-[#141414] border border-white/65'
+                          }`}
+                        >
+                          {cat.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#D6DEC9]/90 to-transparent"
+                  />
+                </div>
+
+                {/* Compact Count & Sort Strip */}
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <span className="text-[12px] font-semibold text-[#141414] tabular-nums px-3 py-1 rounded-full bg-[#F6F4F1]/75 backdrop-blur-md border border-white/60">
+                    {sortedItems.length} perlengkapan siap sewa
+                  </span>
+                  <select
+                    aria-label="Urutkan perlengkapan"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as any)}
+                    className="h-8 bg-[#F6F4F1]/85 backdrop-blur-md border border-white/70 rounded-full px-3 text-[11.5px] font-semibold text-[#141414] focus:outline-none cursor-pointer"
+                  >
+                    <option value="popular">Populer</option>
+                    <option value="price-asc">Harga: Termurah</option>
+                    <option value="price-desc">Harga: Tertinggi</option>
+                    <option value="stock">Stok Terbanyak</option>
+                  </select>
+                </div>
               </div>
 
               {/* Product Grid 2-Column */}
@@ -1531,7 +1545,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       {/* 3. FLOATING CART SIGNATURE PILL (✓ | Lihat Keranjang | ›››)               */}
       {/* ========================================================================= */}
       {totalCartQty > 0 && currentView !== 'product-detail' && (
-        <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-30 pointer-events-auto">
+        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-40 pointer-events-auto">
           <button
             type="button"
             onClick={() => setIsCheckoutOpen(true)}
@@ -1558,10 +1572,23 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       )}
 
       {/* ========================================================================= */}
-      {/* 4. FLOATING BLACK PILL BOTTOM NAVIGATION BAR (Admin UI Kit)               */}
+      {/* 4. FLOATING BLACK PILL BOTTOM NAV + BOTTOM BLUR SCRIM (Admin UI Kit)      */}
       {/* ========================================================================= */}
       {currentView !== 'product-detail' && (
-        <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
+        <>
+          <div
+            aria-hidden="true"
+            style={{
+              WebkitMaskImage: 'linear-gradient(to top, black 62%, transparent 100%)',
+              maskImage: 'linear-gradient(to top, black 62%, transparent 100%)',
+            }}
+            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${
+              currentView === 'home'
+                ? 'from-[#CBB98E]/85 via-[#CBB98E]/45'
+                : 'from-[#A5B8A1]/85 via-[#A5B8A1]/45'
+            }`}
+          />
+          <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
           <nav
             aria-label="Navigasi Katalog Pelanggan"
             className="flex-1 h-[58px] rounded-full bg-[#000000] p-1.5 flex items-center justify-between gap-1 shadow-[0_12px_32px_rgba(0,0,0,0.28)]"
@@ -1608,6 +1635,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
             )}
           </button>
         </div>
+        </>
       )}
 
       {/* ========================================================================= */}
