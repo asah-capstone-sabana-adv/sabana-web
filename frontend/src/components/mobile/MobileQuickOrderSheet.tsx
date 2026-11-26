@@ -37,6 +37,12 @@ import {
 import { formatRupiah } from '../../utils/rentalAuth';
 import { ordersApi } from '../../api/orders';
 import { chatApi } from '../../api/chat';
+import {
+  stepOrderedTab,
+  useHorizontalSwipe,
+} from '../../utils/swipeNavigation';
+
+const QUICK_ORDER_TABS = ['ai-extract', 'manual-walkin'] as const;
 
 export interface MobileSampleChatOption {
   label: string;
@@ -85,6 +91,24 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
     createEmptyBookingDraft()
   );
   const [walkInStep, setWalkInStep] = useState<1 | 2 | 3>(1);
+
+  const quickOrderSwipeHandlers = useHorizontalSwipe({
+    onSwipeNext: () => {
+      const next = stepOrderedTab(QUICK_ORDER_TABS, sheetTab, 'next');
+      if (next) {
+        setSheetTab(next);
+        setIsPickerOpen(false);
+      }
+    },
+    onSwipePrev: () => {
+      const prev = stepOrderedTab(QUICK_ORDER_TABS, sheetTab, 'prev');
+      if (prev) {
+        setSheetTab(prev);
+        setIsPickerOpen(false);
+      }
+    },
+    enabled: isOpen,
+  });
 
   const extractedCardRef = useRef<HTMLDivElement>(null);
   const aiTextareaRef = useRef<HTMLTextAreaElement>(null);
@@ -330,6 +354,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
   return (
     <section
       aria-label="Tambah Pesanan Mobile"
+      {...quickOrderSwipeHandlers}
       className="space-y-3.5"
     >
       {/* Top 2-Tab Segmented Control */}
