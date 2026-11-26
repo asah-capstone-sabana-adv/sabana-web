@@ -450,6 +450,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const isCardyBeranda = isCardy && activeTab === 'beranda' && !isQuickOrderOpen;
   const isCardyProfil = isCardy && activeTab === 'profil' && !isQuickOrderOpen;
   const isCardySageScreen = isCardy && !isCardyBeranda && !isQuickOrderOpen;
+  const isCardyQuickOrder = isCardy && isQuickOrderOpen;
   const isBrandHeader = !isQuickOrderOpen && (activeTab === 'beranda' || activeTab === 'profil');
   const isManagingStockDetail = activeTab === 'stok' && !isQuickOrderOpen && !!expandedStockId;
   const staffGreetingName = currentUser?.name || currentUser?.username || 'Admin';
@@ -460,7 +461,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         ? 'h-dvh overflow-hidden bg-[#EAEFF3]'
         : isCardySageScreen
           ? 'h-dvh overflow-hidden bg-[#D6DEC9]'
-          : 'min-h-screen bg-[var(--sabana-bg)]'
+          : isCardyQuickOrder
+            ? 'h-dvh overflow-hidden bg-[#F5F3EE] text-[#141414]'
+            : 'min-h-screen bg-[var(--sabana-bg)]'
         }`}
     >
       {/* Full-screen fixed background on Beranda (Header to Bottom Nav) */}
@@ -492,9 +495,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         <header
           className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda || isCardySageScreen
             ? 'bg-transparent border-b border-black/8'
-            : isCardyProfil || isCardy
-              ? 'bg-[#F6F4F1]/75 backdrop-blur-xl border-b border-black/8 sticky top-0'
-              : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)] sticky top-0'
+            : isCardyQuickOrder
+              ? 'bg-[#F5F3EE]/95 backdrop-blur-md border-b border-black/8'
+              : isCardyProfil || isCardy
+                ? 'bg-[#F6F4F1]/75 backdrop-blur-xl border-b border-black/8 sticky top-0'
+                : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)] sticky top-0'
             }`}
         >
           {isCardyBeranda ? (
@@ -642,21 +647,40 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </div>
             </>
           ) : isQuickOrderOpen ? (
-            <>
-              <div className="flex items-center gap-2 min-w-0">
-                <h1 className="font-display text-[19px] font-semibold tracking-[-0.015em] text-[var(--sabana-ink)] truncate">
-                  Tambah Pesanan
-                </h1>
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setIsQuickOrderOpen(false)}
+                  aria-label="Kembali dari Tambah Pesanan"
+                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isCardy
+                    ? 'bg-[#FFFFFF] border border-black/8 text-[#141414] hover:bg-[#FAF8F5] shadow-[0_2px_6px_rgba(0,0,0,0.04)]'
+                    : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)]'
+                    }`}
+                >
+                  <ArrowLeft className="w-4 h-4 stroke-[1.8]" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsQuickOrderOpen(false)}
-                aria-label="Tutup Tambah Pesanan"
-                className="w-9 h-9 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              <h1
+                className={`font-display text-[19px] font-bold tracking-[-0.02em] truncate text-center ${isCardy ? 'text-[#141414]' : 'text-[var(--sabana-ink)]'
+                  }`}
               >
-                <X className="w-4 h-4 stroke-[1.6]" />
-              </button>
-            </>
+                Tambah Pesanan
+              </h1>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setIsQuickOrderOpen(false)}
+                  aria-label="Tutup Tambah Pesanan"
+                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isCardy
+                    ? 'bg-[#FFFFFF] border border-black/8 text-[#141414] hover:bg-[#FAF8F5] shadow-[0_2px_6px_rgba(0,0,0,0.04)]'
+                    : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)]'
+                    }`}
+                >
+                  <X className="w-4 h-4 stroke-[1.75]" />
+                </button>
+              </div>
+            </div>
           ) : activeTab === 'pesanan' ? (
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
               <div aria-hidden="true" />
@@ -748,14 +772,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       <main
         {...mainSwipeHandlers}
         style={
-          isCardyBeranda || isCardySageScreen
+          isCardyBeranda || isCardySageScreen || isCardyQuickOrder
             ? {
                 WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
                 maskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
               }
             : undefined
         }
-        className={`relative z-10 flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${isCardyBeranda || isCardySageScreen ? 'overflow-y-auto overflow-x-hidden' : ''
+        className={`relative z-10 flex-1 pb-[calc(5.25rem+env(safe-area-inset-bottom))] px-4 space-y-4 ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden' : ''
           } ${isCardyBeranda
             ? 'pt-1.5'
             : isManagingStockDetail
