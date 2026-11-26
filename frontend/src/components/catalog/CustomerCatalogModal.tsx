@@ -1228,35 +1228,41 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           )}
 
           {/* ===================================================================== */}
-          {/* VIEW 2: DETAIL PRODUK (Trailora Screen 3 Clean Editorial)              */}
+          {/* VIEW 2: DETAIL PRODUK (Frosted-Glass UI Kit)                          */}
           {/* ===================================================================== */}
           {currentView === 'product-detail' && selectedProduct && (
-            <div className="max-w-3xl mx-auto space-y-5 pb-20">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-7 items-start">
-                {/* Left: Clean Full Product Showcase */}
+            <div className="max-w-3xl mx-auto space-y-4 pb-24">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start">
+                {/* Left: Frosted-Glass Product Showcase */}
                 <div className="md:col-span-6">
-                  <div className="aspect-square sm:aspect-[4/3] rounded-[24px] bg-[#F4F1EB] overflow-hidden relative border border-black/8 flex items-center justify-center">
-                    <img
-                      src={selectedProduct.imageUrl || '/assets/products/tenda_catalog.jpg'}
-                      alt={selectedProduct.name}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
-                      }}
-                    />
-                    <span className="pointer-events-none absolute bottom-3 right-3 font-trailora-script text-[17px] leading-tight text-white/90 drop-shadow-md -rotate-6 text-right">
-                      Siap Temani <br /> Trip Kamu
-                    </span>
-                    {selectedProduct.stockReady <= 0 && (
-                      <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#C22D2D] text-[#FFFFFF] text-[11px] font-semibold">
-                        Stok Habis
-                      </div>
-                    )}
+                  <div className="rounded-[26px] bg-[#F6F4F1]/82 backdrop-blur-xl border border-white/75 p-2 shadow-[0_12px_28px_rgba(20,20,20,0.08)]">
+                    <div className="aspect-square sm:aspect-[4/3] rounded-[20px] bg-[#F4F1EB] overflow-hidden relative flex items-center justify-center">
+                      <img
+                        src={selectedProduct.imageUrl || '/assets/products/tenda_catalog.jpg'}
+                        alt={selectedProduct.name}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                        }}
+                      />
+                      {selectedProduct.stockReady > 0 ? (
+                        <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#141414]/90 backdrop-blur-sm text-[#FFFFFF] text-[10.5px] font-semibold tabular-nums">
+                          Ready {selectedProduct.stockReady} unit
+                        </div>
+                      ) : (
+                        <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#C22D2D] text-[#FFFFFF] text-[11px] font-semibold">
+                          Stok Habis
+                        </div>
+                      )}
+                      <span className="pointer-events-none absolute bottom-3 right-3 font-trailora-script text-[16px] leading-tight text-white/90 drop-shadow-md -rotate-6 text-right">
+                        Siap Temani <br /> Trip Kamu
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Right: Info, Rating, Price, Variants, Qty & Description */}
-                <div className="md:col-span-6 space-y-4">
+                {/* Right: Frosted-Glass Info, Rating, Price, Variants, Qty & Specs */}
+                <div className="md:col-span-6 rounded-[26px] bg-[#F6F4F1]/88 backdrop-blur-xl border border-white/75 p-4.5 sm:p-5 space-y-4 shadow-[0_10px_28px_rgba(20,20,20,0.07)]">
                   <div>
                     <div className="flex items-center justify-between gap-2 text-[12px] text-[#57534E]">
                       <span className="font-medium truncate">
@@ -1269,20 +1275,20 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       </span>
                     </div>
 
-                    <h1 className="font-display text-[24px] sm:text-[28px] font-bold text-[#141414] leading-tight tracking-[-0.02em] mt-1">
+                    <h1 className="font-display text-[22px] sm:text-[26px] font-bold text-[#141414] leading-tight tracking-[-0.02em] mt-1">
                       {selectedProduct.name}
                     </h1>
 
-                    <div className="flex items-center gap-2.5 mt-2 tabular-nums">
-                      <span className="font-display text-[22px] font-bold text-[#141414]">
-                        {formatRupiah(selectedProduct.rentalPricePerDay)}
-                      </span>
-                      <span className="text-[12px] text-[#57534E]">/hari</span>
-                      {selectedProduct.stockReady > 0 && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#F4F1EB] text-[#141414] border border-black/10 text-[11px] font-semibold">
-                          Ready {selectedProduct.stockReady} unit
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2.5 tabular-nums">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="font-display text-[22px] font-bold text-[#141414]">
+                          {formatRupiah(selectedProduct.rentalPricePerDay)}
                         </span>
-                      )}
+                        <span className="text-[12px] text-[#57534E]">/hari</span>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-[#FCEAE9] text-[#E63C3A] border border-[#E63C3A]/20 text-[11px] font-bold">
+                        Estimasi {rentalDays} hr: {formatRupiah(selectedProduct.rentalPricePerDay * detailSelectedQty * rentalDays)}
+                      </span>
                     </div>
                   </div>
 
@@ -1306,7 +1312,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                               className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold border transition-all cursor-pointer ${
                                 isPicked
                                   ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                                  : 'bg-[#FFFFFF] text-[#141414] border-black/10 hover:bg-[#F4F1EB]'
+                                  : 'bg-white/85 text-[#141414] border-black/10 hover:bg-white'
                               }`}
                             >
                               {v}
@@ -1318,14 +1324,14 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   )}
 
                   {/* Jumlah Sewa */}
-                  <div className="flex items-center justify-between py-2 border-y border-black/8">
+                  <div className="flex items-center justify-between py-2.5 border-y border-black/8">
                     <span className="text-[12.5px] font-semibold text-[#141414]">Jumlah Sewa</span>
-                    <div className="flex items-center gap-2 bg-[#F4F1EB] border border-black/10 rounded-full p-1">
+                    <div className="flex items-center gap-2 bg-white/80 border border-black/10 rounded-full p-1">
                       <button
                         type="button"
                         aria-label="Kurangi jumlah"
                         onClick={() => setDetailSelectedQty((q) => Math.max(1, q - 1))}
-                        className="w-7 h-7 rounded-full bg-[#FFFFFF] hover:bg-[#F4F1EB] text-[#141414] flex items-center justify-center cursor-pointer transition-colors"
+                        className="w-7 h-7 rounded-full bg-[#F6F4F1] hover:bg-[#E4DED2] text-[#141414] flex items-center justify-center cursor-pointer transition-colors"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
@@ -1344,25 +1350,25 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </div>
 
                   {/* Deskripsi & Spesifikasi */}
-                  <div className="space-y-2">
-                    <p className="text-[12.5px] text-[#57534E] leading-relaxed">
+                  <div className="space-y-2.5">
+                    <p className="text-[12.5px] text-[#44403C] leading-relaxed">
                       {selectedProduct.description ||
                         'Perlengkapan sewa resmi Sabana Adventure. Setiap unit dicuci bersih serta dicek kelengkapan jahitan, pasak, dan framenya sebelum siap disewa.'}
                     </p>
                     {selectedProduct.specifications && (
                       <div className="flex flex-wrap gap-1.5">
                         {selectedProduct.specifications.capacity && (
-                          <span className="px-2.5 py-1 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[11px] text-[#57534E]">
+                          <span className="px-2.5 py-1 rounded-full bg-white/85 border border-black/8 text-[11px] text-[#57534E]">
                             Kapasitas <strong className="text-[#141414]">{selectedProduct.specifications.capacity}</strong>
                           </span>
                         )}
                         {selectedProduct.specifications.weight && (
-                          <span className="px-2.5 py-1 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[11px] text-[#57534E]">
+                          <span className="px-2.5 py-1 rounded-full bg-white/85 border border-black/8 text-[11px] text-[#57534E]">
                             Berat <strong className="text-[#141414]">{selectedProduct.specifications.weight}</strong>
                           </span>
                         )}
                         {selectedProduct.specifications.material && (
-                          <span className="px-2.5 py-1 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[11px] text-[#57534E]">
+                          <span className="px-2.5 py-1 rounded-full bg-white/85 border border-black/8 text-[11px] text-[#57534E]">
                             Material <strong className="text-[#141414]">{selectedProduct.specifications.material}</strong>
                           </span>
                         )}
@@ -1371,37 +1377,37 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </div>
 
                   {/* Strip 4 Ikon Jaminan */}
-                  <div className="grid grid-cols-4 gap-2 pt-2 text-center">
+                  <div className="grid grid-cols-4 gap-2 pt-2.5 border-t border-black/8 text-center">
                     <div className="flex flex-col items-center gap-1">
-                      <span className="w-8 h-8 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center">
+                      <span className="w-8 h-8 rounded-full bg-white/85 border border-black/8 text-[#141414] flex items-center justify-center">
                         <Shield className="w-4 h-4" />
                       </span>
-                      <span className="text-[10px] font-medium text-[#57534E] leading-tight">Bersih &amp; Higienis</span>
+                      <span className="text-[10px] font-semibold text-[#44403C] leading-tight">Bersih &amp; Higienis</span>
                     </div>
                     <div className="flex flex-col items-center gap-1">
-                      <span className="w-8 h-8 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center">
+                      <span className="w-8 h-8 rounded-full bg-white/85 border border-black/8 text-[#141414] flex items-center justify-center">
                         <Tent className="w-4 h-4" />
                       </span>
-                      <span className="text-[10px] font-medium text-[#57534E] leading-tight">Waterproof Test</span>
+                      <span className="text-[10px] font-semibold text-[#44403C] leading-tight">Waterproof Test</span>
                     </div>
                     <div className="flex flex-col items-center gap-1">
-                      <span className="w-8 h-8 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center">
+                      <span className="w-8 h-8 rounded-full bg-white/85 border border-black/8 text-[#141414] flex items-center justify-center">
                         <Clock className="w-4 h-4" />
                       </span>
-                      <span className="text-[10px] font-medium text-[#57534E] leading-tight">Siap Pakai</span>
+                      <span className="text-[10px] font-semibold text-[#44403C] leading-tight">Siap Pakai</span>
                     </div>
                     <div className="flex flex-col items-center gap-1">
-                      <span className="w-8 h-8 rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center">
+                      <span className="w-8 h-8 rounded-full bg-white/85 border border-black/8 text-[#141414] flex items-center justify-center">
                         <CheckCircle className="w-4 h-4" />
                       </span>
-                      <span className="text-[10px] font-medium text-[#57534E] leading-tight">Jaminan Unit</span>
+                      <span className="text-[10px] font-semibold text-[#44403C] leading-tight">Jaminan Unit</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Sticky Bottom Dual CTA Bar (Frosted Glass + Coral Red Primary) */}
-              <div className="fixed bottom-0 inset-x-0 z-30 bg-[#F6F4F1]/85 backdrop-blur-xl border-t border-black/8 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+              <div className="fixed bottom-0 inset-x-0 z-40 bg-[#F6F4F1]/90 backdrop-blur-xl border-t border-black/8 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <div className="max-w-3xl mx-auto flex items-center gap-2.5">
                   <button
                     type="button"
