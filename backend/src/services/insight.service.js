@@ -1,11 +1,38 @@
+const fs = require('fs');
+const path = require('path');
 const { pool } = require('../config/database');
+const env = require('../config/env');
 const { AppError } = require('../utils/response');
+
+const resolveDsOutputsDir = () => {
+  if (env.dsOutputsDir) {
+    return path.resolve(env.dsOutputsDir);
+  }
+  return path.resolve(__dirname, '../../ds-outputs');
+};
+
+const readDsJsonFile = (filename) => {
+  const filePath = path.join(resolveDsOutputsDir(), filename);
+  if (!fs.existsSync(filePath)) {
+    return null;
+  }
+  try {
+    const raw = fs.readFileSync(filePath, 'utf8');
+    return JSON.parse(raw);
+  } catch (err) {
+    return null;
+  }
+};
 
 const getBusinessInsights = async (periodQuery) => {
   const period = periodQuery || new Date().toISOString().slice(0, 7);
 
+  const forecast = readDsJsonFile('forecast.json');
+  const revenueRecap = readDsJsonFile('ringkasan_rekap_pendapatan.json');
+
   let topItems = [];
   let originStats = [];
+  let dbFailed = false;
 
   try {
     // Ambil data agregasi riil pesanan untuk memperkaya insight Data Science
@@ -44,9 +71,10 @@ const getBusinessInsights = async (periodQuery) => {
     `);
     originStats = originRows || [];
   } catch (error) {
-    if (error instanceof AppError) {
-      throw error;
-    }
+    dbFailed = true;
+  }
+
+  if (dbFailed && !forecast && !revenueRecap) {
     throw new AppError(
       503,
       'Layanan analitik dan rekomendasi Data Science sedang tidak dapat diakses. Silakan coba beberapa saat lagi.',
@@ -54,7 +82,7 @@ const getBusinessInsights = async (periodQuery) => {
     );
   }
 
-  let topItemName = 'Tenda Dome Kapasitas 4 Orang';
+  let topItemName = revenueRecap?.alat_teratas?.nama_alat || 'Tenda Dome Kapasitas 4 Orang';
   if (topItems && topItems.length > 0) {
     topItemName = topItems[0].nama_alat;
   }
@@ -92,7 +120,10 @@ const getBusinessInsights = async (periodQuery) => {
   return {
     period,
     generated_at: new Date().toISOString(),
+    data_source: forecast?.sumber_data || revenueRecap?.sumber_data || 'database',
     insights,
+    forecast,
+    revenue_recap: revenueRecap,
   };
 };
 

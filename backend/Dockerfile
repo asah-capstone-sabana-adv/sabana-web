@@ -6,6 +6,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY src ./src
+COPY ds-outputs ./ds-outputs
 
 ENV NODE_ENV=production
 EXPOSE 8000
