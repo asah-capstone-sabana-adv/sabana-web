@@ -174,6 +174,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   const MOBILE_PRIMARY_TABS = ['beranda', 'pesanan', 'stok', 'profil'] as const;
   const BERANDA_SUB_TABS = ['all', 'master', 'insight', 'rekap'] as const;
+  const PESANAN_FILTERS = [
+    'Semua',
+    'Diajukan',
+    'Disiapkan',
+    'Diambil',
+    'Dikembalikan',
+    'Batal',
+  ] as const;
   const STOK_CATEGORIES = [
     null,
     'Tenda',
@@ -194,12 +202,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         return;
       }
     }
+    if (activeTab === 'pesanan') {
+      const nextFilter = stepOrderedTab(PESANAN_FILTERS, orderFilter, 'next');
+      if (nextFilter) setOrderFilter(nextFilter);
+      return;
+    }
     if (activeTab === 'stok') {
+      if (expandedStockId) return;
       const nextCat = stepOrderedTab(STOK_CATEGORIES, selectedCategory, 'next');
-      if (nextCat !== null) {
-        setSelectedCategory(nextCat);
-        return;
-      }
+      if (nextCat !== null) setSelectedCategory(nextCat);
+      return;
     }
     const nextMain = stepOrderedTab(MOBILE_PRIMARY_TABS, activeTab, 'next');
     if (nextMain) {
@@ -216,14 +228,25 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         return;
       }
     }
+    if (activeTab === 'pesanan') {
+      const prevFilter = stepOrderedTab(PESANAN_FILTERS, orderFilter, 'prev');
+      if (prevFilter) setOrderFilter(prevFilter);
+      return;
+    }
     if (activeTab === 'stok') {
+      if (expandedStockId) {
+        setExpandedStockId(null);
+        setConfirmAfkir(null);
+        if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       const currentIdx = STOK_CATEGORIES.indexOf(
         selectedCategory as (typeof STOK_CATEGORIES)[number]
       );
       if (currentIdx > 0) {
         setSelectedCategory(STOK_CATEGORIES[currentIdx - 1]);
-        return;
       }
+      return;
     }
     const prevMain = stepOrderedTab(MOBILE_PRIMARY_TABS, activeTab, 'prev');
     if (prevMain) {
@@ -236,6 +259,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [stockSearchQuery, setStockSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const stockCategoryTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const orderFilterTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     if (activeTab !== 'stok') return;
@@ -248,6 +272,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [isReceiptCheckOpen, setIsReceiptCheckOpen] = useState(false);
   const [receiptCheckQuery, setReceiptCheckQuery] = useState('');
   const [orderFilter, setOrderFilter] = useState<'Semua' | OrderStatus>('Semua');
+
+  useEffect(() => {
+    if (activeTab !== 'pesanan') return;
+    const el = orderFilterTabRefs.current[orderFilter];
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }, [activeTab, orderFilter]);
   const [selectedRecapDate, setSelectedRecapDate] = useState(
     () => getDefaultRentalDates().pickupDate
   );
@@ -2391,6 +2423,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         return (
                           <button
                             key={tab.id}
+                            ref={(el) => {
+                              orderFilterTabRefs.current[tab.id] = el;
+                            }}
                             type="button"
                             onClick={() => setOrderFilter(tab.id)}
                             className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
