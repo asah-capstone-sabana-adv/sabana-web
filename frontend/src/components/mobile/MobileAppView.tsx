@@ -1378,6 +1378,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </svg>
                               </div>
                             </button>
+
+                            <DsBusinessInsightPanel compact cardy />
                           </div>
                         );
                       }
@@ -1497,6 +1499,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
                             </button>
                           </div>
+
+                          <DsBusinessInsightPanel compact />
 
                           {/* 3. PESANAN BERJALAN — SOFT MINT ACTION CARD */}
                           <div className="rounded-[22px] bg-[#E6EFE8] text-[#111B14] border border-[#CFE0D4] p-4 space-y-2">
