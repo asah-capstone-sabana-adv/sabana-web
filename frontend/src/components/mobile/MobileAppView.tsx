@@ -1245,7 +1245,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     className="absolute inset-0 bg-gradient-to-b from-[#EAE8E1]/82 via-[#B8B498]/45 to-[#4C5035]/80"
                                   />
                                   <div className="relative z-10 text-[12.5px] font-semibold text-[#141414]">
-                                    Insight Bisnis
+                                    Pendapatan Hari Ini
                                   </div>
                                   {(() => {
                                     const pts =
@@ -1379,7 +1379,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
                             </button>
 
-                            <DsBusinessInsightPanel compact cardy />
+                            <DsBusinessInsightPanel
+                              compact
+                              cardy
+                              mode="compact-accordion"
+                              onOpenDetail={() => setBerandaTab('insight')}
+                            />
                           </div>
                         );
                       }
@@ -1500,7 +1505,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             </button>
                           </div>
 
-                          <DsBusinessInsightPanel compact />
+                          <DsBusinessInsightPanel
+                            compact
+                            mode="compact-accordion"
+                            onOpenDetail={() => setBerandaTab('insight')}
+                          />
 
                           {/* 3. PESANAN BERJALAN — SOFT MINT ACTION CARD */}
                           <div className="rounded-[22px] bg-[#E6EFE8] text-[#111B14] border border-[#CFE0D4] p-4 space-y-2">

@@ -2832,7 +2832,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="min-w-0">
                                     <div className="text-[11px] font-semibold text-[#D8ECE0]">
-                                      Business Insight ({overview.activeOrderCount} Order Aktif)
+                                      Pendapatan Aktif ({overview.activeOrderCount} Order)
                                     </div>
                                     <div className="font-display text-[22px] font-semibold text-[#F4F6F3] mt-1 tabular-nums truncate">
                                       {formatRupiah(overview.totalActiveRevenue)}
