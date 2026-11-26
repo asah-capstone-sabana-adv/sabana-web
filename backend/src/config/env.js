@@ -50,6 +50,7 @@ module.exports = {
   aiServiceUrl,
   aiApiKey,
   exportApiKey: process.env.EXPORT_API_KEY || process.env.DATA_API_KEY || aiApiKey,
+  dsOutputsDir: process.env.DS_OUTPUTS_DIR || '',
   aiService: {
     url: aiServiceUrl,
     apiKey: aiApiKey
