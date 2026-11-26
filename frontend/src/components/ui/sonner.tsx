@@ -25,10 +25,16 @@ function Toaster({ ...props }: ToasterProps) {
     <Sonner
       theme={theme}
       className="toaster group"
+      offset={{ top: 'calc(env(safe-area-inset-top, 0px) + 14px)' }}
+      mobileOffset={{
+        top: 'calc(env(safe-area-inset-top, 0px) + 14px)',
+        left: 16,
+        right: 16,
+      }}
       toastOptions={{
         classNames: {
           toast:
-            'group toast bg-card text-card-foreground border border-border shadow-lg rounded-xl',
+            'group toast bg-card text-card-foreground border border-border shadow-lg rounded-2xl',
           description: 'text-muted-foreground',
           actionButton: 'bg-primary text-primary-foreground',
           cancelButton: 'bg-muted text-muted-foreground',

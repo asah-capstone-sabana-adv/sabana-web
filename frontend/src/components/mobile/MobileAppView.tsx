@@ -821,7 +821,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         }
         className={`relative z-10 flex-1 w-full max-w-[560px] mx-auto px-4 space-y-4 ${isQuickOrderOpen
           ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]'
-          : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))]'
+          : 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]'
           } ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden' : ''
           } ${isCardyBeranda
             ? 'pt-1.5'
@@ -4067,7 +4067,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       <Icon className={`w-[18px] h-[18px] transition-transform duration-200 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
                       {badge && badge > 0 ? (
                         <span
-                          className={`cardy-dark-preserve-badge absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9.5px] font-bold rounded-full flex items-center justify-center tabular-nums ring-1 transition-colors duration-200 ${
+                          className={`cardy-dark-preserve-badge absolute -top-2 -right-2.5 min-w-[16px] h-[16px] px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9px] leading-none font-bold rounded-full flex items-center justify-center tabular-nums ring-[1.5px] transition-colors duration-200 ${
                             isActive
                               ? isCardyDark
                                 ? 'ring-[#F4F2EE]'
