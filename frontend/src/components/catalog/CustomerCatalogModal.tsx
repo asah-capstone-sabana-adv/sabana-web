@@ -152,16 +152,47 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
   // Inline non-blocking feedback banner
   const [inlineAlert, setInlineAlert] = useState<string | null>(null);
+  const catalogCategoryTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  const CATALOG_CATEGORY_IDS = [
+    'Semua',
+    'Tenda',
+    'Alat Tidur',
+    'Carrier & Tas',
+    'Masak & Makan',
+    'Penerangan',
+    'Sepatu & Pakaian',
+    'Shelter & Camp',
+    'Furnitur & Aksesori',
+  ] as const;
+
+  useEffect(() => {
+    if (currentView !== 'catalog-full') return;
+    const el = catalogCategoryTabRefs.current[selectedCategory];
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }, [currentView, selectedCategory]);
 
   const catalogSwipeHandlers = useHorizontalSwipe({
     onSwipeNext: () => {
       if (currentView === 'product-detail') return;
+      if (currentView === 'catalog-full') {
+        const nextCat = stepOrderedTab(CATALOG_CATEGORY_IDS, selectedCategory, 'next');
+        if (nextCat) setSelectedCategory(nextCat);
+        return;
+      }
       const next = stepOrderedTab(CATALOG_PRIMARY_VIEWS, currentView, 'next');
       if (next) navigateToView(next);
     },
     onSwipePrev: () => {
       if (currentView === 'product-detail') {
         navigateToView('catalog-full');
+        return;
+      }
+      if (currentView === 'catalog-full') {
+        const prevCat = stepOrderedTab(CATALOG_CATEGORY_IDS, selectedCategory, 'prev');
+        if (prevCat) setSelectedCategory(prevCat);
         return;
       }
       const prev = stepOrderedTab(CATALOG_PRIMARY_VIEWS, currentView, 'prev');
@@ -584,7 +615,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Halaman Katalog Pelanggan Sabana Adventure"
-      className={`fixed inset-0 z-50 h-dvh flex flex-col overflow-hidden text-[#141414] ${
+      className={`fixed inset-0 z-50 flex flex-col overflow-hidden text-[#141414] ${
         currentView === 'home' ? 'bg-[#EAEFF3]' : 'bg-[#D6DEC9]'
       }`}
     >
@@ -1209,6 +1240,9 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       return (
                         <button
                           key={cat.id}
+                          ref={(el) => {
+                            catalogCategoryTabRefs.current[cat.id] = el;
+                          }}
                           type="button"
                           onClick={() => setSelectedCategory(cat.id)}
                           className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
@@ -1226,24 +1260,6 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#D6DEC9]/90 to-transparent"
                   />
-                </div>
-
-                {/* Compact Count & Sort Strip */}
-                <div className="flex items-center justify-between gap-2 px-1">
-                  <span className="text-[12px] font-semibold text-[#141414] tabular-nums px-3 py-1 rounded-full bg-[#F6F4F1]/75 backdrop-blur-md border border-white/60">
-                    {sortedItems.length} perlengkapan siap sewa
-                  </span>
-                  <select
-                    aria-label="Urutkan perlengkapan"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as any)}
-                    className="h-8 bg-[#F6F4F1]/85 backdrop-blur-md border border-white/70 rounded-full px-3 text-[11.5px] font-semibold text-[#141414] focus:outline-none cursor-pointer"
-                  >
-                    <option value="popular">Populer</option>
-                    <option value="price-asc">Harga: Termurah</option>
-                    <option value="price-desc">Harga: Tertinggi</option>
-                    <option value="stock">Stok Terbanyak</option>
-                  </select>
                 </div>
               </div>
 
