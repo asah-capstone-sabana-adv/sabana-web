@@ -507,10 +507,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         >
           {isCardyBeranda ? (
             <div className="w-full flex flex-col">
-              <div className="w-full min-h-[72px] flex items-center justify-between gap-3 pt-3.5 pb-2.5">
-                <h1 className="font-display text-[26px] sm:text-[28px] leading-[1.1] font-medium tracking-[-0.03em] text-[#57534E] truncate">
-                  Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}!</span>
-                </h1>
+              {/* Baris 1: Logo Sabana Adventure di tengah atas */}
+              <div className="w-full flex justify-center pt-3 pb-2">
                 <div className="flex items-center gap-2 shrink-0">
                   <img
                     src="/sabana-logo.svg"
@@ -528,11 +526,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </div>
               </div>
 
+              {/* Baris 2: Sapaan besar rata tengah */}
+              <div className="w-full pt-2 pb-4 text-center">
+                <h1 className="font-display text-[28px] sm:text-[30px] leading-[1.1] font-medium tracking-[-0.03em] text-[#57534E] truncate">
+                  Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}!</span>
+                </h1>
+              </div>
+
               {/* Sub-menu Beranda berbentuk floating pill tabs (menyatu dengan header) */}
               <div
                 role="tablist"
                 aria-label="Sub-menu Beranda"
-                className="-mx-4 px-4 pr-5 pt-1 pb-3.5 flex items-center gap-1.5 overflow-x-auto scrollbar-none snap-x"
+                className="-mx-4 px-4 pr-5 pt-0.5 pb-3.5 flex items-center justify-between gap-1.5 overflow-x-auto scrollbar-none snap-x"
               >
                 {(
                   [
