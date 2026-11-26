@@ -65,7 +65,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
   onShowToast,
 }) => {
   const [sheetTab, setSheetTab] = useState<'ai-extract' | 'manual-walkin'>(initialTab);
-  const [rawChatInput, setRawChatInput] = useState(sampleChats[0]?.text || '');
+  const [rawChatInput, setRawChatInput] = useState('');
   const [hasExtracted, setHasExtracted] = useState(false);
   const [isAiProcessing, setIsAiProcessing] = useState(false);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -359,21 +359,24 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
         <div className="flex flex-col min-h-[calc(100dvh-15.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] justify-between gap-3">
           {/* Top Scrollable Chat Thread */}
           <div className="flex-1 space-y-3">
+            <div className="text-center text-[11px] font-medium text-[#706F6C] pt-1">
+              Hari ini
+            </div>
+
             {!hasExtracted && !isAiProcessing && (
-              <div className="sabana-ai-bubble-in rounded-[22px] bg-[#141414] text-[#FFFFFF] p-5 space-y-3 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-[12px] bg-[#14B8A6]/20 text-[#14B8A6] flex items-center justify-center shrink-0">
-                    <MessageSquarePlus className="w-5 h-5 stroke-[1.9]" />
-                  </div>
-                  <div>
-                    <div className="text-[14px] font-bold text-[#FFFFFF]">Sabana AI</div>
-                    <div className="text-[11px] font-medium text-[#14B8A6]">
-                      Online &middot; Ekstraksi Chat WA
-                    </div>
-                  </div>
+              <div className="sabana-ai-bubble-in mr-auto max-w-[88%] rounded-[20px] rounded-bl-[4px] bg-[#FFFFFF] border border-black/8 p-3.5 space-y-1.5 shadow-[0_4px_14px_rgba(20,20,20,0.05)]">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-[#141414] text-[#14B8A6] flex items-center justify-center shrink-0">
+                    <MessageSquarePlus className="w-3.5 h-3.5 stroke-[2]" />
+                  </span>
+                  <span className="text-[12.5px] font-bold text-[#141414]">Sabana AI</span>
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#0D9488]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#14B8A6]" />
+                    Online
+                  </span>
                 </div>
-                <p className="text-[12px] text-[#D6D4CE] leading-relaxed">
-                  Tempel chat WhatsApp pelanggan di bawah. AI otomatis membaca nama penyewa, kontak, tanggal sewa, jaminan, dan daftar alat.
+                <p className="text-[13px] text-[#2C2A27] leading-relaxed">
+                  Halo! Tempel chat WhatsApp pelanggan di bawah. AI otomatis membaca nama penyewa, kontak, tanggal sewa, jaminan, dan daftar alat.
                 </p>
               </div>
             )}
