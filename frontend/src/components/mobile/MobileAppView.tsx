@@ -754,7 +754,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
       {/* Mobile Floating Alert Toast Notification */}
       {toast && (
-        <div className="fixed top-[calc(58px+env(safe-area-inset-top))] left-4 right-4 z-50 md:hidden pointer-events-none">
+        <div
+          className={`fixed left-4 right-4 z-[70] md:hidden pointer-events-none ${
+            isCardyBeranda
+              ? 'top-[calc(10.5rem+env(safe-area-inset-top))]'
+              : isManagingStockDetail
+                ? 'top-[calc(1rem+env(safe-area-inset-top))]'
+                : 'top-[calc(4.5rem+env(safe-area-inset-top))]'
+          }`}
+        >
           <Alert
             role="status"
             variant={
@@ -764,7 +772,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   ? 'success'
                   : 'default'
             }
-            className="shadow-lg backdrop-blur-md"
+            className={`rounded-[16px] shadow-[0_14px_34px_rgba(20,20,20,0.22)] backdrop-blur-xl font-medium ${
+              toast.type === 'error'
+                ? '!bg-[#FEF2F2]/96 !text-[#991B1B] !border-[#FCA5A5] [&>svg]:!text-[#DC2626]'
+                : toast.type === 'success'
+                  ? '!bg-[#ECFDF5]/96 !text-[#065F46] !border-[#6EE7B7] [&>svg]:!text-[#059669]'
+                  : '!bg-[#141414]/95 !text-[#FFFFFF] !border-white/15 [&>svg]:!text-[#FF6B68]'
+            }`}
           >
             {toast.type === 'loading' && <Loader2 className="animate-spin" />}
             {toast.type === 'success' && <CheckCircle2 />}
