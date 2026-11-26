@@ -1473,21 +1473,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             }}
                           />
 
-                          <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums">
-                            <div className="py-1.5 px-1 rounded-[10px] bg-[#000000] text-[#F6F4F1] font-semibold">
-                              Ready {overview.totalReady}
-                            </div>
-                            <div className="py-1.5 px-1 rounded-[10px] bg-[#E4DED2] text-[#000000] font-semibold">
-                              Kotor {overview.totalDirty}
-                            </div>
-                            <div className="py-1.5 px-1 rounded-[10px] bg-[#FFFFFF] border border-black/8 text-[#6E6A63] font-medium">
-                              Dicuci {overview.totalWashing}
-                            </div>
-                            <div className="py-1.5 px-1 rounded-[10px] bg-[#F95C4B]/15 text-[#F95C4B] font-semibold">
-                              Rusak {stokRusak}
-                            </div>
-                          </div>
-
                           {/* Alat Teratas Strip ("Recepients" style) */}
                           <div className="space-y-2">
                             <div className="text-[13px] font-bold text-[#000000]">Alat Teratas</div>

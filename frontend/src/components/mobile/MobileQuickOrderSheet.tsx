@@ -731,19 +731,19 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       {sheetTab === 'manual-walkin' && (
         <div className="space-y-3.5">
           <div className="space-y-3.5">
-            <div className="glass-card rounded-[20px] p-4 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-[var(--sabana-border)]">
-                <span className="text-[13px] font-semibold text-[var(--sabana-ink)] flex items-center gap-1.5">
-                  <User className="w-4 h-4 text-[var(--sabana-growth)]" />
+            <div className="bg-[#FFFFFF] border border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.05)] rounded-[20px] p-4 space-y-3.5">
+              <div className="flex items-center justify-between pb-2.5 border-b border-black/8">
+                <span className="text-[13.5px] font-bold text-[#141414] flex items-center gap-1.5">
+                  <User className="w-4 h-4 text-[#E63C3A]" />
                   <span>Data Pelanggan Walk-in</span>
                 </span>
-                <span className="text-[11px] text-[var(--sabana-muted)]">Wajib diisi</span>
+                <span className="text-[11px] font-medium text-[#57534E]">Wajib diisi</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div>
-                  <label className="block text-[11px] font-semibold text-[var(--sabana-ink-secondary)] mb-1">
-                    Nama Pelanggan <span className="text-[var(--sabana-crimson)]">*</span>
+              <div className="grid grid-cols-2 gap-2.5 text-[11px]">
+                <div className="col-span-2">
+                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
+                    Nama Pelanggan <span className="text-[#E63C3A]">*</span>
                   </label>
                   <input
                     type="text"
@@ -753,12 +753,12 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       setWalkInDraft({ ...walkInDraft, customerName: e.target.value })
                     }
                     placeholder="Nama lengkap..."
-                    className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:outline-none focus:border-[var(--sabana-primary-hover)] text-[12px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)]"
+                    className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
                   />
                 </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-[var(--sabana-ink-secondary)] mb-1">
-                    No. WhatsApp / HP <span className="text-[var(--sabana-crimson)]">*</span>
+                <div className="col-span-2">
+                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
+                    No. WhatsApp / HP <span className="text-[#E63C3A]">*</span>
                   </label>
                   <input
                     type="text"
@@ -768,11 +768,11 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       setWalkInDraft({ ...walkInDraft, customerPhone: e.target.value })
                     }
                     placeholder="0812-xxxx-xxxx"
-                    className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:outline-none focus:border-[var(--sabana-primary-hover)] text-[12px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)] tabular-nums"
+                    className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C] tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[var(--sabana-ink-secondary)] mb-1">
+                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
                     Tanggal Ambil
                   </label>
                   <input
@@ -782,11 +782,11 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                     onChange={(e) =>
                       setWalkInDraft({ ...walkInDraft, pickupDate: e.target.value })
                     }
-                    className="w-full px-2 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:outline-none focus:border-[var(--sabana-primary-hover)] text-[11px] text-[var(--sabana-ink)] tabular-nums"
+                    className="w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[var(--sabana-ink-secondary)] mb-1">
+                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
                     Tanggal Kembali
                   </label>
                   <input
@@ -796,12 +796,12 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                     onChange={(e) =>
                       setWalkInDraft({ ...walkInDraft, returnDate: e.target.value })
                     }
-                    className="w-full px-2 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:outline-none focus:border-[var(--sabana-primary-hover)] text-[11px] text-[var(--sabana-ink)] tabular-nums"
+                    className="w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[var(--sabana-ink-secondary)] mb-1">
-                    Asal Kota <span className="text-[var(--sabana-crimson)]">*</span>
+                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
+                    Asal Kota <span className="text-[#E63C3A]">*</span>
                   </label>
                   <input
                     type="text"
@@ -811,12 +811,12 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       setWalkInDraft({ ...walkInDraft, customerOrigin: e.target.value })
                     }
                     placeholder="Contoh: Sleman"
-                    className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:outline-none focus:border-[var(--sabana-primary-hover)] text-[12px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)]"
+                    className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[var(--sabana-ink-secondary)] mb-1">
-                    Pembayaran <span className="text-[var(--sabana-crimson)]">*</span>
+                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
+                    Pembayaran <span className="text-[#E63C3A]">*</span>
                   </label>
                   <select
                     aria-label="Metode Pembayaran Walk-in Mobile"
@@ -827,19 +827,16 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         paymentMethod: (e.target.value || undefined) as BookingDraft['paymentMethod'],
                       })
                     }
-                    className="w-full px-2 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:outline-none focus:border-[var(--sabana-primary-hover)] text-[11px] text-[var(--sabana-ink)]"
+                    className="w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12.5px] text-[#141414]"
                   >
-                    <option value="" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Pilih...</option>
-                    <option value="Tunai" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Tunai</option>
-                    <option value="Transfer" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Transfer</option>
-                    <option value="QRIS" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">QRIS</option>
+                    <option value="">Pilih...</option>
+                    <option value="Tunai">Tunai</option>
+                    <option value="Transfer">Transfer</option>
+                    <option value="QRIS">QRIS</option>
                   </select>
                 </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div>
-                  <label className="block text-[11px] font-semibold text-[var(--sabana-ink-secondary)] mb-1">
+                <div className="col-span-2">
+                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
                     Jaminan Fisik (opsional)
                   </label>
                   <select
@@ -851,17 +848,17 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         guaranteeType: (e.target.value || undefined) as BookingDraft['guaranteeType'],
                       })
                     }
-                    className="w-full px-2 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:outline-none focus:border-[var(--sabana-primary-hover)] text-[11px] text-[var(--sabana-ink)]"
+                    className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12.5px] text-[#141414]"
                   >
-                    <option value="" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Pilih saat serah terima...</option>
-                    <option value="KTP" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">KTP Asli</option>
-                    <option value="SIM" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">SIM A / C</option>
-                    <option value="KTM" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">KTM</option>
-                    <option value="Kartu Pelajar" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Kartu Pelajar</option>
+                    <option value="">Pilih saat serah terima...</option>
+                    <option value="KTP">KTP Asli</option>
+                    <option value="SIM">SIM A / C</option>
+                    <option value="KTM">KTM</option>
+                    <option value="Kartu Pelajar">Kartu Pelajar</option>
                   </select>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-[var(--sabana-ink-secondary)] mb-1">
+                <div className="col-span-2">
+                  <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
                     Catatan Kasir
                   </label>
                   <input
@@ -872,7 +869,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       setWalkInDraft({ ...walkInDraft, notes: e.target.value })
                     }
                     placeholder="Opsional..."
-                    className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:outline-none focus:border-[var(--sabana-primary-hover)] text-[11px] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)]"
+                    className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
                   />
                 </div>
               </div>
@@ -1036,32 +1033,32 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
           </div>
 
           {/* Ringkasan & Tombol Aksi Walk-in */}
-          <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 space-y-3">
+          <div className="bg-[#FFFFFF] border border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.05)] rounded-[20px] p-4 space-y-3">
             <div className="flex items-center justify-between text-[13px]">
-              <span className="text-[var(--sabana-ink-secondary)] font-medium tabular-nums">
+              <span className="text-[#57534E] font-medium tabular-nums">
                 Total Sewa ({rentalDays} Hari)
               </span>
-              <span className="font-display text-[17px] font-semibold text-[var(--sabana-ink)] tabular-nums">
+              <span className="font-display text-[18px] font-extrabold text-[#141414] tabular-nums">
                 {formatRupiah(costs.total)}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex flex-col gap-2">
               <button
                 type="button"
                 onClick={handleConfirmWalkIn}
-                className="min-h-[44px] px-4 rounded-[14px] bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] text-[13px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                className="w-full min-h-[44px] px-4 rounded-[14px] bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] text-[13px] font-bold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
               >
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#FFFFFF]" />
+                <CheckCircle2 className="w-4 h-4 text-[#FFFFFF] shrink-0" />
                 <span>Konfirmasi Walk-in</span>
               </button>
               <button
                 type="button"
                 onClick={handleSaveBooking}
-                className="min-h-[44px] px-4 rounded-[14px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                className="w-full min-h-[42px] px-4 rounded-[14px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
               >
                 <span>Simpan Booking</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#14B8A6]" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#14B8A6] shrink-0" />
               </button>
             </div>
           </div>
