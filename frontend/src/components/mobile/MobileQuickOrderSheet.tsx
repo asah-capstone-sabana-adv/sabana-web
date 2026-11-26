@@ -45,6 +45,7 @@ export interface MobileSampleChatOption {
 interface MobileQuickOrderSheetProps {
   isOpen: boolean;
   initialTab?: 'ai-extract' | 'manual-walkin';
+  resetSignal?: number;
   onClose: () => void;
   detailedStocks: DetailedStockItem[];
   sampleChats: MobileSampleChatOption[];
@@ -59,6 +60,7 @@ interface MobileQuickOrderSheetProps {
 export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
   isOpen,
   initialTab = 'ai-extract',
+  resetSignal = 0,
   onClose,
   detailedStocks,
   sampleChats,
@@ -97,6 +99,19 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       setSheetTab(initialTab);
     }
   }, [isOpen, initialTab]);
+
+  useEffect(() => {
+    if (resetSignal <= 0) return;
+    if (sheetTab === 'ai-extract') {
+      setRawChatInput('');
+      setHasExtracted(false);
+      setAiDraft(createEmptyBookingDraft());
+      onShowToast?.('success', 'Draf Ekstraksi WA AI dikosongkan.');
+    } else {
+      setWalkInDraft(createEmptyBookingDraft());
+      onShowToast?.('success', 'Form Kasir Walk-in direset.');
+    }
+  }, [resetSignal]);
 
   useEffect(() => {
     if (isOpen && sheetTab === 'ai-extract' && hasExtracted) {
@@ -312,63 +327,55 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       aria-label="Tambah Pesanan Mobile"
       className="space-y-3.5"
     >
-      {/* Top 2-Tab Segmented Control + Reset */}
-      <div className="flex items-center gap-2">
-        <div
-          role="tablist"
-          aria-label="Metode Tambah Pesanan"
-          className="flex-1 grid grid-cols-2 p-1 rounded-full bg-[#E4DED2] dark:bg-[var(--sabana-surface-muted)] border border-black/5 dark:border-[var(--sabana-border)]"
+      {/* Top 2-Tab Segmented Control */}
+      <div
+        role="tablist"
+        aria-label="Metode Tambah Pesanan"
+        className="w-full grid grid-cols-2 p-1 rounded-full bg-[#E4DED2] dark:bg-[var(--sabana-surface-muted)] border border-black/5 dark:border-[var(--sabana-border)]"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={sheetTab === 'ai-extract'}
+          onClick={() => {
+            setSheetTab('ai-extract');
+            setIsPickerOpen(false);
+          }}
+          className={`min-h-[38px] px-3 rounded-full text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${sheetTab === 'ai-extract'
+            ? 'bg-[#141414] text-[#FFFFFF] font-semibold shadow-xs'
+            : 'text-[#5C5B58] dark:text-[var(--sabana-ink-secondary)] hover:text-[#141414]'
+            }`}
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={sheetTab === 'ai-extract'}
-            onClick={() => {
-              setSheetTab('ai-extract');
-              setIsPickerOpen(false);
-            }}
-            className={`min-h-[38px] px-3 rounded-full text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${sheetTab === 'ai-extract'
-              ? 'bg-[#141414] text-[#FFFFFF] font-semibold shadow-xs'
-              : 'text-[#5C5B58] dark:text-[var(--sabana-ink-secondary)] hover:text-[#141414]'
-              }`}
-          >
-            <MessageSquarePlus className="w-3.5 h-3.5 shrink-0 text-[#14B8A6]" />
-            <span>Sabana AI</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={sheetTab === 'manual-walkin'}
-            onClick={() => setSheetTab('manual-walkin')}
-            className={`min-h-[38px] px-3 rounded-full text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${sheetTab === 'manual-walkin'
-              ? 'bg-[#141414] text-[#FFFFFF] font-semibold shadow-xs'
-              : 'text-[#5C5B58] dark:text-[var(--sabana-ink-secondary)] hover:text-[#141414]'
-              }`}
-          >
-            <PenLine className="w-3.5 h-3.5 shrink-0" />
-            <span>Kasir Walk-in</span>
-            {walkInDraft.items.length > 0 && (
-              <span
-                className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums leading-none ${sheetTab === 'manual-walkin'
-                  ? 'bg-[#E63C3A] text-[#FFFFFF]'
-                  : 'bg-[#141414] text-[#FFFFFF]'
-                  }`}
-              >
-                {walkInDraft.items.length}
-              </span>
-            )}
-          </button>
-        </div>
+          <MessageSquarePlus
+            className={`w-3.5 h-3.5 shrink-0 ${
+              sheetTab === 'ai-extract' ? 'text-[#FF6B68]' : 'text-[#5C5B58]'
+            }`}
+          />
+          <span>Sabana AI</span>
+        </button>
 
         <button
           type="button"
-          onClick={handleResetTab}
-          aria-label="Reset draf tab aktif"
-          title="Kosongkan draf"
-          className="w-10 h-10 rounded-full bg-[#FFFFFF] dark:bg-[var(--sabana-surface)] border border-black/10 dark:border-[var(--sabana-border)] text-[#706F6C] hover:text-[#E63C3A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          role="tab"
+          aria-selected={sheetTab === 'manual-walkin'}
+          onClick={() => setSheetTab('manual-walkin')}
+          className={`min-h-[38px] px-3 rounded-full text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${sheetTab === 'manual-walkin'
+            ? 'bg-[#141414] text-[#FFFFFF] font-semibold shadow-xs'
+            : 'text-[#5C5B58] dark:text-[var(--sabana-ink-secondary)] hover:text-[#141414]'
+            }`}
         >
-          <Trash2 className="w-4 h-4" />
+          <PenLine className="w-3.5 h-3.5 shrink-0" />
+          <span>Kasir Walk-in</span>
+          {walkInDraft.items.length > 0 && (
+            <span
+              className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums leading-none ${sheetTab === 'manual-walkin'
+                ? 'bg-[#E63C3A] text-[#FFFFFF]'
+                : 'bg-[#141414] text-[#FFFFFF]'
+                }`}
+            >
+              {walkInDraft.items.length}
+            </span>
+          )}
         </button>
       </div>
 
@@ -376,7 +383,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       {/* TAB 1: EKSTRAKSI WA AI (Warm Ivory Editorial + Dark Action Dock) */}
       {/* =============================================================== */}
       {sheetTab === 'ai-extract' && (
-        <div className="flex flex-col min-h-[calc(100dvh-14.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] justify-between gap-4">
+        <div className="flex flex-col min-h-[calc(100dvh-13.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] justify-between gap-4">
           <div className="flex-1 space-y-4">
             {/* Input State: Contoh Cepat + Open Canvas Textarea */}
             {!hasExtracted && !isAiProcessing && (
@@ -402,13 +409,13 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                               setRawChatInput(sample.text);
                               onShowToast?.('success', `Contoh "${sample.label}" dimuat.`);
                             }}
-                            className={`min-w-[152px] max-w-[190px] rounded-[16px] px-3.5 py-2.5 text-left transition-all cursor-pointer border shrink-0 ${
+                            className={`min-w-[160px] max-w-[245px] rounded-[16px] px-3.5 py-2.5 text-left transition-all cursor-pointer border shrink-0 ${
                               isSampleActive
                                 ? 'bg-[#FCEAE9] border-[#E63C3A]/45 text-[#141414] shadow-[0_2px_10px_rgba(230,60,58,0.08)]'
                                 : 'bg-[#FFFFFF] border-black/8 hover:border-black/20 text-[#141414]'
                             }`}
                           >
-                            <div className="text-[12.5px] font-bold truncate">
+                            <div className="text-[12.5px] font-bold whitespace-nowrap truncate">
                               {sample.label}
                             </div>
                             <div className="text-[11px] text-[#6E6A63] truncate mt-0.5">
@@ -756,7 +763,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
 
           {/* Bottom-Pinned Dark Charcoal Action Dock (hanya saat input state) */}
           {!hasExtracted && (
-            <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 pt-2">
+            <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 pt-1">
               <div className="rounded-[24px] bg-[#141414] text-[#FFFFFF] p-2.5 flex items-center justify-between gap-2 shadow-[0_12px_28px_rgba(20,20,20,0.22)]">
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
                   <button
@@ -784,7 +791,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                   onClick={handleRunExtract}
                   aria-label="Ekstrak chat WhatsApp mobile"
                   title="Ekstrak Chat dengan AI"
-                  className="min-h-[40px] px-4 rounded-[16px] bg-[#E63C3A] hover:bg-[#D43331] disabled:opacity-45 text-[#FFFFFF] text-[12.5px] font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer active:scale-95"
+                  className="min-h-[40px] px-4 rounded-[16px] bg-[#E63C3A] hover:bg-[#D43331] disabled:bg-white/12 disabled:text-white/45 disabled:opacity-100 text-[#FFFFFF] text-[12.5px] font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer active:scale-95"
                 >
                   {isAiProcessing ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

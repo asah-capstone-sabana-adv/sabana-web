@@ -258,6 +258,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   // Bottom Sheet 2-Tab "Tambah Pesanan"
   const [isQuickOrderOpen, setIsQuickOrderOpen] = useState(false);
+  const [quickOrderResetSignal, setQuickOrderResetSignal] = useState(0);
   const [quickOrderInitialTab, setQuickOrderInitialTab] = useState<'ai-extract' | 'manual-walkin'>('ai-extract');
 
   const mainSwipeHandlers = useHorizontalSwipe({
@@ -670,14 +671,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={() => setIsQuickOrderOpen(false)}
-                  aria-label="Tutup Tambah Pesanan"
+                  onClick={() => setQuickOrderResetSignal((prev) => prev + 1)}
+                  aria-label="Kosongkan draf Tambah Pesanan"
+                  title="Kosongkan draf"
                   className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isCardy
-                    ? 'bg-[#FFFFFF] border border-black/8 text-[#141414] hover:bg-[#FAF8F5] shadow-[0_2px_6px_rgba(0,0,0,0.04)]'
-                    : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)]'
+                    ? 'bg-[#FFFFFF] border border-black/8 text-[#57534E] hover:text-[#E63C3A] shadow-[0_2px_6px_rgba(0,0,0,0.04)]'
+                    : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[#E63C3A]'
                     }`}
                 >
-                  <X className="w-4 h-4 stroke-[1.75]" />
+                  <Trash2 className="w-4 h-4 stroke-[1.75]" />
                 </button>
               </div>
             </div>
@@ -791,6 +793,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <MobileQuickOrderSheet
             isOpen={isQuickOrderOpen}
             initialTab={quickOrderInitialTab}
+            resetSignal={quickOrderResetSignal}
             onClose={() => setIsQuickOrderOpen(false)}
             detailedStocks={resolvedDetailedStocks}
             sampleChats={sampleChats}
