@@ -820,34 +820,39 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         ) : isLoading ? (
           isCardy ? (
             activeTab === 'beranda' ? (
-              <div className="space-y-5 pt-1" aria-busy="true" aria-label="Memuat data beranda">
-                {/* Headline Omzet Aktif Skeleton */}
-                <div className="flex items-baseline gap-2.5 pt-1">
-                  <Skeleton className="h-8 w-44 rounded-full bg-black/15" />
-                  <Skeleton className="h-3.5 w-20 rounded-full bg-black/10" />
+              <div
+                className="min-h-[calc(100dvh-13.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col justify-between gap-6 pt-1"
+                aria-busy="true"
+                aria-label="Memuat data beranda"
+              >
+                {/* Bagian Atas (Langit): Headline Omzet + 2 Glass Tiles */}
+                <div className="space-y-4">
+                  <div className="flex items-baseline gap-2.5 pt-1">
+                    <Skeleton className="h-8 w-44 rounded-full bg-black/15" />
+                    <Skeleton className="h-3.5 w-20 rounded-full bg-black/10" />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3.5">
+                    {[1, 2].map((n) => (
+                      <div
+                        key={n}
+                        className="rounded-[18px] bg-[#F6F4F1]/75 backdrop-blur-md border border-white/60 px-4 py-4 space-y-2.5"
+                      >
+                        <Skeleton className="h-3 w-24 rounded-full bg-black/10" />
+                        <Skeleton className="h-6 w-20 rounded-full bg-black/15" />
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
-                {/* 2 Frosted Glass Tiles Skeleton */}
-                <div className="grid grid-cols-2 gap-3.5">
-                  {[1, 2].map((n) => (
-                    <div
-                      key={n}
-                      className="rounded-[18px] bg-[#F6F4F1]/75 backdrop-blur-md border border-white/60 px-4 py-4 space-y-2.5"
-                    >
-                      <Skeleton className="h-3 w-24 rounded-full bg-black/10" />
-                      <Skeleton className="h-6 w-20 rounded-full bg-black/15" />
-                    </div>
-                  ))}
-                </div>
+                {/* Bagian Bawah (Sabana): Section Header + 3 Bento Cards */}
+                <div className="space-y-3 mt-auto pb-1">
+                  <div className="flex items-center gap-2.5">
+                    <Skeleton className="h-5 w-36 rounded-full bg-black/15" />
+                    <Skeleton className="h-5 w-10 rounded-full bg-[#141414]/85" />
+                  </div>
 
-                {/* Section Header + Live Pill Skeleton */}
-                <div className="flex items-center gap-2.5 pt-2">
-                  <Skeleton className="h-5 w-36 rounded-full bg-black/15" />
-                  <Skeleton className="h-5 w-10 rounded-full bg-[#141414]/85" />
-                </div>
-
-                {/* Bento Grid Skeleton (Master Stok + Insight Bisnis + Rekap Harian) */}
-                <div className="grid grid-cols-2 gap-3.5 items-stretch">
+                  <div className="grid grid-cols-2 gap-3.5 items-stretch">
                   <div className="h-full min-h-[280px] rounded-[26px] bg-[#141414]/95 backdrop-blur-md border border-white/15 p-5 flex flex-col items-center justify-between shadow-[0_12px_28px_rgba(0,0,0,0.24)]">
                     <div className="w-[106px] h-[106px] rounded-full border-[13px] border-white/12 flex items-center justify-center mt-1">
                       <Skeleton className="h-5 w-12 rounded-full bg-white/20" />
@@ -884,6 +889,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       </div>
                     </div>
                   </div>
+                </div>
                 </div>
               </div>
             ) : (
@@ -1130,59 +1136,61 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       if (isCardy) {
                         return (
-                          <div className="space-y-5 text-[#141414]">
-                            {/* Headline Omzet Aktif */}
-                            <div className="flex items-baseline gap-2.5 pt-1">
-                              <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#141414] leading-none tabular-nums">
-                                {formatRupiah(overview.totalActiveRevenue)}
-                              </span>
-                              <span className="text-[13px] font-medium text-[#57534E]">
-                                Omzet Aktif
-                              </span>
+                          <div className="min-h-[calc(100dvh-13.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col justify-between gap-6 text-[#141414]">
+                            {/* Bagian Atas (Langit): Headline Omzet + Order Berjalan & Unit Disewa */}
+                            <div className="space-y-4">
+                              <div className="flex items-baseline gap-2.5 pt-1">
+                                <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#141414] leading-none tabular-nums">
+                                  {formatRupiah(overview.totalActiveRevenue)}
+                                </span>
+                                <span className="text-[13px] font-medium text-[#57534E]">
+                                  Omzet Aktif
+                                </span>
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-3.5 tabular-nums">
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab('pesanan')}
+                                  className="text-left rounded-[18px] bg-[#F6F4F1]/75 hover:bg-[#F6F4F1]/90 backdrop-blur-md border border-white/65 px-4 py-4 transition-colors cursor-pointer"
+                                >
+                                  <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
+                                    <span>Order Berjalan</span>
+                                    <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
+                                  </div>
+                                  <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
+                                    {runningOrdersAll.length} Order
+                                  </div>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab('stok')}
+                                  className="text-left rounded-[18px] bg-[#F6F4F1]/75 hover:bg-[#F6F4F1]/90 backdrop-blur-md border border-white/65 px-4 py-4 transition-colors cursor-pointer"
+                                >
+                                  <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
+                                    <span>Unit Disewa</span>
+                                    <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
+                                  </div>
+                                  <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
+                                    {stokDisewa} Unit
+                                  </div>
+                                </button>
+                              </div>
                             </div>
 
-                            {/* 2 Frosted Glass Tiles (Non-duplikat: Order Berjalan & Unit Disewa) */}
-                            <div className="grid grid-cols-2 gap-3.5 tabular-nums">
-                              <button
-                                type="button"
-                                onClick={() => setActiveTab('pesanan')}
-                                className="text-left rounded-[18px] bg-[#F6F4F1]/70 hover:bg-[#F6F4F1]/85 backdrop-blur-md border border-white/60 px-4 py-4 transition-colors cursor-pointer"
-                              >
-                                <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
-                                  <span>Order Berjalan</span>
-                                  <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
-                                </div>
-                                <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
-                                  {runningOrdersAll.length} Order
-                                </div>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setActiveTab('stok')}
-                                className="text-left rounded-[18px] bg-[#F6F4F1]/70 hover:bg-[#F6F4F1]/85 backdrop-blur-md border border-white/60 px-4 py-4 transition-colors cursor-pointer"
-                              >
-                                <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
-                                  <span>Unit Disewa</span>
-                                  <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
-                                </div>
-                                <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
-                                  {stokDisewa} Unit
-                                </div>
-                              </button>
-                            </div>
+                            {/* Bagian Bawah (Sabana): Section Header + 3 Bento Cards */}
+                            <div className="space-y-3 mt-auto pb-1">
+                              <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-[#F6F4F1]/70 backdrop-blur-md border border-white/55">
+                                <span className="text-[14.5px] font-bold text-[#141414] tracking-[-0.01em]">
+                                  Ringkasan Hari Ini
+                                </span>
+                                <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10.5px] font-semibold">
+                                  Live
+                                </span>
+                              </div>
 
-                            {/* Section Header + Live Pill */}
-                            <div className="flex items-center gap-2.5 pt-2">
-                              <span className="text-[16px] font-bold text-[#141414] tracking-[-0.01em]">
-                                Ringkasan Hari Ini
-                              </span>
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10.5px] font-semibold">
-                                Live
-                              </span>
-                            </div>
-
-                            {/* Bento: Kiri Chart Master Data | Kanan Atas Chart Insight Bisnis | Kanan Bawah Rekap Harian */}
-                            <div className="grid grid-cols-2 gap-3.5 items-stretch">
+                              {/* Bento: Kiri Chart Master Data | Kanan Atas Chart Insight Bisnis | Kanan Bawah Rekap Harian */}
+                              <div className="grid grid-cols-2 gap-3.5 items-stretch">
                               {/* Kotak Kiri: Chart Master Data */}
                               <button
                                 type="button"
@@ -1289,6 +1297,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </div>
                                 </button>
                               </div>
+                            </div>
                             </div>
                           </div>
                         );
