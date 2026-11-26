@@ -49,6 +49,7 @@ import {
   triggerInstallPrompt,
 } from '../../utils/pwa';
 import { updateSessionUserName } from '../../utils/authSession';
+import { authApi, insightsApi, type BusinessInsightItem } from '../../api';
 import {
   stepOrderedTab,
   useHorizontalSwipe,
@@ -279,8 +280,26 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileNameDraft, setProfileNameDraft] = useState(currentUser?.name || '');
   const [profileSaveFeedback, setProfileSaveFeedback] = useState<string | null>(null);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [businessInsights, setBusinessInsights] = useState<BusinessInsightItem[]>([]);
   const [stylePreset, setStylePreset] = useState<StylePreset>(() => readStylePreset());
   const isCardy = stylePreset === 'cardy-light';
+
+  useEffect(() => {
+    if (activeTab !== 'beranda' || berandaTab !== 'insight' || businessInsights.length > 0) return;
+    let cancelled = false;
+    void insightsApi
+      .getBusinessInsights()
+      .then((res) => {
+        if (!cancelled && Array.isArray(res.insights)) {
+          setBusinessInsights(res.insights);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, berandaTab, businessInsights.length]);
 
   const handleSelectStyle = (next: StylePreset) => {
     saveStylePreset(next);
@@ -288,20 +307,31 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     setStylePreset(next);
   };
 
-  const handleSaveProfileName = (e: React.FormEvent) => {
+  const handleSaveProfileName = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = profileNameDraft.trim();
-    if (trimmed.length < 2 || !currentUser) return;
+    if (trimmed.length < 2 || !currentUser || isSavingProfile) return;
 
-    updateSessionUserName(trimmed);
-    onLogin?.({
-      username: currentUser.username || currentUser.email || 'pegawai',
-      name: trimmed,
-      role: currentUser.role,
-    });
-    setIsEditingProfile(false);
-    setProfileSaveFeedback('Nama profil diperbarui di sesi perangkat');
-    setTimeout(() => setProfileSaveFeedback(null), 3000);
+    setIsSavingProfile(true);
+    try {
+      const updatedUser = await authApi.updateProfile(trimmed);
+      updateSessionUserName(updatedUser.name);
+      onLogin?.({
+        username: updatedUser.username || currentUser.username || currentUser.email || 'pegawai',
+        name: updatedUser.name,
+        role: currentUser.role,
+      });
+      setIsEditingProfile(false);
+      setProfileSaveFeedback('Nama profil berhasil disimpan permanen');
+      setTimeout(() => setProfileSaveFeedback(null), 3000);
+    } catch (error) {
+      onShowToast?.(
+        'error',
+        error instanceof Error ? error.message : 'Gagal menyimpan nama profil ke server.'
+      );
+    } finally {
+      setIsSavingProfile(false);
+    }
   };
 
   const [canInstallPwa, setCanInstallPwa] = useState(false);
@@ -1352,6 +1382,29 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 )}
                               </div>
                             </div>
+
+                            {businessInsights.length > 0 && (
+                              <div className="rounded-[24px] bg-[#F6F4F1]/82 backdrop-blur-md border border-white/60 p-4 space-y-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+                                <div className="text-[14px] font-bold text-[#141414]">
+                                  Rekomendasi Operasional
+                                </div>
+                                <div className="space-y-2">
+                                  {businessInsights.slice(0, 2).map((item) => (
+                                    <div
+                                      key={item.category}
+                                      className="rounded-[16px] bg-[#FFFFFF]/85 border border-black/8 p-3 space-y-1"
+                                    >
+                                      <div className="text-[12.5px] font-bold text-[#141414]">
+                                        {item.title}
+                                      </div>
+                                      <p className="text-[11px] text-[#57534E] leading-relaxed">
+                                        {item.recommendation}
+                                      </p>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                           </section>
                         );
                       })() : (
