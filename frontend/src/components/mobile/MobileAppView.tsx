@@ -457,7 +457,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     );
   }, [orders, receiptCheckQuery]);
 
-  const pendingCount = orders.filter((o) => o.status === 'Diajukan' || o.status === 'Disiapkan').length;
+  const pendingCount = orders.filter((o) => o.status === 'Diajukan').length;
 
   const openQuickOrder = (tab: 'ai-extract' | 'manual-walkin' = 'ai-extract') => {
     setQuickOrderInitialTab(tab);
@@ -713,56 +713,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </div>
             </div>
           ) : activeTab === 'pesanan' ? (
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
-              <div aria-hidden="true" />
+            <div className="flex items-center justify-center w-full">
               <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate text-center">
                 Kelola Pesanan
               </h1>
-              <div className="flex justify-end">
-                <span
-                  className={`px-2.5 py-0.5 text-[11px] font-bold tabular-nums shrink-0 ${isCardy
-                    ? 'rounded-full bg-[#000000] text-[#F6F4F1]'
-                    : 'rounded-[6px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] text-[var(--sabana-muted)] font-medium'
-                    }`}
-                >
-                  {filteredOrders.length}
-                </span>
-              </div>
             </div>
           ) : (
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
-              <div aria-hidden="true" />
-              <div className="flex items-baseline justify-center gap-2 min-w-0">
-                <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate text-center">
-                  Kelola Stok
-                </h1>
-                <span className="text-[12px] font-medium text-[var(--sabana-muted)] tabular-nums shrink-0">
-                  {filteredEquipment.length} alat
-                </span>
-              </div>
-              <div className="flex items-center justify-end gap-2 shrink-0">
-                {onOpenAddModal && (
-                  <button
-                    type="button"
-                    onClick={onOpenAddModal}
-                    aria-label="Tambah Alat"
-                    title="Tambah Alat"
-                    className={`group relative w-9 h-9 flex items-center justify-center transition-colors cursor-pointer ${isCardy
-                      ? 'rounded-full bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
-                      : 'rounded-[10px] glass-emerald-tint hover:bg-[var(--sabana-surface-accent)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
-                      }`}
-                  >
-                    {isCardy ? (
-                      <Plus className="w-4 h-4 stroke-[2.2]" />
-                    ) : (
-                      <PackagePlus className="w-4 h-4 stroke-[1.75]" />
-                    )}
-                    <span className="pointer-events-none absolute right-0 top-full mt-2 z-50 whitespace-nowrap rounded-[8px] bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] px-2.5 py-1 text-[11px] font-medium text-[var(--sabana-ink)] opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                      Tambah Alat
-                    </span>
-                  </button>
-                )}
-              </div>
+            <div className="flex items-center justify-center w-full">
+              <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate text-center">
+                Kelola Stok
+              </h1>
             </div>
           )}
         </header>
@@ -1634,13 +1594,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
                             </div>
 
-                            <DsBusinessInsightPanel compact cardy />
-
-                            {/* Transaksi Terbaru */}
+                            {/* Riwayat Transaksi */}
                             <div className="rounded-[24px] bg-[#F6F4F1]/82 backdrop-blur-md border border-white/60 p-4 space-y-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
                               <div className="flex items-center justify-between">
                                 <span className="text-[14px] font-bold text-[#141414]">
-                                  Transaksi Terbaru
+                                  Riwayat Transaksi
                                 </span>
                                 <button
                                   type="button"
@@ -1689,6 +1647,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 )}
                               </div>
                             </div>
+
+                            <DsBusinessInsightPanel compact cardy />
                           </section>
                         );
                       })() : (
@@ -2836,30 +2796,46 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </div>
                       </div>
 
-                      {/* Pill Search Bar */}
-                      <div className="relative">
-                        <Search
-                          className={`w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}
-                        />
-                        <input
-                          type="text"
-                          aria-label="Cari stok alat"
-                          value={stockSearchQuery}
-                          onChange={(e) => setStockSearchQuery(e.target.value)}
-                          placeholder="Cari alat, merek, atau kategori..."
-                          className={`w-full min-h-[44px] border text-[13px] pl-11 pr-10 py-2 rounded-full focus:outline-none transition-colors ${isCardy
-                            ? 'bg-[#FFFFFF]/90 border-black/10 focus:bg-[#FFFFFF] focus:border-[#141414] text-[#141414] placeholder-[#57534E]'
-                            : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)]'
-                            }`}
-                        />
-                        {stockSearchQuery.trim() && (
+                      {/* Pill Search Bar + 44px Round Add Button */}
+                      <div className="flex items-center gap-2">
+                        <div className="relative flex-1">
+                          <Search
+                            className={`w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}
+                          />
+                          <input
+                            type="text"
+                            aria-label="Cari stok alat"
+                            value={stockSearchQuery}
+                            onChange={(e) => setStockSearchQuery(e.target.value)}
+                            placeholder="Cari alat, merek, atau kategori..."
+                            className={`w-full min-h-[44px] border text-[13px] pl-11 pr-10 py-2 rounded-full focus:outline-none transition-colors ${isCardy
+                              ? 'bg-[#FFFFFF]/90 border-black/10 focus:bg-[#FFFFFF] focus:border-[#141414] text-[#141414] placeholder-[#57534E]'
+                              : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)]'
+                              }`}
+                          />
+                          {stockSearchQuery.trim() && (
+                            <button
+                              type="button"
+                              aria-label="Hapus pencarian stok"
+                              onClick={() => setStockSearchQuery('')}
+                              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[#57534E] hover:text-[#141414] cursor-pointer transition-colors"
+                            >
+                              <X className="w-4 h-4 stroke-[1.75]" />
+                            </button>
+                          )}
+                        </div>
+                        {onOpenAddModal && (
                           <button
                             type="button"
-                            aria-label="Hapus pencarian stok"
-                            onClick={() => setStockSearchQuery('')}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[#57534E] hover:text-[#141414] cursor-pointer transition-colors"
+                            onClick={onOpenAddModal}
+                            aria-label="Tambah Alat"
+                            title="Tambah Alat"
+                            className={`w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isCardy
+                              ? 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
+                              : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                              }`}
                           >
-                            <X className="w-4 h-4 stroke-[1.75]" />
+                            <Plus className="w-4.5 h-4.5 stroke-[2.2]" />
                           </button>
                         )}
                       </div>
