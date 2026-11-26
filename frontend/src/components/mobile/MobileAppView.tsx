@@ -78,7 +78,6 @@ import {
   type MobileSampleChatOption,
 } from './MobileQuickOrderSheet';
 import { StockDistributionPieChart } from '../dashboard/StockDistributionPieChart';
-import { RevenueInsightBarChart } from '../dashboard/RevenueInsightBarChart';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Skeleton } from '../ui/skeleton';
@@ -1342,65 +1341,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
                             </div>
 
-                            {/* Baris 2: Full-Width Sky-to-Peach / Dusk-Slate Frosted Card OMZET AKTIF */}
-                            <button
-                              type="button"
-                              onClick={() => setActiveTab('pesanan')}
-                              className={`w-full text-left rounded-[26px] bg-gradient-to-br backdrop-blur-xl border p-4 flex items-center justify-between gap-3 cursor-pointer transition-all ${
-                                isCardyDark
-                                  ? 'from-[#1C2124]/92 via-[#181C1E]/90 to-[#231D1B]/90 hover:from-[#22282C]/95 hover:to-[#29221F]/95 border-white/12 text-[#F4F2EE] shadow-[0_14px_32px_rgba(0,0,0,0.4)]'
-                                  : 'from-[#FFFFFF]/90 via-[#E4F4F9]/88 to-[#FCE5D4]/88 hover:from-[#FFFFFF]/95 hover:to-[#FCE5D4]/95 border-white/80 text-[#141414] shadow-[0_14px_32px_rgba(20,20,20,0.1)]'
-                              }`}
-                            >
-                              <div className="min-w-0 tabular-nums">
-                                <div className="font-dotmatrix text-[13px] font-bold tracking-[0.14em] uppercase text-[#57534E]">
-                                  OMZET AKTIF
-                                </div>
-                                <div className="font-display text-[28px] font-extrabold tracking-[-0.03em] text-[#141414] leading-tight mt-1 truncate">
-                                  {formatRupiah(overview.totalActiveRevenue)}
-                                </div>
-                                <div className="text-[12.5px] font-medium text-[#3F3E3B] mt-0.5">
-                                  {runningOrdersAll.length} Order Berjalan
-                                </div>
-                              </div>
-
-                              <div className="flex flex-col items-end gap-2.5 shrink-0">
-                                <span
-                                  className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 ${
-                                    isCardyDark
-                                      ? 'bg-white/10 border-white/12 text-[#F4F2EE]'
-                                      : 'bg-[#EAECE8]/90 border-black/8 text-[#141414]'
-                                  }`}
-                                >
-                                  <span>Live</span>
-                                  <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
-                                </span>
-                                {/* Decorative Dotted Ring + Dark Arc Segment */}
-                                <svg
-                                  viewBox="0 0 48 48"
-                                  className={`w-11 h-11 ${isCardyDark ? 'text-white/35' : 'text-[#141414]/45'}`}
-                                  aria-hidden="true"
-                                >
-                                  <circle
-                                    cx="24"
-                                    cy="24"
-                                    r="16"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="1.8"
-                                    strokeDasharray="1.8 3.2"
-                                  />
-                                  <path
-                                    d="M 24 8 A 16 16 0 0 1 38 16"
-                                    fill="none"
-                                    stroke={isCardyDark ? '#F4F2EE' : '#3F3E3B'}
-                                    strokeWidth="2.4"
-                                    strokeLinecap="round"
-                                  />
-                                </svg>
-                              </div>
-                            </button>
-
                             <DsBusinessInsightPanel
                               compact
                               cardy
@@ -1597,157 +1537,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       );
                     })()}
 
-                    {/* 1. BUSINESS INSIGHT (Detail) */}
+                    {/* 1. BUSINESS INSIGHT (Pure Data Tim DS) */}
                     {berandaTab === 'insight' && (
-                      isCardy ? (() => {
-                        const latestTrendVal =
-                          trendEntries.length > 0
-                            ? trendEntries[trendEntries.length - 1][1]
-                            : overview.totalActiveRevenue;
-                        const recentInsightOrders = orders.filter((o) => o.status !== 'Batal').slice(0, 4);
-                        return (
-                          <section className="space-y-4 text-[#000000]">
-                            {/* Top Period Pills (Coral active + muted) */}
-                            <div className="flex items-center justify-between gap-2">
-                              {(['Harian', 'Mingguan', 'Bulanan', 'Tahunan'] as const).map((label, idx) => (
-                                <span
-                                  key={label}
-                                  className={`px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold ${idx === 0
-                                    ? 'bg-[#F95C4B] text-[#FFFFFF]'
-                                    : 'text-[#8C877E]'
-                                    }`}
-                                >
-                                  {label}
-                                </span>
-                              ))}
-                            </div>
-
-                            {/* Full-width Clean Black Line Chart on Paper with Coral Callout */}
-                            <div className="relative pt-3">
-                              <div className="flex justify-end pr-4 mb-1">
-                                <span className="px-2.5 py-0.5 rounded-[8px] bg-[#F95C4B] text-[#FFFFFF] text-[10.5px] font-bold tabular-nums shadow-sm">
-                                  {formatRupiah(latestTrendVal)}
-                                </span>
-                              </div>
-                              <svg viewBox="0 0 320 96" className="w-full h-[96px] overflow-visible">
-                                <path
-                                  d="M 4 82 C 34 80, 46 28, 72 32 C 98 36, 108 62, 134 50 C 160 38, 174 16, 198 22 C 222 28, 240 12, 266 28 C 288 42, 302 52, 316 58"
-                                  fill="none"
-                                  stroke="#000000"
-                                  strokeWidth="2"
-                                  strokeLinecap="round"
-                                />
-                                <circle cx="266" cy="28" r="5" fill="#F6F4F1" stroke="#F95C4B" strokeWidth="3" />
-                              </svg>
-
-                              {/* Day Window Chips (2H, 4H, 5H, 6H, 7H) */}
-                              <div className="flex items-center justify-between gap-2 pt-2">
-                                {(['2H', '4H', '5H', '6H', '7H'] as const).map((d, i) => (
-                                  <span
-                                    key={d}
-                                    className={`px-3 py-1 rounded-full text-[11px] font-semibold tabular-nums ${i === 0
-                                      ? 'bg-[#FFFFFF] text-[#000000] shadow-xs'
-                                      : 'text-[#8C877E]'
-                                      }`}
-                                  >
-                                    {d}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-
-                            {/* Riwayat Transaksi */}
-                            <div className="rounded-[24px] bg-[#F6F4F1]/82 backdrop-blur-md border border-white/60 p-4 space-y-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
-                              <div className="flex items-center justify-between">
-                                <span className="text-[14px] font-bold text-[#141414]">
-                                  Riwayat Transaksi
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveTab('pesanan')}
-                                  className="text-[11px] font-semibold text-[#57534E] hover:text-[#141414] cursor-pointer"
-                                >
-                                  Hari ini &or;
-                                </button>
-                              </div>
-
-                              <div className="space-y-2">
-                                {recentInsightOrders.length === 0 ? (
-                                  <div className="rounded-[18px] bg-[#FFFFFF]/80 border border-black/6 p-4 text-[12px] text-[#57534E]">
-                                    Belum ada transaksi tercatat.
-                                  </div>
-                                ) : (
-                                  recentInsightOrders.map((ord) => (
-                                    <button
-                                      key={ord.id}
-                                      type="button"
-                                      onClick={() => {
-                                        setOrderSearchQuery(ord.receiptCode);
-                                        setOrderFilter('Semua');
-                                        setActiveTab('pesanan');
-                                      }}
-                                      className="w-full flex items-center justify-between gap-3 py-1.5 text-left cursor-pointer hover:opacity-80 transition-opacity"
-                                    >
-                                      <div className="flex items-center gap-3 min-w-0">
-                                        <span className="w-10 h-10 rounded-[12px] bg-[#141414] text-[#F6F4F1] flex items-center justify-center shrink-0">
-                                          <ReceiptText className="w-4 h-4" />
-                                        </span>
-                                        <div className="min-w-0">
-                                          <div className="text-[13px] font-bold text-[#141414] truncate">
-                                            {ord.customerName}
-                                          </div>
-                                          <div className="text-[11px] text-[#57534E] truncate">
-                                            {ord.status} &middot; {ord.receiptCode}
-                                          </div>
-                                        </div>
-                                      </div>
-                                      <span className="text-[13px] font-bold text-[#141414] tabular-nums shrink-0">
-                                        + {formatRupiah(ord.totalAmount)}
-                                      </span>
-                                    </button>
-                                  ))
-                                )}
-                              </div>
-                            </div>
-
-                            <DsBusinessInsightPanel compact cardy />
-                          </section>
-                        );
-                      })() : (
-                        <section className="space-y-3">
-                          <RevenueInsightBarChart
-                            trendEntries={trendEntries}
-                            totalActiveRevenue={overview.totalActiveRevenue}
-                            recordedRevenue={overview.recordedRevenue}
-                            activeOrderCount={overview.activeOrderCount}
-                            topCategoryLabel={topEquipment ? `${topEquipment.category} · ${topEquipment.name}` : 'Tenda & Carrier'}
-                            compact
-                          />
-
-                          <DsBusinessInsightPanel compact />
-
-                          <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[16px] p-4 grid grid-cols-2 gap-2 text-[11px]">
-                            <div className="p-2.5 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] min-w-0">
-                              <div className="text-[var(--sabana-muted)]">Forecasting Sewa</div>
-                              <div className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] truncate mt-0.5">
-                                {topEquipment ? topEquipment.category : 'Tenda & Carrier'}
-                              </div>
-                              <div className="text-[var(--sabana-muted)] truncate">
-                                {topEquipment ? topEquipment.name : 'Menunggu data'}
-                              </div>
-                            </div>
-                            <div className="p-2.5 rounded-[12px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] min-w-0">
-                              <div className="text-[var(--sabana-muted)]">Pengeluaran</div>
-                              <div className="font-semibold text-[var(--sabana-ink)] truncate mt-0.5">
-                                Belum Tersedia
-                              </div>
-                              <div className="text-[var(--sabana-muted)] truncate">
-                                Sumber data belum ada
-                              </div>
-                            </div>
-                          </div>
-                        </section>
-                      )
+                      <section className="pt-2">
+                        <DsBusinessInsightPanel compact cardy={isCardy} />
+                      </section>
                     )}
 
                     {/* 2. MASTER DATA PRODUK */}
