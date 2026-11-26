@@ -498,24 +498,69 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             }`}
         >
           {isCardyBeranda ? (
-            <div className="w-full flex items-center justify-between gap-3 py-1">
-              <h1 className="font-display text-[20px] font-medium tracking-[-0.02em] text-[#57534E] truncate">
-                Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}!</span>
-              </h1>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <img
-                  src="/sabana-logo.svg"
-                  alt="Sabana Adventure"
-                  className="w-7 h-7 rounded-full shrink-0"
-                />
-                <div className="flex flex-col leading-none uppercase">
-                  <span className="font-sabana-brand text-[11px] font-normal text-[#141414] tracking-tight">
-                    SABANA
-                  </span>
-                  <span className="font-sabana-subtitle text-[9px] font-bold text-[#57534E] tracking-tight">
-                    ADVENTURE
-                  </span>
+            <div className="w-full flex flex-col">
+              <div className="w-full min-h-[52px] flex items-center justify-between gap-3 py-1">
+                <h1 className="font-display text-[20px] font-medium tracking-[-0.02em] text-[#57534E] truncate">
+                  Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}!</span>
+                </h1>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <img
+                    src="/sabana-logo.svg"
+                    alt="Sabana Adventure"
+                    className="w-7 h-7 rounded-full shrink-0"
+                  />
+                  <div className="flex flex-col leading-none uppercase">
+                    <span className="font-sabana-brand text-[11px] font-normal text-[#141414] tracking-tight">
+                      SABANA
+                    </span>
+                    <span className="font-sabana-subtitle text-[9px] font-bold text-[#57534E] tracking-tight">
+                      ADVENTURE
+                    </span>
+                  </div>
                 </div>
+              </div>
+
+              {/* Sub-menu Beranda menyatu dengan header agar tetap stand-by saat di-scroll */}
+              <div
+                role="tablist"
+                aria-label="Sub-menu Beranda"
+                className="-mx-4 px-4 pr-5 pt-0.5 flex items-center justify-between gap-3.5 overflow-x-auto scrollbar-none snap-x"
+              >
+                {(
+                  [
+                    { id: 'all', label: 'Overview' },
+                    { id: 'master', label: 'Master Stok' },
+                    { id: 'insight', label: 'Insight Bisnis' },
+                    {
+                      id: 'rekap',
+                      label: 'Rekap Harian',
+                      count: dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length,
+                    },
+                  ] as const
+                ).map((tab) => {
+                  const isActive = berandaTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setBerandaTab(tab.id)}
+                      className={`pb-2.5 text-[12.5px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        isActive
+                          ? 'border-[#E63C3A] text-[#141414] font-bold'
+                          : 'border-transparent text-[#57534E] hover:text-[#141414] font-medium'
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      {'count' in tab && (tab.count ?? 0) > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums leading-none bg-[#141414] text-[#FFFFFF]">
+                          {tab.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ) : isCardyProfil ? (
@@ -875,55 +920,56 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
               return (
                 <div className="space-y-4">
-                  {/* Sub-menu Beranda: selalu tampil agar perpindahan antar sub-halaman jelas */}
-                  <div
-                    role="tablist"
-                    aria-label="Sub-menu Beranda"
-                    className={`-mx-4 px-4 pr-5 pt-1 flex items-center justify-between gap-3.5 overflow-x-auto border-b scrollbar-none snap-x ${isCardyBeranda ? 'border-black/10' : 'border-[var(--sabana-border)]'
-                      }`}
-                  >
-                    {(
-                      [
-                        { id: 'all', label: 'Overview' },
-                        { id: 'master', label: 'Master Stok' },
-                        { id: 'insight', label: 'Insight Bisnis' },
-                        { id: 'rekap', label: 'Rekap Harian', count: recapCount },
-                      ] as const
-                    ).map((tab) => {
-                      const isActive = berandaTab === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={isActive}
-                          onClick={() => setBerandaTab(tab.id)}
-                          className={`pb-2.5 text-[12.5px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
-                            isActive
-                              ? isCardy
-                                ? 'border-[#E63C3A] text-[#141414] font-bold'
-                                : 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
-                              : isCardy
-                                ? 'border-transparent text-[#57534E] hover:text-[#141414] font-medium'
-                                : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
-                          }`}
-                        >
-                          <span>{tab.label}</span>
-                          {'count' in tab && (tab.count ?? 0) > 0 && (
-                            <span
-                              className={`px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums leading-none ${
-                                isCardy
-                                  ? 'bg-[#141414] text-[#FFFFFF]'
-                                  : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
-                              }`}
-                            >
-                              {tab.count}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {/* Sub-menu Beranda (untuk mode non-cardy; di mode cardy menyatu dengan header) */}
+                  {!isCardyBeranda && (
+                    <div
+                      role="tablist"
+                      aria-label="Sub-menu Beranda"
+                      className="-mx-4 px-4 pr-5 pt-1 flex items-center justify-between gap-3.5 overflow-x-auto border-b border-[var(--sabana-border)] scrollbar-none snap-x"
+                    >
+                      {(
+                        [
+                          { id: 'all', label: 'Overview' },
+                          { id: 'master', label: 'Master Stok' },
+                          { id: 'insight', label: 'Insight Bisnis' },
+                          { id: 'rekap', label: 'Rekap Harian', count: recapCount },
+                        ] as const
+                      ).map((tab) => {
+                        const isActive = berandaTab === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            onClick={() => setBerandaTab(tab.id)}
+                            className={`pb-2.5 text-[12.5px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
+                              isActive
+                                ? isCardy
+                                  ? 'border-[#E63C3A] text-[#141414] font-bold'
+                                  : 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
+                                : isCardy
+                                  ? 'border-transparent text-[#57534E] hover:text-[#141414] font-medium'
+                                  : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
+                            }`}
+                          >
+                            <span>{tab.label}</span>
+                            {'count' in tab && (tab.count ?? 0) > 0 && (
+                              <span
+                                className={`px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums leading-none ${
+                                  isCardy
+                                    ? 'bg-[#141414] text-[#FFFFFF]'
+                                    : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
+                                }`}
+                              >
+                                {tab.count}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
 
                   <div className="space-y-4">
 
