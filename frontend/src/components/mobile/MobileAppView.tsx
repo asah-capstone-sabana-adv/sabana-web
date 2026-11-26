@@ -491,9 +491,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {!isManagingStockDetail && (
         <header
           className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 sticky top-0 z-30 ${isCardyBeranda || isCardySageScreen
-            ? 'bg-transparent border-b border-black/8'
+            ? 'bg-[#F6F4F1]/55 backdrop-blur-xl border-b border-black/8'
             : isCardyProfil || isCardy
-              ? 'bg-[#F6F4F1]/95 backdrop-blur-md border-b border-black/8'
+              ? 'bg-[#F6F4F1]/75 backdrop-blur-xl border-b border-black/8'
               : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)]'
             }`}
         >
