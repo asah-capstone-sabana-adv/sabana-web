@@ -1634,11 +1634,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
                             </div>
 
-                            {/* Riwayat Transaksi */}
+                            <DsBusinessInsightPanel compact cardy />
+
+                            {/* Transaksi Terbaru */}
                             <div className="rounded-[24px] bg-[#F6F4F1]/82 backdrop-blur-md border border-white/60 p-4 space-y-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
                               <div className="flex items-center justify-between">
                                 <span className="text-[14px] font-bold text-[#141414]">
-                                  Riwayat Transaksi
+                                  Transaksi Terbaru
                                 </span>
                                 <button
                                   type="button"
@@ -1687,8 +1689,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 )}
                               </div>
                             </div>
-
-                            <DsBusinessInsightPanel compact cardy />
                           </section>
                         );
                       })() : (
