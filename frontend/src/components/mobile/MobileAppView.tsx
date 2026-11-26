@@ -821,7 +821,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           isCardy ? (
             activeTab === 'beranda' ? (
               <div
-                className="pt-5 space-y-6"
+                className="pt-12 space-y-8"
                 aria-busy="true"
                 aria-label="Memuat data beranda"
               >
@@ -846,7 +846,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </div>
 
                 {/* Bagian Bawah: Ringkasan Hari Ini (tepi langit) + 3 Bento Cards (sabana) */}
-                <div className="pt-2 space-y-3">
+                <div className="pt-3 space-y-3">
                   <div className="flex items-center gap-2.5">
                     <Skeleton className="h-5 w-36 rounded-full bg-black/15" />
                     <Skeleton className="h-5 w-10 rounded-full bg-[#141414]/85" />
@@ -1136,7 +1136,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       if (isCardy) {
                         return (
-                          <div className="pt-5 space-y-6 text-[#141414]">
+                          <div className="pt-12 space-y-8 text-[#141414]">
                             {/* Bagian Langit: Omzet Aktif + Order Berjalan & Unit Disewa */}
                             <div className="space-y-3.5">
                               <div className="flex items-baseline gap-2.5">
@@ -1179,7 +1179,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             </div>
 
                             {/* Ringkasan Hari Ini (di tepi langit) + 3 Bento Cards (di sabana) */}
-                            <div className="pt-2 space-y-3">
+                            <div className="pt-3 space-y-3">
                               <div className="flex items-center gap-2.5">
                                 <span className="text-[16px] font-bold text-[#141414] tracking-[-0.01em] drop-shadow-[0_1px_2px_rgba(255,255,255,0.6)]">
                                   Ringkasan Hari Ini
