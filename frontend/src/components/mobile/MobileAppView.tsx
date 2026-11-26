@@ -467,14 +467,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             : 'min-h-screen bg-[var(--sabana-bg)]'
         }`}
     >
-      {/* Full-screen fixed background on Beranda (Header to Bottom Nav) */}
+      {/* Full-screen fixed background on Beranda (Soft Sage-Cream Frosted Mesh) */}
       {isCardyBeranda && (
         <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
           <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 blur-[18px]"
+            style={{ backgroundImage: "url('/assets/sage-cream-bg.jpg')" }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#F6F4F1]/45 via-transparent to-[#141414]/20" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#B8C2A8]/45 via-[#E8E3D5]/35 to-[#D4C8B4]/45" />
         </div>
       )}
 
@@ -494,13 +494,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {!isManagingStockDetail && (
         <header
-          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda || isCardySageScreen
-            ? 'bg-transparent border-b border-black/8'
-            : isCardyQuickOrder
-              ? 'bg-[#F5F3EE]/95 backdrop-blur-md border-b border-black/8'
-              : isCardyProfil || isCardy
-                ? 'bg-[#F6F4F1]/75 backdrop-blur-xl border-b border-black/8 sticky top-0'
-                : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)] sticky top-0'
+          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda
+            ? 'bg-transparent'
+            : isCardySageScreen
+              ? 'bg-transparent border-b border-black/8'
+              : isCardyQuickOrder
+                ? 'bg-[#F5F3EE]/95 backdrop-blur-md border-b border-black/8'
+                : isCardyProfil || isCardy
+                  ? 'bg-[#F6F4F1]/75 backdrop-blur-xl border-b border-black/8 sticky top-0'
+                  : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)] sticky top-0'
             }`}
         >
           {isCardyBeranda ? (
@@ -526,11 +528,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </div>
               </div>
 
-              {/* Sub-menu Beranda menyatu dengan header agar tetap stand-by saat di-scroll */}
+              {/* Sub-menu Beranda berbentuk floating pill tabs (menyatu dengan header) */}
               <div
                 role="tablist"
                 aria-label="Sub-menu Beranda"
-                className="-mx-4 px-4 pr-5 pt-0.5 flex items-center justify-between gap-3.5 overflow-x-auto scrollbar-none snap-x"
+                className="-mx-4 px-4 pr-5 pt-0.5 pb-2.5 flex items-center gap-2 overflow-x-auto scrollbar-none snap-x"
               >
                 {(
                   [
@@ -552,15 +554,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setBerandaTab(tab.id)}
-                      className={`pb-2.5 text-[12.5px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1.5 transition-all cursor-pointer ${
                         isActive
-                          ? 'border-[#E63C3A] text-[#141414] font-bold'
-                          : 'border-transparent text-[#57534E] hover:text-[#141414] font-medium'
+                          ? 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_2px_10px_rgba(20,20,20,0.08)]'
+                          : 'bg-black/10 hover:bg-black/16 backdrop-blur-md text-[#141414]/80 font-medium'
                       }`}
                     >
                       <span>{tab.label}</span>
                       {'count' in tab && (tab.count ?? 0) > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums leading-none bg-[#141414] text-[#FFFFFF]">
+                        <span
+                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums leading-none ${
+                            isActive
+                              ? 'bg-[#141414] text-[#FFFFFF]'
+                              : 'bg-[#FFFFFF]/75 text-[#141414]'
+                          }`}
+                        >
                           {tab.count}
                         </span>
                       )}
@@ -821,75 +829,59 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           isCardy ? (
             activeTab === 'beranda' ? (
               <div
-                className="pt-12 space-y-8"
+                className="pt-2 space-y-3.5"
                 aria-busy="true"
                 aria-label="Memuat data beranda"
               >
-                {/* Bagian Langit: Headline Omzet + 2 Glass Tiles */}
-                <div className="space-y-3.5">
-                  <div className="flex items-baseline gap-2.5">
-                    <Skeleton className="h-8 w-44 rounded-full bg-black/15" />
-                    <Skeleton className="h-3.5 w-20 rounded-full bg-black/10" />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3.5">
-                    {[1, 2].map((n) => (
-                      <div
-                        key={n}
-                        className="rounded-[18px] bg-[#F6F4F1]/75 backdrop-blur-md border border-white/60 px-4 py-4 space-y-2.5"
-                      >
-                        <Skeleton className="h-3 w-24 rounded-full bg-black/10" />
-                        <Skeleton className="h-6 w-20 rounded-full bg-black/15" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Bagian Bawah: Ringkasan Hari Ini (tepi langit) + 3 Bento Cards (sabana) */}
-                <div className="pt-3 space-y-3">
-                  <div className="flex items-center gap-2.5">
-                    <Skeleton className="h-5 w-36 rounded-full bg-black/15" />
-                    <Skeleton className="h-5 w-10 rounded-full bg-[#141414]/85" />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3.5 items-stretch">
-                  <div className="h-full min-h-[280px] rounded-[26px] bg-[#141414]/95 backdrop-blur-md border border-white/15 p-5 flex flex-col items-center justify-between shadow-[0_12px_28px_rgba(0,0,0,0.24)]">
-                    <div className="w-[106px] h-[106px] rounded-full border-[13px] border-white/12 flex items-center justify-center mt-1">
-                      <Skeleton className="h-5 w-12 rounded-full bg-white/20" />
+                {/* Bento Grid Skeleton (2 Kolom Atas) */}
+                <div className="grid grid-cols-2 gap-3.5 items-stretch">
+                  <div className="min-h-[272px] rounded-[26px] bg-[#1A1918]/82 backdrop-blur-xl border border-white/15 p-4 flex flex-col justify-between shadow-[0_14px_32px_rgba(0,0,0,0.22)]">
+                    <div className="space-y-2 pt-1">
+                      <Skeleton className="h-3 w-20 rounded-full bg-white/20" />
+                      <Skeleton className="h-8 w-24 rounded-full bg-white/25" />
                     </div>
-                    <div className="flex flex-col items-center gap-1.5 my-1">
-                      <Skeleton className="h-3 w-24 rounded-full bg-white/18" />
-                      <Skeleton className="h-3 w-20 rounded-full bg-white/12" />
+                    <div className="space-y-2">
+                      <Skeleton className="h-9 w-full rounded-full bg-[#141414]/90" />
+                      <Skeleton className="h-9 w-full rounded-full bg-white/12" />
+                      <Skeleton className="h-9 w-full rounded-full bg-white/12" />
                     </div>
-                    <Skeleton className="h-5 w-20 rounded-full bg-[#FF6B68]/45" />
                   </div>
 
                   <div className="flex flex-col gap-3.5 h-full">
-                    <div className="flex-1 min-h-[133px] rounded-[24px] bg-[#D93432]/95 backdrop-blur-md border border-white/20 p-4 flex flex-col justify-between shadow-[0_12px_28px_rgba(0,0,0,0.24)]">
+                    <div className="flex-1 min-h-[129px] rounded-[26px] bg-[#2C2A25]/75 backdrop-blur-md border border-white/20 p-4 flex flex-col justify-between">
                       <div className="flex items-center justify-between">
-                        <Skeleton className="h-3 w-20 rounded-full bg-white/30" />
-                        <Skeleton className="h-3 w-4 rounded-full bg-white/25" />
+                        <Skeleton className="h-3 w-20 rounded-full bg-white/25" />
+                        <Skeleton className="h-3 w-4 rounded-full bg-white/20" />
                       </div>
                       <Skeleton className="h-5 w-full rounded-full bg-white/20 my-1" />
                       <div className="space-y-1.5">
-                        <Skeleton className="h-3 w-24 rounded-full bg-white/25" />
-                        <Skeleton className="h-5 w-28 rounded-full bg-white/35" />
+                        <Skeleton className="h-5 w-24 rounded-full bg-white/30" />
+                        <Skeleton className="h-3 w-16 rounded-full bg-white/20" />
                       </div>
                     </div>
 
-                    <div className="flex-1 min-h-[133px] rounded-[24px] bg-[#141414]/94 backdrop-blur-md border border-white/15 p-4 flex flex-col justify-between shadow-[0_12px_28px_rgba(0,0,0,0.24)]">
+                    <div className="flex-1 min-h-[129px] rounded-[26px] bg-[#F6F4F1]/60 backdrop-blur-xl border border-white/60 p-4 flex flex-col justify-between">
                       <div className="flex items-center justify-between">
-                        <Skeleton className="w-7 h-7 rounded-[9px] bg-white/12" />
-                        <Skeleton className="h-3 w-4 rounded-full bg-white/15" />
+                        <Skeleton className="w-7 h-7 rounded-[9px] bg-black/10" />
+                        <Skeleton className="h-3 w-4 rounded-full bg-black/10" />
                       </div>
                       <div className="space-y-1.5">
-                        <Skeleton className="h-3 w-20 rounded-full bg-white/15" />
-                        <Skeleton className="h-5 w-28 rounded-full bg-white/25" />
-                        <Skeleton className="h-3 w-20 rounded-full bg-[#FF6B68]/45" />
+                        <Skeleton className="h-3 w-20 rounded-full bg-black/10" />
+                        <Skeleton className="h-5 w-28 rounded-full bg-black/15" />
+                        <Skeleton className="h-3 w-20 rounded-full bg-black/10" />
                       </div>
                     </div>
                   </div>
                 </div>
+
+                {/* Full-Width Bottom Iridescent Card Skeleton */}
+                <div className="rounded-[28px] bg-gradient-to-br from-[#A7D8DE]/70 via-[#F4ECE4]/80 to-[#E8C5B0]/70 backdrop-blur-xl border border-white/60 p-5 flex items-center justify-between gap-3">
+                  <div className="space-y-2">
+                    <Skeleton className="h-3 w-24 rounded-full bg-black/15" />
+                    <Skeleton className="h-7 w-40 rounded-full bg-black/20" />
+                    <Skeleton className="h-3 w-28 rounded-full bg-black/12" />
+                  </div>
+                  <Skeleton className="w-14 h-14 rounded-full bg-black/12 shrink-0" />
                 </div>
               </div>
             ) : (
@@ -1136,94 +1128,74 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       if (isCardy) {
                         return (
-                          <div className="pt-12 space-y-8 text-[#141414]">
-                            {/* Bagian Langit: Omzet Aktif + Order Berjalan & Unit Disewa */}
-                            <div className="space-y-3.5">
-                              <div className="flex items-baseline gap-2.5">
-                                <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#141414] leading-none tabular-nums">
-                                  {formatRupiah(overview.totalActiveRevenue)}
-                                </span>
-                                <span className="text-[13px] font-medium text-[#57534E]">
-                                  Omzet Aktif
-                                </span>
-                              </div>
-
-                              <div className="grid grid-cols-2 gap-3.5 tabular-nums">
+                          <div className="pt-2 space-y-3.5 text-[#141414]">
+                            {/* Baris 1: Bento 2 Kolom (Kiri Dark Frosted Stok | Kanan Insight & Rekap) */}
+                            <div className="grid grid-cols-2 gap-3.5 items-stretch">
+                              {/* Kiri: Dark Frosted Card STOK SIAP + 3 Status Pills */}
+                              <div className="min-h-[272px] rounded-[26px] bg-[#1A1918]/82 backdrop-blur-xl border border-white/15 text-[#F6F4F1] p-4 flex flex-col justify-between shadow-[0_14px_32px_rgba(0,0,0,0.22)]">
                                 <button
                                   type="button"
-                                  onClick={() => setActiveTab('pesanan')}
-                                  className="text-left rounded-[18px] bg-[#F6F4F1]/75 hover:bg-[#F6F4F1]/90 backdrop-blur-md border border-white/65 px-4 py-4 transition-colors cursor-pointer"
+                                  onClick={() => setBerandaTab('master')}
+                                  className="text-left cursor-pointer group"
                                 >
-                                  <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
-                                    <span>Order Berjalan</span>
-                                    <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
+                                  <div className="font-mono text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#C8C4BE]">
+                                    STOK SIAP
                                   </div>
-                                  <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
-                                    {runningOrdersAll.length} Order
-                                  </div>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveTab('stok')}
-                                  className="text-left rounded-[18px] bg-[#F6F4F1]/75 hover:bg-[#F6F4F1]/90 backdrop-blur-md border border-white/65 px-4 py-4 transition-colors cursor-pointer"
-                                >
-                                  <div className="flex items-center justify-between text-[12px] font-medium text-[#57534E]">
-                                    <span>Unit Disewa</span>
-                                    <ChevronRight className="w-3.5 h-3.5 text-[#57534E]" />
-                                  </div>
-                                  <div className="font-display text-[20px] font-extrabold text-[#141414] mt-2 leading-tight">
-                                    {stokDisewa} Unit
-                                  </div>
-                                </button>
-                              </div>
-                            </div>
-
-                            {/* Ringkasan Hari Ini (di tepi langit) + 3 Bento Cards (di sabana) */}
-                            <div className="pt-3 space-y-3">
-                              <div className="flex items-center gap-2.5">
-                                <span className="text-[16px] font-bold text-[#141414] tracking-[-0.01em] drop-shadow-[0_1px_2px_rgba(255,255,255,0.6)]">
-                                  Ringkasan Hari Ini
-                                </span>
-                                <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10.5px] font-semibold">
-                                  Live
-                                </span>
-                              </div>
-
-                              {/* Bento: Kiri Chart Master Data | Kanan Atas Chart Insight Bisnis | Kanan Bawah Rekap Harian */}
-                              <div className="grid grid-cols-2 gap-3.5 items-stretch">
-                              {/* Kotak Kiri: Chart Master Data */}
-                              <button
-                                type="button"
-                                onClick={() => setBerandaTab('master')}
-                                className="h-full min-h-[280px] text-center rounded-[26px] bg-[#141414]/95 backdrop-blur-md border border-white/15 text-[#F6F4F1] p-5 flex flex-col items-center justify-between cursor-pointer shadow-[0_12px_28px_rgba(0,0,0,0.24)]"
-                              >
-                                <div
-                                  className="w-[106px] h-[106px] rounded-full flex items-center justify-center mt-1"
-                                  style={{
-                                    background: `conic-gradient(#FF5A57 0% ${overview.availabilityRate}%, #2A2A2C ${overview.availabilityRate}% 100%)`,
-                                  }}
-                                >
-                                  <div className="w-[80px] h-[80px] rounded-full bg-[#141414] flex items-center justify-center font-display text-[20px] font-extrabold text-[#FFFFFF] tabular-nums">
+                                  <div className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#FFFFFF] leading-none mt-1.5 tabular-nums group-hover:text-[#FF6B68] transition-colors">
                                     {overview.availabilityRate}%
                                   </div>
-                                </div>
-                                <div className="text-[12px] font-medium text-[#E4E0D8] leading-snug tabular-nums my-1">
-                                  <div>Unit Siap Sewa</div>
-                                  <div>dari {overview.totalAsset} aset</div>
-                                </div>
-                                <div className="font-display text-[17px] font-extrabold text-[#FF6B68] tabular-nums">
-                                  {overview.totalReady} Unit
-                                </div>
-                              </button>
+                                </button>
 
+                                <div className="space-y-2 tabular-nums">
+                                  <button
+                                    type="button"
+                                    onClick={() => setBerandaTab('master')}
+                                    className="w-full rounded-full bg-[#141414]/90 hover:bg-[#141414] border border-white/12 px-2.5 py-2 flex items-center gap-2 text-[12px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer"
+                                  >
+                                    <span className="w-5 h-5 rounded-full bg-[#FF6B68] text-[#141414] flex items-center justify-center shrink-0">
+                                      <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.4]" />
+                                    </span>
+                                    <span className="truncate">Siap · {overview.totalReady}</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => setActiveTab('stok')}
+                                    className="w-full rounded-full bg-white/5 hover:bg-white/10 border border-white/20 px-2.5 py-2 flex items-center gap-2 text-[12px] font-medium text-[#E4E0D8] transition-colors cursor-pointer"
+                                  >
+                                    <span className="w-5 h-5 rounded-full border border-white/40 shrink-0" />
+                                    <span className="truncate">Disewa · {stokDisewa}</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => setActiveTab('stok')}
+                                    className="w-full rounded-full bg-white/5 hover:bg-white/10 border border-white/20 px-2.5 py-2 flex items-center gap-2 text-[12px] font-medium text-[#E4E0D8] transition-colors cursor-pointer"
+                                  >
+                                    <span className="w-5 h-5 rounded-full border border-white/40 shrink-0" />
+                                    <span className="truncate">Servis · {maintenanceCount}</span>
+                                  </button>
+                                </div>
+                              </div>
+
+                              {/* Kanan: 2 Stacked Frosted Cards */}
                               <div className="flex flex-col gap-3.5 h-full">
-                                {/* Kotak Atas Kanan: Chart Insight Bisnis */}
+                                {/* Kanan Atas: Savannah-Tinted Frosted Card Insight Bisnis */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('insight')}
-                                  className="flex-1 min-h-[133px] text-left rounded-[24px] bg-[#D93432]/95 hover:bg-[#C92D2B] backdrop-blur-md border border-white/20 text-[#FFFFFF] p-4 flex flex-col justify-between cursor-pointer transition-colors shadow-[0_12px_28px_rgba(0,0,0,0.24)]"
+                                  className="flex-1 min-h-[129px] relative overflow-hidden text-left rounded-[26px] border border-white/25 text-[#FFFFFF] p-4 flex flex-col justify-between cursor-pointer shadow-[0_12px_28px_rgba(0,0,0,0.18)] group"
                                 >
-                                  <div className="flex items-center justify-between text-[11.5px] font-semibold text-white">
+                                  <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 bg-cover bg-center scale-105 group-hover:scale-110 transition-transform duration-300"
+                                    style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
+                                  />
+                                  <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 bg-gradient-to-b from-[#141414]/30 via-[#141414]/50 to-[#141414]/88 backdrop-blur-[2px]"
+                                  />
+                                  <div className="relative z-10 flex items-center justify-between text-[11.5px] font-semibold text-white/95">
                                     <span>Insight Bisnis</span>
                                     <span>&rarr;</span>
                                   </div>
@@ -1251,7 +1223,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                             })();
                                     const lastPt = pts[pts.length - 1];
                                     return (
-                                      <svg viewBox="0 0 120 26" className="w-full h-[26px] my-1 overflow-visible">
+                                      <svg viewBox="0 0 120 26" className="relative z-10 w-full h-[22px] my-0.5 overflow-visible">
                                         <polyline
                                           points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
                                           fill="none"
@@ -1260,36 +1232,38 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                           strokeLinecap="round"
                                           strokeLinejoin="round"
                                         />
-                                        <circle cx={lastPt.x} cy={lastPt.y} r="3" fill="#FFFFFF" />
+                                        <circle cx={lastPt.x} cy={lastPt.y} r="3" fill="#FF6B68" />
                                       </svg>
                                     );
                                   })()}
-                                  <div className="tabular-nums">
-                                    <div className="text-[11.5px] font-medium text-white/95">Pendapatan Lunas</div>
-                                    <div className="font-display text-[17px] font-extrabold text-[#FFFFFF] leading-tight mt-0.5">
+                                  <div className="relative z-10 tabular-nums">
+                                    <div className="font-display text-[17px] font-extrabold text-[#FFFFFF] leading-tight">
                                       {formatRupiah(overview.recordedRevenue)}
+                                    </div>
+                                    <div className="text-[11px] font-medium text-white/80 mt-0.5">
+                                      Lunas hari ini
                                     </div>
                                   </div>
                                 </button>
 
-                                {/* Kotak Bawah Kanan: Rekap Harian */}
+                                {/* Kanan Bawah: Warm Frosted Glass Card Rekap Harian */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('rekap')}
-                                  className="flex-1 min-h-[133px] text-left rounded-[24px] bg-[#141414]/94 hover:bg-[#1E1E1E]/95 backdrop-blur-md border border-white/15 text-[#F6F4F1] p-4 flex flex-col justify-between cursor-pointer transition-colors shadow-[0_12px_28px_rgba(0,0,0,0.24)]"
+                                  className="flex-1 min-h-[129px] text-left rounded-[26px] bg-[#F6F4F1]/60 hover:bg-[#F6F4F1]/75 backdrop-blur-xl border border-white/60 text-[#141414] p-4 flex flex-col justify-between cursor-pointer transition-colors shadow-[0_10px_24px_rgba(20,20,20,0.08)]"
                                 >
                                   <div className="flex items-center justify-between">
-                                    <span className="w-7 h-7 rounded-[9px] bg-white/12 flex items-center justify-center">
-                                      <Package className="w-4 h-4 text-[#FFFFFF] stroke-[1.7]" />
+                                    <span className="w-7 h-7 rounded-[10px] bg-[#141414]/10 flex items-center justify-center">
+                                      <Package className="w-4 h-4 text-[#141414] stroke-[1.8]" />
                                     </span>
-                                    <span className="text-[11.5px] font-semibold text-[#E4E0D8]">&rarr;</span>
+                                    <span className="text-[11.5px] font-semibold text-[#57534E]">&rarr;</span>
                                   </div>
                                   <div className="tabular-nums">
-                                    <div className="text-[11.5px] font-medium text-[#E4E0D8]">Rekap Harian</div>
-                                    <div className="font-display text-[17px] font-extrabold text-[#FFFFFF] leading-tight mt-0.5">
+                                    <div className="text-[11px] font-semibold text-[#57534E]">Rekap Harian</div>
+                                    <div className="font-display text-[17px] font-extrabold text-[#141414] leading-tight mt-0.5">
                                       {dailyRecap.totalPreparedOrders} Siap/Ambil
                                     </div>
-                                    <div className="text-[11px] font-semibold text-[#FF6B68] mt-0.5">
+                                    <div className="text-[11px] font-semibold text-[#D93432] mt-0.5">
                                       {dailyRecap.terlambat.length > 0
                                         ? `${dailyRecap.terlambat.length} Terlambat`
                                         : `${dailyRecap.totalUnitsOut} di Luar`}
@@ -1298,7 +1272,50 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </button>
                               </div>
                             </div>
-                            </div>
+
+                            {/* Baris 2: Full-Width Iridescent Frosted Card OMZET AKTIF */}
+                            <button
+                              type="button"
+                              onClick={() => setActiveTab('pesanan')}
+                              className="w-full text-left rounded-[28px] bg-gradient-to-br from-[#A7D8DE]/80 via-[#F4ECE4]/85 to-[#E8C5B0]/80 hover:from-[#A7D8DE]/90 hover:to-[#E8C5B0]/90 backdrop-blur-xl border border-white/65 text-[#141414] p-5 flex items-center justify-between gap-3 cursor-pointer transition-all shadow-[0_14px_32px_rgba(20,20,20,0.1)]"
+                            >
+                              <div className="min-w-0 tabular-nums">
+                                <div className="font-mono text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#57534E]">
+                                  OMZET AKTIF
+                                </div>
+                                <div className="font-display text-[28px] font-extrabold tracking-[-0.03em] text-[#141414] leading-tight mt-1 truncate">
+                                  {formatRupiah(overview.totalActiveRevenue)}
+                                </div>
+                                <div className="text-[12px] font-semibold text-[#57534E] mt-1 flex items-center gap-1.5">
+                                  <span>{runningOrdersAll.length} Order Berjalan</span>
+                                  <span>&middot;</span>
+                                  <span>{stokDisewa} Unit Disewa</span>
+                                </div>
+                              </div>
+
+                              <div className="flex flex-col items-end gap-2 shrink-0">
+                                <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10.5px] font-semibold">
+                                  Live
+                                </span>
+                                {/* Decorative Dot-Matrix Ring */}
+                                <svg viewBox="0 0 48 48" className="w-11 h-11 text-[#141414]/80" aria-hidden="true">
+                                  {Array.from({ length: 12 }).map((_, idx) => {
+                                    const angle = (idx / 12) * Math.PI * 2;
+                                    const cx = 24 + Math.cos(angle) * 16;
+                                    const cy = 24 + Math.sin(angle) * 16;
+                                    return (
+                                      <circle
+                                        key={idx}
+                                        cx={cx.toFixed(1)}
+                                        cy={cy.toFixed(1)}
+                                        r={idx % 3 === 0 ? 2.1 : 1.5}
+                                        fill="currentColor"
+                                      />
+                                    );
+                                  })}
+                                </svg>
+                              </div>
+                            </button>
                           </div>
                         );
                       }
