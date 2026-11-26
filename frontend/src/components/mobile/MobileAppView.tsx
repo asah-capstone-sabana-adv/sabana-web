@@ -1129,21 +1129,35 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       if (isCardy) {
                         return (
                           <div className="pt-4 space-y-3.5 text-[#141414]">
-                            {/* Baris 1: Bento 2 Kolom (Kiri Translucent Dark Frosted Stok | Kanan Frosted Insight & Rekap) */}
+                            {/* Baris 1: Bento 2 Kolom (Sesuai Referensi Warna) */}
                             <div className="grid grid-cols-2 gap-3.5 items-stretch">
-                              {/* Kiri: Translucent Smoky Dark Glass Card STOK SIAP + 3 Status Pills */}
-                              <div className="min-h-[272px] rounded-[26px] bg-[#1C1B1A]/62 backdrop-blur-xl border border-white/25 text-[#F6F4F1] p-4 flex flex-col justify-between shadow-[0_14px_32px_rgba(0,0,0,0.2)]">
+                              {/* Kiri: Warm Olive-Charcoal Frosted Glass STOK SIAP + 29.3% Dot-Matrix + 3 Pills */}
+                              <div className="min-h-[272px] rounded-[26px] bg-[#252420]/68 backdrop-blur-xl border border-white/25 text-[#F6F4F1] p-4 flex flex-col justify-between shadow-[0_14px_32px_rgba(0,0,0,0.2)]">
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('master')}
-                                  className="text-left cursor-pointer group pt-0.5"
+                                  className="text-left cursor-pointer group"
                                 >
-                                  <div className="font-dotmatrix text-[23px] font-bold leading-[1.05] tracking-[0.06em] uppercase text-[#FFFFFF]">
-                                    STOK
-                                    <br />
-                                    SIAP
+                                  <div className="flex items-start justify-between gap-2">
+                                    <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#F6F4F1]">
+                                      STOK SIAP
+                                    </span>
+                                    {/* Decorative 6x3 Dot-Matrix Grid */}
+                                    <svg viewBox="0 0 36 18" className="w-8 h-4 text-white/35 shrink-0" aria-hidden="true">
+                                      {[0, 1, 2].map((r) =>
+                                        [0, 1, 2, 3, 4, 5].map((c) => (
+                                          <circle
+                                            key={`${r}-${c}`}
+                                            cx={3 + c * 6}
+                                            cy={3 + r * 6}
+                                            r="1.3"
+                                            fill="currentColor"
+                                          />
+                                        ))
+                                      )}
+                                    </svg>
                                   </div>
-                                  <div className="font-dotmatrix text-[18px] font-bold tracking-[0.04em] text-[#E4E0D8] mt-1.5 tabular-nums group-hover:text-[#FF8A88] transition-colors">
+                                  <div className="font-dotmatrix text-[38px] font-bold tracking-[-0.02em] text-[#FFFFFF] leading-none mt-2.5 tabular-nums group-hover:text-[#E5E7EB] transition-colors">
                                     {overview.availabilityRate}%
                                   </div>
                                 </button>
@@ -1152,45 +1166,51 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setBerandaTab('master')}
-                                    className="w-full rounded-full bg-[#141414]/80 hover:bg-[#141414]/95 border border-white/15 px-2.5 py-2 flex items-center gap-2 text-[12px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer"
+                                    className="w-full rounded-full bg-[#111111]/92 hover:bg-[#111111] border border-white/10 px-3 py-2 flex items-center justify-center gap-2 text-[11.5px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer"
                                   >
-                                    <span className="w-5 h-5 rounded-full bg-[#E9D5FF] text-[#141414] flex items-center justify-center shrink-0">
-                                      <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.4]" />
+                                    <span className="w-4 h-4 rounded-full bg-[#FFFFFF] text-[#111111] flex items-center justify-center shrink-0">
+                                      <CheckCircle2 className="w-3 h-3 stroke-[2.6]" />
                                     </span>
-                                    <span className="truncate">Siap · {overview.totalReady}</span>
+                                    <span className="truncate">Siap Sewa &middot; {overview.totalReady}</span>
                                   </button>
 
                                   <button
                                     type="button"
                                     onClick={() => setActiveTab('stok')}
-                                    className="w-full rounded-full bg-white/5 hover:bg-white/12 border border-white/25 px-2.5 py-2 flex items-center gap-2 text-[12px] font-medium text-[#F6F4F1] transition-colors cursor-pointer"
+                                    className="w-full rounded-full bg-white/5 hover:bg-white/12 border border-white/28 px-3 py-2 flex items-center justify-center text-[11.5px] font-medium text-[#F6F4F1] transition-colors cursor-pointer"
                                   >
-                                    <span className="w-5 h-5 rounded-full border border-white/50 shrink-0" />
-                                    <span className="truncate">Disewa · {stokDisewa}</span>
+                                    <span className="truncate">Disewa &middot; {stokDisewa}</span>
                                   </button>
 
                                   <button
                                     type="button"
                                     onClick={() => setActiveTab('stok')}
-                                    className="w-full rounded-full bg-white/5 hover:bg-white/12 border border-white/25 px-2.5 py-2 flex items-center gap-2 text-[12px] font-medium text-[#F6F4F1] transition-colors cursor-pointer"
+                                    className="w-full rounded-full bg-white/5 hover:bg-white/12 border border-white/28 px-3 py-2 flex items-center justify-center text-[11.5px] font-medium text-[#F6F4F1] transition-colors cursor-pointer"
                                   >
-                                    <span className="w-5 h-5 rounded-full border border-white/50 shrink-0" />
-                                    <span className="truncate">Servis · {maintenanceCount}</span>
+                                    <span className="truncate">Cuci/Servis &middot; {maintenanceCount}</span>
                                   </button>
                                 </div>
                               </div>
 
-                              {/* Kanan: 2 Stacked Frosted Glass Cards */}
+                              {/* Kanan: 2 Stacked Frosted Cards */}
                               <div className="flex flex-col gap-3.5 h-full">
-                                {/* Kanan Atas: Frosted Photo-Glass Card Insight Bisnis */}
+                                {/* Kanan Atas: Light-Top to Olive-Savannah Frosted Card Insight Bisnis */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('insight')}
-                                  className="flex-1 min-h-[129px] relative overflow-hidden text-left rounded-[26px] bg-gradient-to-b from-[#141414]/15 via-[#141414]/35 to-[#141414]/75 backdrop-blur-md border border-white/35 text-[#FFFFFF] p-4 flex flex-col justify-between cursor-pointer transition-all hover:border-white/50 shadow-[0_12px_28px_rgba(0,0,0,0.14)]"
+                                  className="flex-1 min-h-[129px] relative overflow-hidden text-left rounded-[26px] border border-white/45 p-4 flex flex-col justify-between cursor-pointer transition-all hover:border-white/70 shadow-[0_12px_28px_rgba(0,0,0,0.12)]"
                                 >
-                                  <div className="flex items-center justify-between text-[11.5px] font-semibold text-white/95">
-                                    <span>Insight Bisnis</span>
-                                    <span>&rarr;</span>
+                                  <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 bg-cover bg-center scale-110 blur-[2px]"
+                                    style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
+                                  />
+                                  <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 bg-gradient-to-b from-[#EAE8E1]/82 via-[#B8B498]/45 to-[#4C5035]/80"
+                                  />
+                                  <div className="relative z-10 text-[12.5px] font-semibold text-[#141414]">
+                                    Insight Bisnis
                                   </div>
                                   {(() => {
                                     const pts =
@@ -1214,102 +1234,113 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                                 y: range === 0 ? 14 : 22 - ((v - minV) / range) * 18,
                                               }));
                                             })();
-                                    const lastPt = pts[pts.length - 1];
                                     return (
-                                      <svg viewBox="0 0 120 26" className="w-full h-[22px] my-0.5 overflow-visible">
+                                      <svg viewBox="0 0 120 26" className="relative z-10 w-full h-[24px] my-0.5 overflow-visible drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]">
                                         <polyline
                                           points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
                                           fill="none"
                                           stroke="#FFFFFF"
-                                          strokeWidth="2"
+                                          strokeWidth="2.4"
                                           strokeLinecap="round"
                                           strokeLinejoin="round"
                                         />
-                                        <circle cx={lastPt.x} cy={lastPt.y} r="3" fill="#FF8A88" />
                                       </svg>
                                     );
                                   })()}
-                                  <div className="tabular-nums">
-                                    <div className="font-display text-[17px] font-extrabold text-[#FFFFFF] leading-tight">
+                                  <div className="relative z-10 tabular-nums">
+                                    <div className="font-display text-[18px] font-extrabold text-[#FFFFFF] leading-tight">
                                       {formatRupiah(overview.recordedRevenue)}
                                     </div>
-                                    <div className="text-[11px] font-medium text-white/85 mt-0.5">
+                                    <div className="text-[11px] font-medium text-white/90 mt-0.5">
                                       Lunas hari ini
                                     </div>
                                   </div>
                                 </button>
 
-                                {/* Kanan Bawah: Warm Peach-Cream Frosted Glass Card Rekap Harian */}
+                                {/* Kanan Bawah: Warm Cream-Sand Frosted Card Rekap Harian */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('rekap')}
-                                  className="flex-1 min-h-[129px] text-left rounded-[26px] bg-gradient-to-br from-white/50 via-[#F4ECE4]/50 to-[#E6C8B8]/60 hover:from-white/65 hover:to-[#E6C8B8]/75 backdrop-blur-xl border border-white/55 text-[#141414] p-4 flex flex-col justify-between cursor-pointer transition-all shadow-[0_10px_24px_rgba(20,20,20,0.08)]"
+                                  className="flex-1 min-h-[129px] text-left rounded-[26px] bg-gradient-to-br from-[#F7F4EE]/86 via-[#EFE9DE]/80 to-[#E5DCCB]/86 hover:from-[#F7F4EE]/95 hover:to-[#E5DCCB]/95 backdrop-blur-xl border border-white/75 text-[#141414] p-4 flex flex-col justify-between cursor-pointer transition-all shadow-[0_10px_24px_rgba(20,20,20,0.08)]"
                                 >
-                                  <div className="flex items-center justify-between">
-                                    <span className="w-7 h-7 rounded-full bg-[#FFFFFF]/85 flex items-center justify-center shadow-xs">
-                                      <Package className="w-3.5 h-3.5 text-[#141414] stroke-[1.9]" />
+                                  <div className="flex items-center gap-2">
+                                    <span className="w-7 h-7 rounded-[9px] bg-[#E3DAC8] flex items-center justify-center shrink-0">
+                                      <Package className="w-4 h-4 text-[#141414] stroke-[1.75]" />
                                     </span>
-                                    <span className="text-[11.5px] font-semibold text-[#57534E]">&rarr;</span>
+                                    <span className="text-[12.5px] font-semibold text-[#141414]">
+                                      Rekap Harian
+                                    </span>
                                   </div>
-                                  <div className="tabular-nums">
-                                    <div className="text-[11px] font-semibold text-[#57534E]">Rekap Harian</div>
-                                    <div className="font-display text-[17px] font-extrabold text-[#141414] leading-tight mt-0.5">
-                                      {dailyRecap.totalPreparedOrders} Siap/Ambil
+                                  <div className="tabular-nums space-y-0.5">
+                                    <div className="flex items-baseline gap-1.5">
+                                      <span className="font-display text-[18px] font-extrabold text-[#141414] leading-tight">
+                                        {dailyRecap.totalPreparedOrders}
+                                      </span>
+                                      <span className="text-[13px] font-medium text-[#3F3E3B]">
+                                        Siap/Ambil
+                                      </span>
                                     </div>
-                                    <div className="text-[11px] font-semibold text-[#C92D2B] mt-0.5">
-                                      {dailyRecap.terlambat.length > 0
-                                        ? `${dailyRecap.terlambat.length} Terlambat`
-                                        : `${dailyRecap.totalUnitsOut} di Luar`}
+                                    <div className="flex items-baseline gap-1.5">
+                                      <span className="font-display text-[18px] font-extrabold text-[#141414] leading-tight">
+                                        {dailyRecap.terlambat.length > 0
+                                          ? dailyRecap.terlambat.length
+                                          : dailyRecap.totalUnitsOut}
+                                      </span>
+                                      <span
+                                        className={`text-[13px] font-medium ${
+                                          dailyRecap.terlambat.length > 0 ? 'text-[#D93432]' : 'text-[#3F3E3B]'
+                                        }`}
+                                      >
+                                        {dailyRecap.terlambat.length > 0 ? 'Terlambat' : 'di Luar'}
+                                      </span>
                                     </div>
                                   </div>
                                 </button>
                               </div>
                             </div>
 
-                            {/* Baris 2: Full-Width Iridescent Frosted Card OMZET AKTIF (Cyan -> Peach -> Lavender) */}
+                            {/* Baris 2: Full-Width Sky-to-Peach Frosted Card OMZET AKTIF */}
                             <button
                               type="button"
                               onClick={() => setActiveTab('pesanan')}
-                              className="w-full text-left rounded-[28px] bg-gradient-to-r from-[#8EDAE5]/75 via-[#F6E2CC]/78 to-[#D5B8F5]/75 hover:from-[#8EDAE5]/85 hover:to-[#D5B8F5]/85 backdrop-blur-xl border border-white/60 text-[#141414] px-5 pt-2.5 pb-4 flex flex-col gap-2 cursor-pointer transition-all shadow-[0_14px_32px_rgba(20,20,20,0.12)]"
+                              className="w-full text-left rounded-[26px] bg-gradient-to-br from-[#FFFFFF]/90 via-[#E4F4F9]/88 to-[#FCE5D4]/88 hover:from-[#FFFFFF]/95 hover:to-[#FCE5D4]/95 backdrop-blur-xl border border-white/80 text-[#141414] p-4 flex items-center justify-between gap-3 cursor-pointer transition-all shadow-[0_14px_32px_rgba(20,20,20,0.1)]"
                             >
-                              <div className="w-8 h-0.5 rounded-full bg-[#141414]/25 mx-auto" aria-hidden="true" />
-                              <div className="flex items-center justify-between gap-3 w-full">
-                                <div className="min-w-0 tabular-nums">
-                                  <div className="font-dotmatrix text-[18px] font-bold tracking-[0.06em] uppercase text-[#141414] leading-none">
-                                    OMZET AKTIF
-                                  </div>
-                                  <div className="font-display text-[26px] font-extrabold tracking-[-0.03em] text-[#141414] leading-tight mt-1 truncate">
-                                    {formatRupiah(overview.totalActiveRevenue)}
-                                  </div>
-                                  <div className="text-[12px] font-semibold text-[#141414]/75 mt-0.5 flex items-center gap-1.5">
-                                    <span>{runningOrdersAll.length} Order Berjalan</span>
-                                    <span>&middot;</span>
-                                    <span>{stokDisewa} Unit Disewa</span>
-                                  </div>
+                              <div className="min-w-0 tabular-nums">
+                                <div className="font-dotmatrix text-[13px] font-bold tracking-[0.14em] uppercase text-[#57534E]">
+                                  OMZET AKTIF
                                 </div>
+                                <div className="font-display text-[28px] font-extrabold tracking-[-0.03em] text-[#141414] leading-tight mt-1 truncate">
+                                  {formatRupiah(overview.totalActiveRevenue)}
+                                </div>
+                                <div className="text-[12.5px] font-medium text-[#3F3E3B] mt-0.5">
+                                  {runningOrdersAll.length} Order Berjalan
+                                </div>
+                              </div>
 
-                                <div className="flex flex-col items-end gap-2 shrink-0">
-                                  <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10.5px] font-semibold">
-                                    Live
-                                  </span>
-                                  {/* Decorative Dot-Matrix Ring */}
-                                  <svg viewBox="0 0 48 48" className="w-11 h-11 text-[#141414]/85" aria-hidden="true">
-                                    {Array.from({ length: 12 }).map((_, idx) => {
-                                      const angle = (idx / 12) * Math.PI * 2;
-                                      const cx = 24 + Math.cos(angle) * 16;
-                                      const cy = 24 + Math.sin(angle) * 16;
-                                      return (
-                                        <circle
-                                          key={idx}
-                                          cx={cx.toFixed(1)}
-                                          cy={cy.toFixed(1)}
-                                          r={idx % 3 === 0 ? 2.2 : 1.5}
-                                          fill="currentColor"
-                                        />
-                                      );
-                                    })}
-                                  </svg>
-                                </div>
+                              <div className="flex flex-col items-end gap-2.5 shrink-0">
+                                <span className="px-2.5 py-1 rounded-full bg-[#EAECE8]/90 border border-black/8 text-[#141414] text-[11px] font-semibold inline-flex items-center gap-1.5">
+                                  <span>Live</span>
+                                  <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
+                                </span>
+                                {/* Decorative Dotted Ring + Dark Arc Segment */}
+                                <svg viewBox="0 0 48 48" className="w-11 h-11 text-[#141414]/45" aria-hidden="true">
+                                  <circle
+                                    cx="24"
+                                    cy="24"
+                                    r="16"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeDasharray="1.8 3.2"
+                                  />
+                                  <path
+                                    d="M 24 8 A 16 16 0 0 1 38 16"
+                                    fill="none"
+                                    stroke="#3F3E3B"
+                                    strokeWidth="2.4"
+                                    strokeLinecap="round"
+                                  />
+                                </svg>
                               </div>
                             </button>
                           </div>
