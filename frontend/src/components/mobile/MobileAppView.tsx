@@ -467,14 +467,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             : 'min-h-screen bg-[var(--sabana-bg)]'
         }`}
     >
-      {/* Full-screen fixed background on Beranda (Soft Sage-Cream Frosted Mesh) */}
+      {/* Full-screen fixed background on Beranda (Header to Bottom Nav — Savana asli) */}
       {isCardyBeranda && (
         <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
           <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 blur-[18px]"
-            style={{ backgroundImage: "url('/assets/sage-cream-bg.jpg')" }}
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#B8C2A8]/45 via-[#E8E3D5]/35 to-[#D4C8B4]/45" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#F6F4F1]/40 via-transparent to-[#141414]/20" />
         </div>
       )}
 
@@ -1128,20 +1128,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       if (isCardy) {
                         return (
-                          <div className="pt-2 space-y-3.5 text-[#141414]">
-                            {/* Baris 1: Bento 2 Kolom (Kiri Dark Frosted Stok | Kanan Insight & Rekap) */}
+                          <div className="pt-4 space-y-3.5 text-[#141414]">
+                            {/* Baris 1: Bento 2 Kolom (Kiri Translucent Dark Frosted Stok | Kanan Frosted Insight & Rekap) */}
                             <div className="grid grid-cols-2 gap-3.5 items-stretch">
-                              {/* Kiri: Dark Frosted Card STOK SIAP + 3 Status Pills */}
-                              <div className="min-h-[272px] rounded-[26px] bg-[#1A1918]/82 backdrop-blur-xl border border-white/15 text-[#F6F4F1] p-4 flex flex-col justify-between shadow-[0_14px_32px_rgba(0,0,0,0.22)]">
+                              {/* Kiri: Translucent Smoky Dark Glass Card STOK SIAP + 3 Status Pills */}
+                              <div className="min-h-[272px] rounded-[26px] bg-[#1C1B1A]/62 backdrop-blur-xl border border-white/25 text-[#F6F4F1] p-4 flex flex-col justify-between shadow-[0_14px_32px_rgba(0,0,0,0.2)]">
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('master')}
-                                  className="text-left cursor-pointer group"
+                                  className="text-left cursor-pointer group pt-0.5"
                                 >
-                                  <div className="font-mono text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#C8C4BE]">
-                                    STOK SIAP
+                                  <div className="font-dotmatrix text-[23px] font-bold leading-[1.05] tracking-[0.06em] uppercase text-[#FFFFFF]">
+                                    STOK
+                                    <br />
+                                    SIAP
                                   </div>
-                                  <div className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-[#FFFFFF] leading-none mt-1.5 tabular-nums group-hover:text-[#FF6B68] transition-colors">
+                                  <div className="font-dotmatrix text-[18px] font-bold tracking-[0.04em] text-[#E4E0D8] mt-1.5 tabular-nums group-hover:text-[#FF8A88] transition-colors">
                                     {overview.availabilityRate}%
                                   </div>
                                 </button>
@@ -1150,9 +1152,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setBerandaTab('master')}
-                                    className="w-full rounded-full bg-[#141414]/90 hover:bg-[#141414] border border-white/12 px-2.5 py-2 flex items-center gap-2 text-[12px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer"
+                                    className="w-full rounded-full bg-[#141414]/80 hover:bg-[#141414]/95 border border-white/15 px-2.5 py-2 flex items-center gap-2 text-[12px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer"
                                   >
-                                    <span className="w-5 h-5 rounded-full bg-[#FF6B68] text-[#141414] flex items-center justify-center shrink-0">
+                                    <span className="w-5 h-5 rounded-full bg-[#E9D5FF] text-[#141414] flex items-center justify-center shrink-0">
                                       <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.4]" />
                                     </span>
                                     <span className="truncate">Siap · {overview.totalReady}</span>
@@ -1161,41 +1163,32 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setActiveTab('stok')}
-                                    className="w-full rounded-full bg-white/5 hover:bg-white/10 border border-white/20 px-2.5 py-2 flex items-center gap-2 text-[12px] font-medium text-[#E4E0D8] transition-colors cursor-pointer"
+                                    className="w-full rounded-full bg-white/5 hover:bg-white/12 border border-white/25 px-2.5 py-2 flex items-center gap-2 text-[12px] font-medium text-[#F6F4F1] transition-colors cursor-pointer"
                                   >
-                                    <span className="w-5 h-5 rounded-full border border-white/40 shrink-0" />
+                                    <span className="w-5 h-5 rounded-full border border-white/50 shrink-0" />
                                     <span className="truncate">Disewa · {stokDisewa}</span>
                                   </button>
 
                                   <button
                                     type="button"
                                     onClick={() => setActiveTab('stok')}
-                                    className="w-full rounded-full bg-white/5 hover:bg-white/10 border border-white/20 px-2.5 py-2 flex items-center gap-2 text-[12px] font-medium text-[#E4E0D8] transition-colors cursor-pointer"
+                                    className="w-full rounded-full bg-white/5 hover:bg-white/12 border border-white/25 px-2.5 py-2 flex items-center gap-2 text-[12px] font-medium text-[#F6F4F1] transition-colors cursor-pointer"
                                   >
-                                    <span className="w-5 h-5 rounded-full border border-white/40 shrink-0" />
+                                    <span className="w-5 h-5 rounded-full border border-white/50 shrink-0" />
                                     <span className="truncate">Servis · {maintenanceCount}</span>
                                   </button>
                                 </div>
                               </div>
 
-                              {/* Kanan: 2 Stacked Frosted Cards */}
+                              {/* Kanan: 2 Stacked Frosted Glass Cards */}
                               <div className="flex flex-col gap-3.5 h-full">
-                                {/* Kanan Atas: Savannah-Tinted Frosted Card Insight Bisnis */}
+                                {/* Kanan Atas: Frosted Photo-Glass Card Insight Bisnis */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('insight')}
-                                  className="flex-1 min-h-[129px] relative overflow-hidden text-left rounded-[26px] border border-white/25 text-[#FFFFFF] p-4 flex flex-col justify-between cursor-pointer shadow-[0_12px_28px_rgba(0,0,0,0.18)] group"
+                                  className="flex-1 min-h-[129px] relative overflow-hidden text-left rounded-[26px] bg-gradient-to-b from-[#141414]/15 via-[#141414]/35 to-[#141414]/75 backdrop-blur-md border border-white/35 text-[#FFFFFF] p-4 flex flex-col justify-between cursor-pointer transition-all hover:border-white/50 shadow-[0_12px_28px_rgba(0,0,0,0.14)]"
                                 >
-                                  <div
-                                    aria-hidden="true"
-                                    className="absolute inset-0 bg-cover bg-center scale-105 group-hover:scale-110 transition-transform duration-300"
-                                    style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
-                                  />
-                                  <div
-                                    aria-hidden="true"
-                                    className="absolute inset-0 bg-gradient-to-b from-[#141414]/30 via-[#141414]/50 to-[#141414]/88 backdrop-blur-[2px]"
-                                  />
-                                  <div className="relative z-10 flex items-center justify-between text-[11.5px] font-semibold text-white/95">
+                                  <div className="flex items-center justify-between text-[11.5px] font-semibold text-white/95">
                                     <span>Insight Bisnis</span>
                                     <span>&rarr;</span>
                                   </div>
@@ -1223,7 +1216,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                             })();
                                     const lastPt = pts[pts.length - 1];
                                     return (
-                                      <svg viewBox="0 0 120 26" className="relative z-10 w-full h-[22px] my-0.5 overflow-visible">
+                                      <svg viewBox="0 0 120 26" className="w-full h-[22px] my-0.5 overflow-visible">
                                         <polyline
                                           points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
                                           fill="none"
@@ -1232,29 +1225,29 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                           strokeLinecap="round"
                                           strokeLinejoin="round"
                                         />
-                                        <circle cx={lastPt.x} cy={lastPt.y} r="3" fill="#FF6B68" />
+                                        <circle cx={lastPt.x} cy={lastPt.y} r="3" fill="#FF8A88" />
                                       </svg>
                                     );
                                   })()}
-                                  <div className="relative z-10 tabular-nums">
+                                  <div className="tabular-nums">
                                     <div className="font-display text-[17px] font-extrabold text-[#FFFFFF] leading-tight">
                                       {formatRupiah(overview.recordedRevenue)}
                                     </div>
-                                    <div className="text-[11px] font-medium text-white/80 mt-0.5">
+                                    <div className="text-[11px] font-medium text-white/85 mt-0.5">
                                       Lunas hari ini
                                     </div>
                                   </div>
                                 </button>
 
-                                {/* Kanan Bawah: Warm Frosted Glass Card Rekap Harian */}
+                                {/* Kanan Bawah: Warm Peach-Cream Frosted Glass Card Rekap Harian */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('rekap')}
-                                  className="flex-1 min-h-[129px] text-left rounded-[26px] bg-[#F6F4F1]/60 hover:bg-[#F6F4F1]/75 backdrop-blur-xl border border-white/60 text-[#141414] p-4 flex flex-col justify-between cursor-pointer transition-colors shadow-[0_10px_24px_rgba(20,20,20,0.08)]"
+                                  className="flex-1 min-h-[129px] text-left rounded-[26px] bg-gradient-to-br from-white/50 via-[#F4ECE4]/50 to-[#E6C8B8]/60 hover:from-white/65 hover:to-[#E6C8B8]/75 backdrop-blur-xl border border-white/55 text-[#141414] p-4 flex flex-col justify-between cursor-pointer transition-all shadow-[0_10px_24px_rgba(20,20,20,0.08)]"
                                 >
                                   <div className="flex items-center justify-between">
-                                    <span className="w-7 h-7 rounded-[10px] bg-[#141414]/10 flex items-center justify-center">
-                                      <Package className="w-4 h-4 text-[#141414] stroke-[1.8]" />
+                                    <span className="w-7 h-7 rounded-full bg-[#FFFFFF]/85 flex items-center justify-center shadow-xs">
+                                      <Package className="w-3.5 h-3.5 text-[#141414] stroke-[1.9]" />
                                     </span>
                                     <span className="text-[11.5px] font-semibold text-[#57534E]">&rarr;</span>
                                   </div>
@@ -1263,7 +1256,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     <div className="font-display text-[17px] font-extrabold text-[#141414] leading-tight mt-0.5">
                                       {dailyRecap.totalPreparedOrders} Siap/Ambil
                                     </div>
-                                    <div className="text-[11px] font-semibold text-[#D93432] mt-0.5">
+                                    <div className="text-[11px] font-semibold text-[#C92D2B] mt-0.5">
                                       {dailyRecap.terlambat.length > 0
                                         ? `${dailyRecap.terlambat.length} Terlambat`
                                         : `${dailyRecap.totalUnitsOut} di Luar`}
@@ -1273,47 +1266,50 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
                             </div>
 
-                            {/* Baris 2: Full-Width Iridescent Frosted Card OMZET AKTIF */}
+                            {/* Baris 2: Full-Width Iridescent Frosted Card OMZET AKTIF (Cyan -> Peach -> Lavender) */}
                             <button
                               type="button"
                               onClick={() => setActiveTab('pesanan')}
-                              className="w-full text-left rounded-[28px] bg-gradient-to-br from-[#A7D8DE]/80 via-[#F4ECE4]/85 to-[#E8C5B0]/80 hover:from-[#A7D8DE]/90 hover:to-[#E8C5B0]/90 backdrop-blur-xl border border-white/65 text-[#141414] p-5 flex items-center justify-between gap-3 cursor-pointer transition-all shadow-[0_14px_32px_rgba(20,20,20,0.1)]"
+                              className="w-full text-left rounded-[28px] bg-gradient-to-r from-[#8EDAE5]/75 via-[#F6E2CC]/78 to-[#D5B8F5]/75 hover:from-[#8EDAE5]/85 hover:to-[#D5B8F5]/85 backdrop-blur-xl border border-white/60 text-[#141414] px-5 pt-2.5 pb-4 flex flex-col gap-2 cursor-pointer transition-all shadow-[0_14px_32px_rgba(20,20,20,0.12)]"
                             >
-                              <div className="min-w-0 tabular-nums">
-                                <div className="font-mono text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#57534E]">
-                                  OMZET AKTIF
+                              <div className="w-8 h-0.5 rounded-full bg-[#141414]/25 mx-auto" aria-hidden="true" />
+                              <div className="flex items-center justify-between gap-3 w-full">
+                                <div className="min-w-0 tabular-nums">
+                                  <div className="font-dotmatrix text-[18px] font-bold tracking-[0.06em] uppercase text-[#141414] leading-none">
+                                    OMZET AKTIF
+                                  </div>
+                                  <div className="font-display text-[26px] font-extrabold tracking-[-0.03em] text-[#141414] leading-tight mt-1 truncate">
+                                    {formatRupiah(overview.totalActiveRevenue)}
+                                  </div>
+                                  <div className="text-[12px] font-semibold text-[#141414]/75 mt-0.5 flex items-center gap-1.5">
+                                    <span>{runningOrdersAll.length} Order Berjalan</span>
+                                    <span>&middot;</span>
+                                    <span>{stokDisewa} Unit Disewa</span>
+                                  </div>
                                 </div>
-                                <div className="font-display text-[28px] font-extrabold tracking-[-0.03em] text-[#141414] leading-tight mt-1 truncate">
-                                  {formatRupiah(overview.totalActiveRevenue)}
-                                </div>
-                                <div className="text-[12px] font-semibold text-[#57534E] mt-1 flex items-center gap-1.5">
-                                  <span>{runningOrdersAll.length} Order Berjalan</span>
-                                  <span>&middot;</span>
-                                  <span>{stokDisewa} Unit Disewa</span>
-                                </div>
-                              </div>
 
-                              <div className="flex flex-col items-end gap-2 shrink-0">
-                                <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10.5px] font-semibold">
-                                  Live
-                                </span>
-                                {/* Decorative Dot-Matrix Ring */}
-                                <svg viewBox="0 0 48 48" className="w-11 h-11 text-[#141414]/80" aria-hidden="true">
-                                  {Array.from({ length: 12 }).map((_, idx) => {
-                                    const angle = (idx / 12) * Math.PI * 2;
-                                    const cx = 24 + Math.cos(angle) * 16;
-                                    const cy = 24 + Math.sin(angle) * 16;
-                                    return (
-                                      <circle
-                                        key={idx}
-                                        cx={cx.toFixed(1)}
-                                        cy={cy.toFixed(1)}
-                                        r={idx % 3 === 0 ? 2.1 : 1.5}
-                                        fill="currentColor"
-                                      />
-                                    );
-                                  })}
-                                </svg>
+                                <div className="flex flex-col items-end gap-2 shrink-0">
+                                  <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10.5px] font-semibold">
+                                    Live
+                                  </span>
+                                  {/* Decorative Dot-Matrix Ring */}
+                                  <svg viewBox="0 0 48 48" className="w-11 h-11 text-[#141414]/85" aria-hidden="true">
+                                    {Array.from({ length: 12 }).map((_, idx) => {
+                                      const angle = (idx / 12) * Math.PI * 2;
+                                      const cx = 24 + Math.cos(angle) * 16;
+                                      const cy = 24 + Math.sin(angle) * 16;
+                                      return (
+                                        <circle
+                                          key={idx}
+                                          cx={cx.toFixed(1)}
+                                          cy={cy.toFixed(1)}
+                                          r={idx % 3 === 0 ? 2.2 : 1.5}
+                                          fill="currentColor"
+                                        />
+                                      );
+                                    })}
+                                  </svg>
+                                </div>
                               </div>
                             </button>
                           </div>
