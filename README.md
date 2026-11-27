@@ -10,7 +10,7 @@ Mayoritas operasional harian (cek stok, serah terima, pengembalian, dan rekap) d
 - **Service Worker Aman Operasional (`frontend/public/sw.js`)**:
   - Endpoint `/api/*` selalu **Network-Only** (tidak pernah di-cache agar stok, pesanan, dan token JWT selalu real-time).
   - Navigasi halaman memakai **Network-First** dengan fallback cache `index.html`; aset statis & foto produk memakai **Stale-While-Revalidate**.
-- **Install Prompt & Indikator Offline/Update**: Tersedia di tab **Profil -> Aplikasi PWA** (Android/Chrome/Edge prompt install otomatis & panduan Share -> Add to Home Screen untuk iOS Safari) serta banner status saat koneksi terputus atau ada pembaruan versi aplikasi.
+- **Install Prompt & Indikator Offline/Update**: Tersedia di tab **Pengaturan -> Aplikasi PWA** (Android/Chrome/Edge prompt install otomatis & panduan Share -> Add to Home Screen untuk iOS Safari) serta banner status saat koneksi terputus atau ada pembaruan versi aplikasi.
 - **Catatan Pengujian PWA**: Service Worker aktif pada build produksi (`npm run preview --prefix frontend` atau saat deploy HTTPS), bukan di `vite dev` agar HMR tetap lancar.
 ## Struktur
 

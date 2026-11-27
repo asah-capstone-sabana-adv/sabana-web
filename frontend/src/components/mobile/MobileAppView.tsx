@@ -44,6 +44,7 @@ import {
   Settings,
   Cookie,
   SlidersHorizontal,
+  BookOpen,
 } from 'lucide-react';
 import {
   isIosSafariUserAgent,
@@ -291,6 +292,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     'all' | 'customer-catalog' | 'chat-ai' | 'offline-walkin'
   >('all');
   const [isOrderFilterOpen, setIsOrderFilterOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
   const ORDERS_PAGE_SIZE = 10;
   const [visibleOrderLimit, setVisibleOrderLimit] = useState(ORDERS_PAGE_SIZE);
 
@@ -321,7 +323,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const mainSwipeHandlers = useHorizontalSwipe({
     onSwipeNext: handleSwipeNextTab,
     onSwipePrev: handleSwipePrevTab,
-    enabled: !isQuickOrderOpen && !isReceiptCheckOpen && !isOrderFilterOpen,
+    enabled: !isQuickOrderOpen && !isReceiptCheckOpen && !isOrderFilterOpen && !isGuideOpen,
   });
 
   // Mobile Profile Login State (when logged out)
@@ -2414,17 +2416,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </span>
                               </div>
                               <div className="flex items-center justify-between gap-2 tabular-nums">
-                                <span className={isCardy ? 'text-[#57534E]' : 'text-[#4B6353]'}>Total</span>
+                                <span className={isCardy ? 'text-[#57534E]' : 'text-[#4B6353]'}>Estimasi</span>
                                 <span className={`font-bold ${isCardy ? 'text-[#141414]' : 'text-[#111B14]'}`}>
-                                  {formatRupiah(ord.totalAmount)}{' '}
-                                  <span
-                                    className={`font-semibold ${ord.paymentRecorded
-                                      ? isCardy ? 'text-[#141414]' : 'text-[#2F5941]'
-                                      : 'text-[#B45309]'
-                                      }`}
-                                  >
-                                    &middot; {ord.paymentRecorded ? 'Lunas' : 'Belum lunas'}
-                                  </span>
+                                  {formatRupiah(ord.totalAmount)}
+                                  {ord.paymentMethod && (
+                                    <span className={`font-medium ${isCardy ? 'text-[#57534E]' : 'text-[#4B6353]'}`}>
+                                      {' '}&middot; {ord.paymentMethod}
+                                    </span>
+                                  )}
                                 </span>
                               </div>
                               <div className="flex items-center justify-between gap-2">
@@ -3473,6 +3472,26 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </button>
                         </div>
 
+                        {/* Panduan Pegawai (In-App Guide) */}
+                        <button
+                          type="button"
+                          onClick={() => setIsGuideOpen(true)}
+                          className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <BookOpen className="w-5 h-5 stroke-[1.75] text-[#141414] shrink-0" />
+                            <div className="min-w-0">
+                              <div className="text-[15px] font-semibold text-[#141414]">
+                                Panduan Pegawai
+                              </div>
+                              <div className="text-[11px] text-[#706F6C] truncate">
+                                Alur cepat catat pesanan, stok &amp; rekap
+                              </div>
+                            </div>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-[#706F6C] shrink-0" />
+                        </button>
+
                         {/* Mode Desktop (Card Setting Teal Toggle Row) */}
                         {onSwitchToDesktop && (
                           <button
@@ -4433,6 +4452,119 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 Terapkan ({filteredOrders.length} pesanan)
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* 4C. PANDUAN PEGAWAI BOTTOM SHEET (IN-APP GUIDE)                   */}
+      {/* ================================================================= */}
+      {isGuideOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Panduan Pegawai Sabana Adventure"
+          onClick={() => setIsGuideOpen(false)}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${
+              isCardyDark
+                ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
+                : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+            }`}
+          >
+            <div className="flex justify-center">
+              <span className={`w-10 h-1 rounded-full ${isCardyDark ? 'bg-white/20' : 'bg-black/15'}`} />
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-[17px] font-extrabold tracking-[-0.02em]">
+                  Panduan Cepat Pegawai
+                </h3>
+                <p className={`text-[11.5px] mt-0.5 ${isCardyDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                  Alur operasional harian Sabana Adventure Jombor
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsGuideOpen(false)}
+                aria-label="Tutup panduan pegawai"
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${
+                  isCardyDark
+                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                    : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {(
+                [
+                  {
+                    step: '01',
+                    title: 'Catat Pesanan (Chat WA AI atau Walk-in)',
+                    desc: 'Ketuk tombol bintang di pojok kanan bawah. Tempel chat WhatsApp agar AI menyusun draf otomatis, periksa kelengkapan (tanggal kembali, wilayah, metode bayar), lalu simpan. Jika layanan AI sedang sibuk, pakai tab Manual Walk-in.',
+                  },
+                  {
+                    step: '02',
+                    title: 'Update Status & Catat Jaminan',
+                    desc: 'Di tab Pesanan, proses pesanan berurutan: Diajukan → Disiapkan → Diambil (catat jenis jaminan KTP/SIM/KTM tanpa foto) → Dikembalikan (catat kondisi Kotor/Rusak/Ready). Pembatalan hanya berlaku sebelum alat diambil.',
+                  },
+                  {
+                    step: '03',
+                    title: 'Pantau Rekap Harian & Stok Alat',
+                    desc: 'Buka Beranda → Rekap Harian untuk cek barang yang perlu disiapkan, sedang di luar, kembali hari ini, atau terlambat. Kelola tambah/ubah/perawatan alat di tab Stok.',
+                  },
+                  {
+                    step: '04',
+                    title: 'Baca Prediksi 4 Minggu (Data Science)',
+                    desc: 'Ketuk kartu PREDIKSI 4 MINGGU di Overview atau buka tab Insight Bisnis untuk melihat proyeksi unit sewa, estimasi pendapatan, rekap historis, dan saran stok operasional.',
+                  },
+                ] as const
+              ).map((item) => (
+                <div
+                  key={item.step}
+                  className={`rounded-[18px] p-3.5 border flex items-start gap-3 ${
+                    isCardyDark
+                      ? 'bg-[#222622] border-white/10'
+                      : 'bg-[#F6F4F1] border-black/6'
+                  }`}
+                >
+                  <span
+                    className={`w-7 h-7 rounded-full text-[11px] font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5 ${
+                      isCardyDark
+                        ? 'cardy-dark-preserve-light'
+                        : 'bg-[#141414] text-[#FFFFFF]'
+                    }`}
+                  >
+                    {item.step}
+                  </span>
+                  <div className="min-w-0 space-y-1">
+                    <div className="text-[13px] font-bold leading-snug">{item.title}</div>
+                    <p className={`text-[11.5px] leading-relaxed ${isCardyDark ? 'text-[#B2ADA3]' : 'text-[#57534E]'}`}>
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsGuideOpen(false)}
+              className={`w-full min-h-[44px] rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] ${
+                isCardyDark
+                  ? 'cardy-dark-preserve-light hover:opacity-90'
+                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+              }`}
+            >
+              Mengerti
+            </button>
           </div>
         </div>
       )}
