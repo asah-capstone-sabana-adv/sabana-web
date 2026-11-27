@@ -229,6 +229,63 @@
   color: #FFFFFF !important;
 }
 
+/* Liveline Insight Card interactive scrub cursor & floating tooltip */
+.insight-chart-stage {
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.insight-chart-cursor {
+  position: absolute;
+  top: 10px;
+  bottom: 14px;
+  width: 1px;
+  background: rgba(20, 20, 20, 0.25);
+  pointer-events: none;
+  transform: translateX(-0.5px);
+}
+
+:root[data-theme="dark"] .insight-chart-cursor {
+  background: rgba(244, 242, 238, 0.3);
+}
+
+.insight-chart-tooltip-anchor {
+  position: absolute;
+  top: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.insight-chart-tooltip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(20, 20, 20, 0.92);
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.insight-chart-tooltip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.insight-chart-tooltip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
 @layer base {
   body {
     background-color: var(--sabana-bg);
