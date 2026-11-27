@@ -98,16 +98,16 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
 
   const chartData = useMemo(() => {
     const raw = [
-      { status: 'ready', units: ready, fill: isCardy ? '#000000' : 'var(--color-ready)' },
+      { status: 'ready', units: ready, fill: isCardy ? 'var(--sabana-primary)' : 'var(--color-ready)' },
       { status: 'inUse', units: inUse, fill: isCardy ? '#F95C4B' : 'var(--color-inUse)' },
-      { status: 'dirty', units: dirty, fill: isCardy ? '#E4DED2' : 'var(--color-dirty)' },
-      { status: 'washing', units: washing, fill: isCardy ? '#9E9B95' : 'var(--color-washing)' },
+      { status: 'dirty', units: dirty, fill: isCardy ? '#C8BFA8' : 'var(--color-dirty)' },
+      { status: 'washing', units: washing, fill: isCardy ? '#8C877E' : 'var(--color-washing)' },
       { status: 'damaged', units: damaged, fill: isCardy ? '#D93829' : 'var(--color-damaged)' },
     ];
     const nonZero = raw.filter((item) => item.units > 0);
     return nonZero.length > 0
       ? nonZero
-      : [{ status: 'ready', units: 0, fill: isCardy ? '#000000' : 'var(--color-ready)' }];
+      : [{ status: 'ready', units: 0, fill: isCardy ? 'var(--sabana-primary)' : 'var(--color-ready)' }];
   }, [ready, inUse, dirty, washing, damaged, isCardy]);
 
   return (
@@ -146,7 +146,7 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
         <ChartContainer
           config={activeConfig}
           className={`mx-auto aspect-square max-h-[240px] pb-0 [&_.recharts-pie-label-text]:text-[11px] [&_.recharts-pie-label-text]:font-semibold ${isCardy
-              ? '[&_.recharts-pie-label-text]:fill-[#000000]'
+              ? '[&_.recharts-pie-label-text]:fill-[#000000] dark:[&_.recharts-pie-label-text]:fill-[#F4F2EE]'
               : '[&_.recharts-pie-label-text]:fill-foreground'
             }`}
         >
