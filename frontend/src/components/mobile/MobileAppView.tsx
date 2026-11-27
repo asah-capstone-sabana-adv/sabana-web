@@ -2006,12 +2006,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   type="button"
                                   onClick={() => setRecapTab(tab.id)}
                                   className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-center whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
-                                    ? isLate
-                                      ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
-                                      : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
-                                    : isLate && dailyRecap.terlambat.length > 0
-                                      ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
-                                      : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
+                                    ? isCardy
+                                      ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
+                                      : isLate
+                                        ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
+                                        : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                                    : isCardy
+                                      ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4]'
+                                      : isLate && dailyRecap.terlambat.length > 0
+                                        ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
+                                        : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
                                     }`}
                                 >
                                   {tab.label}
