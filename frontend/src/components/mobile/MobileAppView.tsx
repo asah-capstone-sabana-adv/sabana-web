@@ -293,6 +293,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   >('all');
   const [isOrderFilterOpen, setIsOrderFilterOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [pendingConfirmAction, setPendingConfirmAction] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    onConfirm: () => void;
+  } | null>(null);
   const ORDERS_PAGE_SIZE = 10;
   const [visibleOrderLimit, setVisibleOrderLimit] = useState(ORDERS_PAGE_SIZE);
 
@@ -323,7 +329,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const mainSwipeHandlers = useHorizontalSwipe({
     onSwipeNext: handleSwipeNextTab,
     onSwipePrev: handleSwipePrevTab,
-    enabled: !isQuickOrderOpen && !isReceiptCheckOpen && !isOrderFilterOpen && !isGuideOpen,
+    enabled:
+      !isQuickOrderOpen &&
+      !isReceiptCheckOpen &&
+      !isOrderFilterOpen &&
+      !isGuideOpen &&
+      !pendingConfirmAction,
   });
 
   // Mobile Profile Login State (when logged out)
@@ -770,7 +781,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={() => setQuickOrderResetSignal((prev) => prev + 1)}
+                  onClick={() =>
+                    setPendingConfirmAction({
+                      title: 'Kosongkan Draf Pesanan?',
+                      description:
+                        'Seluruh teks chat AI dan isian form pesanan sementara akan dihapus.',
+                      confirmLabel: 'Ya, Kosongkan',
+                      onConfirm: () => setQuickOrderResetSignal((prev) => prev + 1),
+                    })
+                  }
                   aria-label="Kosongkan draf Tambah Pesanan"
                   title="Kosongkan draf"
                   className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isCardy
@@ -2303,29 +2322,60 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </div>
 
                   {/* Indikator Pencarian / Filter Aktif di Pesanan */}
-                  {(orderSearchQuery.trim() ||
-                    orderFilter !== 'Semua' ||
-                    orderDateRange !== 'all' ||
-                    orderSourceFilter !== 'all') && (
-                    <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
-                      <span className="truncate">
-                        Menampilkan <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">{filteredOrders.length}</strong> pesanan
-                        {orderSearchQuery.trim() ? ` untuk "${orderSearchQuery.trim()}"` : ''}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOrderSearchQuery('');
-                          setOrderFilter('Semua');
-                          setOrderDateRange('all');
-                          setOrderSourceFilter('all');
-                        }}
-                        className="text-[#F95C4B] font-semibold shrink-0 cursor-pointer hover:underline"
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  )}
+                  {(() => {
+                    const activeTags: string[] = [];
+                    if (orderFilter !== 'Semua') activeTags.push(orderFilter);
+                    if (orderDateRange !== 'all') {
+                      activeTags.push(
+                        orderDateRange === 'today'
+                          ? 'Hari Ini'
+                          : orderDateRange === '7d'
+                            ? '7 Hari'
+                            : '30 Hari'
+                      );
+                    }
+                    if (orderSourceFilter !== 'all') {
+                      activeTags.push(
+                        orderSourceFilter === 'customer-catalog'
+                          ? 'Katalog'
+                          : orderSourceFilter === 'chat-ai'
+                            ? 'Chat AI'
+                            : 'Walk-in'
+                      );
+                    }
+                    if (orderSearchQuery.trim()) {
+                      activeTags.push(`"${orderSearchQuery.trim()}"`);
+                    }
+                    if (activeTags.length === 0) return null;
+
+                    return (
+                      <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
+                        <span className="truncate">
+                          Filter{' '}
+                          <strong className="font-semibold text-[var(--sabana-ink)]">
+                            {activeTags.join(' · ')}
+                          </strong>{' '}
+                          &mdash;{' '}
+                          <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">
+                            {filteredOrders.length}
+                          </strong>{' '}
+                          pesanan
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOrderSearchQuery('');
+                            setOrderFilter('Semua');
+                            setOrderDateRange('all');
+                            setOrderSourceFilter('all');
+                          }}
+                          className="text-[#F95C4B] font-semibold shrink-0 cursor-pointer hover:underline"
+                        >
+                          Reset
+                        </button>
+                      </div>
+                    );
+                  })()}
 
                   {/* Bright Spotlight Orders List */}
                   <div className="space-y-3">
@@ -2535,7 +2585,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
+                                    onClick={() =>
+                                      setPendingConfirmAction({
+                                        title: 'Batalkan Pesanan?',
+                                        description: `Pesanan #${ord.receiptCode} atas nama ${ord.customerName} akan dibatalkan dan tidak dapat dikembalikan ke status aktif.`,
+                                        confirmLabel: 'Ya, Batalkan',
+                                        onConfirm: () => onUpdateOrderStatus(ord.id, 'Batal'),
+                                      })
+                                    }
                                     className="min-h-[40px] px-3.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
                                   >
                                     Batal
@@ -2560,7 +2617,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
+                                    onClick={() =>
+                                      setPendingConfirmAction({
+                                        title: 'Batalkan Pesanan?',
+                                        description: `Pesanan #${ord.receiptCode} atas nama ${ord.customerName} akan dibatalkan dan tidak dapat dikembalikan ke status aktif.`,
+                                        confirmLabel: 'Ya, Batalkan',
+                                        onConfirm: () => onUpdateOrderStatus(ord.id, 'Batal'),
+                                      })
+                                    }
                                     className="min-h-[40px] px-3.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
                                   >
                                     Batal
@@ -3551,7 +3615,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         {onLogout && (
                           <button
                             type="button"
-                            onClick={onLogout}
+                            onClick={() =>
+                              setPendingConfirmAction({
+                                title: 'Keluar dari Akun?',
+                                description:
+                                  'Anda perlu masuk kembali untuk mengakses dashboard operasional Sabana Adventure.',
+                                confirmLabel: 'Ya, Keluar',
+                                onConfirm: () => onLogout(),
+                              })
+                            }
                             className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left text-[#E63C3A] cursor-pointer"
                           >
                             <div className="flex items-center gap-3.5">
@@ -4565,6 +4637,76 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             >
               Mengerti
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* 4D. MODAL KONFIRMASI AKSI SENSITIF (BATAL / HAPUS / KELUAR)       */}
+      {/* ================================================================= */}
+      {pendingConfirmAction && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="confirm-action-title"
+          aria-describedby="confirm-action-desc"
+          onClick={() => setPendingConfirmAction(null)}
+          className="fixed inset-0 z-[60] flex items-center justify-center p-5 bg-black/60 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-[360px] rounded-[26px] border p-5 space-y-4 shadow-[0_20px_48px_rgba(0,0,0,0.32)] ${
+              isCardyDark
+                ? 'bg-[#1A1D1A] border-white/12 text-[#F4F2EE]'
+                : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              <span className="w-10 h-10 rounded-full bg-[#E63C3A]/14 text-[#E63C3A] flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </span>
+              <div className="min-w-0 space-y-1">
+                <h3
+                  id="confirm-action-title"
+                  className="font-display text-[16px] font-extrabold tracking-[-0.015em] leading-snug"
+                >
+                  {pendingConfirmAction.title}
+                </h3>
+                <p
+                  id="confirm-action-desc"
+                  className={`text-[12.5px] leading-relaxed ${
+                    isCardyDark ? 'text-[#B2ADA3]' : 'text-[#57534E]'
+                  }`}
+                >
+                  {pendingConfirmAction.description}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingConfirmAction(null)}
+                className={`min-h-[42px] px-4 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${
+                  isCardyDark
+                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                    : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
+                }`}
+              >
+                Tidak
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const action = pendingConfirmAction.onConfirm;
+                  setPendingConfirmAction(null);
+                  action();
+                }}
+                className="min-h-[42px] px-4 rounded-full bg-[#E63C3A] hover:bg-[#D12E2C] text-[#FFFFFF] text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98]"
+              >
+                {pendingConfirmAction.confirmLabel}
+              </button>
+            </div>
           </div>
         </div>
       )}
