@@ -4043,7 +4043,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     aria-current={isActive ? 'page' : undefined}
                     className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${
                       isActive
-                        ? 'flex-[1.85] px-2.5 text-[#000000] gap-1.5'
+                        ? 'flex-[1.95] px-2.5 text-[#000000] gap-1.5'
                         : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
                     }`}
                   >
@@ -4063,16 +4063,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       }`}
                     >
                       <Icon className={`w-[18px] h-[18px] transition-transform duration-200 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
-                      {badge && badge > 0 ? (
+                      {!isActive && badge && badge > 0 ? (
                         <span
                           className={`cardy-dark-preserve-badge absolute -top-2 -right-2.5 min-w-[16px] h-[16px] px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9px] leading-none font-bold rounded-full flex items-center justify-center tabular-nums ring-[1.5px] transition-colors duration-200 ${
-                            isActive
-                              ? isCardyDark
-                                ? 'ring-[#F4F2EE]'
-                                : 'ring-[#E4DED2]'
-                              : isCardyDark
-                                ? 'ring-[#161916]'
-                                : 'ring-[#000000]'
+                            isCardyDark ? 'ring-[#161916]' : 'ring-[#000000]'
                           }`}
                         >
                           {badge}
@@ -4084,11 +4078,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         initial={{ opacity: 0, scale: 0.94 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.16, ease: 'easeOut' }}
-                        className={`relative z-10 text-[12px] font-bold whitespace-nowrap pl-0.5 ${
+                        className={`relative z-10 text-[12px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 ${
                           isCardyDark ? 'text-[#111111]' : ''
                         }`}
                       >
-                        {label}
+                        <span>{label}</span>
+                        {badge && badge > 0 ? (
+                          <span className="cardy-dark-preserve-badge min-w-[18px] h-[18px] px-1.5 bg-[#E63C3A] text-[#FFFFFF] text-[10px] leading-none font-bold rounded-full inline-flex items-center justify-center tabular-nums">
+                            {badge}
+                          </span>
+                        ) : null}
                       </motion.span>
                     )}
                   </button>
