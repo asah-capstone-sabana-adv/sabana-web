@@ -18,8 +18,8 @@ Mayoritas operasional harian (cek stok, serah terima, pengembalian, dan rekap) d
 Antarmuka Sabana Adventure dirancang dengan pendekatan **Mobile-First Unified Layout** (bukan mengikuti template admin sidebar generik) berdasarkan observasi langsung operasional pegawai toko:
 
 1. **Tampilan Desktop Sengaja Menyerupai Mobile (`max-w-[560px]` rata tengah)**:
-   - Mayoritas aktivitas pegawai (cek stok di gudang, serah terima alat, dan balas chat WhatsApp) dilakukan melalui ponsel. Menyatukan tampilan desktop dan mobile menghilangkan *cognitive load* — pegawai tidak perlu beradaptasi dengan dua tata letak berbeda saat berpindah antara HP dan laptop/komputer kasir.
-   - Pada layar besar, konten terpusat rapi pada kolom `max-w-[560px]` di atas latar penuh (*full-bleed*), sehingga proporsi kartu, keterbacaan angka, dan fokus tugas tetap terjaga.
+   - Di kasir dan lokasi penyewaan Sabana Adventure Jombor **tidak tersedia laptop maupun monitor**; seluruh operasional harian (cek stok di gudang, serah terima alat, pencatatan pesanan, dan balas chat WhatsApp) dilakukan sepenuhnya melalui ponsel pegawai.
+   - Oleh karena itu, seluruh aplikasi dirancang **100% mobile-first** tanpa memecah ke template dashboard sidebar desktop yang tidak relevan dengan kondisi toko. Saat dibuka di browser komputer (mis. untuk demonstrasi, evaluasi, atau pemantauan dari luar toko), konten tetap tampil identik dan terpusat rapi pada kolom `max-w-[560px]` di atas latar penuh (*full-bleed*).
 2. **Navigasi *Thumb-Zone* & *Bottom Sheet***:
    - Navigasi utama diletakkan di **Floating Bottom Nav** (4 tab: `Beranda`, `Pesanan`, `Stok`, `Pengaturan`) bersama tombol aksi cepat **Tambah Pesanan (AI / Walk-in)** agar mudah dijangkau satu ibu jari.
    - **Filter Pesanan** (`Rentang Waktu` & `Sumber Pesanan`) dan **Panduan Pegawai** menggunakan *Bottom Sheet* supaya daftar pesanan tidak terdorong ke bawah, dilengkapi pagination **Load More** (10 pesanan per tahap) untuk mengantisipasi lonjakan pesanan.
