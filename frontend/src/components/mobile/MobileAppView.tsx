@@ -321,7 +321,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const mainSwipeHandlers = useHorizontalSwipe({
     onSwipeNext: handleSwipeNextTab,
     onSwipePrev: handleSwipePrevTab,
-    enabled: !isQuickOrderOpen && !isReceiptCheckOpen,
+    enabled: !isQuickOrderOpen && !isReceiptCheckOpen && !isOrderFilterOpen,
   });
 
   // Mobile Profile Login State (when logged out)
@@ -2234,103 +2234,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     </div>
                     <button
                       type="button"
-                      onClick={() => setIsOrderFilterOpen((prev) => !prev)}
+                      onClick={() => setIsOrderFilterOpen(true)}
                       aria-label="Filter rentang waktu dan sumber pesanan"
                       aria-expanded={isOrderFilterOpen}
                       title="Filter Pesanan"
                       className={`relative w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${
-                        isOrderFilterOpen || orderDateRange !== 'all' || orderSourceFilter !== 'all'
-                          ? 'bg-[#F95C4B] text-[#FFFFFF]'
-                          : isCardyDark
-                            ? 'cardy-dark-preserve-light hover:opacity-90'
-                            : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
+                        isCardyDark
+                          ? 'cardy-dark-preserve-light hover:opacity-90'
+                          : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
                       }`}
                     >
                       <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
-                      {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && !isOrderFilterOpen && (
-                        <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FFFFFF]" />
+                      {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && (
+                        <span className="cardy-dark-preserve-badge absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#E63C3A] ring-2 ring-[#F6F4F1] dark:ring-[#101310]" />
                       )}
                     </button>
                   </div>
-
-                  {/* Collapsible Quick Filter Drawer (Rentang Waktu + Sumber Pesanan) */}
-                  {isOrderFilterOpen && (
-                    <div
-                      className={`rounded-[20px] p-3.5 space-y-3 border ${
-                        isCardy
-                          ? 'bg-[#FFFFFF]/90 border-black/10 shadow-[0_8px_20px_rgba(20,20,20,0.08)]'
-                          : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)]'
-                      }`}
-                    >
-                      <div className="space-y-1.5">
-                        <div className={`text-[11px] font-bold uppercase tracking-[0.06em] ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
-                          Rentang Waktu
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {(
-                            [
-                              { id: 'all', label: 'Semua' },
-                              { id: 'today', label: 'Hari Ini' },
-                              { id: '7d', label: '7 Hari Terakhir' },
-                              { id: '30d', label: '30 Hari Terakhir' },
-                            ] as const
-                          ).map((opt) => {
-                            const active = orderDateRange === opt.id;
-                            return (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                onClick={() => setOrderDateRange(opt.id)}
-                                className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer ${
-                                  active
-                                    ? 'bg-[#F95C4B] text-[#FFFFFF]'
-                                    : isCardy
-                                      ? 'bg-[#E4DED2] text-[#141414] hover:opacity-85'
-                                      : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)]'
-                                }`}
-                              >
-                                {opt.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5 pt-2 border-t border-black/8">
-                        <div className={`text-[11px] font-bold uppercase tracking-[0.06em] ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
-                          Sumber Pesanan
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {(
-                            [
-                              { id: 'all', label: 'Semua' },
-                              { id: 'customer-catalog', label: 'Katalog Online' },
-                              { id: 'chat-ai', label: 'Chat AI' },
-                              { id: 'offline-walkin', label: 'Offline Walk-in' },
-                            ] as const
-                          ).map((opt) => {
-                            const active = orderSourceFilter === opt.id;
-                            return (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                onClick={() => setOrderSourceFilter(opt.id)}
-                                className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer ${
-                                  active
-                                    ? 'bg-[#F95C4B] text-[#FFFFFF]'
-                                    : isCardy
-                                      ? 'bg-[#E4DED2] text-[#141414] hover:opacity-85'
-                                      : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)]'
-                                }`}
-                              >
-                                {opt.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  )}
 
                   {/* Single-Row Horizontal Status Filter Pills */}
                   <div className="relative -mx-4">
@@ -4367,6 +4286,155 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         </nav>
       )}
         </>
+      )}
+
+      {/* ================================================================= */}
+      {/* 4B. FILTER PESANAN BOTTOM SHEET                                   */}
+      {/* ================================================================= */}
+      {isOrderFilterOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter Pesanan"
+          onClick={() => setIsOrderFilterOpen(false)}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-[560px] rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${
+              isCardyDark
+                ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
+                : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+            }`}
+          >
+            <div className="flex justify-center">
+              <span className={`w-10 h-1 rounded-full ${isCardyDark ? 'bg-white/20' : 'bg-black/15'}`} />
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-display text-[17px] font-extrabold tracking-[-0.02em]">
+                Filter Pesanan
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsOrderFilterOpen(false)}
+                aria-label="Tutup filter pesanan"
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
+                  isCardyDark
+                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                    : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Rentang Waktu — 4-Column Balanced Row */}
+            <div className="space-y-2">
+              <div className={`text-[11px] font-bold uppercase tracking-[0.08em] ${isCardyDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                Rentang Waktu
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                {(
+                  [
+                    { id: 'all', label: 'Semua' },
+                    { id: 'today', label: 'Hari Ini' },
+                    { id: '7d', label: '7 Hari' },
+                    { id: '30d', label: '30 Hari' },
+                  ] as const
+                ).map((opt) => {
+                  const active = orderDateRange === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setOrderDateRange(opt.id)}
+                      className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${
+                        active
+                          ? isCardyDark
+                            ? 'cardy-dark-preserve-light'
+                            : 'bg-[#141414] text-[#FFFFFF]'
+                          : isCardyDark
+                            ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
+                            : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Sumber Pesanan — 4-Column Balanced Row */}
+            <div className="space-y-2">
+              <div className={`text-[11px] font-bold uppercase tracking-[0.08em] ${isCardyDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                Sumber Pesanan
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                {(
+                  [
+                    { id: 'all', label: 'Semua' },
+                    { id: 'customer-catalog', label: 'Katalog' },
+                    { id: 'chat-ai', label: 'Chat AI' },
+                    { id: 'offline-walkin', label: 'Walk-in' },
+                  ] as const
+                ).map((opt) => {
+                  const active = orderSourceFilter === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setOrderSourceFilter(opt.id)}
+                      className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${
+                        active
+                          ? isCardyDark
+                            ? 'cardy-dark-preserve-light'
+                            : 'bg-[#141414] text-[#FFFFFF]'
+                          : isCardyDark
+                            ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
+                            : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bottom Action Bar */}
+            <div className="flex items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setOrderDateRange('all');
+                  setOrderSourceFilter('all');
+                }}
+                className={`min-h-[44px] px-5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${
+                  isCardyDark
+                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                    : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
+                }`}
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOrderFilterOpen(false)}
+                className={`flex-1 min-h-[44px] px-5 rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] tabular-nums ${
+                  isCardyDark
+                    ? 'cardy-dark-preserve-light hover:opacity-90'
+                    : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                }`}
+              >
+                Terapkan ({filteredOrders.length} pesanan)
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* ================================================================= */}
