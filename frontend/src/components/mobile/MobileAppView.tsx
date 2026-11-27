@@ -562,8 +562,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           />
           <div
             className={`absolute inset-0 bg-gradient-to-b ${isCardyDark
-                ? 'from-[#0C0F0C]/82 via-[#111510]/70 to-[#090B09]/92'
-                : 'from-[#F6F4F1]/40 via-transparent to-[#141414]/20'
+              ? 'from-[#0C0F0C]/82 via-[#111510]/70 to-[#090B09]/92'
+              : 'from-[#F6F4F1]/40 via-transparent to-[#141414]/20'
               }`}
           />
         </div>
@@ -654,22 +654,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       aria-selected={isActive}
                       onClick={() => setBerandaTab(tab.id)}
                       className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-[11.5px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1 transition-all cursor-pointer ${isActive
-                          ? isCardyDark
-                            ? 'cardy-dark-preserve-light font-bold shadow-[0_2px_10px_rgba(0,0,0,0.35)]'
-                            : 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_2px_10px_rgba(20,20,20,0.08)]'
-                          : isCardyDark
-                            ? 'bg-white/10 hover:bg-white/16 backdrop-blur-md text-[#E7E4DC] font-medium border border-white/10'
-                            : 'bg-black/10 hover:bg-black/16 backdrop-blur-md text-[#141414]/80 font-medium'
+                        ? isCardyDark
+                          ? 'cardy-dark-preserve-light font-bold shadow-[0_2px_10px_rgba(0,0,0,0.35)]'
+                          : 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_2px_10px_rgba(20,20,20,0.08)]'
+                        : isCardyDark
+                          ? 'bg-white/10 hover:bg-white/16 backdrop-blur-md text-[#E7E4DC] font-medium border border-white/10'
+                          : 'bg-black/10 hover:bg-black/16 backdrop-blur-md text-[#141414]/80 font-medium'
                         }`}
                     >
                       <span>{tab.label}</span>
                       {'count' in tab && (tab.count ?? 0) > 0 && (
                         <span
                           className={`min-w-[16px] h-4 px-1 rounded-full text-[9.5px] font-bold tabular-nums leading-none flex items-center justify-center ${isActive
-                              ? 'bg-[#141414] text-[#FFFFFF]'
-                              : isCardyDark
-                                ? 'bg-white/18 text-[#F4F2EE]'
-                                : 'bg-[#FFFFFF]/80 text-[#141414]'
+                            ? 'bg-[#141414] text-[#FFFFFF]'
+                            : isCardyDark
+                              ? 'bg-white/18 text-[#F4F2EE]'
+                              : 'bg-[#FFFFFF]/80 text-[#141414]'
                             }`}
                         >
                           {tab.count}
@@ -822,10 +822,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {toast && (
         <div
           className={`fixed left-4 right-4 max-w-[520px] mx-auto z-[70] pointer-events-none ${isCardyBeranda
-              ? 'top-[calc(10.5rem+env(safe-area-inset-top))]'
-              : isManagingStockDetail
-                ? 'top-[calc(1rem+env(safe-area-inset-top))]'
-                : 'top-[calc(4.5rem+env(safe-area-inset-top))]'
+            ? 'top-[calc(10.5rem+env(safe-area-inset-top))]'
+            : isManagingStockDetail
+              ? 'top-[calc(1rem+env(safe-area-inset-top))]'
+              : 'top-[calc(4.5rem+env(safe-area-inset-top))]'
             }`}
         >
           <Alert
@@ -838,10 +838,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   : 'default'
             }
             className={`rounded-[16px] shadow-[0_14px_34px_rgba(20,20,20,0.22)] backdrop-blur-xl font-medium ${toast.type === 'error'
-                ? '!bg-[#FEF2F2]/96 !text-[#991B1B] !border-[#FCA5A5] [&>svg]:!text-[#DC2626]'
-                : toast.type === 'success'
-                  ? '!bg-[#ECFDF5]/96 !text-[#065F46] !border-[#6EE7B7] [&>svg]:!text-[#059669]'
-                  : '!bg-[#141414]/95 !text-[#FFFFFF] !border-white/15 [&>svg]:!text-[#FF6B68]'
+              ? '!bg-[#FEF2F2]/96 !text-[#991B1B] !border-[#FCA5A5] [&>svg]:!text-[#DC2626]'
+              : toast.type === 'success'
+                ? '!bg-[#ECFDF5]/96 !text-[#065F46] !border-[#6EE7B7] [&>svg]:!text-[#059669]'
+                : '!bg-[#141414]/95 !text-[#FFFFFF] !border-white/15 [&>svg]:!text-[#FF6B68]'
               }`}
           >
             {toast.type === 'loading' && <Loader2 className="animate-spin" />}
@@ -1158,20 +1158,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             aria-selected={isActive}
                             onClick={() => setBerandaTab(tab.id)}
                             className={`pb-2.5 text-[12.5px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${isActive
-                                ? isCardy
-                                  ? 'border-[#E63C3A] text-[#141414] font-bold'
-                                  : 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
-                                : isCardy
-                                  ? 'border-transparent text-[#57534E] hover:text-[#141414] font-medium'
-                                  : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
+                              ? isCardy
+                                ? 'border-[#E63C3A] text-[#141414] font-bold'
+                                : 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
+                              : isCardy
+                                ? 'border-transparent text-[#57534E] hover:text-[#141414] font-medium'
+                                : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
                               }`}
                           >
                             <span>{tab.label}</span>
                             {'count' in tab && (tab.count ?? 0) > 0 && (
                               <span
                                 className={`px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums leading-none ${isCardy
-                                    ? 'bg-[#141414] text-[#FFFFFF]'
-                                    : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
+                                  ? 'bg-[#141414] text-[#FFFFFF]'
+                                  : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
                                   }`}
                               >
                                 {tab.count}
@@ -1288,8 +1288,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <div
                                     aria-hidden="true"
                                     className={`absolute inset-0 bg-gradient-to-b ${isCardyDark
-                                        ? 'from-[#1F251D]/84 via-[#181E16]/76 to-[#111610]/92'
-                                        : 'from-[#EAE8E1]/82 via-[#B8B498]/45 to-[#4C5035]/80'
+                                      ? 'from-[#1F251D]/84 via-[#181E16]/76 to-[#111610]/92'
+                                      : 'from-[#EAE8E1]/82 via-[#B8B498]/45 to-[#4C5035]/80'
                                       }`}
                                   />
                                   <div className="relative z-10 text-[12.5px] font-semibold text-[#141414]">
@@ -1345,8 +1345,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   type="button"
                                   onClick={() => setBerandaTab('rekap')}
                                   className={`flex-1 min-h-[129px] text-left rounded-[26px] bg-gradient-to-br backdrop-blur-xl border p-4 flex flex-col justify-between cursor-pointer transition-all ${isCardyDark
-                                      ? 'from-[#1D201C]/92 via-[#191C18]/90 to-[#141713]/92 hover:from-[#232722]/95 hover:to-[#1A1D19]/95 border-white/12 text-[#F4F2EE] shadow-[0_12px_28px_rgba(0,0,0,0.35)]'
-                                      : 'from-[#F7F4EE]/86 via-[#EFE9DE]/80 to-[#E5DCCB]/86 hover:from-[#F7F4EE]/95 hover:to-[#E5DCCB]/95 border-white/75 text-[#141414] shadow-[0_10px_24px_rgba(20,20,20,0.08)]'
+                                    ? 'from-[#1D201C]/92 via-[#191C18]/90 to-[#141713]/92 hover:from-[#232722]/95 hover:to-[#1A1D19]/95 border-white/12 text-[#F4F2EE] shadow-[0_12px_28px_rgba(0,0,0,0.35)]'
+                                    : 'from-[#F7F4EE]/86 via-[#EFE9DE]/80 to-[#E5DCCB]/86 hover:from-[#F7F4EE]/95 hover:to-[#E5DCCB]/95 border-white/75 text-[#141414] shadow-[0_10px_24px_rgba(20,20,20,0.08)]'
                                     }`}
                                 >
                                   <div className="flex items-center gap-2">
@@ -1831,8 +1831,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     </span>
                                     <span
                                       className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${dailyRecap.terlambat.length > 0
-                                          ? 'bg-[#E63C3A] text-[#FFFFFF]'
-                                          : 'bg-white/15 text-[#FFFFFF]'
+                                        ? 'bg-[#E63C3A] text-[#FFFFFF]'
+                                        : 'bg-white/15 text-[#FFFFFF]'
                                         }`}
                                     >
                                       {loadLabel}
@@ -1846,8 +1846,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         type="button"
                                         onClick={() => setSelectedRecapDate(day.iso)}
                                         className={`py-2 px-1 rounded-[14px] flex flex-col items-center justify-center transition-colors cursor-pointer ${day.isSelected
-                                            ? 'bg-[#E63C3A] text-[#FFFFFF]'
-                                            : 'text-[#D6D4CE] hover:bg-white/10'
+                                          ? 'bg-[#E63C3A] text-[#FFFFFF]'
+                                          : 'text-[#D6D4CE] hover:bg-white/10'
                                           }`}
                                       >
                                         <span className={`text-[10px] ${day.isSelected ? 'text-white/90 font-semibold' : 'text-[#91908D]'}`}>
@@ -1858,12 +1858,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         </span>
                                         <span
                                           className={`w-1.5 h-1.5 rounded-full mt-1.5 ${day.isSelected
-                                              ? 'bg-[#FFFFFF]'
-                                              : day.hasLate
-                                                ? 'bg-[#E63C3A]'
-                                                : day.hasActivity
-                                                  ? 'bg-[#14B8A6]'
-                                                  : 'bg-white/15'
+                                            ? 'bg-[#FFFFFF]'
+                                            : day.hasLate
+                                              ? 'bg-[#E63C3A]'
+                                              : day.hasActivity
+                                                ? 'bg-[#14B8A6]'
+                                                : 'bg-white/15'
                                             }`}
                                         />
                                       </button>
@@ -1892,8 +1892,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <div className="px-2">
                                     <div
                                       className={`font-display text-[18px] font-extrabold leading-tight ${dailyRecap.totalMaintenanceUnits > 0
-                                          ? 'text-[#E63C3A]'
-                                          : 'text-[#141414]'
+                                        ? 'text-[#E63C3A]'
+                                        : 'text-[#141414]'
                                         }`}
                                     >
                                       {dailyRecap.totalMaintenanceUnits}
@@ -1989,39 +1989,47 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           )}
 
                           {/* Single-Row Horizontal Filter Pills */}
-                          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5 text-[12px] font-medium">
-                            {(
-                              [
-                                { id: 'disiapkan', label: `Disiapkan (${dailyRecap.disiapkan.length})` },
-                                { id: 'ambil', label: `Ambil (${dailyRecap.ambil.length})` },
-                                { id: 'kembali', label: `Kembali (${dailyRecap.kembali.length})` },
-                                { id: 'terlambat', label: `Terlambat (${dailyRecap.terlambat.length})` },
-                              ] as const
-                            ).map((tab) => {
-                              const isActive = recapTab === tab.id;
-                              const isLate = tab.id === 'terlambat';
-                              return (
-                                <button
-                                  key={tab.id}
-                                  type="button"
-                                  onClick={() => setRecapTab(tab.id)}
-                                  className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-center whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
-                                    ? isCardy
-                                      ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
-                                      : isLate
-                                        ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
-                                        : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
-                                    : isCardy
-                                      ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4]'
-                                      : isLate && dailyRecap.terlambat.length > 0
-                                        ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
-                                        : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
-                                    }`}
-                                >
-                                  {tab.label}
-                                </button>
-                              );
-                            })}
+                          <div className="relative -mx-4">
+                            <div className="px-4 pr-8 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x text-[12px] font-medium">
+                              {(
+                                [
+                                  { id: 'disiapkan', label: `Disiapkan (${dailyRecap.disiapkan.length})` },
+                                  { id: 'ambil', label: `Ambil (${dailyRecap.ambil.length})` },
+                                  { id: 'kembali', label: `Kembali (${dailyRecap.kembali.length})` },
+                                  { id: 'terlambat', label: `Terlambat (${dailyRecap.terlambat.length})` },
+                                ] as const
+                              ).map((tab) => {
+                                const isActive = recapTab === tab.id;
+                                const isLate = tab.id === 'terlambat';
+                                return (
+                                  <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setRecapTab(tab.id)}
+                                    className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-center whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
+                                      ? isCardy
+                                        ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
+                                        : isLate
+                                          ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
+                                          : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                                      : isCardy
+                                        ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4]'
+                                        : isLate && dailyRecap.terlambat.length > 0
+                                          ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
+                                          : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
+                                      }`}
+                                  >
+                                    {tab.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {isCardy && (
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#F6F4F1] to-transparent"
+                              />
+                            )}
                           </div>
 
                           {/* Bright Spotlight Order Cards */}
@@ -2252,8 +2260,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       aria-expanded={isOrderFilterOpen}
                       title="Filter Pesanan"
                       className={`relative w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isCardyDark
-                          ? 'cardy-dark-preserve-light hover:opacity-90'
-                          : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
+                        ? 'cardy-dark-preserve-light hover:opacity-90'
+                        : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
                         }`}
                     >
                       <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
@@ -2683,10 +2691,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           type="button"
                           onClick={() => setVisibleOrderLimit((prev) => prev + ORDERS_PAGE_SIZE)}
                           className={`w-full min-h-[44px] px-4 py-2.5 rounded-full text-[12.5px] font-semibold transition-all active:scale-[0.99] cursor-pointer tabular-nums ${isCardyDark
-                              ? 'cardy-dark-preserve-light hover:opacity-90'
-                              : isCardy
-                                ? 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
-                                : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)]'
+                            ? 'cardy-dark-preserve-light hover:opacity-90'
+                            : isCardy
+                              ? 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                              : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)]'
                             }`}
                         >
                           Muat {Math.min(ORDERS_PAGE_SIZE, filteredOrders.length - visibleOrderLimit)} pesanan lagi
@@ -3503,8 +3511,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <span
                             aria-hidden="true"
                             className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${isCardyDark
-                                ? 'bg-[#14B8A6] justify-end'
-                                : 'bg-[#D6D1C7] justify-start'
+                              ? 'bg-[#14B8A6] justify-end'
+                              : 'bg-[#D6D1C7] justify-start'
                               }`}
                           >
                             <span className="w-5 h-5 rounded-full bg-[#FFFFFF] shadow-xs" />
@@ -3852,8 +3860,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <span
                             aria-hidden="true"
                             className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${stylePreset === 'hiking-dark'
-                                ? 'bg-[#3D6F52] justify-end'
-                                : 'bg-white/20 justify-start'
+                              ? 'bg-[#3D6F52] justify-end'
+                              : 'bg-white/20 justify-start'
                               }`}
                           >
                             <span className="w-5 h-5 rounded-full bg-[#F4F6F3] shadow-xs" />
@@ -4198,8 +4206,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 <nav
                   aria-label="Navigasi Utama Mobile"
                   className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 ${isCardyDark
-                      ? 'bg-[#161916]/95 border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
-                      : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
+                    ? 'bg-[#161916]/95 border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
+                    : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
                     }`}
                 >
                   {(
@@ -4219,8 +4227,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         aria-label={label}
                         aria-current={isActive ? 'page' : undefined}
                         className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${isActive
-                            ? 'flex-[1.95] px-2.5 text-[#000000] gap-1.5'
-                            : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
+                          ? 'flex-[1.95] px-2.5 text-[#000000] gap-1.5'
+                          : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
                           }`}
                       >
                         {isActive && (
@@ -4274,8 +4282,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 aria-label="Tambah Pesanan AI Ekstraksi"
                 title="Tambah Pesanan AI Ekstraksi"
                 className={`w-[58px] h-[58px] rounded-full flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer shrink-0 ${isCardyDark
-                    ? 'bg-[#161916]/95 hover:bg-[#232723] border border-white/12 text-[#F4F2EE] shadow-[0_10px_24px_rgba(0,0,0,0.45)]'
-                    : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
+                  ? 'bg-[#161916]/95 hover:bg-[#232723] border border-white/12 text-[#F4F2EE] shadow-[0_10px_24px_rgba(0,0,0,0.45)]'
+                  : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
                   }`}
               >
                 <svg
@@ -4389,8 +4397,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <div
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-[560px] rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isCardyDark
-                ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
-                : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+              ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
+              : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
               }`}
           >
             <div className="flex justify-center">
@@ -4406,8 +4414,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 onClick={() => setIsOrderFilterOpen(false)}
                 aria-label="Tutup filter pesanan"
                 className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isCardyDark
-                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                    : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
                   }`}
               >
                 <X className="w-4 h-4" />
@@ -4436,12 +4444,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       aria-pressed={active}
                       onClick={() => setOrderDateRange(opt.id)}
                       className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${active
-                          ? isCardyDark
-                            ? 'cardy-dark-preserve-light'
-                            : 'bg-[#141414] text-[#FFFFFF]'
-                          : isCardyDark
-                            ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
-                            : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
+                        ? isCardyDark
+                          ? 'cardy-dark-preserve-light'
+                          : 'bg-[#141414] text-[#FFFFFF]'
+                        : isCardyDark
+                          ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
+                          : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
                         }`}
                     >
                       {opt.label}
@@ -4473,12 +4481,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       aria-pressed={active}
                       onClick={() => setOrderSourceFilter(opt.id)}
                       className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${active
-                          ? isCardyDark
-                            ? 'cardy-dark-preserve-light'
-                            : 'bg-[#141414] text-[#FFFFFF]'
-                          : isCardyDark
-                            ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
-                            : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
+                        ? isCardyDark
+                          ? 'cardy-dark-preserve-light'
+                          : 'bg-[#141414] text-[#FFFFFF]'
+                        : isCardyDark
+                          ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
+                          : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
                         }`}
                     >
                       {opt.label}
@@ -4497,8 +4505,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   setOrderSourceFilter('all');
                 }}
                 className={`min-h-[44px] px-5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${isCardyDark
-                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                    : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
                   }`}
               >
                 Reset
@@ -4507,8 +4515,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 type="button"
                 onClick={() => setIsOrderFilterOpen(false)}
                 className={`flex-1 min-h-[44px] px-5 rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] tabular-nums ${isCardyDark
-                    ? 'cardy-dark-preserve-light hover:opacity-90'
-                    : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                  ? 'cardy-dark-preserve-light hover:opacity-90'
+                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
                   }`}
               >
                 Terapkan ({filteredOrders.length} pesanan)
@@ -4532,8 +4540,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <div
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isCardyDark
-                ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
-                : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+              ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
+              : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
               }`}
           >
             <div className="flex justify-center">
@@ -4554,8 +4562,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 onClick={() => setIsGuideOpen(false)}
                 aria-label="Tutup panduan pegawai"
                 className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${isCardyDark
-                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                    : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
                   }`}
               >
                 <X className="w-4 h-4" />
@@ -4590,14 +4598,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 <div
                   key={item.step}
                   className={`rounded-[18px] p-3.5 border flex items-start gap-3 ${isCardyDark
-                      ? 'bg-[#222622] border-white/10'
-                      : 'bg-[#F6F4F1] border-black/6'
+                    ? 'bg-[#222622] border-white/10'
+                    : 'bg-[#F6F4F1] border-black/6'
                     }`}
                 >
                   <span
                     className={`w-7 h-7 rounded-full text-[11px] font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5 ${isCardyDark
-                        ? 'cardy-dark-preserve-light'
-                        : 'bg-[#141414] text-[#FFFFFF]'
+                      ? 'cardy-dark-preserve-light'
+                      : 'bg-[#141414] text-[#FFFFFF]'
                       }`}
                   >
                     {item.step}
@@ -4616,8 +4624,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               type="button"
               onClick={() => setIsGuideOpen(false)}
               className={`w-full min-h-[44px] rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] ${isCardyDark
-                  ? 'cardy-dark-preserve-light hover:opacity-90'
-                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                ? 'cardy-dark-preserve-light hover:opacity-90'
+                : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
                 }`}
             >
               Mengerti
@@ -4641,8 +4649,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <div
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-[360px] rounded-[26px] border p-5 space-y-4 shadow-[0_20px_48px_rgba(0,0,0,0.32)] ${isCardyDark
-                ? 'bg-[#1A1D1A] border-white/12 text-[#F4F2EE]'
-                : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+              ? 'bg-[#1A1D1A] border-white/12 text-[#F4F2EE]'
+              : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
               }`}
           >
             <div className="flex items-start gap-3">
@@ -4671,8 +4679,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 type="button"
                 onClick={() => setPendingConfirmAction(null)}
                 className={`min-h-[42px] px-4 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${isCardyDark
-                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                    : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
                   }`}
               >
                 Tidak
