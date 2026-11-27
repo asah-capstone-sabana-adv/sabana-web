@@ -43,6 +43,7 @@ import {
   PackageCheck,
   Settings,
   Cookie,
+  SlidersHorizontal,
 } from 'lucide-react';
 import {
   isIosSafariUserAgent,
@@ -285,6 +286,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [isReceiptCheckOpen, setIsReceiptCheckOpen] = useState(false);
   const [receiptCheckQuery, setReceiptCheckQuery] = useState('');
   const [orderFilter, setOrderFilter] = useState<'Semua' | OrderStatus>('Semua');
+  const [orderDateRange, setOrderDateRange] = useState<'all' | 'today' | '7d' | '30d'>('all');
+  const [orderSourceFilter, setOrderSourceFilter] = useState<
+    'all' | 'customer-catalog' | 'chat-ai' | 'offline-walkin'
+  >('all');
+  const [isOrderFilterOpen, setIsOrderFilterOpen] = useState(false);
+  const ORDERS_PAGE_SIZE = 10;
+  const [visibleOrderLimit, setVisibleOrderLimit] = useState(ORDERS_PAGE_SIZE);
+
+  useEffect(() => {
+    setVisibleOrderLimit(ORDERS_PAGE_SIZE);
+  }, [orderFilter, orderSearchQuery, orderDateRange, orderSourceFilter]);
 
   useEffect(() => {
     if (activeTab !== 'pesanan') return;
@@ -444,15 +456,36 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   const filteredOrders = useMemo(() => {
     const q = orderSearchQuery.trim().toLowerCase();
+    const now = new Date();
+    const toIso = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const todayIso = toIso(now);
+    const d7 = new Date(now);
+    d7.setDate(now.getDate() - 7);
+    const d7Iso = toIso(d7);
+    const d30 = new Date(now);
+    d30.setDate(now.getDate() - 30);
+    const d30Iso = toIso(d30);
+
     return orders.filter((o) => {
       const matchesStatus = orderFilter === 'Semua' || o.status === orderFilter;
       const matchesSearch =
         !q ||
         o.customerName.toLowerCase().includes(q) ||
         o.receiptCode.toLowerCase().includes(q);
-      return matchesStatus && matchesSearch;
+      const matchesSource =
+        orderSourceFilter === 'all' || o.source === orderSourceFilter;
+      const matchesDate =
+        orderDateRange === 'all'
+          ? true
+          : orderDateRange === 'today'
+            ? o.pickupDate === todayIso || o.returnDate === todayIso
+            : orderDateRange === '7d'
+              ? o.pickupDate >= d7Iso
+              : o.pickupDate >= d30Iso;
+      return matchesStatus && matchesSearch && matchesSource && matchesDate;
     });
-  }, [orders, orderFilter, orderSearchQuery]);
+  }, [orders, orderFilter, orderSearchQuery, orderDateRange, orderSourceFilter]);
 
   const filteredRecapOrders = useMemo(
     () => dailyRecap[recapTab],
@@ -2171,33 +2204,133 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Pill Search Bar */}
-                  <div className="relative">
-                    <Search
-                      className={`w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}
-                    />
-                    <input
-                      type="text"
-                      aria-label="Cari pesanan"
-                      value={orderSearchQuery}
-                      onChange={(e) => setOrderSearchQuery(e.target.value)}
-                      placeholder="Cari nama penyewa atau kode resi..."
-                      className={`w-full min-h-[44px] border text-[13px] pl-11 pr-10 py-2.5 rounded-full focus:outline-none transition-colors ${isCardy
-                        ? 'bg-[#FFFFFF]/90 border-black/10 focus:bg-[#FFFFFF] focus:border-[#141414] text-[#141414] placeholder-[#57534E]'
-                        : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)]'
-                        }`}
-                    />
-                    {orderSearchQuery.trim() && (
-                      <button
-                        type="button"
-                        aria-label="Hapus pencarian pesanan"
-                        onClick={() => setOrderSearchQuery('')}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#57534E] hover:text-[#141414] cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    )}
+                  {/* Pill Search Bar + 44px Round Filter Button */}
+                  <div className="flex items-center gap-2">
+                    <div className="relative flex-1">
+                      <Search
+                        className={`w-4 h-4 stroke-[1.75] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}
+                      />
+                      <input
+                        type="text"
+                        aria-label="Cari pesanan"
+                        value={orderSearchQuery}
+                        onChange={(e) => setOrderSearchQuery(e.target.value)}
+                        placeholder="Cari nama penyewa atau kode resi..."
+                        className={`w-full min-h-[44px] border text-[13px] pl-11 pr-10 py-2.5 rounded-full focus:outline-none transition-colors ${isCardy
+                          ? 'bg-[#FFFFFF]/90 border-black/10 focus:bg-[#FFFFFF] focus:border-[#141414] text-[#141414] placeholder-[#57534E]'
+                          : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] focus:bg-[var(--sabana-surface-elevated)] focus:border-[#3D6F52] text-[var(--sabana-ink)] placeholder-[var(--sabana-muted)]'
+                          }`}
+                      />
+                      {orderSearchQuery.trim() && (
+                        <button
+                          type="button"
+                          aria-label="Hapus pencarian pesanan"
+                          onClick={() => setOrderSearchQuery('')}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#57534E] hover:text-[#141414] cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsOrderFilterOpen((prev) => !prev)}
+                      aria-label="Filter rentang waktu dan sumber pesanan"
+                      aria-expanded={isOrderFilterOpen}
+                      title="Filter Pesanan"
+                      className={`relative w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${
+                        isOrderFilterOpen || orderDateRange !== 'all' || orderSourceFilter !== 'all'
+                          ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                          : isCardyDark
+                            ? 'cardy-dark-preserve-light hover:opacity-90'
+                            : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
+                      }`}
+                    >
+                      <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
+                      {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && !isOrderFilterOpen && (
+                        <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FFFFFF]" />
+                      )}
+                    </button>
                   </div>
+
+                  {/* Collapsible Quick Filter Drawer (Rentang Waktu + Sumber Pesanan) */}
+                  {isOrderFilterOpen && (
+                    <div
+                      className={`rounded-[20px] p-3.5 space-y-3 border ${
+                        isCardy
+                          ? 'bg-[#FFFFFF]/90 border-black/10 shadow-[0_8px_20px_rgba(20,20,20,0.08)]'
+                          : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)]'
+                      }`}
+                    >
+                      <div className="space-y-1.5">
+                        <div className={`text-[11px] font-bold uppercase tracking-[0.06em] ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
+                          Rentang Waktu
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(
+                            [
+                              { id: 'all', label: 'Semua' },
+                              { id: 'today', label: 'Hari Ini' },
+                              { id: '7d', label: '7 Hari Terakhir' },
+                              { id: '30d', label: '30 Hari Terakhir' },
+                            ] as const
+                          ).map((opt) => {
+                            const active = orderDateRange === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => setOrderDateRange(opt.id)}
+                                className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                                  active
+                                    ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                                    : isCardy
+                                      ? 'bg-[#E4DED2] text-[#141414] hover:opacity-85'
+                                      : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)]'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5 pt-2 border-t border-black/8">
+                        <div className={`text-[11px] font-bold uppercase tracking-[0.06em] ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
+                          Sumber Pesanan
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(
+                            [
+                              { id: 'all', label: 'Semua' },
+                              { id: 'customer-catalog', label: 'Katalog Online' },
+                              { id: 'chat-ai', label: 'Chat AI' },
+                              { id: 'offline-walkin', label: 'Offline Walk-in' },
+                            ] as const
+                          ).map((opt) => {
+                            const active = orderSourceFilter === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => setOrderSourceFilter(opt.id)}
+                                className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                                  active
+                                    ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                                    : isCardy
+                                      ? 'bg-[#E4DED2] text-[#141414] hover:opacity-85'
+                                      : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)]'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Single-Row Horizontal Status Filter Pills */}
                   <div className="relative -mx-4">
@@ -2249,7 +2382,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </div>
 
                   {/* Indikator Pencarian / Filter Aktif di Pesanan */}
-                  {(orderSearchQuery.trim() || orderFilter !== 'Semua') && (
+                  {(orderSearchQuery.trim() ||
+                    orderFilter !== 'Semua' ||
+                    orderDateRange !== 'all' ||
+                    orderSourceFilter !== 'all') && (
                     <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
                       <span className="truncate">
                         Menampilkan <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">{filteredOrders.length}</strong> pesanan
@@ -2260,8 +2396,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         onClick={() => {
                           setOrderSearchQuery('');
                           setOrderFilter('Semua');
+                          setOrderDateRange('all');
+                          setOrderSourceFilter('all');
                         }}
-                        className="text-[#9FC6AE] font-semibold shrink-0 cursor-pointer hover:underline"
+                        className="text-[#F95C4B] font-semibold shrink-0 cursor-pointer hover:underline"
                       >
                         Reset
                       </button>
@@ -2274,12 +2412,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] space-y-2.5">
                         <Package className="w-7 h-7 mx-auto opacity-50" />
                         <p className="text-[13px] font-medium">Tidak ada pesanan yang cocok.</p>
-                        {(orderSearchQuery.trim() || orderFilter !== 'Semua') && (
+                        {(orderSearchQuery.trim() ||
+                          orderFilter !== 'Semua' ||
+                          orderDateRange !== 'all' ||
+                          orderSourceFilter !== 'all') && (
                           <button
                             type="button"
                             onClick={() => {
                               setOrderSearchQuery('');
                               setOrderFilter('Semua');
+                              setOrderDateRange('all');
+                              setOrderSourceFilter('all');
                             }}
                             className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
                           >
@@ -2288,7 +2431,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         )}
                       </div>
                     ) : (
-                      filteredOrders.map((ord) => {
+                      filteredOrders.slice(0, visibleOrderLimit).map((ord) => {
                         const statusBadgeMap: Record<OrderStatus, string> = {
                           Diajukan: 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]',
                           Disiapkan: 'bg-[#E6EFE8] text-[#2F5941] border border-[#CFE0D4]',
@@ -2543,6 +2686,28 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </div>
                         );
                       })
+                    )}
+
+                    {/* Pagination Load More */}
+                    {filteredOrders.length > visibleOrderLimit && (
+                      <div className="pt-1 flex flex-col items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setVisibleOrderLimit((prev) => prev + ORDERS_PAGE_SIZE)}
+                          className={`w-full min-h-[44px] px-4 py-2.5 rounded-full text-[12.5px] font-semibold transition-all active:scale-[0.99] cursor-pointer tabular-nums ${
+                            isCardyDark
+                              ? 'cardy-dark-preserve-light hover:opacity-90'
+                              : isCardy
+                                ? 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                                : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)]'
+                          }`}
+                        >
+                          Muat {Math.min(ORDERS_PAGE_SIZE, filteredOrders.length - visibleOrderLimit)} pesanan lagi
+                        </button>
+                        <span className={`text-[11px] tabular-nums ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
+                          Menampilkan {Math.min(visibleOrderLimit, filteredOrders.length)} dari {filteredOrders.length} pesanan
+                        </span>
+                      </div>
                     )}
                   </div>
                 </div>
