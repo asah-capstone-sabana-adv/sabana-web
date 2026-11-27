@@ -12,6 +12,22 @@ Mayoritas operasional harian (cek stok, serah terima, pengembalian, dan rekap) d
   - Navigasi halaman memakai **Network-First** dengan fallback cache `index.html`; aset statis & foto produk memakai **Stale-While-Revalidate**.
 - **Install Prompt & Indikator Offline/Update**: Tersedia di tab **Pengaturan -> Aplikasi PWA** (Android/Chrome/Edge prompt install otomatis & panduan Share -> Add to Home Screen untuk iOS Safari) serta banner status saat koneksi terputus atau ada pembaruan versi aplikasi.
 - **Catatan Pengujian PWA**: Service Worker aktif pada build produksi (`npm run preview --prefix frontend` atau saat deploy HTTPS), bukan di `vite dev` agar HMR tetap lancar.
+
+## Keputusan Desain & UX Responsif
+
+Antarmuka Sabana Adventure dirancang dengan pendekatan **Mobile-First Unified Layout** (bukan mengikuti template admin sidebar generik) berdasarkan observasi langsung operasional pegawai toko:
+
+1. **Tampilan Desktop Sengaja Menyerupai Mobile (`max-w-[560px]` rata tengah)**:
+   - Mayoritas aktivitas pegawai (cek stok di gudang, serah terima alat, dan balas chat WhatsApp) dilakukan melalui ponsel. Menyatukan tampilan desktop dan mobile menghilangkan *cognitive load* — pegawai tidak perlu beradaptasi dengan dua tata letak berbeda saat berpindah antara HP dan laptop/komputer kasir.
+   - Pada layar besar, konten terpusat rapi pada kolom `max-w-[560px]` di atas latar penuh (*full-bleed*), sehingga proporsi kartu, keterbacaan angka, dan fokus tugas tetap terjaga.
+2. **Navigasi *Thumb-Zone* & *Bottom Sheet***:
+   - Navigasi utama diletakkan di **Floating Bottom Nav** (4 tab: `Beranda`, `Pesanan`, `Stok`, `Pengaturan`) bersama tombol aksi cepat **Tambah Pesanan (AI / Walk-in)** agar mudah dijangkau satu ibu jari.
+   - **Filter Pesanan** (`Rentang Waktu` & `Sumber Pesanan`) dan **Panduan Pegawai** menggunakan *Bottom Sheet* supaya daftar pesanan tidak terdorong ke bawah, dilengkapi pagination **Load More** (10 pesanan per tahap) untuk mengantisipasi lonjakan pesanan.
+3. **Tema Terang & Gelap Kontras Tinggi (`cardy-light` & `cardy-dark`)**:
+   - Menyediakan toggle **Tema Gelap** di menu Pengaturan dengan palet *obsidian frosted glass* agar tetap nyaman dan terbaca jelas saat operasional malam hari maupun siang hari, lengkap dengan dukungan `env(safe-area-inset-*)` untuk PWA iOS.
+4. **Fokus Visualisasi DS Sesuai Ruang Lingkup**:
+   - Halaman **Overview** menampilkan ringkasan stok real-time dan kartu accordion **`PREDIKSI 4 MINGGU`** (DS), sementara tab **Insight Bisnis** menyajikan data murni dari tim Data Science (grafik 4 minggu, rekap historis, rekomendasi) dengan label **`Data Sintetis · Prediksi`** serta daftar keterbatasan data.
+
 ## Struktur
 
 ```text
