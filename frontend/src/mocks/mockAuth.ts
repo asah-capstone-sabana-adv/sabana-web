@@ -59,6 +59,15 @@ export const mockAuthApi = {
     };
   },
 
+  async updateProfile(name: string): Promise<ContractUser> {
+    await sleep(SIMULATED_DELAY);
+    const current = await this.getProfile();
+    return {
+      ...current,
+      name: name.trim(),
+    };
+  },
+
   async logout(): Promise<void> {
     await sleep(SIMULATED_DELAY);
     clearSession();

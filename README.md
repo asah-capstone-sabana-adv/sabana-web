@@ -143,11 +143,19 @@ Pemeriksaan kesehatan backend: `GET /health`.
 
 ## Deploy (Vercel — Frontend)
 
-Frontend di-deploy ke Vercel dari folder `frontend/` (`https://sabana-adventure.vercel.app`) dan terhubung langsung ke backend Express di Render (`https://sabana-backend-6g1z.onrender.com/api/v1`) dengan `VITE_USE_MOCK=false`.
+Frontend di-deploy ke Vercel dari folder `frontend/` (`https://sabana-adventure.vercel.app`) dan terhubung ke backend Express di Render (`https://sabana-backend-6g1z.onrender.com/api/v1`) dengan `VITE_USE_MOCK=false`.
 
-Panduan lengkap: [`docs/VERCEL_DEPLOY.md`](docs/VERCEL_DEPLOY.md).
+Backend Express + TiDB Cloud (MySQL) berjalan terpisah di Render (`backend/`).
 
-Backend Express + TiDB **tidak** di-host di Vercel, melainkan berjalan terpisah di Render (`backend/`).
+## Panduan Penggunaan Singkat
+
+1. **Login Pegawai (`/`)**: Masuk menggunakan akun pegawai terdaftar. Jika sesi aktif tersimpan, aplikasi langsung membuka Admin Dashboard (Desktop & Mobile PWA).
+2. **Tambah Pesanan (Walk-in & Ekstraksi Chat AI)**:
+   - **Ekstraksi Chat AI**: Tempel teks pesan WhatsApp pelanggan, tinjau draf otomatis yang dihasilkan (item yang meragukan ditandai), lengkapi tanggal kembali/asal wilayah/metode bayar, lalu simpan sebagai pesanan berstatus `Diajukan` / `Booking`. Jika layanan AI tidak tersedia, form manual tetap dapat langsung diisi.
+   - **Kasir Walk-in**: Isi data pelanggan (Langkah 1), pilih peralatan sewa (Langkah 2), lalu tinjau estimasi biaya & konfirmasi pesanan (Langkah 3).
+3. **Manajemen Pesanan & Status**: Saring pesanan berdasarkan status (`Diajukan`, `Disiapkan`, `Diambil`, `Dikembalikan`, `Batal`), catat jenis jaminan fisik (`KTP`/`SIM`/`KTM`/`BPJS`/`NPWP`) saat pengambilan tanpa menyimpan foto identitas, dan catat kondisi barang saat pengembalian.
+4. **Manajemen Stok, Rekap Harian, & Overview**: Kelola daftar alat dan status kondisi (`Ready`, `Dicuci`, `Diperbaiki`, `Rusak`), pantau antrean **Rekap Harian** per tanggal, serta lihat ringkasan aset dan **Business Insight** di **Overview**.
+5. **Katalog Pelanggan (`/katalog`)**: Pelanggan dapat melihat daftar alat, mengatur jadwal sewa untuk estimasi biaya, mengajukan pesanan tanpa DP, dan melacak status lewat fitur **Cek Resi**.
 
 ## Pengujian
 
@@ -160,7 +168,12 @@ npm test
 npm run build
 ```
 
-Backend: (diisi tim back-end)
+Backend:
+
+```bash
+cd backend
+npm test
+```
 
 ## Pemilik
 

@@ -1,7 +1,7 @@
 import { apiClient } from './client';
 import { isMockAuth } from './env';
 import { mockAuthApi } from '../mocks/mockAuth';
-import { clearSession, persistSession } from '../utils/authSession';
+import { clearSession, persistSession, updateSessionUserName } from '../utils/authSession';
 import { toLoginResult, toStaffUser } from './mappers';
 import type { AuthData, LoginResponse, MeResponse } from './contracts';
 import type { LoginPayload, LoginResult, StaffUser } from '../types/auth';
@@ -29,6 +29,17 @@ export const authApi = {
     }
     const res = await apiClient.get<MeResponse>('/auth/me');
     return toStaffUser(res.data.data);
+  },
+
+  async updateProfile(name: string): Promise<StaffUser> {
+    const trimmed = name.trim();
+    const data = isMockAuth()
+      ? await mockAuthApi.updateProfile(trimmed)
+      : (await apiClient.patch<MeResponse>('/auth/me', { name: trimmed })).data.data;
+
+    const updated = toStaffUser(data);
+    updateSessionUserName(updated.name);
+    return updated;
   },
 
   async logout(): Promise<void> {
