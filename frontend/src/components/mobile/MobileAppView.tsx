@@ -602,7 +602,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           {isCardyBeranda ? (
             <div className="w-full flex flex-col">
               {/* Baris 1: Logo Sabana Adventure di tengah atas */}
-              <div className="w-full flex justify-center pt-2.5 pb-1.5">
+              <div className={`w-full flex justify-center transition-[padding] duration-200 ${berandaTab === 'all' ? 'pt-14 pb-2' : 'pt-2.5 pb-1.5'}`}>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <img
                     src="/sabana-logo.svg"
@@ -631,7 +631,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <div
                 role="tablist"
                 aria-label="Sub-menu Beranda"
-                className="w-full pt-0.5 pb-3.5 flex items-center justify-between gap-1 overflow-x-auto scrollbar-none snap-x"
+                className={`w-full pt-0.5 flex items-center justify-between gap-1 overflow-x-auto scrollbar-none snap-x transition-[padding] duration-200 ${berandaTab === 'all' ? 'pb-6' : 'pb-3.5'}`}
               >
                 {(
                   [
