@@ -1068,9 +1068,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       )}
 
       {/* ===================================================================== */}
-      {/* MOBILE & TABLET VIEW (< lg): Bottom Navigation App Layout             */}
+      {/* UNIFIED MOBILE-FIRST VIEW (All Viewports): Bottom Navigation App      */}
       {/* ===================================================================== */}
-      <div className="lg:hidden min-h-screen w-full sabana-glass-bg">
+      <div className="min-h-screen w-full sabana-glass-bg">
         <MobileAppView
           orders={allOrders}
           equipmentList={equipmentList}
@@ -1100,10 +1100,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         />
       </div>
 
-      {/* ===================================================================== */}
-      {/* DESKTOP VIEW (>= lg): shadcn/ui Workspace Dashboard                   */}
-      {/* ===================================================================== */}
-      <div className="hidden lg:flex h-screen w-full sabana-glass-bg flex-col overflow-hidden antialiased text-[var(--sabana-ink)] selection:bg-[var(--sabana-primary-light)] selection:text-[var(--sabana-ink)]">
+      {/* Legacy Desktop View disabled — unified mobile-first layout is used on all viewports */}
+      <div className="hidden h-screen w-full sabana-glass-bg flex-col overflow-hidden antialiased text-[var(--sabana-ink)] selection:bg-[var(--sabana-primary-light)] selection:text-[var(--sabana-ink)]">
 
         {/* ===================================================================== */}
         {/* 1. HEADER ATAS (Apple HIG Vibrancy Chrome)                            */}
