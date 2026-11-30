@@ -30,7 +30,6 @@ import {
   Wrench,
   Maximize2,
   LogIn,
-  SlidersHorizontal,
   ChevronRight,
   XCircle,
   HelpCircle,
@@ -42,12 +41,15 @@ import {
   Download,
   Pencil,
   Folder,
+  BookOpen,
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Badge, StatusDot } from '../ui/badge';
 import { Avatar, AvatarFallback } from '../ui/avatar';
 import { Input, InputGroup } from '../ui/input';
 import { Kbd } from '../ui/kbd';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Progress } from '../ui/progress';
 import {
   Sidebar,
   SidebarCount,
@@ -55,15 +57,13 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarItem,
-  SidebarMeter,
-  SidebarRail,
-  SidebarRailItem,
   SidebarSection,
 } from '../ui/sidebar';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '../ui/dialog';
@@ -100,7 +100,6 @@ import { ReturnConditionModal } from './ReturnConditionModal';
 import { MobileAppView } from '../mobile/MobileAppView';
 import { QuickOrderWidget } from './QuickOrderWidget';
 import { StockDistributionPieChart } from './StockDistributionPieChart';
-import { RevenueInsightBarChart } from './RevenueInsightBarChart';
 import { DsBusinessInsightPanel } from './DsBusinessInsightPanel';
 import { updateSessionUserName } from '../../utils/authSession';
 import {
@@ -213,6 +212,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   const [isCustomerCatalogOpen, setIsCustomerCatalogOpen] = useState(false);
   const [stylePreset, setStylePreset] = useState<StylePreset>(() => readStylePreset());
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileNameDraft, setProfileNameDraft] = useState('');
   const [sidebarSearchQuery, setSidebarSearchQuery] = useState('');
@@ -1067,9 +1068,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       )}
 
       {/* ===================================================================== */}
-      {/* UNIFIED MOBILE-FIRST VIEW (All Viewports): Bottom Navigation App      */}
+      {/* MOBILE & TABLET VIEW (< lg): Bottom Navigation App Layout             */}
       {/* ===================================================================== */}
-      <div className="min-h-screen w-full sabana-glass-bg">
+      <div className="lg:hidden min-h-screen w-full sabana-glass-bg">
         <MobileAppView
           orders={allOrders}
           equipmentList={equipmentList}
@@ -1099,8 +1100,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         />
       </div>
 
-      {/* Legacy Desktop View disabled — unified mobile-first layout is used on all viewports */}
-      <div className="hidden h-screen w-full sabana-glass-bg flex-col overflow-hidden antialiased text-[var(--sabana-ink)] selection:bg-[var(--sabana-primary-light)] selection:text-[var(--sabana-ink)]">
+      {/* ===================================================================== */}
+      {/* DESKTOP VIEW (>= lg): shadcn/ui Workspace Dashboard                   */}
+      {/* ===================================================================== */}
+      <div className="hidden lg:flex h-screen w-full sabana-glass-bg flex-col overflow-hidden antialiased text-[var(--sabana-ink)] selection:bg-[var(--sabana-primary-light)] selection:text-[var(--sabana-ink)]">
 
         {/* ===================================================================== */}
         {/* 1. HEADER ATAS (Apple HIG Vibrancy Chrome)                            */}
@@ -1110,9 +1113,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
             <SabanaLogo
               showSubtitle={false}
               title={
-                <>
-                  Sabana <span className="text-[var(--sabana-growth)] dark:text-[#C7CBB8]">Adventure</span>
-                </>
+                <span className="inline-flex items-baseline gap-1.5 uppercase">
+                  <span className="font-sabana-brand font-normal">SABANA</span>
+                  <span className="font-sabana-subtitle font-bold text-[#F95C4B]">ADVENTURE</span>
+                </span>
               }
             />
             <div className="hidden lg:flex items-center gap-2 pl-4 border-l border-[var(--sabana-border)] text-[12px] text-[var(--sabana-muted)]">
@@ -1150,16 +1154,57 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
             </div>
           )}
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {/* Button Buka Katalog Pelanggan & Cek Resi */}
             <Button
               type="button"
+              size="sm"
               onClick={() => setIsCustomerCatalogOpen(true)}
               className="text-xs font-semibold"
             >
               <ShoppingBag className="size-3.5" />
-              <span className="hidden sm:inline">Katalog Pelanggan & Cek Resi</span>
-              <span className="sm:hidden">Katalog</span>
+              <span>Katalog Pelanggan &amp; Cek Resi</span>
+            </Button>
+
+            {/* Theme Toggle (Cardy Light <-> Obsidian Dark) */}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const isDark = stylePreset === 'cardy-dark' || stylePreset === 'hiking-dark';
+                const nextPreset: StylePreset = isDark ? 'cardy-light' : 'cardy-dark';
+                saveStylePreset(nextPreset);
+                applyStylePreset(nextPreset);
+                setStylePreset(nextPreset);
+              }}
+              aria-label="Ubah tema terang atau gelap"
+              className="text-xs font-semibold gap-1.5"
+            >
+              {stylePreset === 'cardy-dark' || stylePreset === 'hiking-dark' ? (
+                <>
+                  <Sun className="size-3.5 text-amber-400" />
+                  <span>Terang</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="size-3.5" />
+                  <span>Gelap</span>
+                </>
+              )}
+            </Button>
+
+            {/* Panduan Pegawai */}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsGuideModalOpen(true)}
+              aria-label="Buka panduan pegawai"
+              className="text-xs font-semibold gap-1.5"
+            >
+              <BookOpen className="size-3.5" />
+              <span>Panduan</span>
             </Button>
 
             <button
@@ -1182,7 +1227,8 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               <Button
                 type="button"
                 variant="outline"
-                onClick={onLogout || onSwitchToLogin}
+                size="sm"
+                onClick={() => setIsLogoutConfirmOpen(true)}
                 aria-label="Keluar dari dashboard"
                 title="Keluar dari dashboard"
                 className="text-xs font-semibold hover:text-destructive hover:border-destructive/40"
@@ -1195,13 +1241,13 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         </header>
 
         {/* ===================================================================== */}
-        {/* 2. BODY DENGAN DUAL-RAIL + WORKSPACE SIDEBAR & 3-KOLOM                */}
+        {/* 2. BODY DENGAN WORKSPACE SIDEBAR (shadcn/ui) & CONTENT PANEL          */}
         {/* ===================================================================== */}
-        <div className="flex-1 flex overflow-hidden p-2.5 sm:p-3 gap-3 bg-[var(--sabana-bg)]">
-          {/* A1. SLIM ICON RAIL + 24H METER (xl+ & compact md..lg fallback) */}
+        <div className="flex-1 flex overflow-hidden p-3 gap-3 bg-[var(--sabana-bg)]">
+          {/* A. WORKSPACE SIDEBAR */}
           {(() => {
             const pendingOrdersCount = allOrders.filter(
-              (o) => o.status === 'Diajukan' || o.status === 'Disiapkan'
+              (o) => o.status === 'Diajukan'
             ).length;
             const activeInUseCount = allOrders.filter((o) => o.status === 'Diambil').length;
             const overdueCount = allOrders.filter(
@@ -1212,9 +1258,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               0
             );
             const readyTotal = detailedStocks.reduce((acc, s) => acc + s.stockReady, 0);
-            const meterLevels = detailedStocks
-              .slice(0, 12)
-              .map((s) => Math.max(1, s.stockReady + s.stockInUse));
             const categoryCounts = Array.from(
               detailedStocks.reduce((map, item) => {
                 map.set(item.category, (map.get(item.category) || 0) + 1);
@@ -1230,135 +1273,18 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               .toUpperCase();
 
             return (
-              <>
-                <div className="hidden xl:flex flex-col gap-3 shrink-0">
-                  <SidebarRail aria-label="Navigasi Cepat">
-                    <SidebarRailItem
-                      label="Sabana Home (Overview)"
-                      onClick={() => setActiveModule('module-c')}
-                      className="bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] hover:bg-[var(--sabana-primary-hover)]"
-                    >
-                      <span className="font-display text-[13px] font-bold">S</span>
-                    </SidebarRailItem>
-                    <SidebarRailItem
-                      label="Overview & Insight"
-                      active={activeModule === 'module-c'}
-                      onClick={() => setActiveModule('module-c')}
-                    >
-                      <BarChart3 />
-                    </SidebarRailItem>
-                    <SidebarRailItem
-                      label="Rekap Harian Toko"
-                      active={activeModule === 'module-b'}
-                      onClick={() => setActiveModule('module-b')}
-                    >
-                      <Calendar />
-                    </SidebarRailItem>
-                    <SidebarRailItem
-                      label={`Manajemen Pesanan (${pendingOrdersCount} antrean)`}
-                      active={activeModule === 'orders'}
-                      dot={pendingOrdersCount > 0}
-                      onClick={() => setActiveModule('orders')}
-                    >
-                      <Package />
-                    </SidebarRailItem>
-                    <SidebarRailItem
-                      label="Tambah Pesanan (AI & Walk-in)"
-                      active={activeModule === 'module-a'}
-                      onClick={() => {
-                        setIsQuickOrderWidgetOpen(false);
-                        setActiveModule('module-a');
-                      }}
-                    >
-                      <MessageSquarePlus />
-                    </SidebarRailItem>
-                    <SidebarRailItem
-                      label="Inventaris & Stok"
-                      active={activeModule === 'inventory'}
-                      onClick={() => setActiveModule('inventory')}
-                    >
-                      <Layers />
-                    </SidebarRailItem>
-                  </SidebarRail>
-
-                  <SidebarMeter
-                    label="Ready"
-                    total={readyTotal}
-                    levels={meterLevels.length > 0 ? meterLevels : [4, 6, 8, 5, 7, 9]}
-                  />
-
-                  <SidebarRail aria-label="Preferensi" className="mt-auto">
-                    <SidebarRailItem
-                      label="Profil & Pengaturan"
-                      onClick={() => {
-                        setProfileNameDraft(currentUser?.name || '');
-                        setIsEditingProfile(false);
-                        setIsProfileModalOpen(true);
-                      }}
-                    >
-                      <SlidersHorizontal />
-                    </SidebarRailItem>
-                  </SidebarRail>
-                </div>
-
-                {/* Compact Rail fallback untuk md..lg saat Sidebar 240px disembunyikan */}
-                <div className="flex lg:hidden flex-col gap-3 shrink-0">
-                  <SidebarRail aria-label="Navigasi Modul Admin">
-                    <SidebarRailItem
-                      label="Overview & Insight"
-                      active={activeModule === 'module-c'}
-                      onClick={() => setActiveModule('module-c')}
-                    >
-                      <BarChart3 />
-                    </SidebarRailItem>
-                    <SidebarRailItem
-                      label="Rekap Harian Toko"
-                      active={activeModule === 'module-b'}
-                      onClick={() => setActiveModule('module-b')}
-                    >
-                      <Calendar />
-                    </SidebarRailItem>
-                    <SidebarRailItem
-                      label="Manajemen Pesanan"
-                      active={activeModule === 'orders'}
-                      dot={pendingOrdersCount > 0}
-                      onClick={() => setActiveModule('orders')}
-                    >
-                      <Package />
-                    </SidebarRailItem>
-                    <SidebarRailItem
-                      label="Tambah Pesanan"
-                      active={activeModule === 'module-a'}
-                      onClick={() => {
-                        setIsQuickOrderWidgetOpen(false);
-                        setActiveModule('module-a');
-                      }}
-                    >
-                      <MessageSquarePlus />
-                    </SidebarRailItem>
-                    <SidebarRailItem
-                      label="Inventaris & Stok"
-                      active={activeModule === 'inventory'}
-                      onClick={() => setActiveModule('inventory')}
-                    >
-                      <Layers />
-                    </SidebarRailItem>
-                  </SidebarRail>
-                </div>
-
-                {/* A2. EXPANDED WORKSPACE SIDEBAR (lg+) */}
-                <Sidebar className="hidden lg:flex">
-                  <SidebarHeader>
-                    <span className="grid size-9 shrink-0 place-content-center rounded-xl bg-[var(--sabana-primary)] font-display text-sm font-bold text-[var(--sabana-on-primary)]">
-                      S
-                    </span>
-                    <div className="min-w-0 leading-tight">
-                      <div className="truncate text-sm font-semibold">Sabana Adv</div>
-                      <div className="truncate text-[11px] text-muted-foreground">
-                        Jombor · Rental Ops
-                      </div>
+              <Sidebar className="flex w-[252px]">
+                <SidebarHeader>
+                  <span className="grid size-9 shrink-0 place-content-center rounded-xl bg-muted border border-border overflow-hidden">
+                    <img src="/sabana-logo.svg" alt="Sabana Adventure" className="size-6" />
+                  </span>
+                  <div className="min-w-0 leading-tight">
+                    <div className="truncate text-sm font-semibold">Sabana Adventure</div>
+                    <div className="truncate text-[11px] text-muted-foreground">
+                      Jombor · Rental Ops
                     </div>
-                  </SidebarHeader>
+                  </div>
+                </SidebarHeader>
 
                   <InputGroup start={<Search />} end={<Kbd>⌘K</Kbd>}>
                     <Input
@@ -1525,7 +1451,6 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     </button>
                   </SidebarFooter>
                 </Sidebar>
-              </>
             );
           })()}
 
@@ -2767,248 +2692,209 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                           </div>
                         </div>
 
-                        {/* COMPACT 3-PILLAR BENTO GRID (Master + Insight + Rekap Langsung Terlihat) */}
-                        {(() => {
-                          const totalAssetSafe = Math.max(1, overview.totalAsset);
-                          const pctReady = Math.round((overview.totalReady / totalAssetSafe) * 100);
-                          const pctInUse = Math.round(((overview.totalPrepared + overview.totalInUse) / totalAssetSafe) * 100);
-                          const pctMaint = Math.max(0, 100 - pctReady - pctInUse);
-                          return (
-                            <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
-                              {/* Pillar 1: Master Stok — Bright Spotlight Card */}
-                              <div className="p-4 rounded-[20px] bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] flex flex-col justify-between gap-3 shadow-xs">
-                                <div className="flex items-start justify-between gap-2">
-                                  <div>
-                                    <div className="text-[11px] font-semibold text-[#586B5E]">
-                                      Master Stok ({detailedStocks.length} Produk)
-                                    </div>
-                                    <div className="flex items-baseline gap-1.5 mt-1 tabular-nums">
-                                      <span className="font-display text-[26px] font-semibold text-[#111B14] leading-none">
-                                        {overview.availabilityRate}%
-                                      </span>
-                                      <span className="text-[11px] text-[#3D6F52] font-semibold">
-                                        Siap ({overview.totalReady}/{overview.totalAsset})
-                                      </span>
-                                    </div>
-                                  </div>
-                                  <span className="w-8 h-8 rounded-full bg-[#111B14] text-[#F4F6F3] flex items-center justify-center shrink-0">
-                                    <Layers className="w-4 h-4" />
-                                  </span>
-                                </div>
-
-                                <div className="space-y-2">
-                                  <div className="h-1.5 w-full rounded-full bg-[#DDE7E0] overflow-hidden flex gap-0.5">
-                                    {pctReady > 0 && (
-                                      <div className="bg-[#3D6F52] h-full rounded-full" style={{ width: `${pctReady}%` }} />
-                                    )}
-                                    {pctInUse > 0 && (
-                                      <div className="bg-[#8BB59B] h-full rounded-full" style={{ width: `${pctInUse}%` }} />
-                                    )}
-                                    {pctMaint > 0 && (
-                                      <div className="bg-[#D49B35] h-full rounded-full" style={{ width: `${pctMaint}%` }} />
-                                    )}
-                                  </div>
-                                  <div className="grid grid-cols-3 gap-1.5 text-[11px] tabular-nums">
-                                    <div className="px-2 py-1 rounded-[8px] bg-[#E6EFE8] flex items-center justify-between">
-                                      <span className="text-[#586B5E]">Siap</span>
-                                      <span className="font-semibold text-[#111B14]">{overview.totalReady}</span>
-                                    </div>
-                                    <div className="px-2 py-1 rounded-[8px] bg-[#E6EFE8] flex items-center justify-between">
-                                      <span className="text-[#586B5E]">Sewa</span>
-                                      <span className="font-semibold text-[#111B14]">{overview.totalInUse}</span>
-                                    </div>
-                                    <div className="px-2 py-1 rounded-[8px] bg-[#E6EFE8] flex items-center justify-between">
-                                      <span className="text-[#586B5E]">Rawat</span>
-                                      <span className="font-semibold text-[#B47B15]">{overview.totalMaintenance}</span>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Pillar 2: Business Insight — Fresh Trail Green Card */}
-                              <div className="p-4 rounded-[20px] bg-[#3D6F52] text-[#F4F6F3] flex flex-col justify-between gap-3 shadow-xs">
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0">
-                                    <div className="text-[11px] font-semibold text-[#D8ECE0]">
-                                      Pendapatan Aktif ({overview.activeOrderCount} Order)
-                                    </div>
-                                    <div className="font-display text-[22px] font-semibold text-[#F4F6F3] mt-1 tabular-nums truncate">
-                                      {formatRupiah(overview.totalActiveRevenue)}
-                                    </div>
-                                  </div>
-                                  <span className="w-8 h-8 rounded-full bg-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0">
-                                    <TrendingUp className="w-4 h-4" />
-                                  </span>
-                                </div>
-
-                                <div className="space-y-1.5 text-[11px]">
-                                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[10px] bg-black/15 tabular-nums">
-                                    <span className="text-[#D8ECE0]">Lunas Kasir</span>
-                                    <span className="font-semibold text-[#F4F6F3]">
-                                      {formatRupiah(overview.recordedRevenue)}
+                        {/* 3-PILLAR BENTO GRID WITH SHADCN CARDS */}
+                        <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
+                          {/* Pillar 1: Kesiapan Stok */}
+                          <Card className="py-4 gap-3">
+                            <CardHeader className="px-4">
+                              <div className="flex items-start justify-between gap-2">
+                                <div>
+                                  <CardDescription className="text-[11px] font-medium">
+                                    Kesiapan Stok ({detailedStocks.length} Produk)
+                                  </CardDescription>
+                                  <CardTitle className="mt-1 flex items-baseline gap-2 tabular-nums">
+                                    <span className="font-display text-[26px] font-semibold leading-none">
+                                      {overview.availabilityRate}%
                                     </span>
-                                  </div>
-                                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[10px] bg-black/15 gap-2">
-                                    <span className="text-[#D8ECE0] shrink-0">Terlaris</span>
-                                    <span className="font-semibold text-[#F4F6F3] truncate">
-                                      {topRentedItems[0]?.name || 'Menunggu data'}
+                                    <span className="text-[11px] font-semibold text-[#14B8A6]">
+                                      {overview.totalReady} / {overview.totalAsset} unit siap
                                     </span>
-                                  </div>
+                                  </CardTitle>
+                                </div>
+                                <span className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0 text-foreground">
+                                  <Layers className="w-4 h-4" />
+                                </span>
+                              </div>
+                            </CardHeader>
+                            <CardContent className="px-4 space-y-2.5">
+                              <Progress value={overview.availabilityRate} aria-label="Persentase stok siap" />
+                              <div className="grid grid-cols-3 gap-1.5 text-[11px] tabular-nums">
+                                <div className="px-2 py-1.5 rounded-[10px] bg-muted/60 flex items-center justify-between">
+                                  <span className="text-muted-foreground">Siap</span>
+                                  <span className="font-semibold text-foreground">{overview.totalReady}</span>
+                                </div>
+                                <div className="px-2 py-1.5 rounded-[10px] bg-muted/60 flex items-center justify-between">
+                                  <span className="text-muted-foreground">Sewa</span>
+                                  <span className="font-semibold text-foreground">{overview.totalInUse}</span>
+                                </div>
+                                <div className="px-2 py-1.5 rounded-[10px] bg-muted/60 flex items-center justify-between">
+                                  <span className="text-muted-foreground">Rawat</span>
+                                  <span className="font-semibold text-[var(--sabana-amber)]">{overview.totalMaintenance}</span>
                                 </div>
                               </div>
+                            </CardContent>
+                          </Card>
 
-                              {/* Pillar 3: Rekap Harian Live (Siap/Ambil, Di Luar, Terlambat) */}
-                              <div className="p-4 rounded-[16px] glass-card flex flex-col justify-between gap-3">
-                                <div className="flex items-start justify-between gap-2">
-                                  <div>
-                                    <div className="text-[11px] font-semibold text-[var(--sabana-muted)]">
-                                      Rekap Harian ({selectedRecapDate})
-                                    </div>
-                                    <div className="flex items-baseline gap-2 mt-1 tabular-nums">
-                                      <span className="font-display text-[24px] font-semibold text-[var(--sabana-ink)] leading-none">
-                                        {dailyRecap.totalPreparedOrders}
-                                      </span>
-                                      <span className="text-[11px] text-[var(--sabana-ink-secondary)]">
-                                        perlu disiapkan
-                                      </span>
-                                    </div>
-                                  </div>
+                          {/* Pillar 2: Estimasi Sewa Aktif */}
+                          <Card className="py-4 gap-3">
+                            <CardHeader className="px-4">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <CardDescription className="text-[11px] font-medium">
+                                    Estimasi Sewa Aktif
+                                  </CardDescription>
+                                  <CardTitle className="mt-1 font-display text-[24px] font-semibold tabular-nums truncate">
+                                    {formatRupiah(overview.totalActiveRevenue)}
+                                  </CardTitle>
+                                </div>
+                                <span className="w-8 h-8 rounded-full bg-[#F95C4B]/12 text-[#F95C4B] flex items-center justify-center shrink-0">
+                                  <TrendingUp className="w-4 h-4" />
+                                </span>
+                              </div>
+                            </CardHeader>
+                            <CardContent className="px-4 space-y-1.5 text-[11px]">
+                              <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[10px] bg-muted/60 tabular-nums">
+                                <span className="text-muted-foreground">Pesanan Aktif</span>
+                                <span className="font-semibold text-foreground">{overview.activeOrderCount} pesanan</span>
+                              </div>
+                              <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[10px] bg-muted/60 gap-2">
+                                <span className="text-muted-foreground shrink-0">Alat Terlaris</span>
+                                <span className="font-semibold text-foreground truncate">
+                                  {topRentedItems[0]?.name || 'Menunggu data'}
+                                </span>
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          {/* Pillar 3: Rekap Harian Live */}
+                          <Card className="py-4 gap-3">
+                            <CardHeader className="px-4">
+                              <div className="flex items-start justify-between gap-2">
+                                <div>
+                                  <CardDescription className="text-[11px] font-medium">
+                                    Rekap Harian ({selectedRecapDate})
+                                  </CardDescription>
+                                  <CardTitle className="mt-1 flex items-baseline gap-2 tabular-nums">
+                                    <span className="font-display text-[24px] font-semibold leading-none">
+                                      {dailyRecap.totalPreparedOrders}
+                                    </span>
+                                    <span className="text-[11px] font-normal text-muted-foreground">
+                                      perlu disiapkan
+                                    </span>
+                                  </CardTitle>
+                                </div>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon-sm"
+                                  onClick={() => setActiveModule('module-b')}
+                                  title="Buka Rekap Harian"
+                                  aria-label="Buka Rekap Harian"
+                                >
+                                  <Calendar className="size-3.5" />
+                                </Button>
+                              </div>
+                            </CardHeader>
+                            <CardContent className="px-4">
+                              <div className="grid grid-cols-3 gap-1.5 text-center text-[11px] tabular-nums">
+                                <div className="p-1.5 rounded-[10px] bg-muted/60">
+                                  <div className="text-[10px] text-muted-foreground">Ambil</div>
+                                  <div className="font-semibold text-foreground">{dailyRecap.ambil.length}</div>
+                                </div>
+                                <div className="p-1.5 rounded-[10px] glass-emerald-tint">
+                                  <div className="text-[10px] text-[var(--sabana-growth)] dark:text-[#C7CBB8]">Di Luar</div>
+                                  <div className="font-semibold text-foreground">{dailyRecap.totalUnitsOut}</div>
+                                </div>
+                                <div className={`p-1.5 rounded-[10px] ${dailyRecap.terlambat.length > 0 ? 'glass-crimson-tint text-[var(--sabana-crimson)]' : 'bg-muted/60 text-muted-foreground'}`}>
+                                  <div className="text-[10px]">Terlambat</div>
+                                  <div className="font-semibold">{dailyRecap.terlambat.length}</div>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </div>
+
+                        {/* Distribusi Stok, Top 5 Alat & Insight Bisnis (Pure DS) */}
+                        <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
+                          <div className="xl:col-span-5">
+                            <StockDistributionPieChart
+                              ready={overview.totalReady}
+                              inUse={overview.totalPrepared + overview.totalInUse}
+                              dirty={overview.totalDirty}
+                              washing={overview.totalWashing}
+                              damaged={overview.totalDamaged + overview.totalRepairing}
+                              totalAsset={overview.totalAsset}
+                              availabilityRate={overview.availabilityRate}
+                              compact
+                            />
+                          </div>
+
+                          <Card className="xl:col-span-7 py-4 gap-3 justify-between">
+                            <CardHeader className="px-4">
+                              <div className="flex items-center justify-between gap-2">
+                                <div>
+                                  <CardTitle className="font-display text-[14px]">
+                                    Top 5 Peralatan Paling Diminati
+                                  </CardTitle>
+                                  <CardDescription className="text-[11px] mt-0.5">
+                                    Klik item untuk inspeksi kondisi &amp; aset di panel kanan
+                                  </CardDescription>
+                                </div>
+                                <Badge variant="soft" className="text-[10px]">
+                                  Live Demand
+                                </Badge>
+                              </div>
+                            </CardHeader>
+                            <CardContent className="px-4 space-y-2">
+                              {topRentedItems.map((item, idx) => {
+                                const maxRent = Math.max(1, topRentedItems[0]?.totalRentedCount || 1);
+                                const pct = Math.max(14, Math.round(((item.totalRentedCount || 0) / maxRent) * 100));
+                                const isSelected = selectedStockItem?.id === item.id;
+                                return (
                                   <button
+                                    key={item.id}
                                     type="button"
-                                    onClick={() => setActiveModule('module-b')}
-                                    title="Buka Rekap Harian"
-                                    className="w-8 h-8 rounded-[10px] bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-accent)] border border-[var(--sabana-border)] text-[var(--sabana-growth)] dark:text-[#C7CBB8] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                                    onClick={() => setSelectedStockItemId(item.id)}
+                                    className={`w-full p-2 rounded-[10px] border text-left transition-colors cursor-pointer space-y-1 ${isSelected
+                                        ? 'bg-[var(--sabana-surface-accent)] border-[var(--sabana-primary-hover)]/45'
+                                        : 'bg-muted/50 hover:bg-muted border-border'
+                                      }`}
                                   >
-                                    <Calendar className="w-4 h-4" />
+                                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                                      <span className="font-semibold text-foreground truncate">
+                                        #{idx + 1} {item.name}
+                                      </span>
+                                      <span className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] tabular-nums shrink-0">
+                                        {item.totalRentedCount || 0}x sewa &middot; Siap {item.stockReady}
+                                      </span>
+                                    </div>
+                                    <div className="h-1.5 w-full rounded-full bg-[var(--sabana-bg)] overflow-hidden">
+                                      <div
+                                        className={idx === 0 ? 'bg-[#F95C4B] h-full rounded-full' : 'bg-primary h-full rounded-full'}
+                                        style={{ width: `${pct}%` }}
+                                      />
+                                    </div>
                                   </button>
-                                </div>
+                                );
+                              })}
 
-                                <div className="grid grid-cols-3 gap-1.5 text-center text-[11px] tabular-nums">
-                                  <div className="p-1.5 rounded-[8px] bg-[var(--sabana-surface-muted)]">
-                                    <div className="text-[10px] text-[var(--sabana-muted)]">Ambil</div>
-                                    <div className="font-semibold text-[var(--sabana-ink)]">{dailyRecap.ambil.length}</div>
-                                  </div>
-                                  <div className="p-1.5 rounded-[8px] glass-emerald-tint">
-                                    <div className="text-[10px] text-[var(--sabana-growth)] dark:text-[#C7CBB8]">Di Luar</div>
-                                    <div className="font-semibold text-[var(--sabana-ink)]">{dailyRecap.totalUnitsOut}</div>
-                                  </div>
-                                  <div className={`p-1.5 rounded-[8px] ${dailyRecap.terlambat.length > 0 ? 'glass-crimson-tint text-[var(--sabana-crimson)]' : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-muted)]'}`}>
-                                    <div className="text-[10px]">Telat</div>
-                                    <div className="font-semibold">{dailyRecap.terlambat.length}</div>
-                                  </div>
-                                </div>
+                              <div className="pt-2 border-t border-border flex items-center justify-between text-[11px] text-muted-foreground">
+                                <span>{overview.expenseNote}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveModule('orders')}
+                                  className="font-semibold text-[#F95C4B] hover:underline cursor-pointer"
+                                >
+                                  Kelola Pesanan &rarr;
+                                </button>
                               </div>
-                            </div>
-                          );
-                        })()}
+                            </CardContent>
+                          </Card>
 
-                        {/* Top 5, Business Insight Chart & Distribusi Kondisi Ringkas */}
-                        {(() => {
-                          const revenueByDate = new Map<string, number>();
-                          allOrders
-                            .filter((o) => o.status !== 'Batal')
-                            .forEach((o) => {
-                              const key = o.pickupDate || 'Lainnya';
-                              revenueByDate.set(key, (revenueByDate.get(key) || 0) + o.totalAmount);
-                            });
-                          const desktopTrendEntries = Array.from(revenueByDate.entries())
-                            .sort(([a], [b]) => a.localeCompare(b))
-                            .slice(-7);
-                          const topCat = topRentedItems[0];
-
-                          return (
-                            <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
-                              <div className="xl:col-span-6">
-                                <RevenueInsightBarChart
-                                  trendEntries={desktopTrendEntries}
-                                  totalActiveRevenue={overview.totalActiveRevenue}
-                                  recordedRevenue={overview.recordedRevenue}
-                                  activeOrderCount={overview.activeOrderCount}
-                                  topCategoryLabel={topCat ? `${topCat.category} · ${topCat.name}` : 'Tenda & Carrier'}
-                                  compact
-                                />
-                              </div>
-
-                              <div className="xl:col-span-6">
-                                <StockDistributionPieChart
-                                  ready={overview.totalReady}
-                                  inUse={overview.totalPrepared + overview.totalInUse}
-                                  dirty={overview.totalDirty}
-                                  washing={overview.totalWashing}
-                                  damaged={overview.totalDamaged + overview.totalRepairing}
-                                  totalAsset={overview.totalAsset}
-                                  availabilityRate={overview.availabilityRate}
-                                  compact
-                                />
-                              </div>
-
-                              <div className="xl:col-span-12">
-                                <DsBusinessInsightPanel />
-                              </div>
-
-                              <div className="xl:col-span-12 p-4 rounded-[16px] glass-card flex flex-col justify-between gap-3">
-                                <div className="flex items-center justify-between gap-2">
-                                  <div>
-                                    <h2 className="font-display text-[14px] font-semibold text-[var(--sabana-ink)]">
-                                      Top 5 Peralatan Paling Diminati
-                                    </h2>
-                                    <p className="text-[11px] text-[var(--sabana-muted)]">
-                                      Klik item untuk inspeksi kondisi &amp; aset di panel kanan
-                                    </p>
-                                  </div>
-                                  <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full glass-emerald-tint text-[var(--sabana-growth)] dark:text-[#C7CBB8]">
-                                    Live Demand
-                                  </span>
-                                </div>
-
-                                <div className="space-y-2">
-                                  {topRentedItems.map((item, idx) => {
-                                    const maxRent = Math.max(1, topRentedItems[0]?.totalRentedCount || 1);
-                                    const pct = Math.max(14, Math.round(((item.totalRentedCount || 0) / maxRent) * 100));
-                                    const isSelected = selectedStockItem?.id === item.id;
-                                    return (
-                                      <button
-                                        key={item.id}
-                                        type="button"
-                                        onClick={() => setSelectedStockItemId(item.id)}
-                                        className={`w-full p-2 rounded-[10px] border text-left transition-colors cursor-pointer space-y-1 ${isSelected
-                                            ? 'bg-[var(--sabana-surface-accent)] border-[var(--sabana-primary-hover)]/45'
-                                            : 'bg-[var(--sabana-surface-muted)] hover:bg-[var(--sabana-surface-elevated)] border-[var(--sabana-border)]'
-                                          }`}
-                                      >
-                                        <div className="flex items-center justify-between gap-2 text-[11px]">
-                                          <span className="font-semibold text-[var(--sabana-ink)] truncate">
-                                            #{idx + 1} {item.name}
-                                          </span>
-                                          <span className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] tabular-nums shrink-0">
-                                            {item.totalRentedCount || 0}x sewa &middot; Siap {item.stockReady}
-                                          </span>
-                                        </div>
-                                        <div className="h-1.5 w-full rounded-full bg-[var(--sabana-bg)] overflow-hidden">
-                                          <div
-                                            className={idx === 0 ? 'bg-[var(--sabana-growth)] h-full rounded-full' : 'bg-[var(--sabana-primary)] h-full rounded-full'}
-                                            style={{ width: `${pct}%` }}
-                                          />
-                                        </div>
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-
-                                <div className="pt-2 border-t border-[var(--sabana-border)] flex items-center justify-between text-[11px] text-[var(--sabana-muted)]">
-                                  <span>Pengeluaran: {overview.expenseNote}</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => setActiveModule('orders')}
-                                    className="font-semibold text-[var(--sabana-growth)] dark:text-[#C7CBB8] hover:underline cursor-pointer"
-                                  >
-                                    Kelola Pesanan &rarr;
-                                  </button>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })()}
+                          <div className="xl:col-span-12">
+                            <DsBusinessInsightPanel />
+                          </div>
+                        </div>
 
                         {/* Tabel Master Data Stok per Kategori (shadcn Table + Select + Input) */}
                         <div className="space-y-2.5">
@@ -3513,9 +3399,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           </DialogHeader>
 
           <div className="space-y-4 pt-1">
-            <div className="p-3.5 rounded-[18px] bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] space-y-3">
+            <div className="p-3.5 rounded-[18px] bg-muted/60 text-foreground border border-border space-y-3">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[#3D6F52] text-[#F4F6F3] font-display text-[15px] font-semibold flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-full bg-primary text-primary-foreground font-display text-[15px] font-semibold flex items-center justify-center shrink-0">
                   {(currentUser?.name || 'SA')
                     .split(' ')
                     .map((p) => p[0])
@@ -3525,10 +3411,10 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                     .toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-display text-[15px] font-semibold text-[#111B14] truncate">
+                  <div className="font-display text-[15px] font-semibold text-foreground truncate">
                     {currentUser?.name || 'Petugas Gudang'}
                   </div>
-                  <div className="text-[11px] text-[#586B5E] truncate">
+                  <div className="text-[11px] text-muted-foreground truncate">
                     {currentUser?.role || 'Staff'} &middot; {currentUser?.username || currentUser?.email || 'pegawai'}
                   </div>
                 </div>
@@ -3539,7 +3425,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       setProfileNameDraft(currentUser.name);
                       setIsEditingProfile((prev) => !prev);
                     }}
-                    className="min-h-[30px] px-3 py-1 rounded-full bg-[#111B14] hover:bg-[#3D6F52] text-[11px] font-medium text-[#F4F6F3] flex items-center gap-1 cursor-pointer transition-colors"
+                    className="min-h-[30px] px-3 py-1 rounded-full bg-primary hover:bg-primary/90 text-[11px] font-medium text-primary-foreground flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <Pencil className="w-3 h-3" />
                     <span>{isEditingProfile ? 'Batal' : 'Edit'}</span>
@@ -3582,12 +3468,11 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
             <div className="rounded-[14px] border border-[var(--sabana-border)] p-3 space-y-2 text-xs">
               <div className="font-medium text-[var(--sabana-ink)]">Gaya Tampilan</div>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-2 gap-2">
                 {(
                   [
-                    { id: 'hiking-dark' as const, label: 'Hiking Gelap' },
-                    { id: 'cardy-light' as const, label: 'Cardy Paper' },
-                    { id: 'forest-light' as const, label: 'Trail Terang' },
+                    { id: 'cardy-light' as const, label: 'Tema Terang (Cardy)' },
+                    { id: 'cardy-dark' as const, label: 'Tema Gelap (Obsidian)' },
                   ] as const
                 ).map((opt) => (
                   <button
@@ -3598,9 +3483,9 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       applyStylePreset(opt.id);
                       setStylePreset(opt.id);
                     }}
-                    className={`px-2.5 py-1.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${stylePreset === opt.id
-                        ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)]'
-                        : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink)] hover:opacity-85'
+                    className={`px-3 py-2 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${stylePreset === opt.id
+                        ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                        : 'bg-muted text-foreground hover:opacity-85'
                       }`}
                   >
                     {opt.label}
@@ -3644,6 +3529,85 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
               <div>&copy; 2026 Capstone Project Team A26-CS204</div>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Panduan Pegawai Desktop Dialog */}
+      <Dialog open={isGuideModalOpen} onOpenChange={setIsGuideModalOpen}>
+        <DialogContent className="sm:max-w-lg bg-[var(--sabana-surface)] border-[var(--sabana-border)]">
+          <DialogHeader>
+            <DialogTitle className="font-display text-[17px]">Panduan Operasional Pegawai</DialogTitle>
+            <DialogDescription className="text-xs">
+              Alur harian kasir &amp; gudang Sabana Adventure Jombor
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2.5 text-xs">
+            {[
+              {
+                num: '1',
+                title: 'Login & Sesi',
+                desc: 'Masuk dengan akun pegawai. Aktifkan Ingat Sesi di perangkat kasir agar tidak perlu login ulang.',
+              },
+              {
+                num: '2',
+                title: 'Catat Pesanan (AI & Walk-in)',
+                desc: 'Gunakan Ekstraksi Chat AI untuk menempel pesan WhatsApp, atau form Walk-in 3 langkah untuk pelanggan datang langsung.',
+              },
+              {
+                num: '3',
+                title: 'Status Berurutan & Jaminan',
+                desc: 'Proses berurutan: Diajukan → Disiapkan → Diambil (catat jenis jaminan KTP/SIM tanpa foto) → Dikembalikan (+ cek kondisi).',
+              },
+              {
+                num: '4',
+                title: 'Stok & Rekap Harian',
+                desc: 'Perbarui kondisi unit (Kotor, Dicuci, Rusak, Siap) di Inventaris Stok dan pantau antrean hari ini di Rekap Harian.',
+              },
+            ].map((step) => (
+              <div key={step.num} className="p-3 rounded-[12px] bg-muted/60 border border-border flex items-start gap-3">
+                <span className="size-6 rounded-full bg-primary text-primary-foreground text-[11px] font-bold flex items-center justify-center shrink-0">
+                  {step.num}
+                </span>
+                <div>
+                  <div className="font-semibold text-foreground">{step.title}</div>
+                  <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">{step.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button type="button" size="sm" onClick={() => setIsGuideModalOpen(false)}>
+              Mengerti
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Konfirmasi Keluar Desktop Dialog */}
+      <Dialog open={isLogoutConfirmOpen} onOpenChange={setIsLogoutConfirmOpen}>
+        <DialogContent className="sm:max-w-sm bg-[var(--sabana-surface)] border-[var(--sabana-border)]">
+          <DialogHeader>
+            <DialogTitle className="font-display text-[17px]">Keluar dari Dashboard?</DialogTitle>
+            <DialogDescription className="text-xs">
+              Sesi login pegawai Anda akan ditutup di perangkat ini. Anda perlu masuk kembali untuk mengakses data kasir.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => setIsLogoutConfirmOpen(false)}>
+              Tidak
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={() => {
+                setIsLogoutConfirmOpen(false);
+                (onLogout || onSwitchToLogin)?.();
+              }}
+            >
+              Ya, Keluar
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
