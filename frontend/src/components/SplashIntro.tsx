@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 
 const INTRO_SEEN_KEY = 'sabana_intro_seen';
-const INTRO_VISIBLE_MS = 1750;
-const INTRO_FADE_MS = 450;
+const INTRO_VISIBLE_MS = 3200;
+const INTRO_FADE_MS = 850;
 
 interface SplashIntroProps {
   onComplete?: () => void;
@@ -62,7 +62,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
       role="status"
       aria-label="Memuat Sabana Adventure"
       onClick={dismiss}
-      className={`fixed inset-0 z-[100] w-full h-full overflow-hidden bg-[#EFE4D2] text-[#1C1812] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-[opacity,transform] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
+      className={`fixed inset-0 z-[100] w-full h-full overflow-hidden bg-[#EFE4D2] text-[#1C1812] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-[opacity,transform] duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
         }`}
     >
       {/* Warm Sunlit Background */}
