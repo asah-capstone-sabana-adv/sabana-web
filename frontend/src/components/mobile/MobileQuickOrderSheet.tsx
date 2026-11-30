@@ -17,7 +17,6 @@ import {
   ChevronUp,
   CheckCircle2,
   ClipboardPaste,
-  Sparkles,
 } from 'lucide-react';
 import type { DetailedStockItem, OrderRecord } from '../../utils/systemDiagramLogic';
 import {
@@ -500,7 +499,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
               <div className="space-y-3.5 sabana-ai-bubble-in">
                 <div className="flex items-center justify-between gap-2 px-0.5">
                   <div className="flex items-center gap-1.5 min-w-0 text-[12.5px] font-semibold text-[#141414] truncate">
-                    <Sparkles className="w-3.5 h-3.5 text-[#E63C3A] shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#14B8A6] shrink-0" />
                     <span className="truncate">
                       {aiDraft.customerName || 'Pelanggan'} &middot; {rentalDays} Hari &middot;{' '}
                       {aiDraft.items.length} Alat

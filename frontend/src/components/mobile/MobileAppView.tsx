@@ -39,7 +39,6 @@ import {
   ReceiptText,
   Pencil,
   Download,
-  Sparkles,
   PackageCheck,
   Settings,
   Cookie,
@@ -623,7 +622,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               {/* Baris 2: Sapaan besar rata tengah */}
               <div className="w-full pt-2 pb-4 text-center">
                 <h1 className="font-display text-[28px] sm:text-[30px] leading-[1.1] font-medium tracking-[-0.03em] text-[#57534E] truncate">
-                  Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}!</span>
+                  Halo, <span className="font-bold text-[#141414]">{staffGreetingName}</span>
                 </h1>
               </div>
 
@@ -653,7 +652,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setBerandaTab(tab.id)}
-                      className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-[11.5px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1 transition-all cursor-pointer ${isActive
+                      className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-[11.5px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1 transition-colors cursor-pointer ${isActive
                         ? isCardyDark
                           ? 'cardy-dark-preserve-light font-bold shadow-[0_2px_10px_rgba(0,0,0,0.35)]'
                           : 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_2px_10px_rgba(20,20,20,0.08)]'
