@@ -39,7 +39,6 @@ import {
   ReceiptText,
   Pencil,
   Download,
-  Sparkles,
   PackageCheck,
   Settings,
   Cookie,
@@ -293,6 +292,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   >('all');
   const [isOrderFilterOpen, setIsOrderFilterOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [pendingConfirmAction, setPendingConfirmAction] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    onConfirm: () => void;
+  } | null>(null);
   const ORDERS_PAGE_SIZE = 10;
   const [visibleOrderLimit, setVisibleOrderLimit] = useState(ORDERS_PAGE_SIZE);
 
@@ -323,7 +328,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const mainSwipeHandlers = useHorizontalSwipe({
     onSwipeNext: handleSwipeNextTab,
     onSwipePrev: handleSwipePrevTab,
-    enabled: !isQuickOrderOpen && !isReceiptCheckOpen && !isOrderFilterOpen && !isGuideOpen,
+    enabled:
+      !isQuickOrderOpen &&
+      !isReceiptCheckOpen &&
+      !isOrderFilterOpen &&
+      !isGuideOpen &&
+      !pendingConfirmAction,
   });
 
   // Mobile Profile Login State (when logged out)
@@ -456,7 +466,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     });
   }, [equipmentList, stockSearchQuery, selectedCategory]);
 
-  const filteredOrders = useMemo(() => {
+  const baseFilteredOrders = useMemo(() => {
     const q = orderSearchQuery.trim().toLowerCase();
     const now = new Date();
     const toIso = (d: Date) =>
@@ -470,7 +480,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     const d30Iso = toIso(d30);
 
     return orders.filter((o) => {
-      const matchesStatus = orderFilter === 'Semua' || o.status === orderFilter;
       const matchesSearch =
         !q ||
         o.customerName.toLowerCase().includes(q) ||
@@ -485,9 +494,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             : orderDateRange === '7d'
               ? o.pickupDate >= d7Iso
               : o.pickupDate >= d30Iso;
-      return matchesStatus && matchesSearch && matchesSource && matchesDate;
+      return matchesSearch && matchesSource && matchesDate;
     });
-  }, [orders, orderFilter, orderSearchQuery, orderDateRange, orderSourceFilter]);
+  }, [orders, orderSearchQuery, orderDateRange, orderSourceFilter]);
+
+  const filteredOrders = useMemo(() => {
+    return baseFilteredOrders.filter(
+      (o) => orderFilter === 'Semua' || o.status === orderFilter
+    );
+  }, [baseFilteredOrders, orderFilter]);
 
   const filteredRecapOrders = useMemo(
     () => dailyRecap[recapTab],
@@ -545,11 +560,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
           />
           <div
-            className={`absolute inset-0 bg-gradient-to-b ${
-              isCardyDark
-                ? 'from-[#0C0F0C]/82 via-[#111510]/70 to-[#090B09]/92'
-                : 'from-[#F6F4F1]/40 via-transparent to-[#141414]/20'
-            }`}
+            className={`absolute inset-0 bg-gradient-to-b ${isCardyDark
+              ? 'from-[#0C0F0C]/82 via-[#111510]/70 to-[#090B09]/92'
+              : 'from-[#F6F4F1]/40 via-transparent to-[#141414]/20'
+              }`}
           />
         </div>
       )}
@@ -562,9 +576,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             style={{ backgroundImage: "url('/assets/sage-cream-bg.jpg')" }}
           />
           <div
-            className={`absolute inset-0 ${
-              isCardyDark ? 'bg-[#101310]/88' : 'bg-[#F6F4F1]/18'
-            }`}
+            className={`absolute inset-0 ${isCardyDark ? 'bg-[#101310]/88' : 'bg-[#F6F4F1]/18'
+              }`}
           />
         </div>
       )}
@@ -588,7 +601,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           {isCardyBeranda ? (
             <div className="w-full flex flex-col">
               {/* Baris 1: Logo Sabana Adventure di tengah atas */}
-              <div className="w-full flex justify-center pt-2.5 pb-1.5">
+              <div className={`w-full flex justify-center transition-[padding] duration-200 ${berandaTab === 'all' ? 'pt-14 pb-2' : 'pt-2.5 pb-1.5'}`}>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <img
                     src="/sabana-logo.svg"
@@ -609,7 +622,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               {/* Baris 2: Sapaan besar rata tengah */}
               <div className="w-full pt-2 pb-4 text-center">
                 <h1 className="font-display text-[28px] sm:text-[30px] leading-[1.1] font-medium tracking-[-0.03em] text-[#57534E] truncate">
-                  Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}!</span>
+                  Halo, <span className="font-bold text-[#141414]">{staffGreetingName}</span>
                 </h1>
               </div>
 
@@ -617,7 +630,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <div
                 role="tablist"
                 aria-label="Sub-menu Beranda"
-                className="w-full pt-0.5 pb-3.5 flex items-center justify-between gap-1 overflow-x-auto scrollbar-none snap-x"
+                className={`w-full pt-0.5 flex items-center justify-between gap-1 overflow-x-auto scrollbar-none snap-x transition-[padding] duration-200 ${berandaTab === 'all' ? 'pb-6' : 'pb-3.5'}`}
               >
                 {(
                   [
@@ -639,26 +652,24 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setBerandaTab(tab.id)}
-                      className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-[11.5px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1 transition-all cursor-pointer ${
-                        isActive
-                          ? isCardyDark
-                            ? 'cardy-dark-preserve-light font-bold shadow-[0_2px_10px_rgba(0,0,0,0.35)]'
-                            : 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_2px_10px_rgba(20,20,20,0.08)]'
-                          : isCardyDark
-                            ? 'bg-white/10 hover:bg-white/16 backdrop-blur-md text-[#E7E4DC] font-medium border border-white/10'
-                            : 'bg-black/10 hover:bg-black/16 backdrop-blur-md text-[#141414]/80 font-medium'
-                      }`}
+                      className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-[11.5px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1 transition-colors cursor-pointer ${isActive
+                        ? isCardyDark
+                          ? 'cardy-dark-preserve-light font-bold shadow-[0_2px_10px_rgba(0,0,0,0.35)]'
+                          : 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_2px_10px_rgba(20,20,20,0.08)]'
+                        : isCardyDark
+                          ? 'bg-white/10 hover:bg-white/16 backdrop-blur-md text-[#E7E4DC] font-medium border border-white/10'
+                          : 'bg-black/10 hover:bg-black/16 backdrop-blur-md text-[#141414]/80 font-medium'
+                        }`}
                     >
                       <span>{tab.label}</span>
                       {'count' in tab && (tab.count ?? 0) > 0 && (
                         <span
-                          className={`min-w-[16px] h-4 px-1 rounded-full text-[9.5px] font-bold tabular-nums leading-none flex items-center justify-center ${
-                            isActive
-                              ? 'bg-[#141414] text-[#FFFFFF]'
-                              : isCardyDark
-                                ? 'bg-white/18 text-[#F4F2EE]'
-                                : 'bg-[#FFFFFF]/80 text-[#141414]'
-                          }`}
+                          className={`min-w-[16px] h-4 px-1 rounded-full text-[9.5px] font-bold tabular-nums leading-none flex items-center justify-center ${isActive
+                            ? 'bg-[#141414] text-[#FFFFFF]'
+                            : isCardyDark
+                              ? 'bg-white/18 text-[#F4F2EE]'
+                              : 'bg-[#FFFFFF]/80 text-[#141414]'
+                            }`}
                         >
                           {tab.count}
                         </span>
@@ -770,7 +781,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={() => setQuickOrderResetSignal((prev) => prev + 1)}
+                  onClick={() =>
+                    setPendingConfirmAction({
+                      title: 'Kosongkan Draf Pesanan?',
+                      description:
+                        'Seluruh teks chat AI dan isian form pesanan sementara akan dihapus.',
+                      confirmLabel: 'Ya, Kosongkan',
+                      onConfirm: () => setQuickOrderResetSignal((prev) => prev + 1),
+                    })
+                  }
                   aria-label="Kosongkan draf Tambah Pesanan"
                   title="Kosongkan draf"
                   className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isCardy
@@ -801,13 +820,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* Floating Alert Toast Notification */}
       {toast && (
         <div
-          className={`fixed left-4 right-4 max-w-[520px] mx-auto z-[70] pointer-events-none ${
-            isCardyBeranda
-              ? 'top-[calc(10.5rem+env(safe-area-inset-top))]'
-              : isManagingStockDetail
-                ? 'top-[calc(1rem+env(safe-area-inset-top))]'
-                : 'top-[calc(4.5rem+env(safe-area-inset-top))]'
-          }`}
+          className={`fixed left-4 right-4 max-w-[520px] mx-auto z-[70] pointer-events-none ${isCardyBeranda
+            ? 'top-[calc(10.5rem+env(safe-area-inset-top))]'
+            : isManagingStockDetail
+              ? 'top-[calc(1rem+env(safe-area-inset-top))]'
+              : 'top-[calc(4.5rem+env(safe-area-inset-top))]'
+            }`}
         >
           <Alert
             role="status"
@@ -818,13 +836,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   ? 'success'
                   : 'default'
             }
-            className={`rounded-[16px] shadow-[0_14px_34px_rgba(20,20,20,0.22)] backdrop-blur-xl font-medium ${
-              toast.type === 'error'
-                ? '!bg-[#FEF2F2]/96 !text-[#991B1B] !border-[#FCA5A5] [&>svg]:!text-[#DC2626]'
-                : toast.type === 'success'
-                  ? '!bg-[#ECFDF5]/96 !text-[#065F46] !border-[#6EE7B7] [&>svg]:!text-[#059669]'
-                  : '!bg-[#141414]/95 !text-[#FFFFFF] !border-white/15 [&>svg]:!text-[#FF6B68]'
-            }`}
+            className={`rounded-[16px] shadow-[0_14px_34px_rgba(20,20,20,0.22)] backdrop-blur-xl font-medium ${toast.type === 'error'
+              ? '!bg-[#FEF2F2]/96 !text-[#991B1B] !border-[#FCA5A5] [&>svg]:!text-[#DC2626]'
+              : toast.type === 'success'
+                ? '!bg-[#ECFDF5]/96 !text-[#065F46] !border-[#6EE7B7] [&>svg]:!text-[#059669]'
+                : '!bg-[#141414]/95 !text-[#FFFFFF] !border-white/15 [&>svg]:!text-[#FF6B68]'
+              }`}
           >
             {toast.type === 'loading' && <Loader2 className="animate-spin" />}
             {toast.type === 'success' && <CheckCircle2 />}
@@ -849,9 +866,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         style={
           isCardyBeranda || isCardySageScreen || isCardyQuickOrder
             ? {
-                WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
-                maskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
-              }
+              WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+              maskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+            }
             : undefined
         }
         className={`relative z-10 flex-1 w-full max-w-[560px] mx-auto px-4 space-y-4 ${isQuickOrderOpen
@@ -956,9 +973,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   {[1, 2, 3, 4].map((n) => (
                     <Skeleton
                       key={n}
-                      className={`h-9 w-24 rounded-full shrink-0 ${
-                        n === 1 ? 'bg-[#141414]/85' : 'bg-[#F6F4F1]/75 border border-white/60'
-                      }`}
+                      className={`h-9 w-24 rounded-full shrink-0 ${n === 1 ? 'bg-[#141414]/85' : 'bg-[#F6F4F1]/75 border border-white/60'
+                        }`}
                     />
                   ))}
                 </div>
@@ -1140,24 +1156,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             role="tab"
                             aria-selected={isActive}
                             onClick={() => setBerandaTab(tab.id)}
-                            className={`pb-2.5 text-[12.5px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
-                              isActive
-                                ? isCardy
-                                  ? 'border-[#E63C3A] text-[#141414] font-bold'
-                                  : 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
-                                : isCardy
-                                  ? 'border-transparent text-[#57534E] hover:text-[#141414] font-medium'
-                                  : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
-                            }`}
+                            className={`pb-2.5 text-[12.5px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${isActive
+                              ? isCardy
+                                ? 'border-[#E63C3A] text-[#141414] font-bold'
+                                : 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
+                              : isCardy
+                                ? 'border-transparent text-[#57534E] hover:text-[#141414] font-medium'
+                                : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
+                              }`}
                           >
                             <span>{tab.label}</span>
                             {'count' in tab && (tab.count ?? 0) > 0 && (
                               <span
-                                className={`px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums leading-none ${
-                                  isCardy
-                                    ? 'bg-[#141414] text-[#FFFFFF]'
-                                    : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
-                                }`}
+                                className={`px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums leading-none ${isCardy
+                                  ? 'bg-[#141414] text-[#FFFFFF]'
+                                  : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
+                                  }`}
                               >
                                 {tab.count}
                               </span>
@@ -1272,11 +1286,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   />
                                   <div
                                     aria-hidden="true"
-                                    className={`absolute inset-0 bg-gradient-to-b ${
-                                      isCardyDark
-                                        ? 'from-[#1F251D]/84 via-[#181E16]/76 to-[#111610]/92'
-                                        : 'from-[#EAE8E1]/82 via-[#B8B498]/45 to-[#4C5035]/80'
-                                    }`}
+                                    className={`absolute inset-0 bg-gradient-to-b ${isCardyDark
+                                      ? 'from-[#1F251D]/84 via-[#181E16]/76 to-[#111610]/92'
+                                      : 'from-[#EAE8E1]/82 via-[#B8B498]/45 to-[#4C5035]/80'
+                                      }`}
                                   />
                                   <div className="relative z-10 text-[12.5px] font-semibold text-[#141414]">
                                     Pendapatan Hari Ini
@@ -1285,24 +1298,24 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     const pts =
                                       trendEntries.length === 0
                                         ? [
-                                            { x: 2, y: 20 },
-                                            { x: 118, y: 20 },
-                                          ]
+                                          { x: 2, y: 20 },
+                                          { x: 118, y: 20 },
+                                        ]
                                         : trendEntries.length === 1
                                           ? [
-                                              { x: 2, y: 14 },
-                                              { x: 118, y: 14 },
-                                            ]
+                                            { x: 2, y: 14 },
+                                            { x: 118, y: 14 },
+                                          ]
                                           : (() => {
-                                              const vals = trendEntries.map(([, v]) => v);
-                                              const minV = Math.min(...vals);
-                                              const maxV = Math.max(...vals);
-                                              const range = maxV - minV;
-                                              return vals.map((v, i) => ({
-                                                x: 2 + (i / (vals.length - 1)) * 116,
-                                                y: range === 0 ? 14 : 22 - ((v - minV) / range) * 18,
-                                              }));
-                                            })();
+                                            const vals = trendEntries.map(([, v]) => v);
+                                            const minV = Math.min(...vals);
+                                            const maxV = Math.max(...vals);
+                                            const range = maxV - minV;
+                                            return vals.map((v, i) => ({
+                                              x: 2 + (i / (vals.length - 1)) * 116,
+                                              y: range === 0 ? 14 : 22 - ((v - minV) / range) * 18,
+                                            }));
+                                          })();
                                     return (
                                       <svg viewBox="0 0 120 26" className="relative z-10 w-full h-[24px] my-0.5 overflow-visible drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]">
                                         <polyline
@@ -1330,17 +1343,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('rekap')}
-                                  className={`flex-1 min-h-[129px] text-left rounded-[26px] bg-gradient-to-br backdrop-blur-xl border p-4 flex flex-col justify-between cursor-pointer transition-all ${
-                                    isCardyDark
-                                      ? 'from-[#1D201C]/92 via-[#191C18]/90 to-[#141713]/92 hover:from-[#232722]/95 hover:to-[#1A1D19]/95 border-white/12 text-[#F4F2EE] shadow-[0_12px_28px_rgba(0,0,0,0.35)]'
-                                      : 'from-[#F7F4EE]/86 via-[#EFE9DE]/80 to-[#E5DCCB]/86 hover:from-[#F7F4EE]/95 hover:to-[#E5DCCB]/95 border-white/75 text-[#141414] shadow-[0_10px_24px_rgba(20,20,20,0.08)]'
-                                  }`}
+                                  className={`flex-1 min-h-[129px] text-left rounded-[26px] bg-gradient-to-br backdrop-blur-xl border p-4 flex flex-col justify-between cursor-pointer transition-all ${isCardyDark
+                                    ? 'from-[#1D201C]/92 via-[#191C18]/90 to-[#141713]/92 hover:from-[#232722]/95 hover:to-[#1A1D19]/95 border-white/12 text-[#F4F2EE] shadow-[0_12px_28px_rgba(0,0,0,0.35)]'
+                                    : 'from-[#F7F4EE]/86 via-[#EFE9DE]/80 to-[#E5DCCB]/86 hover:from-[#F7F4EE]/95 hover:to-[#E5DCCB]/95 border-white/75 text-[#141414] shadow-[0_10px_24px_rgba(20,20,20,0.08)]'
+                                    }`}
                                 >
                                   <div className="flex items-center gap-2">
                                     <span
-                                      className={`w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0 ${
-                                        isCardyDark ? 'bg-white/10' : 'bg-[#E3DAC8]'
-                                      }`}
+                                      className={`w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0 ${isCardyDark ? 'bg-white/10' : 'bg-[#E3DAC8]'
+                                        }`}
                                     >
                                       <Package className="w-4 h-4 text-[#141414] stroke-[1.75]" />
                                     </span>
@@ -1364,9 +1375,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                           : dailyRecap.totalUnitsOut}
                                       </span>
                                       <span
-                                        className={`text-[13px] font-medium ${
-                                          dailyRecap.terlambat.length > 0 ? 'text-[#D93432]' : 'text-[#3F3E3B]'
-                                        }`}
+                                        className={`text-[13px] font-medium ${dailyRecap.terlambat.length > 0 ? 'text-[#D93432]' : 'text-[#3F3E3B]'
+                                          }`}
                                       >
                                         {dailyRecap.terlambat.length > 0 ? 'Terlambat' : 'di Luar'}
                                       </span>
@@ -1819,11 +1829,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       Jadwal Mingguan
                                     </span>
                                     <span
-                                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                        dailyRecap.terlambat.length > 0
-                                          ? 'bg-[#E63C3A] text-[#FFFFFF]'
-                                          : 'bg-white/15 text-[#FFFFFF]'
-                                      }`}
+                                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${dailyRecap.terlambat.length > 0
+                                        ? 'bg-[#E63C3A] text-[#FFFFFF]'
+                                        : 'bg-white/15 text-[#FFFFFF]'
+                                        }`}
                                     >
                                       {loadLabel}
                                     </span>
@@ -1835,11 +1844,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         key={day.iso}
                                         type="button"
                                         onClick={() => setSelectedRecapDate(day.iso)}
-                                        className={`py-2 px-1 rounded-[14px] flex flex-col items-center justify-center transition-colors cursor-pointer ${
-                                          day.isSelected
-                                            ? 'bg-[#E63C3A] text-[#FFFFFF]'
-                                            : 'text-[#D6D4CE] hover:bg-white/10'
-                                        }`}
+                                        className={`py-2 px-1 rounded-[14px] flex flex-col items-center justify-center transition-colors cursor-pointer ${day.isSelected
+                                          ? 'bg-[#E63C3A] text-[#FFFFFF]'
+                                          : 'text-[#D6D4CE] hover:bg-white/10'
+                                          }`}
                                       >
                                         <span className={`text-[10px] ${day.isSelected ? 'text-white/90 font-semibold' : 'text-[#91908D]'}`}>
                                           {day.dayLabel}
@@ -1848,15 +1856,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                           {day.dayNum}
                                         </span>
                                         <span
-                                          className={`w-1.5 h-1.5 rounded-full mt-1.5 ${
-                                            day.isSelected
-                                              ? 'bg-[#FFFFFF]'
-                                              : day.hasLate
+                                          className={`w-1.5 h-1.5 rounded-full mt-1.5 ${day.isSelected
+                                            ? 'bg-[#FFFFFF]'
+                                            : day.hasLate
                                               ? 'bg-[#E63C3A]'
                                               : day.hasActivity
-                                              ? 'bg-[#14B8A6]'
-                                              : 'bg-white/15'
-                                          }`}
+                                                ? 'bg-[#14B8A6]'
+                                                : 'bg-white/15'
+                                            }`}
                                         />
                                       </button>
                                     ))}
@@ -1883,11 +1890,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </div>
                                   <div className="px-2">
                                     <div
-                                      className={`font-display text-[18px] font-extrabold leading-tight ${
-                                        dailyRecap.totalMaintenanceUnits > 0
-                                          ? 'text-[#E63C3A]'
-                                          : 'text-[#141414]'
-                                      }`}
+                                      className={`font-display text-[18px] font-extrabold leading-tight ${dailyRecap.totalMaintenanceUnits > 0
+                                        ? 'text-[#E63C3A]'
+                                        : 'text-[#141414]'
+                                        }`}
                                     >
                                       {dailyRecap.totalMaintenanceUnits}
                                     </div>
@@ -1982,35 +1988,47 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           )}
 
                           {/* Single-Row Horizontal Filter Pills */}
-                          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5 text-[12px] font-medium">
-                            {(
-                              [
-                                { id: 'disiapkan', label: `Disiapkan (${dailyRecap.disiapkan.length})` },
-                                { id: 'ambil', label: `Ambil (${dailyRecap.ambil.length})` },
-                                { id: 'kembali', label: `Kembali (${dailyRecap.kembali.length})` },
-                                { id: 'terlambat', label: `Terlambat (${dailyRecap.terlambat.length})` },
-                              ] as const
-                            ).map((tab) => {
-                              const isActive = recapTab === tab.id;
-                              const isLate = tab.id === 'terlambat';
-                              return (
-                                <button
-                                  key={tab.id}
-                                  type="button"
-                                  onClick={() => setRecapTab(tab.id)}
-                                  className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-center whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
-                                    ? isLate
-                                      ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
-                                      : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
-                                    : isLate && dailyRecap.terlambat.length > 0
-                                      ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
-                                      : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
-                                    }`}
-                                >
-                                  {tab.label}
-                                </button>
-                              );
-                            })}
+                          <div className="relative -mx-4">
+                            <div className="px-4 pr-8 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x text-[12px] font-medium">
+                              {(
+                                [
+                                  { id: 'disiapkan', label: `Disiapkan (${dailyRecap.disiapkan.length})` },
+                                  { id: 'ambil', label: `Ambil (${dailyRecap.ambil.length})` },
+                                  { id: 'kembali', label: `Kembali (${dailyRecap.kembali.length})` },
+                                  { id: 'terlambat', label: `Terlambat (${dailyRecap.terlambat.length})` },
+                                ] as const
+                              ).map((tab) => {
+                                const isActive = recapTab === tab.id;
+                                const isLate = tab.id === 'terlambat';
+                                return (
+                                  <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setRecapTab(tab.id)}
+                                    className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-center whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
+                                      ? isCardy
+                                        ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
+                                        : isLate
+                                          ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
+                                          : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                                      : isCardy
+                                        ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4]'
+                                        : isLate && dailyRecap.terlambat.length > 0
+                                          ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
+                                          : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
+                                      }`}
+                                  >
+                                    {tab.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {isCardy && (
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#F6F4F1] to-transparent"
+                              />
+                            )}
                           </div>
 
                           {/* Bright Spotlight Order Cards */}
@@ -2240,11 +2258,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       aria-label="Filter rentang waktu dan sumber pesanan"
                       aria-expanded={isOrderFilterOpen}
                       title="Filter Pesanan"
-                      className={`relative w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${
-                        isCardyDark
-                          ? 'cardy-dark-preserve-light hover:opacity-90'
-                          : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
-                      }`}
+                      className={`relative w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isCardyDark
+                        ? 'cardy-dark-preserve-light hover:opacity-90'
+                        : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
+                        }`}
                     >
                       <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
                       {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && (
@@ -2258,12 +2275,27 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     <div className="px-4 pr-8 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x text-[12px] font-medium">
                       {(
                         [
-                          { id: 'Semua', label: `Semua (${orders.length})` },
-                          { id: 'Diajukan', label: `Diajukan (${diajukanCount})` },
-                          { id: 'Disiapkan', label: `Disiapkan (${disiapkanCount})` },
-                          { id: 'Diambil', label: `Diambil (${diambilCount})` },
-                          { id: 'Dikembalikan', label: `Kembali (${dikembalikanCount})` },
-                          { id: 'Batal', label: `Batal (${batalCount})` },
+                          { id: 'Semua', label: `Semua (${baseFilteredOrders.length})` },
+                          {
+                            id: 'Diajukan',
+                            label: `Diajukan (${baseFilteredOrders.filter((o) => o.status === 'Diajukan').length})`,
+                          },
+                          {
+                            id: 'Disiapkan',
+                            label: `Disiapkan (${baseFilteredOrders.filter((o) => o.status === 'Disiapkan').length})`,
+                          },
+                          {
+                            id: 'Diambil',
+                            label: `Diambil (${baseFilteredOrders.filter((o) => o.status === 'Diambil').length})`,
+                          },
+                          {
+                            id: 'Dikembalikan',
+                            label: `Kembali (${baseFilteredOrders.filter((o) => o.status === 'Dikembalikan').length})`,
+                          },
+                          {
+                            id: 'Batal',
+                            label: `Batal (${baseFilteredOrders.filter((o) => o.status === 'Batal').length})`,
+                          },
                         ] as const
                       ).map((tab) => {
                         const isActive = orderFilter === tab.id;
@@ -2303,29 +2335,60 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </div>
 
                   {/* Indikator Pencarian / Filter Aktif di Pesanan */}
-                  {(orderSearchQuery.trim() ||
-                    orderFilter !== 'Semua' ||
-                    orderDateRange !== 'all' ||
-                    orderSourceFilter !== 'all') && (
-                    <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
-                      <span className="truncate">
-                        Menampilkan <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">{filteredOrders.length}</strong> pesanan
-                        {orderSearchQuery.trim() ? ` untuk "${orderSearchQuery.trim()}"` : ''}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOrderSearchQuery('');
-                          setOrderFilter('Semua');
-                          setOrderDateRange('all');
-                          setOrderSourceFilter('all');
-                        }}
-                        className="text-[#F95C4B] font-semibold shrink-0 cursor-pointer hover:underline"
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  )}
+                  {(() => {
+                    const activeTags: string[] = [];
+                    if (orderFilter !== 'Semua') activeTags.push(orderFilter);
+                    if (orderDateRange !== 'all') {
+                      activeTags.push(
+                        orderDateRange === 'today'
+                          ? 'Hari Ini'
+                          : orderDateRange === '7d'
+                            ? '7 Hari'
+                            : '30 Hari'
+                      );
+                    }
+                    if (orderSourceFilter !== 'all') {
+                      activeTags.push(
+                        orderSourceFilter === 'customer-catalog'
+                          ? 'Katalog'
+                          : orderSourceFilter === 'chat-ai'
+                            ? 'Chat AI'
+                            : 'Walk-in'
+                      );
+                    }
+                    if (orderSearchQuery.trim()) {
+                      activeTags.push(`"${orderSearchQuery.trim()}"`);
+                    }
+                    if (activeTags.length === 0) return null;
+
+                    return (
+                      <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
+                        <span className="truncate">
+                          Filter{' '}
+                          <strong className="font-semibold text-[var(--sabana-ink)]">
+                            {activeTags.join(' · ')}
+                          </strong>{' '}
+                          &mdash;{' '}
+                          <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">
+                            {filteredOrders.length}
+                          </strong>{' '}
+                          pesanan
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOrderSearchQuery('');
+                            setOrderFilter('Semua');
+                            setOrderDateRange('all');
+                            setOrderSourceFilter('all');
+                          }}
+                          className="text-[#F95C4B] font-semibold shrink-0 cursor-pointer hover:underline"
+                        >
+                          Reset
+                        </button>
+                      </div>
+                    );
+                  })()}
 
                   {/* Bright Spotlight Orders List */}
                   <div className="space-y-3">
@@ -2337,19 +2400,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           orderFilter !== 'Semua' ||
                           orderDateRange !== 'all' ||
                           orderSourceFilter !== 'all') && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOrderSearchQuery('');
-                              setOrderFilter('Semua');
-                              setOrderDateRange('all');
-                              setOrderSourceFilter('all');
-                            }}
-                            className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
-                          >
-                            Reset Filter
-                          </button>
-                        )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOrderSearchQuery('');
+                                setOrderFilter('Semua');
+                                setOrderDateRange('all');
+                                setOrderSourceFilter('all');
+                              }}
+                              className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
+                            >
+                              Reset Filter
+                            </button>
+                          )}
                       </div>
                     ) : (
                       filteredOrders.slice(0, visibleOrderLimit).map((ord) => {
@@ -2535,7 +2598,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
+                                    onClick={() =>
+                                      setPendingConfirmAction({
+                                        title: 'Batalkan Pesanan?',
+                                        description: `Pesanan #${ord.receiptCode} atas nama ${ord.customerName} akan dibatalkan dan tidak dapat dikembalikan ke status aktif.`,
+                                        confirmLabel: 'Ya, Batalkan',
+                                        onConfirm: () => onUpdateOrderStatus(ord.id, 'Batal'),
+                                      })
+                                    }
                                     className="min-h-[40px] px-3.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
                                   >
                                     Batal
@@ -2560,7 +2630,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
+                                    onClick={() =>
+                                      setPendingConfirmAction({
+                                        title: 'Batalkan Pesanan?',
+                                        description: `Pesanan #${ord.receiptCode} atas nama ${ord.customerName} akan dibatalkan dan tidak dapat dikembalikan ke status aktif.`,
+                                        confirmLabel: 'Ya, Batalkan',
+                                        onConfirm: () => onUpdateOrderStatus(ord.id, 'Batal'),
+                                      })
+                                    }
                                     className="min-h-[40px] px-3.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
                                   >
                                     Batal
@@ -2612,13 +2689,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setVisibleOrderLimit((prev) => prev + ORDERS_PAGE_SIZE)}
-                          className={`w-full min-h-[44px] px-4 py-2.5 rounded-full text-[12.5px] font-semibold transition-all active:scale-[0.99] cursor-pointer tabular-nums ${
-                            isCardyDark
-                              ? 'cardy-dark-preserve-light hover:opacity-90'
-                              : isCardy
-                                ? 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
-                                : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)]'
-                          }`}
+                          className={`w-full min-h-[44px] px-4 py-2.5 rounded-full text-[12.5px] font-semibold transition-all active:scale-[0.99] cursor-pointer tabular-nums ${isCardyDark
+                            ? 'cardy-dark-preserve-light hover:opacity-90'
+                            : isCardy
+                              ? 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                              : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)]'
+                            }`}
                         >
                           Muat {Math.min(ORDERS_PAGE_SIZE, filteredOrders.length - visibleOrderLimit)} pesanan lagi
                         </button>
@@ -3433,11 +3509,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </div>
                           <span
                             aria-hidden="true"
-                            className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${
-                              isCardyDark
-                                ? 'bg-[#14B8A6] justify-end'
-                                : 'bg-[#D6D1C7] justify-start'
-                            }`}
+                            className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${isCardyDark
+                              ? 'bg-[#14B8A6] justify-end'
+                              : 'bg-[#D6D1C7] justify-start'
+                              }`}
                           >
                             <span className="w-5 h-5 rounded-full bg-[#FFFFFF] shadow-xs" />
                           </span>
@@ -3525,8 +3600,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   {isStandalonePwa
                                     ? 'Terpasang sebagai aplikasi'
                                     : canInstallPwa
-                                    ? 'Pasang di layar utama'
-                                    : 'Safari: Share lalu Add to Home'}
+                                      ? 'Pasang di layar utama'
+                                      : 'Safari: Share lalu Add to Home'}
                                 </div>
                               </div>
                             </div>
@@ -3551,7 +3626,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         {onLogout && (
                           <button
                             type="button"
-                            onClick={onLogout}
+                            onClick={() =>
+                              setPendingConfirmAction({
+                                title: 'Keluar dari Akun?',
+                                description:
+                                  'Anda perlu masuk kembali untuk mengakses dashboard operasional Sabana Adventure.',
+                                confirmLabel: 'Ya, Keluar',
+                                onConfirm: () => onLogout(),
+                              })
+                            }
                             className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left text-[#E63C3A] cursor-pointer"
                           >
                             <div className="flex items-center gap-3.5">
@@ -3566,326 +3649,325 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     <div className="space-y-4">
                       {/* Hero Profil Pegawai (Non-Cardy) */}
                       <div className="rounded-[28px] p-5 space-y-5 shadow-[0_18px_38px_-14px_rgba(0,0,0,0.35)] bg-[#3D6F52] text-[#F4F6F3]">
-                      {/* Top Bar: Outlet Status + Edit Circle */}
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold ${isCardy
-                            ? 'bg-[#F95C4B] text-[#FFFFFF]'
-                            : 'bg-white/15 border border-white/15 text-[#F4F6F3]'
-                            }`}
-                        >
-                          <span className={`w-1.5 h-1.5 rounded-full ${isCardy ? 'bg-white' : 'bg-[#A8F0C6]'}`} />
-                          <span>Aktif &middot; Gudang Jombor</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setProfileNameDraft(currentUser.name);
-                            setIsEditingProfile((prev) => !prev);
-                          }}
-                          aria-label={isEditingProfile ? 'Batal edit profil' : 'Edit nama profil'}
-                          className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-[#F4F6F3] flex items-center justify-center cursor-pointer transition-colors shrink-0"
-                        >
-                          {isEditingProfile ? (
-                            <X className="w-4 h-4 stroke-[2]" />
-                          ) : (
-                            <Pencil className="w-3.5 h-3.5 stroke-[2]" />
-                          )}
-                        </button>
-                      </div>
-
-                      {/* Centered Stone Avatar + Name & Role */}
-                      {isCardy ? (
-                        <div className="flex flex-col items-center text-center py-1 space-y-2.5">
-                          <div className="w-[72px] h-[72px] rounded-full bg-[#E4DED2] text-[#000000] font-display text-[22px] font-extrabold flex items-center justify-center shadow-sm">
-                            {currentUser.name
-                              .split(' ')
-                              .map((part) => part[0])
-                              .filter(Boolean)
-                              .slice(0, 2)
-                              .join('')
-                              .toUpperCase() || 'SA'}
-                          </div>
-                          <div className="space-y-0.5 min-w-0 max-w-full">
-                            <h3 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] text-[#FFFFFF] truncate">
-                              {currentUser.name}
-                            </h3>
-                            <p className="text-[12.5px] font-medium text-[#9E9B95] truncate">
-                              {currentUser.role} &middot; {currentUser.username || currentUser.email}
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <>
-                          {/* Editorial Name & Role */}
-                          <div className="space-y-1">
-                            <h3 className="font-display text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[#F4F6F3] truncate">
-                              {currentUser.name}
-                            </h3>
-                            <p className="text-[13px] font-medium text-[#F4F6F3]/85 truncate">
-                              {currentUser.role} &middot; {currentUser.username || currentUser.email}
-                            </p>
-                          </div>
-
-                          {/* Centered Avatar + Translucent Side Circles */}
-                          <div className="flex items-center justify-between gap-4 px-3 py-1">
-                            <div
-                              title="Role terverifikasi"
-                              className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
-                            >
-                              <ShieldCheck className="w-5 h-5 stroke-[1.8]" />
-                            </div>
-
-                            <div className="flex flex-col items-center">
-                              <div className="w-20 h-20 rounded-full border-2 bg-[#111B14] border-white/25 text-[#F4F6F3] font-display text-[24px] font-bold flex items-center justify-center shadow-lg">
-                                {currentUser.name
-                                  .split(' ')
-                                  .map((part) => part[0])
-                                  .filter(Boolean)
-                                  .slice(0, 2)
-                                  .join('')
-                                  .toUpperCase() || 'SA'}
-                              </div>
-                              <span className="text-[11px] font-medium text-[#F4F6F3]/80 mt-1.5">
-                                Pegawai Sabana
-                              </span>
-                            </div>
-
-                            <div
-                              title="Sabana Adventure Basecamp"
-                              className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
-                            >
-                              <Tent className="w-5 h-5 stroke-[1.8]" />
-                            </div>
-                          </div>
-                        </>
-                      )}
-
-                      {profileSaveFeedback && (
-                        <div className="px-3.5 py-2 rounded-full bg-[#111B14]/35 border border-white/15 text-[12px] font-medium text-[#F4F6F3] flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-[#A8F0C6] shrink-0" />
-                          <span>{profileSaveFeedback}</span>
-                        </div>
-                      )}
-
-                      {isEditingProfile && (
-                        <form
-                          onSubmit={handleSaveProfileName}
-                          className="p-3.5 rounded-[18px] bg-[#111B14]/25 border border-white/15 space-y-3"
-                        >
-                          <div>
-                            <label
-                              htmlFor="edit-profile-name"
-                              className="block text-[11px] font-semibold text-[#F4F6F3]/85 mb-1.5"
-                            >
-                              Nama tampilan
-                            </label>
-                            <input
-                              id="edit-profile-name"
-                              type="text"
-                              required
-                              minLength={2}
-                              value={profileNameDraft}
-                              onChange={(e) => setProfileNameDraft(e.target.value)}
-                              placeholder="Nama pegawai"
-                              className="w-full min-h-[42px] px-4 py-2 rounded-full bg-white/15 border border-white/20 focus:border-[#F4F6F3] focus:outline-none text-[13px] text-[#F4F6F3] placeholder-[#F4F6F3]/60"
-                            />
-                            <p className="text-[11px] text-[#F4F6F3]/70 mt-1.5">
-                              Tersimpan di sesi perangkat dan langsung memperbarui avatar header
-                            </p>
-                          </div>
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setIsEditingProfile(false)}
-                              className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[12px] font-semibold text-[#F4F6F3] cursor-pointer transition-colors"
-                            >
-                              Batal
-                            </button>
-                            <button
-                              type="submit"
-                              disabled={profileNameDraft.trim().length < 2}
-                              className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] hover:bg-[#E6EFE8] text-[#111B14] text-[12px] font-semibold disabled:opacity-40 cursor-pointer transition-colors"
-                            >
-                              Simpan
-                            </button>
-                          </div>
-                        </form>
-                      )}
-
-                      {/* Signature Bottom Pill CTA (Monitor | Tampilan Desktop | ›››) */}
-                      {onSwitchToDesktop && (
-                        <button
-                          type="button"
-                          onClick={onSwitchToDesktop}
-                          className={`w-full min-h-[58px] p-1.5 rounded-full flex items-center justify-between gap-3 cursor-pointer transition-all shadow-[0_14px_28px_-10px_rgba(0,0,0,0.45)] ${isCardy
-                            ? 'bg-[#F6F4F1] hover:bg-[#E4DED2] text-[#000000]'
-                            : 'bg-[#111B14] hover:bg-[#19261D] text-[#F4F6F3]'
-                            }`}
-                        >
+                        {/* Top Bar: Outlet Status + Edit Circle */}
+                        <div className="flex items-center justify-between gap-2">
                           <span
-                            className={`w-11 h-11 rounded-full text-[#FFFFFF] flex items-center justify-center shrink-0 ${isCardy ? 'bg-[#F95C4B]' : 'bg-[#3D6F52]'
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold ${isCardy
+                              ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                              : 'bg-white/15 border border-white/15 text-[#F4F6F3]'
                               }`}
                           >
-                            <Monitor className="w-4 h-4 stroke-[2]" />
+                            <span className={`w-1.5 h-1.5 rounded-full ${isCardy ? 'bg-white' : 'bg-[#A8F0C6]'}`} />
+                            <span>Aktif &middot; Gudang Jombor</span>
                           </span>
-                          <span className="font-display text-[13.5px] font-semibold tracking-[-0.01em] truncate">
-                            Tampilan Desktop
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileNameDraft(currentUser.name);
+                              setIsEditingProfile((prev) => !prev);
+                            }}
+                            aria-label={isEditingProfile ? 'Batal edit profil' : 'Edit nama profil'}
+                            className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-[#F4F6F3] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                          >
+                            {isEditingProfile ? (
+                              <X className="w-4 h-4 stroke-[2]" />
+                            ) : (
+                              <Pencil className="w-3.5 h-3.5 stroke-[2]" />
+                            )}
+                          </button>
+                        </div>
+
+                        {/* Centered Stone Avatar + Name & Role */}
+                        {isCardy ? (
+                          <div className="flex flex-col items-center text-center py-1 space-y-2.5">
+                            <div className="w-[72px] h-[72px] rounded-full bg-[#E4DED2] text-[#000000] font-display text-[22px] font-extrabold flex items-center justify-center shadow-sm">
+                              {currentUser.name
+                                .split(' ')
+                                .map((part) => part[0])
+                                .filter(Boolean)
+                                .slice(0, 2)
+                                .join('')
+                                .toUpperCase() || 'SA'}
+                            </div>
+                            <div className="space-y-0.5 min-w-0 max-w-full">
+                              <h3 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] text-[#FFFFFF] truncate">
+                                {currentUser.name}
+                              </h3>
+                              <p className="text-[12.5px] font-medium text-[#9E9B95] truncate">
+                                {currentUser.role} &middot; {currentUser.username || currentUser.email}
+                              </p>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            {/* Editorial Name & Role */}
+                            <div className="space-y-1">
+                              <h3 className="font-display text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[#F4F6F3] truncate">
+                                {currentUser.name}
+                              </h3>
+                              <p className="text-[13px] font-medium text-[#F4F6F3]/85 truncate">
+                                {currentUser.role} &middot; {currentUser.username || currentUser.email}
+                              </p>
+                            </div>
+
+                            {/* Centered Avatar + Translucent Side Circles */}
+                            <div className="flex items-center justify-between gap-4 px-3 py-1">
+                              <div
+                                title="Role terverifikasi"
+                                className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
+                              >
+                                <ShieldCheck className="w-5 h-5 stroke-[1.8]" />
+                              </div>
+
+                              <div className="flex flex-col items-center">
+                                <div className="w-20 h-20 rounded-full border-2 bg-[#111B14] border-white/25 text-[#F4F6F3] font-display text-[24px] font-bold flex items-center justify-center shadow-lg">
+                                  {currentUser.name
+                                    .split(' ')
+                                    .map((part) => part[0])
+                                    .filter(Boolean)
+                                    .slice(0, 2)
+                                    .join('')
+                                    .toUpperCase() || 'SA'}
+                                </div>
+                                <span className="text-[11px] font-medium text-[#F4F6F3]/80 mt-1.5">
+                                  Pegawai Sabana
+                                </span>
+                              </div>
+
+                              <div
+                                title="Sabana Adventure Basecamp"
+                                className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
+                              >
+                                <Tent className="w-5 h-5 stroke-[1.8]" />
+                              </div>
+                            </div>
+                          </>
+                        )}
+
+                        {profileSaveFeedback && (
+                          <div className="px-3.5 py-2 rounded-full bg-[#111B14]/35 border border-white/15 text-[12px] font-medium text-[#F4F6F3] flex items-center gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-[#A8F0C6] shrink-0" />
+                            <span>{profileSaveFeedback}</span>
+                          </div>
+                        )}
+
+                        {isEditingProfile && (
+                          <form
+                            onSubmit={handleSaveProfileName}
+                            className="p-3.5 rounded-[18px] bg-[#111B14]/25 border border-white/15 space-y-3"
+                          >
+                            <div>
+                              <label
+                                htmlFor="edit-profile-name"
+                                className="block text-[11px] font-semibold text-[#F4F6F3]/85 mb-1.5"
+                              >
+                                Nama tampilan
+                              </label>
+                              <input
+                                id="edit-profile-name"
+                                type="text"
+                                required
+                                minLength={2}
+                                value={profileNameDraft}
+                                onChange={(e) => setProfileNameDraft(e.target.value)}
+                                placeholder="Nama pegawai"
+                                className="w-full min-h-[42px] px-4 py-2 rounded-full bg-white/15 border border-white/20 focus:border-[#F4F6F3] focus:outline-none text-[13px] text-[#F4F6F3] placeholder-[#F4F6F3]/60"
+                              />
+                              <p className="text-[11px] text-[#F4F6F3]/70 mt-1.5">
+                                Tersimpan di sesi perangkat dan langsung memperbarui avatar header
+                              </p>
+                            </div>
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setIsEditingProfile(false)}
+                                className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[12px] font-semibold text-[#F4F6F3] cursor-pointer transition-colors"
+                              >
+                                Batal
+                              </button>
+                              <button
+                                type="submit"
+                                disabled={profileNameDraft.trim().length < 2}
+                                className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] hover:bg-[#E6EFE8] text-[#111B14] text-[12px] font-semibold disabled:opacity-40 cursor-pointer transition-colors"
+                              >
+                                Simpan
+                              </button>
+                            </div>
+                          </form>
+                        )}
+
+                        {/* Signature Bottom Pill CTA (Monitor | Tampilan Desktop | ›››) */}
+                        {onSwitchToDesktop && (
+                          <button
+                            type="button"
+                            onClick={onSwitchToDesktop}
+                            className={`w-full min-h-[58px] p-1.5 rounded-full flex items-center justify-between gap-3 cursor-pointer transition-all shadow-[0_14px_28px_-10px_rgba(0,0,0,0.45)] ${isCardy
+                              ? 'bg-[#F6F4F1] hover:bg-[#E4DED2] text-[#000000]'
+                              : 'bg-[#111B14] hover:bg-[#19261D] text-[#F4F6F3]'
+                              }`}
+                          >
+                            <span
+                              className={`w-11 h-11 rounded-full text-[#FFFFFF] flex items-center justify-center shrink-0 ${isCardy ? 'bg-[#F95C4B]' : 'bg-[#3D6F52]'
+                                }`}
+                            >
+                              <Monitor className="w-4 h-4 stroke-[2]" />
+                            </span>
+                            <span className="font-display text-[13.5px] font-semibold tracking-[-0.01em] truncate">
+                              Tampilan Desktop
+                            </span>
+                            <span className={`pr-4 flex items-center -space-x-1.5 shrink-0 ${isCardy ? 'text-[#6E6A63]' : 'text-[#F4F6F3]/75'}`}>
+                              <ChevronRight className="w-4 h-4 opacity-45" />
+                              <ChevronRight className="w-4 h-4 opacity-75" />
+                              <ChevronRight className="w-4 h-4" />
+                            </span>
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Pengaturan Tema & Cookies (Mode Gelap) */}
+                      <div className="bg-[var(--sabana-surface)] text-[var(--sabana-ink)] border border-[var(--sabana-border)] rounded-[22px] px-4 py-1 divide-y divide-[var(--sabana-border)]">
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={stylePreset === 'hiking-dark'}
+                          onClick={() =>
+                            handleSelectStyle(
+                              stylePreset === 'hiking-dark' ? 'cardy-light' : 'hiking-dark'
+                            )
+                          }
+                          className="w-full flex items-center justify-between py-3 text-left cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="w-8 h-8 rounded-full bg-[#3D6F52]/20 text-[#9FC6AE] flex items-center justify-center shrink-0">
+                              {stylePreset === 'hiking-dark' ? (
+                                <Moon className="w-4 h-4 stroke-[1.8]" />
+                              ) : (
+                                <Sun className="w-4 h-4 stroke-[1.8]" />
+                              )}
+                            </span>
+                            <div>
+                              <div className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
+                                Tema Gelap
+                              </div>
+                              <div className="text-[11px] text-[var(--sabana-muted)]">
+                                {stylePreset === 'hiking-dark'
+                                  ? 'Aktif · ketuk untuk kembali ke tema terang'
+                                  : 'Nonaktif · ketuk untuk aktifkan tema gelap'}
+                              </div>
+                            </div>
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${stylePreset === 'hiking-dark'
+                              ? 'bg-[#3D6F52] justify-end'
+                              : 'bg-white/20 justify-start'
+                              }`}
+                          >
+                            <span className="w-5 h-5 rounded-full bg-[#F4F6F3] shadow-xs" />
                           </span>
-                          <span className={`pr-4 flex items-center -space-x-1.5 shrink-0 ${isCardy ? 'text-[#6E6A63]' : 'text-[#F4F6F3]/75'}`}>
-                            <ChevronRight className="w-4 h-4 opacity-45" />
-                            <ChevronRight className="w-4 h-4 opacity-75" />
-                            <ChevronRight className="w-4 h-4" />
-                          </span>
+                        </button>
+
+                        <div className="flex items-center justify-between py-3 gap-2">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="w-8 h-8 rounded-full bg-white/10 text-[var(--sabana-ink)] flex items-center justify-center shrink-0">
+                              <Cookie className="w-4 h-4 stroke-[1.8]" />
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
+                                Cookies &amp; Cache
+                              </div>
+                              <div className="text-[11px] text-[var(--sabana-muted)] truncate">
+                                Sesi login &amp; preferensi tampilan lokal
+                              </div>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOrderSearchQuery('');
+                              setOrderFilter('Semua');
+                              setStockSearchQuery('');
+                              setSelectedCategory(null);
+                              handleSelectStyle('cardy-light');
+                              onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
+                            }}
+                            className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/18 text-[var(--sabana-ink)] text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
+                          >
+                            Reset
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Aplikasi PWA */}
+                      {(isStandalonePwa || canInstallPwa || isIosSafari) && (
+                        <div
+                          className={`rounded-[22px] overflow-hidden text-[13px] border ${isCardy
+                            ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
+                            : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
+                            }`}
+                        >
+                          <div className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isCardy
+                                  ? 'bg-[#E4DED2] text-[#000000]'
+                                  : 'bg-[#E6EFE8] text-[#2F5941]'
+                                  }`}
+                              >
+                                <Download className="w-4 h-4 stroke-[1.8]" />
+                              </span>
+                              <div className="min-w-0">
+                                <div className={`font-semibold ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
+                                  Aplikasi PWA
+                                </div>
+                                <div className={`text-[11px] truncate ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
+                                  {isStandalonePwa
+                                    ? 'Terpasang sebagai aplikasi'
+                                    : canInstallPwa
+                                      ? 'Pasang di layar utama perangkat'
+                                      : 'Safari: ketuk Share lalu Tambah ke Layar Utama'}
+                                </div>
+                              </div>
+                            </div>
+                            {canInstallPwa && !isStandalonePwa && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const outcome = await triggerInstallPrompt();
+                                  if (outcome === 'accepted') {
+                                    onShowToast?.('success', 'Sabana Adventure berhasil dipasang!');
+                                  }
+                                }}
+                                className={`min-h-[34px] px-3.5 rounded-full text-xs font-semibold cursor-pointer transition-colors shrink-0 ${isCardy
+                                  ? 'bg-[#000000] hover:bg-[#F95C4B] text-[#FFFFFF]'
+                                  : 'bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3]'
+                                  }`}
+                              >
+                                Pasang
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Aksi Keluar */}
+                      {onLogout && (
+                        <button
+                          type="button"
+                          onClick={onLogout}
+                          className={`w-full min-h-[50px] px-4 py-3 rounded-full border flex items-center justify-between text-[13px] font-semibold transition-colors cursor-pointer ${isCardy
+                            ? 'bg-[#FFFFFF] hover:bg-[#F95C4B]/10 border-black/8 text-[#F95C4B]'
+                            : 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-crimson-surface)] border-[var(--sabana-border)] text-[var(--sabana-crimson)]'
+                            }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <LogOut className="w-4 h-4 stroke-[1.8]" />
+                            <span>Keluar dari Akun</span>
+                          </div>
+                          <ChevronRight className="w-4 h-4 stroke-[1.8] opacity-65" />
                         </button>
                       )}
                     </div>
-
-                    {/* Pengaturan Tema & Cookies (Mode Gelap) */}
-                    <div className="bg-[var(--sabana-surface)] text-[var(--sabana-ink)] border border-[var(--sabana-border)] rounded-[22px] px-4 py-1 divide-y divide-[var(--sabana-border)]">
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={stylePreset === 'hiking-dark'}
-                        onClick={() =>
-                          handleSelectStyle(
-                            stylePreset === 'hiking-dark' ? 'cardy-light' : 'hiking-dark'
-                          )
-                        }
-                        className="w-full flex items-center justify-between py-3 text-left cursor-pointer"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="w-8 h-8 rounded-full bg-[#3D6F52]/20 text-[#9FC6AE] flex items-center justify-center shrink-0">
-                            {stylePreset === 'hiking-dark' ? (
-                              <Moon className="w-4 h-4 stroke-[1.8]" />
-                            ) : (
-                              <Sun className="w-4 h-4 stroke-[1.8]" />
-                            )}
-                          </span>
-                          <div>
-                            <div className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
-                              Tema Gelap
-                            </div>
-                            <div className="text-[11px] text-[var(--sabana-muted)]">
-                              {stylePreset === 'hiking-dark'
-                                ? 'Aktif · ketuk untuk kembali ke tema terang'
-                                : 'Nonaktif · ketuk untuk aktifkan tema gelap'}
-                            </div>
-                          </div>
-                        </div>
-                        <span
-                          aria-hidden="true"
-                          className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${
-                            stylePreset === 'hiking-dark'
-                              ? 'bg-[#3D6F52] justify-end'
-                              : 'bg-white/20 justify-start'
-                          }`}
-                        >
-                          <span className="w-5 h-5 rounded-full bg-[#F4F6F3] shadow-xs" />
-                        </span>
-                      </button>
-
-                      <div className="flex items-center justify-between py-3 gap-2">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="w-8 h-8 rounded-full bg-white/10 text-[var(--sabana-ink)] flex items-center justify-center shrink-0">
-                            <Cookie className="w-4 h-4 stroke-[1.8]" />
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
-                              Cookies &amp; Cache
-                            </div>
-                            <div className="text-[11px] text-[var(--sabana-muted)] truncate">
-                              Sesi login &amp; preferensi tampilan lokal
-                            </div>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOrderSearchQuery('');
-                            setOrderFilter('Semua');
-                            setStockSearchQuery('');
-                            setSelectedCategory(null);
-                            handleSelectStyle('cardy-light');
-                            onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
-                          }}
-                          className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/18 text-[var(--sabana-ink)] text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
-                        >
-                          Reset
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Aplikasi PWA */}
-                    {(isStandalonePwa || canInstallPwa || isIosSafari) && (
-                      <div
-                        className={`rounded-[22px] overflow-hidden text-[13px] border ${isCardy
-                          ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
-                          : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
-                          }`}
-                      >
-                        <div className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span
-                              className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isCardy
-                                ? 'bg-[#E4DED2] text-[#000000]'
-                                : 'bg-[#E6EFE8] text-[#2F5941]'
-                                }`}
-                            >
-                              <Download className="w-4 h-4 stroke-[1.8]" />
-                            </span>
-                            <div className="min-w-0">
-                              <div className={`font-semibold ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
-                                Aplikasi PWA
-                              </div>
-                              <div className={`text-[11px] truncate ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
-                                {isStandalonePwa
-                                  ? 'Terpasang sebagai aplikasi'
-                                  : canInstallPwa
-                                    ? 'Pasang di layar utama perangkat'
-                                    : 'Safari: ketuk Share lalu Tambah ke Layar Utama'}
-                              </div>
-                            </div>
-                          </div>
-                          {canInstallPwa && !isStandalonePwa && (
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                const outcome = await triggerInstallPrompt();
-                                if (outcome === 'accepted') {
-                                  onShowToast?.('success', 'Sabana Adventure berhasil dipasang!');
-                                }
-                              }}
-                              className={`min-h-[34px] px-3.5 rounded-full text-xs font-semibold cursor-pointer transition-colors shrink-0 ${isCardy
-                                ? 'bg-[#000000] hover:bg-[#F95C4B] text-[#FFFFFF]'
-                                : 'bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3]'
-                                }`}
-                            >
-                              Pasang
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Aksi Keluar */}
-                    {onLogout && (
-                      <button
-                        type="button"
-                        onClick={onLogout}
-                        className={`w-full min-h-[50px] px-4 py-3 rounded-full border flex items-center justify-between text-[13px] font-semibold transition-colors cursor-pointer ${isCardy
-                          ? 'bg-[#FFFFFF] hover:bg-[#F95C4B]/10 border-black/8 text-[#F95C4B]'
-                          : 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-crimson-surface)] border-[var(--sabana-border)] text-[var(--sabana-crimson)]'
-                          }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <LogOut className="w-4 h-4 stroke-[1.8]" />
-                          <span>Keluar dari Akun</span>
-                        </div>
-                        <ChevronRight className="w-4 h-4 stroke-[1.8] opacity-65" />
-                      </button>
-                    )}
-                  </div>
                   )
                 ) : isCardy ? (
                   <div className="py-4 space-y-5 text-[#141414]">
@@ -4117,193 +4199,186 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
               }`}
           />
-      {isCardy ? (
-        <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
-          <LayoutGroup id="cardy-bottom-nav">
-            <nav
-              aria-label="Navigasi Utama Mobile"
-              className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 ${
-                isCardyDark
-                  ? 'bg-[#161916]/95 border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
-                  : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
-              }`}
-            >
-              {(
-                [
-                  { id: 'beranda' as const, label: 'Beranda', icon: Tent },
-                  { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
-                  { id: 'stok' as const, label: 'Stok', icon: Layers },
-                  { id: 'profil' as const, label: 'Pengaturan', icon: Settings },
-                ] as const
-              ).map(({ id, label, icon: Icon, badge }: { id: 'beranda' | 'pesanan' | 'stok' | 'profil'; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }) => {
-                const isActive = displayNavTab === id && !isQuickOrderOpen;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => handleSelectBottomTab(id)}
-                    aria-label={label}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${
-                      isActive
-                        ? 'flex-[1.95] px-2.5 text-[#000000] gap-1.5'
-                        : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="cardy-bottom-nav-pill"
-                        style={{ borderRadius: 9999 }}
-                        transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
-                        className={`absolute inset-0 will-change-transform ${
-                          isCardyDark ? 'cardy-dark-preserve-light' : 'bg-[#E4DED2]'
-                        }`}
-                      />
-                    )}
-                    <div
-                      className={`relative z-10 flex items-center justify-center shrink-0 ${
-                        isActive && isCardyDark ? 'text-[#111111]' : ''
-                      }`}
-                    >
-                      <Icon className={`w-[18px] h-[18px] transition-transform duration-200 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
-                      {!isActive && badge && badge > 0 ? (
-                        <span
-                          className={`cardy-dark-preserve-badge absolute -top-2 -right-2.5 min-w-[16px] h-[16px] px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9px] leading-none font-bold rounded-full flex items-center justify-center tabular-nums ring-[1.5px] transition-colors duration-200 ${
-                            isCardyDark ? 'ring-[#161916]' : 'ring-[#000000]'
-                          }`}
-                        >
-                          {badge}
-                        </span>
-                      ) : null}
-                    </div>
-                    {isActive && (
-                      <motion.span
-                        initial={{ opacity: 0, scale: 0.94 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.16, ease: 'easeOut' }}
-                        className={`relative z-10 text-[12px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 ${
-                          isCardyDark ? 'text-[#111111]' : ''
-                        }`}
-                      >
-                        <span>{label}</span>
-                        {badge && badge > 0 ? (
-                          <span className="cardy-dark-preserve-badge min-w-[18px] h-[18px] px-1.5 bg-[#E63C3A] text-[#FFFFFF] text-[10px] leading-none font-bold rounded-full inline-flex items-center justify-center tabular-nums">
-                            {badge}
-                          </span>
-                        ) : null}
-                      </motion.span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          </LayoutGroup>
-
-          <button
-            type="button"
-            onClick={() => openQuickOrder('ai-extract')}
-            aria-label="Tambah Pesanan AI Ekstraksi"
-            title="Tambah Pesanan AI Ekstraksi"
-            className={`w-[58px] h-[58px] rounded-full flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer shrink-0 ${
-              isCardyDark
-                ? 'bg-[#161916]/95 hover:bg-[#232723] border border-white/12 text-[#F4F2EE] shadow-[0_10px_24px_rgba(0,0,0,0.45)]'
-                : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
-            }`}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="w-6 h-6"
-              aria-hidden="true"
-            >
-              <path d="M12 2C12.75 8.2 15.8 11.25 22 12C15.8 12.75 12.75 15.8 12 22C11.25 15.8 8.2 12.75 2 12C8.2 11.25 11.25 8.2 12 2Z" />
-            </svg>
-          </button>
-        </div>
-      ) : (
-        <nav
-          aria-label="Navigasi Utama Mobile"
-          className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] rounded-full bg-[var(--sabana-surface)]/80 dark:bg-[#1E2720]/75 backdrop-blur-md border border-black/10 dark:border-white/14 shadow-[0_8px_24px_rgba(0,0,0,0.18)] ring-1 ring-inset ring-white/15"
-        >
-          <div className="grid grid-cols-5 h-[58px] px-2 items-center">
-            {[
-              { id: 'beranda' as const, label: 'Beranda', icon: Tent },
-              { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
-            ].map(({ id, label, icon: Icon, badge }) => {
-              const isActive = activeTab === id && !isQuickOrderOpen;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setIsQuickOrderOpen(false);
-                    setActiveTab(id);
-                  }}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${isActive
-                    ? 'text-[var(--sabana-ink)]'
-                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+          {isCardy ? (
+            <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
+              <LayoutGroup id="cardy-bottom-nav">
+                <nav
+                  aria-label="Navigasi Utama Mobile"
+                  className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 ${isCardyDark
+                    ? 'bg-[#161916]/95 border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
+                    : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
                     }`}
                 >
-                  <div className="relative">
-                    <Icon className={`w-5 h-5 transition-colors ${isActive ? 'stroke-[2]' : 'stroke-[1.6]'}`} />
-                    {badge && badge > 0 ? (
-                      <span className="absolute -top-1 -right-2 w-4 h-4 bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
-                        {badge}
-                      </span>
-                    ) : null}
-                  </div>
-                  <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
-                    {label}
-                  </span>
-                </button>
-              );
-            })}
+                  {(
+                    [
+                      { id: 'beranda' as const, label: 'Beranda', icon: Tent },
+                      { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
+                      { id: 'stok' as const, label: 'Stok', icon: Layers },
+                      { id: 'profil' as const, label: 'Pengaturan', icon: Settings },
+                    ] as const
+                  ).map(({ id, label, icon: Icon, badge }: { id: 'beranda' | 'pesanan' | 'stok' | 'profil'; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }) => {
+                    const isActive = displayNavTab === id && !isQuickOrderOpen;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => handleSelectBottomTab(id)}
+                        aria-label={label}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${isActive
+                          ? 'flex-[1.95] px-2.5 text-[#000000] gap-1.5'
+                          : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
+                          }`}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId="cardy-bottom-nav-pill"
+                            style={{ borderRadius: 9999 }}
+                            transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
+                            className={`absolute inset-0 will-change-transform ${isCardyDark ? 'cardy-dark-preserve-light' : 'bg-[#E4DED2]'
+                              }`}
+                          />
+                        )}
+                        <div
+                          className={`relative z-10 flex items-center justify-center shrink-0 ${isActive && isCardyDark ? 'text-[#111111]' : ''
+                            }`}
+                        >
+                          <Icon className={`w-[18px] h-[18px] transition-transform duration-200 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
+                          {!isActive && badge && badge > 0 ? (
+                            <span
+                              className={`cardy-dark-preserve-badge absolute -top-2 -right-2.5 min-w-[16px] h-[16px] px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9px] leading-none font-bold rounded-full flex items-center justify-center tabular-nums ring-[1.5px] transition-colors duration-200 ${isCardyDark ? 'ring-[#161916]' : 'ring-[#000000]'
+                                }`}
+                            >
+                              {badge}
+                            </span>
+                          ) : null}
+                        </div>
+                        {isActive && (
+                          <motion.span
+                            initial={{ opacity: 0, scale: 0.94 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.16, ease: 'easeOut' }}
+                            className={`relative z-10 text-[12px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 ${isCardyDark ? 'text-[#111111]' : ''
+                              }`}
+                          >
+                            <span>{label}</span>
+                            {badge && badge > 0 ? (
+                              <span className="cardy-dark-preserve-badge min-w-[18px] h-[18px] px-1.5 bg-[#E63C3A] text-[#FFFFFF] text-[10px] leading-none font-bold rounded-full inline-flex items-center justify-center tabular-nums">
+                                {badge}
+                              </span>
+                            ) : null}
+                          </motion.span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+              </LayoutGroup>
 
-            {/* Center Circular FAB (+) */}
-            <div className="flex items-center justify-center">
               <button
                 type="button"
                 onClick={() => openQuickOrder('ai-extract')}
-                aria-label="Tambah Pesanan"
-                title="Tambah Pesanan"
-                className="w-11 h-11 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] shadow-md flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer"
+                aria-label="Tambah Pesanan AI Ekstraksi"
+                title="Tambah Pesanan AI Ekstraksi"
+                className={`w-[58px] h-[58px] rounded-full flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer shrink-0 ${isCardyDark
+                  ? 'bg-[#161916]/95 hover:bg-[#232723] border border-white/12 text-[#F4F2EE] shadow-[0_10px_24px_rgba(0,0,0,0.45)]'
+                  : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
+                  }`}
               >
-                <Plus className="w-5 h-5 stroke-[2.2] text-[var(--sabana-on-primary)]" />
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="w-6 h-6"
+                  aria-hidden="true"
+                >
+                  <path d="M12 2C12.75 8.2 15.8 11.25 22 12C15.8 12.75 12.75 15.8 12 22C11.25 15.8 8.2 12.75 2 12C8.2 11.25 11.25 8.2 12 2Z" />
+                </svg>
               </button>
             </div>
+          ) : (
+            <nav
+              aria-label="Navigasi Utama Mobile"
+              className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] rounded-full bg-[var(--sabana-surface)]/80 dark:bg-[#1E2720]/75 backdrop-blur-md border border-black/10 dark:border-white/14 shadow-[0_8px_24px_rgba(0,0,0,0.18)] ring-1 ring-inset ring-white/15"
+            >
+              <div className="grid grid-cols-5 h-[58px] px-2 items-center">
+                {[
+                  { id: 'beranda' as const, label: 'Beranda', icon: Tent },
+                  { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
+                ].map(({ id, label, icon: Icon, badge }) => {
+                  const isActive = activeTab === id && !isQuickOrderOpen;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setIsQuickOrderOpen(false);
+                        setActiveTab(id);
+                      }}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${isActive
+                        ? 'text-[var(--sabana-ink)]'
+                        : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                        }`}
+                    >
+                      <div className="relative">
+                        <Icon className={`w-5 h-5 transition-colors ${isActive ? 'stroke-[2]' : 'stroke-[1.6]'}`} />
+                        {badge && badge > 0 ? (
+                          <span className="absolute -top-1 -right-2 w-4 h-4 bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
+                            {badge}
+                          </span>
+                        ) : null}
+                      </div>
+                      <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
+                        {label}
+                      </span>
+                    </button>
+                  );
+                })}
 
-            {[
-              { id: 'stok' as const, label: 'Stok', icon: Layers },
-              { id: 'profil' as const, label: 'Pengaturan', icon: Settings },
-            ].map(({ id, label, icon: Icon }) => {
-              const isActive = activeTab === id && !isQuickOrderOpen;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setIsQuickOrderOpen(false);
-                    setActiveTab(id);
-                  }}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${isActive
-                    ? 'text-[var(--sabana-ink)]'
-                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-                    }`}
-                >
-                  <div className="relative">
-                    <Icon className={`w-5 h-5 transition-colors ${isActive ? 'stroke-[2]' : 'stroke-[1.6]'}`} />
-                  </div>
-                  <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
-                    {label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-      )}
+                {/* Center Circular FAB (+) */}
+                <div className="flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => openQuickOrder('ai-extract')}
+                    aria-label="Tambah Pesanan"
+                    title="Tambah Pesanan"
+                    className="w-11 h-11 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] shadow-md flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer"
+                  >
+                    <Plus className="w-5 h-5 stroke-[2.2] text-[var(--sabana-on-primary)]" />
+                  </button>
+                </div>
+
+                {[
+                  { id: 'stok' as const, label: 'Stok', icon: Layers },
+                  { id: 'profil' as const, label: 'Pengaturan', icon: Settings },
+                ].map(({ id, label, icon: Icon }) => {
+                  const isActive = activeTab === id && !isQuickOrderOpen;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setIsQuickOrderOpen(false);
+                        setActiveTab(id);
+                      }}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${isActive
+                        ? 'text-[var(--sabana-ink)]'
+                        : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                        }`}
+                    >
+                      <div className="relative">
+                        <Icon className={`w-5 h-5 transition-colors ${isActive ? 'stroke-[2]' : 'stroke-[1.6]'}`} />
+                      </div>
+                      <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
+                        {label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          )}
         </>
       )}
 
@@ -4320,11 +4395,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-[560px] rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${
-              isCardyDark
-                ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
-                : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
-            }`}
+            className={`w-full max-w-[560px] rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isCardyDark
+              ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
+              : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+              }`}
           >
             <div className="flex justify-center">
               <span className={`w-10 h-1 rounded-full ${isCardyDark ? 'bg-white/20' : 'bg-black/15'}`} />
@@ -4338,11 +4412,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 type="button"
                 onClick={() => setIsOrderFilterOpen(false)}
                 aria-label="Tutup filter pesanan"
-                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
-                  isCardyDark
-                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                    : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
-                }`}
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isCardyDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                  }`}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -4369,15 +4442,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setOrderDateRange(opt.id)}
-                      className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${
-                        active
-                          ? isCardyDark
-                            ? 'cardy-dark-preserve-light'
-                            : 'bg-[#141414] text-[#FFFFFF]'
-                          : isCardyDark
-                            ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
-                            : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
-                      }`}
+                      className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${active
+                        ? isCardyDark
+                          ? 'cardy-dark-preserve-light'
+                          : 'bg-[#141414] text-[#FFFFFF]'
+                        : isCardyDark
+                          ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
+                          : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
+                        }`}
                     >
                       {opt.label}
                     </button>
@@ -4407,15 +4479,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setOrderSourceFilter(opt.id)}
-                      className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${
-                        active
-                          ? isCardyDark
-                            ? 'cardy-dark-preserve-light'
-                            : 'bg-[#141414] text-[#FFFFFF]'
-                          : isCardyDark
-                            ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
-                            : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
-                      }`}
+                      className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${active
+                        ? isCardyDark
+                          ? 'cardy-dark-preserve-light'
+                          : 'bg-[#141414] text-[#FFFFFF]'
+                        : isCardyDark
+                          ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
+                          : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
+                        }`}
                     >
                       {opt.label}
                     </button>
@@ -4432,22 +4503,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   setOrderDateRange('all');
                   setOrderSourceFilter('all');
                 }}
-                className={`min-h-[44px] px-5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${
-                  isCardyDark
-                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                    : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
-                }`}
+                className={`min-h-[44px] px-5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${isCardyDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
+                  }`}
               >
                 Reset
               </button>
               <button
                 type="button"
                 onClick={() => setIsOrderFilterOpen(false)}
-                className={`flex-1 min-h-[44px] px-5 rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] tabular-nums ${
-                  isCardyDark
-                    ? 'cardy-dark-preserve-light hover:opacity-90'
-                    : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
-                }`}
+                className={`flex-1 min-h-[44px] px-5 rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] tabular-nums ${isCardyDark
+                  ? 'cardy-dark-preserve-light hover:opacity-90'
+                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                  }`}
               >
                 Terapkan ({filteredOrders.length} pesanan)
               </button>
@@ -4469,11 +4538,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${
-              isCardyDark
-                ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
-                : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
-            }`}
+            className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isCardyDark
+              ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
+              : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+              }`}
           >
             <div className="flex justify-center">
               <span className={`w-10 h-1 rounded-full ${isCardyDark ? 'bg-white/20' : 'bg-black/15'}`} />
@@ -4492,11 +4560,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 type="button"
                 onClick={() => setIsGuideOpen(false)}
                 aria-label="Tutup panduan pegawai"
-                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${
-                  isCardyDark
-                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                    : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
-                }`}
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${isCardyDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                  }`}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -4529,18 +4596,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               ).map((item) => (
                 <div
                   key={item.step}
-                  className={`rounded-[18px] p-3.5 border flex items-start gap-3 ${
-                    isCardyDark
-                      ? 'bg-[#222622] border-white/10'
-                      : 'bg-[#F6F4F1] border-black/6'
-                  }`}
+                  className={`rounded-[18px] p-3.5 border flex items-start gap-3 ${isCardyDark
+                    ? 'bg-[#222622] border-white/10'
+                    : 'bg-[#F6F4F1] border-black/6'
+                    }`}
                 >
                   <span
-                    className={`w-7 h-7 rounded-full text-[11px] font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5 ${
-                      isCardyDark
-                        ? 'cardy-dark-preserve-light'
-                        : 'bg-[#141414] text-[#FFFFFF]'
-                    }`}
+                    className={`w-7 h-7 rounded-full text-[11px] font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5 ${isCardyDark
+                      ? 'cardy-dark-preserve-light'
+                      : 'bg-[#141414] text-[#FFFFFF]'
+                      }`}
                   >
                     {item.step}
                   </span>
@@ -4557,14 +4622,80 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             <button
               type="button"
               onClick={() => setIsGuideOpen(false)}
-              className={`w-full min-h-[44px] rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] ${
-                isCardyDark
-                  ? 'cardy-dark-preserve-light hover:opacity-90'
-                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
-              }`}
+              className={`w-full min-h-[44px] rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] ${isCardyDark
+                ? 'cardy-dark-preserve-light hover:opacity-90'
+                : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                }`}
             >
               Mengerti
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* 4D. MODAL KONFIRMASI AKSI SENSITIF (BATAL / HAPUS / KELUAR)       */}
+      {/* ================================================================= */}
+      {pendingConfirmAction && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="confirm-action-title"
+          aria-describedby="confirm-action-desc"
+          onClick={() => setPendingConfirmAction(null)}
+          className="fixed inset-0 z-[60] flex items-center justify-center p-5 bg-black/60 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-[360px] rounded-[26px] border p-5 space-y-4 shadow-[0_20px_48px_rgba(0,0,0,0.32)] ${isCardyDark
+              ? 'bg-[#1A1D1A] border-white/12 text-[#F4F2EE]'
+              : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+              }`}
+          >
+            <div className="flex items-start gap-3">
+              <span className="w-10 h-10 rounded-full bg-[#E63C3A]/14 text-[#E63C3A] flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </span>
+              <div className="min-w-0 space-y-1">
+                <h3
+                  id="confirm-action-title"
+                  className="font-display text-[16px] font-extrabold tracking-[-0.015em] leading-snug"
+                >
+                  {pendingConfirmAction.title}
+                </h3>
+                <p
+                  id="confirm-action-desc"
+                  className={`text-[12.5px] leading-relaxed ${isCardyDark ? 'text-[#B2ADA3]' : 'text-[#57534E]'
+                    }`}
+                >
+                  {pendingConfirmAction.description}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingConfirmAction(null)}
+                className={`min-h-[42px] px-4 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${isCardyDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
+                  }`}
+              >
+                Tidak
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const action = pendingConfirmAction.onConfirm;
+                  setPendingConfirmAction(null);
+                  action();
+                }}
+                className="min-h-[42px] px-4 rounded-full bg-[#E63C3A] hover:bg-[#D12E2C] text-[#FFFFFF] text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98]"
+              >
+                {pendingConfirmAction.confirmLabel}
+              </button>
+            </div>
           </div>
         </div>
       )}

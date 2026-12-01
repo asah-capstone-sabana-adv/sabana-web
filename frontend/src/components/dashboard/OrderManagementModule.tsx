@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Package,
   Search,
@@ -23,6 +23,23 @@ import { ordersApi } from '../../api/orders';
 import { inventoryApi } from '../../api/inventory';
 import { ReturnConditionModal } from './ReturnConditionModal';
 import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
+import { Input } from '../ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../ui/dialog';
 import {
   CollateralHandoverModal,
   type CollateralHandoverPayload,
@@ -48,6 +65,9 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
 }) => {
   const [statusFilter, setStatusFilter] = useState<'all' | OrderStatus>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [dateRangeFilter, setDateRangeFilter] = useState<'all' | 'today' | '7d' | '30d'>('all');
+  const [sourceFilter, setSourceFilter] = useState<'all' | OrderRecord['source']>('all');
+  const [cancelConfirmOrder, setCancelConfirmOrder] = useState<OrderRecord | null>(null);
 
   const [inspectingOrder, setInspectingOrder] = useState<OrderRecord | null>(null);
   const [handoverOrder, setHandoverOrder] = useState<OrderRecord | null>(null);
@@ -167,25 +187,68 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
     }
   };
 
-  const filteredOrders = orders.filter((o) => {
-    if (statusFilter !== 'all' && o.status !== statusFilter) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchName = o.customerName.toLowerCase().includes(q);
-      const matchResi = o.receiptCode.toLowerCase().includes(q);
-      const matchPhone = o.customerPhone.toLowerCase().includes(q);
-      return matchName || matchResi || matchPhone;
-    }
-    return true;
-  });
+  const baseFilteredOrders = useMemo(() => {
+    const now = new Date();
+    const toLocalIso = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const todayIso = toLocalIso(now);
+    const d7 = new Date(now);
+    d7.setDate(d7.getDate() - 7);
+    const d7Iso = toLocalIso(d7);
+    const d30 = new Date(now);
+    d30.setDate(d30.getDate() - 30);
+    const d30Iso = toLocalIso(d30);
 
-  const diajukanCount = orders.filter((order) => order.status === 'Diajukan').length;
-  const disiapkanCount = orders.filter((order) => order.status === 'Disiapkan').length;
-  const diambilCount = orders.filter((order) => order.status === 'Diambil').length;
-  const dikembalikanCount = orders.filter(
+    return orders.filter((o) => {
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchName = o.customerName.toLowerCase().includes(q);
+        const matchResi = o.receiptCode.toLowerCase().includes(q);
+        const matchPhone = o.customerPhone.toLowerCase().includes(q);
+        if (!matchName && !matchResi && !matchPhone) return false;
+      }
+      if (sourceFilter !== 'all' && o.source !== sourceFilter) return false;
+      if (dateRangeFilter === 'today') {
+        const createdIso = o.createdAt ? o.createdAt.slice(0, 10) : '';
+        if (o.pickupDate !== todayIso && o.returnDate !== todayIso && createdIso !== todayIso) {
+          return false;
+        }
+      } else if (dateRangeFilter === '7d') {
+        const refDate = o.pickupDate || (o.createdAt ? o.createdAt.slice(0, 10) : '');
+        if (refDate && refDate < d7Iso) return false;
+      } else if (dateRangeFilter === '30d') {
+        const refDate = o.pickupDate || (o.createdAt ? o.createdAt.slice(0, 10) : '');
+        if (refDate && refDate < d30Iso) return false;
+      }
+      return true;
+    });
+  }, [orders, searchQuery, sourceFilter, dateRangeFilter]);
+
+  const filteredOrders = useMemo(
+    () => baseFilteredOrders.filter((o) => statusFilter === 'all' || o.status === statusFilter),
+    [baseFilteredOrders, statusFilter]
+  );
+
+  const diajukanCount = baseFilteredOrders.filter((order) => order.status === 'Diajukan').length;
+  const disiapkanCount = baseFilteredOrders.filter((order) => order.status === 'Disiapkan').length;
+  const diambilCount = baseFilteredOrders.filter((order) => order.status === 'Diambil').length;
+  const dikembalikanCount = baseFilteredOrders.filter(
     (order) => order.status === 'Dikembalikan'
   ).length;
-  const batalCount = orders.filter((order) => order.status === 'Batal').length;
+  const batalCount = baseFilteredOrders.filter((order) => order.status === 'Batal').length;
+
+  const hasActiveFilter =
+    statusFilter !== 'all' ||
+    dateRangeFilter !== 'all' ||
+    sourceFilter !== 'all' ||
+    searchQuery.trim().length > 0;
+
+  const handleResetFilters = () => {
+    setStatusFilter('all');
+    setDateRangeFilter('all');
+    setSourceFilter('all');
+    setSearchQuery('');
+  };
 
   return (
     <div className="flex-1 flex flex-col lg:flex-row gap-4 overflow-hidden">
@@ -214,53 +277,106 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
             </div>
           </div>
 
-          {/* Search & Status Tabs Filter */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="relative w-full sm:w-72">
-              <Search className="w-3.5 h-3.5 stroke-[1.5] text-[var(--sabana-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari resi, nama, atau nomor WA..."
-                className="w-full min-h-[38px] pl-9 pr-8 py-2 glass-input rounded-[8px] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Hapus pencarian pesanan"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-[4px] text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] cursor-pointer"
+          {/* Search, Filter Controls & Status Tabs */}
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+                <div className="relative flex-1 min-w-[210px] max-w-xs">
+                  <Search className="w-3.5 h-3.5 stroke-[1.5] text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Cari resi, nama, atau nomor WA..."
+                    aria-label="Cari pesanan"
+                    className="h-9 pl-9 pr-8 text-xs"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Hapus pencarian pesanan"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-[4px] text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5 stroke-[1.5]" />
+                    </button>
+                  )}
+                </div>
+
+                <Select
+                  value={dateRangeFilter}
+                  onValueChange={(val) => setDateRangeFilter(val as typeof dateRangeFilter)}
                 >
-                  <X className="w-3.5 h-3.5 stroke-[1.5]" />
-                </button>
-              )}
+                  <SelectTrigger aria-label="Filter rentang waktu pesanan" className="h-9 w-[150px] text-xs">
+                    <SelectValue placeholder="Rentang Waktu" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Semua Waktu</SelectItem>
+                    <SelectItem value="today">Hari Ini</SelectItem>
+                    <SelectItem value="7d">7 Hari Terakhir</SelectItem>
+                    <SelectItem value="30d">30 Hari Terakhir</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <Select
+                  value={sourceFilter}
+                  onValueChange={(val) => setSourceFilter(val as typeof sourceFilter)}
+                >
+                  <SelectTrigger aria-label="Filter sumber pesanan" className="h-9 w-[155px] text-xs">
+                    <SelectValue placeholder="Sumber Pesanan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Semua Sumber</SelectItem>
+                    <SelectItem value="katalog-online">Katalog Online</SelectItem>
+                    <SelectItem value="chat-ai">Chat AI</SelectItem>
+                    <SelectItem value="offline-walkin">Walk-in Kasir</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
-            <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto p-1 glass-segmented rounded-[8px] text-xs scrollbar-none">
-              {[
-                { id: 'all' as const, label: `Semua (${orders.length})` },
-                { id: 'Diajukan' as const, label: `Diajukan (${diajukanCount})` },
-                { id: 'Disiapkan' as const, label: `Disiapkan (${disiapkanCount})` },
-                { id: 'Diambil' as const, label: `Diambil (${diambilCount})` },
-                { id: 'Dikembalikan' as const, label: `Dikembalikan (${dikembalikanCount})` },
-                { id: 'Batal' as const, label: `Batal (${batalCount})` },
-              ].map((tab) => {
-                const isActive = statusFilter === tab.id;
-                return (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1 overflow-x-auto p-1 glass-segmented rounded-full text-xs scrollbar-none">
+                {[
+                  { id: 'all' as const, label: `Semua (${baseFilteredOrders.length})` },
+                  { id: 'Diajukan' as const, label: `Diajukan (${diajukanCount})` },
+                  { id: 'Disiapkan' as const, label: `Disiapkan (${disiapkanCount})` },
+                  { id: 'Diambil' as const, label: `Diambil (${diambilCount})` },
+                  { id: 'Dikembalikan' as const, label: `Dikembalikan (${dikembalikanCount})` },
+                  { id: 'Batal' as const, label: `Batal (${batalCount})` },
+                ].map((tab) => {
+                  const isActive = statusFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setStatusFilter(tab.id)}
+                      className={`px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap tabular-nums transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#F95C4B] text-[#FFFFFF] shadow-xs'
+                          : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {hasActiveFilter && (
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted/70 border border-border text-[11px] text-muted-foreground">
+                  <span>
+                    Menampilkan <strong className="text-foreground tabular-nums">{filteredOrders.length}</strong> pesanan
+                  </span>
                   <button
-                    key={tab.id}
-                    onClick={() => setStatusFilter(tab.id)}
-                    className={`px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap tabular-nums transition-colors cursor-pointer ${
-                      isActive
-                        ? 'bg-[#3D6F52] text-[#F4F6F3] shadow-xs'
-                        : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-                    }`}
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="font-semibold text-[#F95C4B] hover:underline cursor-pointer"
                   >
-                    {tab.label}
+                    Reset
                   </button>
-                );
-              })}
+                </div>
+              )}
             </div>
           </div>
 
@@ -334,24 +450,14 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2.5 text-xs">
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="text-[11px] text-[var(--sabana-muted)]">Estimasi</span>
                         <div className="font-semibold text-[var(--sabana-ink)] tabular-nums text-[13px]">
                           {formatRupiah(ord.totalAmount)}
                         </div>
-                        {ord.paymentMethod && (
-                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-[6px] bg-[var(--sabana-surface-muted)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)]">
-                            {ord.paymentMethod}
-                          </span>
-                        )}
-                        <span
-                          className={`text-[10px] font-medium px-2 py-0.5 rounded-[6px] border ${
-                            ord.paymentRecorded
-                              ? 'glass-emerald-tint text-[var(--sabana-growth)]'
-                              : 'bg-[var(--sabana-surface-muted)] text-[var(--sabana-muted)] border-[var(--sabana-border)]'
-                          }`}
-                        >
-                          {ord.paymentRecorded ? 'Lunas dicatat' : 'Belum bayar'}
-                        </span>
+                        <Badge variant="secondary" className="text-[10px]">
+                          {ord.paymentMethod || 'Tunai'}
+                        </Badge>
                       </div>
                     </div>
 
@@ -440,7 +546,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                               type="button"
                               variant="outline"
                               size="sm"
-                              onClick={() => handleTransition(ord, 'Batal')}
+                              onClick={() => setCancelConfirmOrder(ord)}
                               className="text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10"
                             >
                               Batalkan
@@ -470,7 +576,7 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
                               type="button"
                               variant="outline"
                               size="sm"
-                              onClick={() => handleTransition(ord, 'Batal')}
+                              onClick={() => setCancelConfirmOrder(ord)}
                               className="text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10"
                             >
                               Batalkan
@@ -610,6 +716,45 @@ export const OrderManagementModule: React.FC<OrderManagementModuleProps> = ({
           onConfirm={handleConfirmHandover}
         />
       )}
+
+      {/* Cancel Order Confirmation Dialog */}
+      <Dialog
+        open={Boolean(cancelConfirmOrder)}
+        onOpenChange={(open) => {
+          if (!open) setCancelConfirmOrder(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md bg-[var(--sabana-surface)] border-[var(--sabana-border)]">
+          <DialogHeader>
+            <DialogTitle className="font-display text-[17px]">Batalkan Pesanan?</DialogTitle>
+            <DialogDescription className="text-xs">
+              Pesanan{' '}
+              <strong className="font-mono text-foreground">{cancelConfirmOrder?.receiptCode}</strong>{' '}
+              atas nama <strong className="text-foreground">{cancelConfirmOrder?.customerName}</strong>{' '}
+              akan ditandai sebagai <strong className="text-destructive">Batal</strong>. Tindakan ini tidak dapat dibatalkan.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => setCancelConfirmOrder(null)}>
+              Tidak
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={() => {
+                if (cancelConfirmOrder) {
+                  const target = cancelConfirmOrder;
+                  setCancelConfirmOrder(null);
+                  void handleTransition(target, 'Batal');
+                }
+              }}
+            >
+              Ya, Batalkan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

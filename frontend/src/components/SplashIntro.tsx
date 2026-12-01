@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 
 const INTRO_SEEN_KEY = 'sabana_intro_seen';
-const INTRO_VISIBLE_MS = 1750;
-const INTRO_FADE_MS = 450;
+const INTRO_VISIBLE_MS = 3200;
+const INTRO_FADE_MS = 850;
 
 interface SplashIntroProps {
   onComplete?: () => void;
@@ -62,7 +62,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
       role="status"
       aria-label="Memuat Sabana Adventure"
       onClick={dismiss}
-      className={`fixed inset-0 z-[100] w-full h-full overflow-hidden bg-[#EFE4D2] text-[#1C1812] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-[opacity,transform] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
+      className={`fixed inset-0 z-[100] w-full h-full overflow-hidden bg-[#EFE4D2] text-[#1C1812] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-[opacity,transform] duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
         }`}
     >
       {/* Warm Sunlit Background */}
@@ -80,10 +80,6 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
       {/* Center Emblem + Brand Reveal */}
       <div className="relative z-10 flex flex-col items-center text-center px-6">
         <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] bg-[#221D16] shadow-[0_18px_40px_rgba(34,29,22,0.22)] flex items-center justify-center sabana-splash-emblem">
-          <span
-            aria-hidden="true"
-            className="absolute -right-1 top-6 w-3.5 h-3.5 rounded-full bg-[#E63C3A] ring-4 ring-[#F3E7D4]"
-          />
           <svg
             viewBox="0 0 1024 1024"
             fill="none"
@@ -120,8 +116,9 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
         </div>
 
         <div className="mt-5 sabana-splash-wordmark">
-          <div className="font-display text-[22px] sm:text-[24px] font-extrabold tracking-[-0.02em] text-[#141414]">
-            Sabana Adventure
+          <div className="inline-flex items-baseline gap-2 uppercase text-[21px] sm:text-[23px] leading-none text-[#141414]">
+            <span className="font-sabana-brand font-normal tracking-tight">SABANA</span>
+            <span className="font-sabana-subtitle font-bold tracking-tight text-[#57534E]">ADVENTURE</span>
           </div>
         </div>
       </div>

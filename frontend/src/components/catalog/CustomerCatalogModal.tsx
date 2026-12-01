@@ -1130,11 +1130,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 {/* Integrated Banner Sewa untuk Timmu */}
                 <div className="pt-4 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <div className="inline-flex items-center gap-2 text-[10px] font-dotmatrix font-bold tracking-[0.16em] uppercase text-[#ECFBA9]">
-                      <Users className="w-3.5 h-3.5 text-[#FF6B68]" />
-                      <span>PRAMUKA • SEKOLAH • ORGANISASI</span>
+                    <div className="inline-flex items-center gap-2 text-[11px] font-medium text-[#ECFBA9]">
+                      <Users className="w-3.5 h-3.5 text-white/75" />
+                      <span>Pramuka, sekolah &amp; organisasi</span>
                     </div>
-                    <h3 className="font-display text-[18px] sm:text-[20px] font-bold">
+                    <h3 className="font-display text-[18px] sm:text-[20px] font-semibold">
                       Sewa untuk <span className="font-serif-accent text-[#ECFBA9] text-[22px]">Timmu</span>
                     </h3>
                     <p className="text-[12px] text-white/70 max-w-xl leading-relaxed">
@@ -1148,7 +1148,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       setCurrentView('catalog-full');
                       showInlineAlert('Pilih perlengkapan untuk pesanan rombongan atau hubungi WA kami.');
                     }}
-                    className="orbix-specular orbix-pill-shadow h-10 px-5 rounded-full bg-[#FFFFFF] hover:bg-[#F4F1EB] text-[#010101] font-display text-[12px] font-bold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer shrink-0"
+                    className="orbix-specular orbix-pill-shadow h-10 px-5 rounded-full bg-[#FFFFFF] hover:bg-[#F4F1EB] text-[#010101] font-display text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98] cursor-pointer shrink-0"
                   >
                     <span>Ajukan Pesanan Rombongan</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#E63C3A]" />
@@ -1158,8 +1158,8 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
               {/* Mudah Bayar & Jaminan Strip */}
               <section className="rounded-[20px] bg-[#F6F4F1]/82 backdrop-blur-xl border border-white/70 px-4 py-3 text-center space-y-2 shadow-[0_6px_18px_rgba(20,20,20,0.05)]">
-                <div className="text-[10px] font-bold tracking-[0.16em] uppercase text-[#57534E]">
-                  Mudah Bayar &amp; Jaminan
+                <div className="text-[11px] font-medium text-[#57534E]">
+                  Metode bayar &amp; jaminan
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-semibold text-[#141414]">
                   {['QRIS', 'Transfer', 'Tunai', 'KTP', 'SIM', 'KTM', 'BPJS / NPWP'].map((badge) => (
@@ -1907,22 +1907,22 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     className={`relative flex items-center justify-center gap-1.5 h-[46px] rounded-full transition-colors cursor-pointer ${isActive
                       ? 'bg-[#F6F4F1] text-[#141414] px-4 font-semibold shadow-xs'
                       : 'text-[#8E8E93] hover:text-[#FFFFFF] px-3.5 font-medium flex-1'
-                  }`}
-                >
-                  <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
-                  {isActive && (
-                    <span className="text-[12px] whitespace-nowrap">{label}</span>
-                  )}
-                </button>
-              );
-            })}
-            <span
-              aria-hidden="true"
-              className="hidden sm:inline-flex items-center justify-center h-8 px-2.5 mr-1 rounded-full bg-white/10 text-[10.5px] font-dotmatrix font-bold text-[#ECFBA9] tabular-nums shrink-0"
-            >
-              {scrollProgress}%
-            </span>
-          </nav>
+                      }`}
+                  >
+                    <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
+                    {isActive && (
+                      <span className="text-[12px] whitespace-nowrap">{label}</span>
+                    )}
+                  </button>
+                );
+              })}
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline-flex items-center justify-center h-8 px-2.5 mr-1 rounded-full bg-white/10 text-[10.5px] font-dotmatrix font-bold text-[#ECFBA9] tabular-nums shrink-0"
+              >
+                {scrollProgress}%
+              </span>
+            </nav>
 
             <button
               type="button"
@@ -2346,13 +2346,13 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
         {/* Left: Editorial Copy + Trust Pill */}
         <div className="md:col-span-7 space-y-3">
           <div className="flex items-center justify-between md:justify-start gap-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 font-dotmatrix text-[10.5px] font-bold tracking-[0.16em] uppercase text-[#ECFBA9]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B68] animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-[#ECFBA9]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B68]" />
               {current.eyebrow}
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-white/90">
-              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-              <span>4.9 • Basecamp Jombor</span>
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-white/85">
+              <MapPin className="w-3 h-3 text-white/70" />
+              <span>Basecamp Jombor, Sleman</span>
             </span>
           </div>
 
@@ -2383,11 +2383,10 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
                 aria-label={`Tampilkan slide ${idx + 1}: ${slide.eyebrow}`}
                 aria-selected={idx === slideIndex}
                 onClick={() => setSlideIndex(idx)}
-                className={`h-1.5 rounded-full transition-[width,background-color] cursor-pointer ${
-                  idx === slideIndex
-                    ? 'w-5 bg-[#FF6B68]'
-                    : 'w-1.5 bg-white/35 hover:bg-white/65'
-                }`}
+                className={`h-1.5 rounded-full transition-[width,background-color] cursor-pointer ${idx === slideIndex
+                  ? 'w-5 bg-[#FF6B68]'
+                  : 'w-1.5 bg-white/35 hover:bg-white/65'
+                  }`}
               />
             ))}
           </div>

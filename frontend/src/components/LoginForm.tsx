@@ -99,11 +99,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               </span>
             }
           />
-          <h1 className="font-display text-[22px] font-extrabold tracking-[-0.025em] text-[#1C1812] mt-3">
-            Selamat Datang Kembali
+          <h1 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1C1812] mt-3">
+            Masuk Pegawai
           </h1>
           <p className="text-[13px] text-[#5A4E3F] mt-1">
-            Masuk ke akun pegawai Sabana Adventure
+            Akses kasir, stok, dan rekap harian Sabana Adventure
           </p>
         </div>
 
@@ -147,7 +147,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           <div className="space-y-1.5">
             <Label htmlFor="login-username" className="text-[#2C251B] font-semibold">Email atau Username</Label>
             <div className="relative">
-              <User className="w-4 h-4 text-[#6B5D4C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <User className="z-10 w-4 h-4 text-[#6B5D4C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 id="login-username"
                 name="username"
@@ -172,7 +172,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           <div className="space-y-1.5">
             <Label htmlFor="login-password" className="text-[#2C251B] font-semibold">Kata Sandi</Label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#6B5D4C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Lock className="z-10 w-4 h-4 text-[#6B5D4C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 id="login-password"
                 name="password"
@@ -192,7 +192,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md text-[#6B5D4C] hover:text-[#1C1812] focus:outline-none cursor-pointer"
+                className="z-10 absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md text-[#6B5D4C] hover:text-[#1C1812] focus:outline-none cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -229,7 +229,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               type="submit"
               size="lg"
               disabled={isLoading}
-              className="w-full h-12 rounded-[14px] bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] font-bold tracking-wide shadow-[0_10px_22px_rgba(230,60,58,0.25)]"
+              className="w-full h-12 rounded-[14px] bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] font-semibold shadow-[0_6px_16px_rgba(20,20,20,0.14)]"
             >
               {isLoading ? (
                 <>
@@ -238,7 +238,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 </>
               ) : (
                 <>
-                  <span>MASUK</span>
+                  <span>Masuk</span>
                   <ArrowRight className="size-4" />
                 </>
               )}
