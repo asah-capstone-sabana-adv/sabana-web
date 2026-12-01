@@ -62,16 +62,16 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
       role="status"
       aria-label="Memuat Sabana Adventure"
       onClick={dismiss}
-      className={`fixed inset-0 z-[100] w-full h-full overflow-hidden bg-[#EFE4D2] text-[#1C1812] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-[opacity,transform] duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
+      className={`fixed inset-0 z-[100] w-full h-full overflow-hidden bg-[#161914] text-[#F6F4F1] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-[opacity,transform] duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
         }`}
     >
-      {/* Warm Sunlit Background */}
+      {/* Savana Editorial Background */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/assets/auth-warm-bg.jpg')" }}
+          style={{ backgroundImage: "url('/assets/splash-bg.jpg')" }}
         />
-        <div className="absolute inset-0 bg-[#F7EFE1]/20" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/45 to-black/55" />
       </div>
 
       {/* Top Spacer */}
@@ -79,7 +79,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
 
       {/* Center Emblem + Brand Reveal */}
       <div className="relative z-10 flex flex-col items-center text-center px-6">
-        <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] bg-[#221D16] shadow-[0_18px_40px_rgba(34,29,22,0.22)] flex items-center justify-center sabana-splash-emblem">
+        <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] bg-[#141414]/80 backdrop-blur-md border border-white/15 shadow-[0_18px_40px_rgba(0,0,0,0.38)] flex items-center justify-center sabana-splash-emblem">
           <svg
             viewBox="0 0 1024 1024"
             fill="none"
@@ -116,9 +116,9 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
         </div>
 
         <div className="mt-5 sabana-splash-wordmark">
-          <div className="inline-flex items-baseline gap-2 uppercase text-[21px] sm:text-[23px] leading-none text-[#141414]">
-            <span className="font-sabana-brand font-normal tracking-tight">SABANA</span>
-            <span className="font-sabana-subtitle font-bold tracking-tight text-[#57534E]">ADVENTURE</span>
+          <div className="inline-flex items-baseline gap-2 uppercase text-[21px] sm:text-[23px] leading-none text-[#F6F4F1] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
+            <span className="font-sabana-brand font-normal tracking-tight text-[#F6F4F1]">SABANA</span>
+            <span className="font-sabana-subtitle font-bold tracking-tight text-[#E4DED2]">ADVENTURE</span>
           </div>
         </div>
       </div>
