@@ -44,7 +44,22 @@ import {
   Cookie,
   SlidersHorizontal,
   BookOpen,
+  Image as ImageIcon,
+  Upload,
+  Link2,
+  RotateCcw,
 } from 'lucide-react';
+import {
+  ADMIN_BG_PRESETS,
+  readAdminBackground,
+  saveAdminBackground,
+  resetAdminBackground,
+  resolveAdminBackgroundUrl,
+  getAdminBackgroundLabel,
+  isValidBackgroundUrl,
+  compressImageFileToDataUrl,
+  type AdminBackgroundConfig,
+} from '../../utils/adminBackground';
 import {
   isIosSafariUserAgent,
   isStandaloneDisplayMode,
@@ -322,6 +337,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   // Bottom Sheet 2-Tab "Tambah Pesanan"
   const [isQuickOrderOpen, setIsQuickOrderOpen] = useState(false);
+  const [isBgSheetOpen, setIsBgSheetOpen] = useState(false);
   const [quickOrderResetSignal, setQuickOrderResetSignal] = useState(0);
   const [quickOrderInitialTab, setQuickOrderInitialTab] = useState<'ai-extract' | 'manual-walkin'>('ai-extract');
 
@@ -333,6 +349,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       !isReceiptCheckOpen &&
       !isOrderFilterOpen &&
       !isGuideOpen &&
+      !isBgSheetOpen &&
       !pendingConfirmAction,
   });
 
@@ -354,6 +371,84 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [stylePreset, setStylePreset] = useState<StylePreset>(() => readStylePreset());
   const isCardy = stylePreset === 'cardy-light' || stylePreset === 'cardy-dark';
   const isCardyDark = stylePreset === 'cardy-dark';
+
+  // Admin Background Image Customization State
+  const [adminBg, setAdminBg] = useState<AdminBackgroundConfig>(() => readAdminBackground());
+  const [customBgUrlInput, setCustomBgUrlInput] = useState('');
+  const [isUploadingBg, setIsUploadingBg] = useState(false);
+  const bgFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const activeBerandaBgUrl = useMemo(() => resolveAdminBackgroundUrl(adminBg), [adminBg]);
+  const activeSageBgUrl = adminBg.applyToAllPages
+    ? activeBerandaBgUrl
+    : '/assets/sage-cream-bg.jpg';
+
+  const updateAdminBg = (next: AdminBackgroundConfig, toastMsg?: string) => {
+    const saved = saveAdminBackground(next);
+    if (!saved) {
+      onShowToast?.(
+        'error',
+        'Ukuran gambar terlalu besar untuk disimpan di browser. Pilih gambar lain yang lebih ringan.'
+      );
+      return;
+    }
+    setAdminBg(next);
+    if (toastMsg) {
+      onShowToast?.('success', toastMsg);
+    }
+  };
+
+  const handleBgFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      onShowToast?.('error', 'File harus berupa gambar (JPG, PNG, atau WebP).');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      onShowToast?.('error', 'Ukuran file gambar maksimal 10 MB.');
+      return;
+    }
+
+    setIsUploadingBg(true);
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file, 1280, 0.82);
+      updateAdminBg(
+        {
+          presetId: 'custom-upload',
+          customUrl: dataUrl,
+          applyToAllPages: adminBg.applyToAllPages,
+        },
+        'Foto latar admin berhasil diterapkan.'
+      );
+    } catch (err) {
+      onShowToast?.(
+        'error',
+        err instanceof Error ? err.message : 'Gagal memproses gambar dari perangkat.'
+      );
+    } finally {
+      setIsUploadingBg(false);
+    }
+  };
+
+  const handleApplyCustomBgUrl = () => {
+    const trimmed = customBgUrlInput.trim();
+    if (!trimmed || !(trimmed.startsWith('https://') || trimmed.startsWith('/assets/')) || !isValidBackgroundUrl(trimmed)) {
+      onShowToast?.('error', 'Masukkan URL gambar valid diawali https:// atau /assets/.');
+      return;
+    }
+    updateAdminBg(
+      {
+        presetId: 'custom-url',
+        customUrl: trimmed,
+        applyToAllPages: adminBg.applyToAllPages,
+      },
+      'URL gambar latar berhasil diterapkan.'
+    );
+    setCustomBgUrlInput('');
+  };
 
   const handleSelectStyle = (next: StylePreset) => {
     saveStylePreset(next);
@@ -552,31 +647,37 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             : 'min-h-screen bg-[var(--sabana-bg)]'
         }`}
     >
-      {/* Full-screen fixed background on Beranda (Header to Bottom Nav — Savana asli) */}
+      {/* Full-screen fixed background on Beranda (Header to Bottom Nav — customizable) */}
       {isCardyBeranda && (
         <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
           <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[background-image] duration-300"
+            style={{ backgroundImage: `url("${activeBerandaBgUrl}")` }}
           />
           <div
             className={`absolute inset-0 bg-gradient-to-b ${isCardyDark
               ? 'from-[#0C0F0C]/82 via-[#111510]/70 to-[#090B09]/92'
-              : 'from-[#F6F4F1]/40 via-transparent to-[#141414]/20'
+              : adminBg.presetId !== 'savana'
+                ? 'from-[#F6F4F1]/68 via-[#F6F4F1]/25 to-[#141414]/25'
+                : 'from-[#F6F4F1]/40 via-transparent to-[#141414]/20'
               }`}
           />
         </div>
       )}
 
-      {/* Full-screen fixed sage-cream background on Stok, Pesanan, and Pengaturan */}
+      {/* Full-screen fixed background on Stok, Pesanan, and Pengaturan */}
       {isCardySageScreen && (
         <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
           <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: "url('/assets/sage-cream-bg.jpg')" }}
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[background-image] duration-300"
+            style={{ backgroundImage: `url("${activeSageBgUrl}")` }}
           />
           <div
-            className={`absolute inset-0 ${isCardyDark ? 'bg-[#101310]/88' : 'bg-[#F6F4F1]/18'
+            className={`absolute inset-0 ${isCardyDark
+              ? 'bg-[#101310]/88'
+              : adminBg.applyToAllPages
+                ? 'bg-[#F6F4F1]/48'
+                : 'bg-[#F6F4F1]/18'
               }`}
           />
         </div>
@@ -1282,7 +1383,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <div
                                     aria-hidden="true"
                                     className="absolute inset-0 bg-cover bg-center scale-110 blur-[2px]"
-                                    style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
+                                    style={{ backgroundImage: `url("${activeBerandaBgUrl}")` }}
                                   />
                                   <div
                                     aria-hidden="true"
@@ -3518,6 +3619,34 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </span>
                         </button>
 
+                        {/* Gambar Latar Admin Picker */}
+                        <button
+                          type="button"
+                          onClick={() => setIsBgSheetOpen(true)}
+                          className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <ImageIcon className="w-5 h-5 stroke-[1.75] text-[#141414] shrink-0" />
+                            <div className="min-w-0">
+                              <div className="text-[15px] font-semibold text-[#141414]">
+                                Gambar Latar
+                              </div>
+                              <div className="text-[11px] text-[#706F6C] truncate">
+                                {getAdminBackgroundLabel(adminBg)}
+                                {adminBg.applyToAllPages ? ' · Semua halaman' : ' · Beranda'}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span
+                              aria-hidden="true"
+                              className="w-7 h-7 rounded-[8px] bg-cover bg-center border border-black/15 shrink-0"
+                              style={{ backgroundImage: `url("${activeBerandaBgUrl}")` }}
+                            />
+                            <ChevronRight className="w-4 h-4 text-[#706F6C]" />
+                          </div>
+                        </button>
+
                         {/* Cookies & Penyimpanan Lokal */}
                         <div className="flex items-center justify-between py-2.5 border-t border-black/6 gap-2">
                           <div className="flex items-center gap-3.5 min-w-0">
@@ -3539,6 +3668,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               setStockSearchQuery('');
                               setSelectedCategory(null);
                               handleSelectStyle('cardy-light');
+                              setAdminBg(resetAdminBackground());
                               onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
                             }}
                             className="px-3 py-1.5 rounded-full bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414] text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
@@ -3889,6 +4019,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               setStockSearchQuery('');
                               setSelectedCategory(null);
                               handleSelectStyle('cardy-light');
+                              setAdminBg(resetAdminBackground());
                               onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
                             }}
                             className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/18 text-[var(--sabana-ink)] text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
@@ -4629,6 +4760,226 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             >
               Mengerti
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* 4C2. GAMBAR LATAR ADMIN PICKER BOTTOM SHEET                       */}
+      {/* ================================================================= */}
+      {isBgSheetOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pilih Gambar Latar Admin"
+          onClick={() => setIsBgSheetOpen(false)}
+          className="fixed inset-0 z-[75] flex items-end justify-center bg-black/50 backdrop-blur-[2px]"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-[560px] max-h-[86dvh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.25)] ${isCardyDark
+              ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
+              : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+              }`}
+          >
+            <div className="flex justify-center">
+              <span className={`w-10 h-1 rounded-full ${isCardyDark ? 'bg-white/20' : 'bg-black/15'}`} />
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-[17px] font-extrabold tracking-[-0.02em]">
+                  Gambar Latar Admin
+                </h3>
+                <p className={`text-[11.5px] mt-0.5 ${isCardyDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                  Pilih preset atau unggah foto sendiri
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBgSheetOpen(false)}
+                aria-label="Tutup pengaturan gambar latar"
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${isCardyDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                  }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* 6 Built-In Preset Grid */}
+            <div className="grid grid-cols-3 gap-2.5">
+              {ADMIN_BG_PRESETS.map((preset) => {
+                const isSelected = adminBg.presetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() =>
+                      updateAdminBg(
+                        {
+                          presetId: preset.id,
+                          applyToAllPages: adminBg.applyToAllPages,
+                        },
+                        `Latar diubah ke ${preset.label}.`
+                      )
+                    }
+                    className={`relative h-20 rounded-[14px] overflow-hidden bg-cover bg-center text-left cursor-pointer transition-all ${isSelected
+                      ? `ring-2 ring-[#F95C4B] ring-offset-2 ${isCardyDark ? 'ring-offset-[#181B18]' : 'ring-offset-[#FFFFFF]'}`
+                      : 'border border-black/10 hover:opacity-95'
+                      }`}
+                    style={{ backgroundImage: `url("${preset.url}")` }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
+                    />
+                    {isSelected && (
+                      <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#F95C4B] text-[#FFFFFF] flex items-center justify-center shadow-xs">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      </span>
+                    )}
+                    <span className="relative z-10 h-full flex items-end p-2 text-[11px] font-semibold text-[#FFFFFF] leading-tight">
+                      {preset.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Scope Toggle: Beranda saja vs Semua halaman */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={adminBg.applyToAllPages}
+              onClick={() =>
+                updateAdminBg({
+                  ...adminBg,
+                  applyToAllPages: !adminBg.applyToAllPages,
+                })
+              }
+              className={`w-full rounded-[18px] px-4 py-3 border flex items-center justify-between gap-3 text-left cursor-pointer ${isCardyDark
+                ? 'bg-[#222622] border-white/10'
+                : 'bg-[#F6F4F1] border-black/8'
+                }`}
+            >
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-semibold">
+                  Terapkan ke semua halaman
+                </div>
+                <div className={`text-[11px] truncate ${isCardyDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                  Beranda, Pesanan, Stok &amp; Pengaturan
+                </div>
+              </div>
+              <span
+                aria-hidden="true"
+                className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${adminBg.applyToAllPages
+                  ? 'bg-[#14B8A6] justify-end'
+                  : isCardyDark
+                    ? 'bg-white/20 justify-start'
+                    : 'bg-[#D6D1C7] justify-start'
+                  }`}
+              >
+                <span className="w-5 h-5 rounded-full bg-[#FFFFFF] shadow-xs" />
+              </span>
+            </button>
+
+            {/* Upload Custom Photo from Device */}
+            <div className="space-y-2.5">
+              <input
+                ref={bgFileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleBgFileChange}
+                className="hidden"
+                aria-label="Unggah gambar latar dari perangkat"
+              />
+              <button
+                type="button"
+                disabled={isUploadingBg}
+                onClick={() => bgFileInputRef.current?.click()}
+                className={`w-full min-h-[42px] px-4 rounded-[16px] border text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 ${isCardyDark
+                  ? 'bg-[#222622] hover:bg-[#2A2F2A] border-white/12 text-[#F4F2EE]'
+                  : 'bg-[#F4F1EB] hover:bg-[#E4DED2] border-black/10 text-[#141414]'
+                  }`}
+              >
+                {isUploadingBg ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Memproses foto...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="w-4 h-4" />
+                    <span>Unggah Foto dari Perangkat</span>
+                  </>
+                )}
+              </button>
+
+              {/* Custom Image URL */}
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <Link2
+                    className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${isCardyDark ? 'text-[#A8A49B]' : 'text-[#706F6C]'
+                      }`}
+                  />
+                  <input
+                    type="url"
+                    value={customBgUrlInput}
+                    onChange={(e) => setCustomBgUrlInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleApplyCustomBgUrl();
+                      }
+                    }}
+                    placeholder="https://... (URL gambar)"
+                    aria-label="Masukkan URL gambar latar"
+                    className={`w-full min-h-[40px] pl-8 pr-3 rounded-[14px] border text-[12px] focus:outline-none ${isCardyDark
+                      ? 'bg-[#222622] border-white/12 text-[#F4F2EE] placeholder:text-[#8E8A80]'
+                      : 'bg-[#F6F4F1] border-black/10 text-[#141414] placeholder:text-[#706F6C]'
+                      }`}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleApplyCustomBgUrl}
+                  className="min-h-[40px] px-4 rounded-[14px] bg-[#F95C4B] hover:bg-[#E54D3D] text-[#FFFFFF] text-[12px] font-bold cursor-pointer shrink-0 transition-colors"
+                >
+                  Pakai
+                </button>
+              </div>
+            </div>
+
+            {/* Footer Actions */}
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setAdminBg(resetAdminBackground());
+                  setCustomBgUrlInput('');
+                  onShowToast?.('success', 'Gambar latar dikembalikan ke Savana default.');
+                }}
+                className={`min-h-[44px] px-4 rounded-full text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${isCardyDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
+                  }`}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Default</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsBgSheetOpen(false)}
+                className={`min-h-[44px] px-4 rounded-full text-[13px] font-bold cursor-pointer transition-colors ${isCardyDark
+                  ? 'cardy-dark-preserve-light hover:opacity-90'
+                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                  }`}
+              >
+                Selesai
+              </button>
+            </div>
           </div>
         </div>
       )}
