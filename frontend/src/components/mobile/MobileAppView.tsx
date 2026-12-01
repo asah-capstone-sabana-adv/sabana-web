@@ -630,58 +630,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const isManagingStockDetail = activeTab === 'stok' && !isQuickOrderOpen && !!expandedStockId;
   const staffGreetingName = currentUser?.name || currentUser?.username || 'Admin';
 
-  // Auto-hide Header & Floating Bottom Nav on downward scroll (Option B: Immersive)
-  const [isChromeHidden, setIsChromeHidden] = useState(false);
-  const lastScrollTopRef = useRef(0);
-  const chromeToggleLockUntilRef = useRef(0);
-  const mainScrollRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    setIsChromeHidden(false);
-    lastScrollTopRef.current = mainScrollRef.current?.scrollTop ?? 0;
-    chromeToggleLockUntilRef.current = 0;
-  }, [activeTab, berandaTab, isQuickOrderOpen, isManagingStockDetail]);
-
-  const handleMainScroll = (e: React.UIEvent<HTMLElement>) => {
-    if (isQuickOrderOpen || isManagingStockDetail) {
-      if (isChromeHidden) setIsChromeHidden(false);
-      return;
-    }
-    const el = e.currentTarget;
-    const currentTop = Math.max(0, el.scrollTop);
-    const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
-    const now = Date.now();
-
-    // Always reveal near the top or bottom of the list
-    if (currentTop <= 32 || (maxScroll > 120 && currentTop >= maxScroll - 16)) {
-      if (isChromeHidden) {
-        chromeToggleLockUntilRef.current = now + 360;
-        setIsChromeHidden(false);
-      }
-      lastScrollTopRef.current = currentTop;
-      return;
-    }
-
-    // Ignore synthetic scroll events fired while header collapse animates
-    if (now < chromeToggleLockUntilRef.current) {
-      lastScrollTopRef.current = currentTop;
-      return;
-    }
-
-    const delta = currentTop - lastScrollTopRef.current;
-    if (maxScroll > 120 && currentTop > 72 && delta > 14 && !isChromeHidden) {
-      chromeToggleLockUntilRef.current = now + 360;
-      setIsChromeHidden(true);
-      lastScrollTopRef.current = currentTop;
-    } else if (delta < -10 && isChromeHidden) {
-      chromeToggleLockUntilRef.current = now + 360;
-      setIsChromeHidden(false);
-      lastScrollTopRef.current = currentTop;
-    } else if (Math.abs(delta) >= 6) {
-      lastScrollTopRef.current = currentTop;
-    }
-  };
-
   return (
     <div
       className={`relative w-full flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyDark ? 'cardy-dark-scope ' : ''}${isCardyBeranda
@@ -739,15 +687,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* 1. TOP BAR (Minimalist Greeting on Cardy Beranda; Brand Header on others) */}
       {/* ================================================================= */}
       {!isManagingStockDetail && (
-        <div
-          className={`grid shrink-0 relative z-30 transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isChromeHidden && !isQuickOrderOpen
-            ? 'grid-rows-[0fr] opacity-0 pointer-events-none'
-            : 'grid-rows-[1fr] opacity-100'
-            }`}
-        >
-          <div className="overflow-hidden min-h-0">
-            <header
-              className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 w-full max-w-[560px] mx-auto flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda
+        <header
+          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 w-full max-w-[560px] mx-auto flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda
             ? 'bg-transparent'
             : isCardySageScreen
               ? 'bg-transparent border-b border-black/8'
@@ -974,9 +915,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </h1>
             </div>
           )}
-            </header>
-          </div>
-        </div>
+        </header>
       )}
 
       {/* Floating Alert Toast Notification */}
@@ -1024,8 +963,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* 2. MAIN WORKSPACE CONTENT                                         */}
       {/* ================================================================= */}
       <main
-        ref={mainScrollRef}
-        onScroll={handleMainScroll}
         {...mainSwipeHandlers}
         style={
           isCardyBeranda || isCardySageScreen || isCardyQuickOrder
@@ -1039,13 +976,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]'
           : 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]'
           } ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden' : ''
-          } ${isChromeHidden && !isQuickOrderOpen && !isManagingStockDetail
-            ? 'pt-[max(0.75rem,env(safe-area-inset-top))]'
-            : isCardyBeranda
-              ? 'pt-1.5'
-              : isManagingStockDetail
-                ? 'pt-[calc(0.75rem+env(safe-area-inset-top))]'
-                : 'pt-3.5'
+          } ${isCardyBeranda
+            ? 'pt-1.5'
+            : isManagingStockDetail
+              ? 'pt-[calc(0.75rem+env(safe-area-inset-top))]'
+              : 'pt-3.5'
           }`}
       >
         {isQuickOrderOpen ? (
@@ -4386,7 +4321,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
               maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
             }}
-            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isChromeHidden ? 'translate-y-full opacity-0' : 'translate-y-0 opacity-100'} ${isCardyDark
+            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isCardyDark
               ? 'from-[#0B0E0C]/90 via-[#0B0E0C]/45'
               : isCardyBeranda
                 ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
@@ -4396,7 +4331,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               }`}
           />
           {isCardy ? (
-            <div className={`fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isChromeHidden ? 'translate-y-[calc(100%+2rem)] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}>
+            <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
               <LayoutGroup id="cardy-bottom-nav">
                 <nav
                   aria-label="Navigasi Utama Mobile"
@@ -4494,7 +4429,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           ) : (
             <nav
               aria-label="Navigasi Utama Mobile"
-              className={`fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] rounded-full bg-[var(--sabana-surface)]/80 dark:bg-[#1E2720]/75 backdrop-blur-md border border-black/10 dark:border-white/14 shadow-[0_8px_24px_rgba(0,0,0,0.18)] ring-1 ring-inset ring-white/15 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isChromeHidden ? 'translate-y-[calc(100%+2rem)] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}
+              className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] rounded-full bg-[var(--sabana-surface)]/80 dark:bg-[#1E2720]/75 backdrop-blur-md border border-black/10 dark:border-white/14 shadow-[0_8px_24px_rgba(0,0,0,0.18)] ring-1 ring-inset ring-white/15"
             >
               <div className="grid grid-cols-5 h-[58px] px-2 items-center">
                 {[
