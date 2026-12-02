@@ -419,7 +419,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
               <div className="space-y-4">
                 {sampleChats.length > 0 && (
                   <div className="space-y-2">
-                    <div className="text-[11.5px] font-semibold text-[#6E6A63] px-0.5">
+                    <div className="text-[11.5px] font-semibold text-[#57534E] mg-on-backdrop px-0.5">
                       Contoh Cepat
                     </div>
                     <div className="flex items-stretch gap-2.5 overflow-x-auto scrollbar-none pb-0.5">
@@ -465,7 +465,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                     value={rawChatInput}
                     onChange={(e) => setRawChatInput(e.target.value)}
                     placeholder="Tempel atau ketik chat WhatsApp pelanggan di sini..."
-                    className="w-full min-h-[160px] bg-transparent px-0.5 py-1 text-[14px] text-[#141414] placeholder-[#8E8A84] resize-none focus:outline-none leading-[1.6] max-h-[260px] overflow-y-auto"
+                    className="w-full min-h-[168px] rounded-[20px] bg-[#FFFFFF] border border-black/10 px-4 py-3.5 text-[14px] text-[#141414] placeholder-[#57534E] shadow-[0_6px_18px_rgba(20,20,20,0.05)] focus:outline-none focus:border-[#141414] resize-none leading-[1.6] max-h-[260px] overflow-y-auto"
                   />
                 </div>
               </div>

@@ -841,15 +841,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     setIsSparkleMenuOpen(false);
                     setIsAssistantOpen(true);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border transition-colors cursor-pointer active:scale-[0.98] ${
-                    isMountainGlass
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border transition-colors cursor-pointer active:scale-[0.98] ${isMountainGlass
                       ? isMountainGlassDark
                         ? 'bg-[#0F2426]/75 border-white/18 text-[#EAF4F2] hover:bg-[#173639]/85'
                         : 'bg-[#F0F8F7]/65 border-white/60 text-[#0D2423] hover:bg-[#FFFFFF]/80'
                       : isCardyDark
                         ? 'bg-white/10 border-white/15 text-[#F4F2EE] hover:bg-white/16'
                         : 'bg-white/75 border-black/10 text-[#141414] hover:bg-white shadow-xs'
-                  }`}
+                    }`}
                 >
                   <Sparkles className="w-3 h-3 text-[#E63C3A]" />
                   <span>Tanya Asisten AI</span>
@@ -2983,7 +2982,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         >
                           Muat {Math.min(ORDERS_PAGE_SIZE, filteredOrders.length - visibleOrderLimit)} pesanan lagi
                         </button>
-                        <span className={`text-[11px] tabular-nums ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
+                        <span
+                          className={`text-[11px] tabular-nums ${isMountainGlass
+                            ? 'mg-on-backdrop-muted'
+                            : isCardyDark
+                              ? 'text-[#C8D4CB]'
+                              : isCardy
+                                ? 'text-[#57534E]'
+                                : 'text-[var(--sabana-muted)]'
+                            }`}
+                        >
                           Menampilkan {Math.min(visibleOrderLimit, filteredOrders.length)} dari {filteredOrders.length} pesanan
                         </span>
                       </div>
@@ -3209,7 +3217,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               setStockSearchQuery('');
                               setSelectedCategory(null);
                             }}
-                            className="text-[#9FC6AE] font-semibold shrink-0 cursor-pointer hover:underline"
+                            className="text-[#E63C3A] font-semibold shrink-0 cursor-pointer hover:underline"
                           >
                             Reset
                           </button>
@@ -4612,10 +4620,24 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                 {/* Footer Copyright */}
                 <footer className="pt-2 pb-4 text-center space-y-0.5">
-                  <div className="text-[11px] font-medium text-[var(--sabana-muted)]">
+                  <div
+                    className={`text-[11px] font-medium ${isMountainGlass
+                      ? 'mg-on-backdrop'
+                      : isCardyDark
+                        ? 'text-[#D6DDD7]'
+                        : 'text-[var(--sabana-muted)]'
+                      }`}
+                  >
                     Sabana Adventure &middot; Penyewaan Alat Outdoor Yogyakarta
                   </div>
-                  <div className="text-[11px] text-[var(--sabana-muted)]/80 tabular-nums">
+                  <div
+                    className={`text-[11px] tabular-nums ${isMountainGlass
+                      ? 'mg-on-backdrop-muted'
+                      : isCardyDark
+                        ? 'text-[#A0ACA2]'
+                        : 'text-[var(--sabana-muted)]/85'
+                      }`}
+                  >
                     &copy; 2026 Capstone Project Team A26-CS204
                   </div>
                 </footer>
@@ -4750,15 +4772,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     <div
                       role="menu"
                       aria-label="Menu Cepat AI & Pesanan"
-                      className={`absolute bottom-[calc(100%+12px)] right-0 z-50 w-[238px] rounded-[22px] p-1.5 border backdrop-blur-xl shadow-[0_18px_38px_rgba(0,0,0,0.28)] space-y-1 ${
-                        isMountainGlass
+                      className={`absolute bottom-[calc(100%+12px)] right-0 z-50 w-[238px] rounded-[22px] p-1.5 border backdrop-blur-xl shadow-[0_18px_38px_rgba(0,0,0,0.28)] space-y-1 ${isMountainGlass
                           ? isMountainGlassDark
                             ? 'bg-[#0C1D20]/95 border-white/16 text-[#EEF6F5]'
                             : 'bg-[#F5FAFA]/94 border-white/75 text-[#0D2423]'
                           : isCardyDark
                             ? 'bg-[#181B18]/95 border-white/14 text-[#F4F2EE]'
                             : 'bg-[#FFFFFF]/95 border-black/10 text-[#141414]'
-                      }`}
+                        }`}
                     >
                       <button
                         type="button"
@@ -4767,9 +4788,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           setIsSparkleMenuOpen(false);
                           setIsAssistantOpen(true);
                         }}
-                        className={`w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${
-                          isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
-                        }`}
+                        className={`w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                          }`}
                       >
                         <span className="w-8 h-8 rounded-full bg-[#0D2B2A] text-[#F6F4F1] flex items-center justify-center shrink-0">
                           <Sparkles className="w-4 h-4" />
@@ -4791,9 +4811,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           setIsSparkleMenuOpen(false);
                           openQuickOrder('ai-extract');
                         }}
-                        className={`w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${
-                          isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
-                        }`}
+                        className={`w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                          }`}
                       >
                         <span className="w-8 h-8 rounded-full bg-[#E63C3A] text-[#FFFFFF] flex items-center justify-center shrink-0">
                           <MessageSquarePlus className="w-4 h-4" />

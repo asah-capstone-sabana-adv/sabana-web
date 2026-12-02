@@ -385,11 +385,11 @@
 :root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F5F3EE\]\/95,
 :root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F4F1EB\],
 :root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#FAF8F5\] {
-  background-color: rgba(240, 248, 247, 0.44) !important;
+  background-color: rgba(242, 249, 248, 0.64) !important;
   backdrop-filter: blur(22px) saturate(135%);
   -webkit-backdrop-filter: blur(22px) saturate(135%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.66),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
     0 10px 26px rgba(10, 30, 29, 0.12);
 }
 
@@ -397,8 +397,8 @@
 :root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#EAE4D8\],
 :root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#ECE7DD\],
 :root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#E6EFE8\] {
-  background-color: rgba(255, 255, 255, 0.36) !important;
-  border-color: rgba(255, 255, 255, 0.48) !important;
+  background-color: rgba(255, 255, 255, 0.56) !important;
+  border-color: rgba(255, 255, 255, 0.64) !important;
 }
 
 :root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#000000\],
@@ -423,7 +423,13 @@
 :root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#78716C\],
 :root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#8E8A84\],
 :root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#8C877E\] {
-  color: #294644 !important;
+  color: #1E3B39 !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope input::placeholder,
+:root[data-style="mountain-glass"] .mountain-glass-scope textarea::placeholder {
+  color: #355452 !important;
+  opacity: 1 !important;
 }
 
 :root[data-style="mountain-glass"] .mountain-glass-scope .border-black\/5,
@@ -459,12 +465,13 @@
 }
 
 :root[data-style="mountain-glass"] .mountain-glass-scope .mg-on-backdrop {
-  color: #F4FAF9 !important;
-  text-shadow: 0 1px 10px rgba(8, 24, 24, 0.28);
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 10px rgba(6, 20, 20, 0.55);
 }
 
 :root[data-style="mountain-glass"] .mountain-glass-scope .mg-on-backdrop-muted {
-  color: rgba(235, 246, 245, 0.88) !important;
+  color: rgba(242, 250, 249, 0.92) !important;
+  text-shadow: 0 1px 8px rgba(6, 20, 20, 0.50);
 }
 
 :root[data-style="mountain-glass"] .mountain-glass-scope .mg-preserve-pine {
@@ -568,12 +575,13 @@
 :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#78716C\],
 :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#8E8A84\],
 :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#8C877E\] {
-  color: #9AB7B5 !important;
+  color: #B8D0CE !important;
 }
 
 :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope input::placeholder,
 :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope textarea::placeholder {
-  color: #789694 !important;
+  color: #9DBAB8 !important;
+  opacity: 1 !important;
 }
 
 :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-black\/5,
@@ -634,7 +642,8 @@
 }
 
 :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-on-backdrop-muted {
-  color: rgba(216, 236, 234, 0.84) !important;
+  color: rgba(226, 242, 240, 0.90) !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
 }
 
 :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-preserve-pine {

@@ -504,7 +504,9 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
             }}
             placeholder="Tanya stok, tarif, rekap, atau resi..."
             aria-label="Tulis pertanyaan untuk Asisten Sabana"
-            className="flex-1 bg-transparent resize-none max-h-24 py-1.5 text-base lg:text-[13.5px] leading-snug focus:outline-none placeholder:opacity-55"
+            className={`flex-1 bg-transparent resize-none max-h-24 py-1.5 text-base lg:text-[13.5px] leading-snug focus:outline-none ${
+              isDark ? 'placeholder:text-[#9DBAB8]' : 'placeholder:text-[#355452]'
+            }`}
           />
           <button
             type="submit"
