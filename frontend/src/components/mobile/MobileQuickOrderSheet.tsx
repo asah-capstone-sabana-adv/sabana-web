@@ -13,8 +13,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Search,
-  ChevronDown,
-  ChevronUp,
   CheckCircle2,
   ClipboardPaste,
 } from 'lucide-react';
@@ -226,18 +224,6 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
 
   const showValidationErrors = (errors: string[]) => {
     onShowToast?.('error', errors[0] || 'Draf pesanan belum lengkap.');
-  };
-
-  const handleResetTab = () => {
-    if (sheetTab === 'ai-extract') {
-      setRawChatInput('');
-      setHasExtracted(false);
-      setAiDraft(createEmptyBookingDraft());
-      onShowToast?.('success', 'Draf Ekstraksi WA AI dikosongkan.');
-    } else {
-      setWalkInDraft(createEmptyBookingDraft());
-      onShowToast?.('success', 'Form Kasir Walk-in direset.');
-    }
   };
 
   const handlePasteFromClipboard = async () => {

@@ -6,8 +6,6 @@ import {
   Search,
   CheckCircle2,
   Calendar,
-  User,
-  Phone,
   MapPin,
   Shield,
   ArrowRight,
@@ -299,38 +297,6 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
     } else {
       setCart((prev) => [...prev, { item, variant, qty: qtyToAdd }]);
     }
-  };
-
-  const handleUpdateCartQty = (itemId: string, variant: string | undefined, delta: number) => {
-    setCart((prev) => {
-      const match = prev.find(
-        (c) => c.item.id === itemId && (c.variant || '') === (variant || '')
-      );
-      if (!match) return prev;
-
-      const nextQty = match.qty + delta;
-      if (nextQty <= 0) {
-        return prev.filter(
-          (c) => !(c.item.id === itemId && (c.variant || '') === (variant || ''))
-        );
-      }
-
-      const otherVariantsTotalQty = prev
-        .filter((c) => c.item.id === itemId && (c.variant || '') !== (variant || ''))
-        .reduce((sum, c) => sum + c.qty, 0);
-
-      const availability = checkEquipmentAvailability(match.item, otherVariantsTotalQty + nextQty);
-      if (!availability.available) {
-        showInlineAlert(`Batas stok tercapai: ${availability.message}`);
-        return prev;
-      }
-
-      return prev.map((c) =>
-        c.item.id === itemId && (c.variant || '') === (variant || '')
-          ? { ...c, qty: nextQty }
-          : c
-      );
-    });
   };
 
   const toggleWishlist = (itemId: string, e?: React.MouseEvent) => {

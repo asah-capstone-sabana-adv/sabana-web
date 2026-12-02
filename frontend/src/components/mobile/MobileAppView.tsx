@@ -3,11 +3,9 @@ import { LayoutGroup, motion } from 'motion/react';
 import {
   Tent,
   Compass,
-  Flame,
   Moon,
   Search,
   Package,
-  PackagePlus,
   Layers,
   User,
   CheckCircle2,
@@ -15,7 +13,6 @@ import {
   ArrowRight,
   ChevronRight,
   ChevronDown,
-  ChevronUp,
   Eye,
   EyeOff,
   Lock,
@@ -24,10 +21,7 @@ import {
   Monitor,
   ShoppingBag,
   Plus,
-  Wrench,
-  RotateCw,
   Calendar,
-  TrendingUp,
   MessageSquarePlus,
   Sun,
   ShieldCheck,
@@ -39,7 +33,6 @@ import {
   ReceiptText,
   Pencil,
   Download,
-  PackageCheck,
   Settings,
   Cookie,
   SlidersHorizontal,
@@ -104,7 +97,6 @@ const StaffAssistantPanel = React.lazy(() =>
 );
 import { StockDistributionPieChart } from '../dashboard/StockDistributionPieChart';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { Button } from '../ui/button';
 import { Skeleton } from '../ui/skeleton';
 import type { ValidatedBookingDraft } from '../../utils/orderValidation';
 
@@ -184,7 +176,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   onShowToast,
   onUpdateOrderStatus,
   onOpenReturnModal,
-  onOpenCustomerCatalog,
   onOpenAddModal,
   onUpdateCondition,
   onAdjustTotalAsset,
@@ -1364,10 +1355,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             {/* TAB 1: BERANDA (1 Halaman Penuh: Insight + Master Stok + Rekap) */}
             {/* =============================================================== */}
             {activeTab === 'beranda' && (() => {
-              const topEquipment = [...equipmentList].sort(
-                (a, b) => (b.totalRentedCount || 0) - (a.totalRentedCount || 0)
-              )[0];
-
               const revenueByDate = new Map<string, number>();
               orders
                 .filter((o) => o.status !== 'Batal')
@@ -2430,7 +2417,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               const diajukanCount = orders.filter((o) => o.status === 'Diajukan').length;
               const disiapkanCount = orders.filter((o) => o.status === 'Disiapkan').length;
               const diambilCount = orders.filter((o) => o.status === 'Diambil').length;
-              const dikembalikanCount = orders.filter((o) => o.status === 'Dikembalikan').length;
               const batalCount = orders.filter((o) => o.status === 'Batal').length;
               const activeOrderCount = diajukanCount + disiapkanCount + diambilCount;
               const orderLoadBars = Math.min(10, Math.max(2, Math.ceil(activeOrderCount / 2) + 1));
