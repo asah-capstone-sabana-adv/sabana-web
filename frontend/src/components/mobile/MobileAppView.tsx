@@ -4637,57 +4637,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     ] as const
                   ).map(({ id, label, icon: Icon, badge }: { id: 'beranda' | 'pesanan' | 'stok' | 'profil'; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }) => {
                     const isActive = displayNavTab === id && !isQuickOrderOpen;
-                    if (isMountainGlass) {
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => handleSelectBottomTab(id)}
-                          aria-label={label}
-                          aria-current={isActive ? 'page' : undefined}
-                          className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-all duration-200 ${isActive
-                            ? 'flex-[1.95] px-2.5 gap-1.5'
-                            : 'flex-1 px-1'
-                            }`}
-                        >
-                          {isActive ? (
-                            <>
-                              <motion.span
-                                layoutId="cardy-bottom-nav-pill"
-                                style={{ borderRadius: 9999 }}
-                                transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
-                                className="absolute inset-0 mg-preserve-white will-change-transform"
-                              />
-                              <div className="relative z-10 flex items-center justify-center shrink-0 text-[#0A2221]">
-                                <Icon className="w-[18px] h-[18px] stroke-[2.2]" />
-                              </div>
-                              <motion.span
-                                initial={{ opacity: 0, scale: 0.94 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.16, ease: 'easeOut' }}
-                                className="relative z-10 text-[12px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 text-[#0A2221]"
-                              >
-                                <span>{label}</span>
-                                {badge && badge > 0 ? (
-                                  <span className="mg-preserve-badge min-w-[18px] h-[18px] px-1.5 bg-[#E63C3A] text-[#FFFFFF] text-[10px] leading-none font-bold rounded-full inline-flex items-center justify-center tabular-nums">
-                                    {badge}
-                                  </span>
-                                ) : null}
-                              </motion.span>
-                            </>
-                          ) : (
-                            <span className="relative w-[42px] h-[42px] rounded-full mg-preserve-white flex items-center justify-center shrink-0 transition-transform active:scale-95">
-                              <Icon className="w-[18px] h-[18px] stroke-[1.85]" />
-                              {badge && badge > 0 ? (
-                                <span className="mg-preserve-badge absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9px] leading-none font-bold rounded-full flex items-center justify-center tabular-nums ring-[1.5px] ring-[#0A2221]">
-                                  {badge}
-                                </span>
-                              ) : null}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    }
+                    const activeTextColor = isMountainGlass
+                      ? 'text-[#0A2221]'
+                      : isCardyDark
+                        ? 'text-[#111111]'
+                        : '';
                     return (
                       <button
                         key={id}
@@ -4705,18 +4659,26 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             layoutId="cardy-bottom-nav-pill"
                             style={{ borderRadius: 9999 }}
                             transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
-                            className={`absolute inset-0 will-change-transform ${isCardyDark ? 'cardy-dark-preserve-light' : 'bg-[#E4DED2]'
+                            className={`absolute inset-0 will-change-transform ${isMountainGlass
+                              ? 'mg-preserve-white'
+                              : isCardyDark
+                                ? 'cardy-dark-preserve-light'
+                                : 'bg-[#E4DED2]'
                               }`}
                           />
                         )}
                         <div
-                          className={`relative z-10 flex items-center justify-center shrink-0 ${isActive && isCardyDark ? 'text-[#111111]' : ''
+                          className={`relative z-10 flex items-center justify-center shrink-0 ${isActive ? activeTextColor : ''
                             }`}
                         >
                           <Icon className={`w-[18px] h-[18px] transition-transform duration-200 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
                           {!isActive && badge && badge > 0 ? (
                             <span
-                              className={`cardy-dark-preserve-badge absolute -top-2 -right-2.5 min-w-[16px] h-[16px] px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9px] leading-none font-bold rounded-full flex items-center justify-center tabular-nums ring-[1.5px] transition-colors duration-200 ${isCardyDark ? 'ring-[#161916]' : 'ring-[#000000]'
+                              className={`cardy-dark-preserve-badge mg-preserve-badge absolute -top-2 -right-2.5 min-w-[16px] h-[16px] px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9px] leading-none font-bold rounded-full flex items-center justify-center tabular-nums ring-[1.5px] transition-colors duration-200 ${isMountainGlass
+                                ? 'ring-[#0A2221]'
+                                : isCardyDark
+                                  ? 'ring-[#161916]'
+                                  : 'ring-[#000000]'
                                 }`}
                             >
                               {badge}
@@ -4728,12 +4690,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             initial={{ opacity: 0, scale: 0.94 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ duration: 0.16, ease: 'easeOut' }}
-                            className={`relative z-10 text-[12px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 ${isCardyDark ? 'text-[#111111]' : ''
-                              }`}
+                            className={`relative z-10 text-[12px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 ${activeTextColor}`}
                           >
                             <span>{label}</span>
                             {badge && badge > 0 ? (
-                              <span className="cardy-dark-preserve-badge min-w-[18px] h-[18px] px-1.5 bg-[#E63C3A] text-[#FFFFFF] text-[10px] leading-none font-bold rounded-full inline-flex items-center justify-center tabular-nums">
+                              <span className="cardy-dark-preserve-badge mg-preserve-badge min-w-[18px] h-[18px] px-1.5 bg-[#E63C3A] text-[#FFFFFF] text-[10px] leading-none font-bold rounded-full inline-flex items-center justify-center tabular-nums">
                                 {badge}
                               </span>
                             ) : null}
