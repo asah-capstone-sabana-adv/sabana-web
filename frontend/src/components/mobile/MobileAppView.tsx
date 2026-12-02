@@ -64,6 +64,7 @@ import {
 import {
   isIosSafariUserAgent,
   isStandaloneDisplayMode,
+  resetPwaInstallPromptPreference,
   subscribeInstallPrompt,
   triggerInstallPrompt,
 } from '../../utils/pwa';
@@ -3950,6 +3951,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 setSelectedCategory(null);
                                 handleSelectStyle('mountain-glass');
                                 setAdminBg(resetAdminBackground());
+                                resetPwaInstallPromptPreference();
                                 onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
                               }}
                               className="px-3 py-1.5 rounded-full bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414] text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
@@ -4302,6 +4304,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               setSelectedCategory(null);
                               handleSelectStyle('mountain-glass');
                               setAdminBg(resetAdminBackground());
+                              resetPwaInstallPromptPreference();
                               onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
                             }}
                             className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/18 text-[var(--sabana-ink)] text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"

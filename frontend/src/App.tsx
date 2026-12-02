@@ -5,6 +5,7 @@ import { PhoneMockup } from './components/PhoneMockup';
 import { LoginForm } from './components/LoginForm';
 import { SupportModal } from './components/SupportModal';
 import { ForgotPasswordModal } from './components/ForgotPasswordModal';
+import { PwaInstallPromptSheet } from './components/PwaInstallPromptSheet';
 import { Toaster } from './components/ui/sonner';
 import { Badge } from './components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from './components/ui/alert';
@@ -71,6 +72,7 @@ export default function App() {
   });
 
   const [authStep, setAuthStep] = useState<'welcome' | 'login'>('welcome');
+  const [showPostLoginInstall, setShowPostLoginInstall] = useState(false);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
   const [forgotUsername, setForgotUsername] = useState('');
@@ -131,6 +133,7 @@ export default function App() {
   useEffect(() => {
     const handleUnauthorized = () => {
       resetToDefaultWinterTheme();
+      setShowPostLoginInstall(false);
       setCurrentUser(null);
       setAuthStep('login');
       setCurrentView('login');
@@ -145,6 +148,7 @@ export default function App() {
 
   const handleLoginSuccess = (user: StaffUser) => {
     resetToDefaultWinterTheme();
+    setShowPostLoginInstall(true);
     setCurrentUser(user);
     setCurrentView('dashboard');
     if (window.location.pathname !== '/') {
@@ -158,6 +162,7 @@ export default function App() {
       await authApi.logout();
     } catch {}
     resetToDefaultWinterTheme();
+    setShowPostLoginInstall(false);
     setCurrentUser(null);
     setAuthStep('login');
     setCurrentView('login');
@@ -275,6 +280,14 @@ export default function App() {
             onLogout={handleLogout}
           />
         </Suspense>
+        <PwaInstallPromptSheet
+          justLoggedIn={showPostLoginInstall}
+          onDismissSession={() => setShowPostLoginInstall(false)}
+          onInstalled={() => {
+            setShowPostLoginInstall(false);
+            toast.success('Sabana Adventure berhasil dipasang di perangkat Anda!');
+          }}
+        />
       </>
     );
   }

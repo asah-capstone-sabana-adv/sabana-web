@@ -1,3 +1,8 @@
+export const PWA_INSTALL_DISMISSED_FOREVER_KEY = 'sabana_pwa_install_never_v1';
+export const PWA_APP_INSTALLED_KEY = 'sabana_pwa_installed_v1';
+
+export type PwaPlatform = 'ios-safari' | 'ios-other' | 'android' | 'desktop';
+
 export interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
   readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
@@ -24,6 +29,76 @@ export function isIosSafariUserAgent(userAgent: string): boolean {
   return isIos && isWebkit && !isOtherBrowser;
 }
 
+export function detectPwaPlatform(userAgent: string): PwaPlatform {
+  const ua = userAgent.toLowerCase();
+  if (isIosSafariUserAgent(userAgent)) return 'ios-safari';
+  if (/iphone|ipad|ipod/.test(ua)) return 'ios-other';
+  if (/android/.test(ua)) return 'android';
+  return 'desktop';
+}
+
+export function isPwaInstallDismissedForever(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(PWA_INSTALL_DISMISSED_FOREVER_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setPwaInstallDismissedForever(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(PWA_INSTALL_DISMISSED_FOREVER_KEY, '1');
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
+
+export function resetPwaInstallPromptPreference(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(PWA_INSTALL_DISMISSED_FOREVER_KEY);
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
+
+export function markPwaInstalled(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(PWA_APP_INSTALLED_KEY, '1');
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
+
+export function isPwaMarkedInstalled(): boolean {
+  if (isStandaloneDisplayMode()) return true;
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(PWA_APP_INSTALLED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function shouldShowPostLoginInstallPrompt(input: {
+  justLoggedIn: boolean;
+  isStandalone: boolean;
+  isMarkedInstalled: boolean;
+  dismissedForever: boolean;
+  dismissedInSession: boolean;
+}): boolean {
+  return (
+    input.justLoggedIn &&
+    !input.isStandalone &&
+    !input.isMarkedInstalled &&
+    !input.dismissedForever &&
+    !input.dismissedInSession
+  );
+}
+
 export function canPromptInstall(): boolean {
   return deferredInstallPrompt !== null;
 }
@@ -39,6 +114,10 @@ export function subscribeInstallPrompt(listener: (available: boolean) => void): 
 export function initInstallPromptListener(): () => void {
   if (typeof window === 'undefined') return () => {};
 
+  if (isStandaloneDisplayMode()) {
+    markPwaInstalled();
+  }
+
   const handleBeforeInstall = (event: Event) => {
     event.preventDefault();
     deferredInstallPrompt = event as BeforeInstallPromptEvent;
@@ -47,6 +126,7 @@ export function initInstallPromptListener(): () => void {
 
   const handleAppInstalled = () => {
     deferredInstallPrompt = null;
+    markPwaInstalled();
     installListeners.forEach((cb) => cb(false));
   };
 
@@ -64,6 +144,9 @@ export async function triggerInstallPrompt(): Promise<'accepted' | 'dismissed' |
   await deferredInstallPrompt.prompt();
   const choice = await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null;
+  if (choice.outcome === 'accepted') {
+    markPwaInstalled();
+  }
   installListeners.forEach((cb) => cb(false));
   return choice.outcome;
 }
