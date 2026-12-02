@@ -2091,7 +2091,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             return (
                               <div className="space-y-3.5 text-[#141414]">
                                 {/* Dark 7-Day Daily Strip Card */}
-                                <div className={`rounded-[24px] p-4 space-y-3 ${isMountainGlass ? 'mg-preserve-pine border border-white/20 mg-preserve-white-text shadow-[0_14px_30px_rgba(6,20,20,0.28)]' : 'bg-[#141414] text-[#FFFFFF] shadow-[0_14px_30px_rgba(20,20,20,0.16)]'}`}>
+                                <div className={`rounded-[24px] p-4 space-y-3 ${isMountainGlass ? 'bg-[#0A2221]/78 backdrop-blur-xl border border-white/22 mg-preserve-white-text shadow-[0_14px_30px_rgba(6,20,20,0.28)]' : 'bg-[#141414] text-[#FFFFFF] shadow-[0_14px_30px_rgba(20,20,20,0.16)]'}`}>
                                   <div className="flex items-center justify-between gap-2">
                                     <span className="text-[12px] font-semibold text-[#D6D4CE]">
                                       Jadwal Mingguan
@@ -2306,14 +2306,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           {/* Bright Spotlight Order Cards */}
                           <div className="space-y-3">
                             {filteredRecapOrders.length === 0 ? (
-                              <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] text-[13px]">
+                              <div className={`rounded-[22px] p-6 text-center text-[13px] border ${isMountainGlass ? 'mg-data-card border-white/60 text-[#1E3B39] dark:text-[#B8D0CE]' : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-muted)]'}`}>
                                 Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
                               </div>
                             ) : (
                               filteredRecapOrders.map((ord) => (
                                 <div
                                   key={ord.id}
-                                  className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-3"
+                                  className="mg-data-card bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-3"
                                 >
                                   <div className="flex items-start justify-between gap-2">
                                     <div className="min-w-0">
