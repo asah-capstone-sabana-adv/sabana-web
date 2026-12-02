@@ -255,13 +255,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           </Alert>
         )}
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate style={{ colorScheme: 'dark' }} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="login-username" className="text-[12.5px] font-medium text-[#F6F4F1]/85">
               Email atau Username
             </Label>
             <div className="relative">
-              <User className="z-10 w-4 h-4 text-white/55 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <User className="z-10 w-4 h-4 text-white/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 id="login-username"
                 name="username"
@@ -275,7 +275,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 }}
                 placeholder="Masukkan email atau username"
                 aria-invalid={!!errors.username}
-                className="pl-10 h-12 rounded-[16px] border-white/18 bg-white/10 focus:bg-white/16 focus:border-white/50 focus-visible:ring-0 backdrop-blur-md text-[#FFFFFF] placeholder:text-white/45 text-[14px]"
+                className="sabana-dark-input pl-10 h-12 rounded-[16px] border-white/18 bg-white/10 focus:bg-white/16 focus:border-white/50 focus-visible:ring-0 backdrop-blur-md text-[#FFFFFF] placeholder:text-white/45 text-[14px]"
               />
             </div>
             {errors.username && (
@@ -288,7 +288,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               Kata Sandi
             </Label>
             <div className="relative">
-              <Lock className="z-10 w-4 h-4 text-white/55 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Lock className="z-10 w-4 h-4 text-white/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 id="login-password"
                 name="password"
@@ -302,13 +302,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 }}
                 placeholder="Masukkan kata sandi"
                 aria-invalid={!!errors.password}
-                className="pl-10 pr-11 h-12 rounded-[16px] border-white/18 bg-white/10 focus:bg-white/16 focus:border-white/50 focus-visible:ring-0 backdrop-blur-md text-[#FFFFFF] placeholder:text-white/45 text-[14px]"
+                className="sabana-dark-input pl-10 pr-11 h-12 rounded-[16px] border-white/18 bg-white/10 focus:bg-white/16 focus:border-white/50 focus-visible:ring-0 backdrop-blur-md text-[#FFFFFF] placeholder:text-white/45 text-[14px]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                className="z-10 absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-full text-white/60 hover:text-white focus:outline-none cursor-pointer"
+                className="z-10 absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-full text-white/80 hover:text-white focus:outline-none cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
