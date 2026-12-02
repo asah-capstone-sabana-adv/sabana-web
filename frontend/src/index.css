@@ -385,7 +385,7 @@
 :root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F5F3EE\]\/95,
 :root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F4F1EB\],
 :root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#FAF8F5\] {
-  background-color: rgba(242, 249, 248, 0.64) !important;
+  background-color: rgba(242, 249, 248, 0.56) !important;
   backdrop-filter: blur(22px) saturate(135%);
   -webkit-backdrop-filter: blur(22px) saturate(135%);
   box-shadow:
@@ -462,6 +462,16 @@
   backdrop-filter: blur(26px) saturate(140%);
   -webkit-backdrop-filter: blur(26px) saturate(140%);
   border-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .mg-data-card {
+  background-color: rgba(247, 251, 250, 0.84) !important;
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border-color: rgba(255, 255, 255, 0.80) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 8px 24px rgba(10, 30, 29, 0.12) !important;
 }
 
 :root[data-style="mountain-glass"] .mountain-glass-scope .mg-on-backdrop {
@@ -634,6 +644,13 @@
   backdrop-filter: blur(26px) saturate(135%);
   -webkit-backdrop-filter: blur(26px) saturate(135%);
   border-color: rgba(206, 232, 229, 0.20) !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-data-card {
+  background-color: rgba(13, 30, 34, 0.86) !important;
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border-color: rgba(206, 232, 229, 0.22) !important;
 }
 
 :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-on-backdrop {

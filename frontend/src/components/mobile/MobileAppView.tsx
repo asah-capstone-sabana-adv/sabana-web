@@ -2719,7 +2719,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <div
                             key={ord.id}
                             className={`rounded-[22px] p-4 space-y-3 border ${isCardy
-                              ? 'bg-[#FFFFFF] text-[#141414] border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.06)]'
+                              ? 'mg-data-card bg-[#FFFFFF] text-[#141414] border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.06)]'
                               : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
                               }`}
                           >
@@ -3308,7 +3308,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           {/* Panel Detail 8 Kondisi & Aksi */}
                           <div
                             className={`rounded-[24px] p-4 space-y-4 border ${isCardy
-                              ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
+                              ? 'mg-data-card bg-[#FFFFFF] text-[#000000] border-black/8'
                               : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
                               }`}
                           >
@@ -3584,7 +3584,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <div
                                 key={eq.id}
                                 className={`rounded-[22px] p-4 transition-colors border ${isCardy
-                                  ? 'bg-[#FFFFFF] text-[#141414] border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.06)]'
+                                  ? 'mg-data-card bg-[#FFFFFF] text-[#141414] border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.06)]'
                                   : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
                                   }`}
                               >
