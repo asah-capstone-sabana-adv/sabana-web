@@ -30,7 +30,7 @@ export default defineConfig({
           if (id.includes('node_modules/axios')) {
             return 'network-vendor';
           }
-          if (id.includes('src/components/mobile/')) {
+          if (id.includes('src/components/mobile/') && !id.includes('MobileQuickOrderSheet')) {
             return 'mobile-view';
           }
           return undefined;

@@ -95,11 +95,13 @@ import {
 import { type OutdoorEquipment } from '../../utils/inventoryLogic';
 import { getDefaultRentalDates } from '../../utils/dashboardLogic';
 import { formatRupiah } from '../../utils/rentalAuth';
-import {
-  MobileQuickOrderSheet,
-  type MobileSampleChatOption,
-} from './MobileQuickOrderSheet';
-import { StaffAssistantPanel } from '../assistant/StaffAssistantPanel';
+import { type MobileSampleChatOption } from './MobileQuickOrderSheet';
+const MobileQuickOrderSheet = React.lazy(() =>
+  import('./MobileQuickOrderSheet').then((m) => ({ default: m.MobileQuickOrderSheet }))
+);
+const StaffAssistantPanel = React.lazy(() =>
+  import('../assistant/StaffAssistantPanel').then((m) => ({ default: m.StaffAssistantPanel }))
+);
 import { StockDistributionPieChart } from '../dashboard/StockDistributionPieChart';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Button } from '../ui/button';
@@ -1126,30 +1128,38 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           }`}
       >
         {isQuickOrderOpen ? (
-          <MobileQuickOrderSheet
-            isOpen={isQuickOrderOpen}
-            initialTab={quickOrderInitialTab}
-            resetSignal={quickOrderResetSignal}
-            onClose={() => setIsQuickOrderOpen(false)}
-            detailedStocks={resolvedDetailedStocks}
-            sampleChats={sampleChats}
-            onSaveBookingOrder={(newOrder) => {
-              onCreateOrderFromAI?.(newOrder);
-              setIsQuickOrderOpen(false);
-              setActiveTab('pesanan');
-            }}
-            onConfirmDirectWalkIn={async (draft, tab) => {
-              const ok = onConfirmDirectWalkIn
-                ? await onConfirmDirectWalkIn(draft, tab)
-                : false;
-              if (ok) {
+          <React.Suspense
+            fallback={
+              <div className="py-12 text-center text-xs font-medium opacity-75">
+                Memuat form pesanan...
+              </div>
+            }
+          >
+            <MobileQuickOrderSheet
+              isOpen={isQuickOrderOpen}
+              initialTab={quickOrderInitialTab}
+              resetSignal={quickOrderResetSignal}
+              onClose={() => setIsQuickOrderOpen(false)}
+              detailedStocks={resolvedDetailedStocks}
+              sampleChats={sampleChats}
+              onSaveBookingOrder={(newOrder) => {
+                onCreateOrderFromAI?.(newOrder);
                 setIsQuickOrderOpen(false);
                 setActiveTab('pesanan');
-              }
-              return ok;
-            }}
-            onShowToast={onShowToast}
-          />
+              }}
+              onConfirmDirectWalkIn={async (draft, tab) => {
+                const ok = onConfirmDirectWalkIn
+                  ? await onConfirmDirectWalkIn(draft, tab)
+                  : false;
+                if (ok) {
+                  setIsQuickOrderOpen(false);
+                  setActiveTab('pesanan');
+                }
+                return ok;
+              }}
+              onShowToast={onShowToast}
+            />
+          </React.Suspense>
         ) : isLoading ? (
           isCardy ? (
             activeTab === 'beranda' ? (
@@ -5609,29 +5619,33 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           </div>
         </div>
       )}
-      <StaffAssistantPanel
-        isOpen={isAssistantOpen}
-        onClose={() => setIsAssistantOpen(false)}
-        mode="mobile-sheet"
-        stocks={detailedStocks}
-        orders={orders}
-        isMountainGlass={isMountainGlass}
-        isDark={isModernDark}
-        onNavigateTab={(target) => {
-          setIsAssistantOpen(false);
-          setIsQuickOrderOpen(false);
-          if (target === 'pesanan') setActiveTab('pesanan');
-          else if (target === 'stok') setActiveTab('stok');
-          else {
-            setActiveTab('beranda');
-            setBerandaTab('rekap');
-          }
-        }}
-        onOpenQuickOrder={() => {
-          setIsAssistantOpen(false);
-          openQuickOrder('ai-extract');
-        }}
-      />
+      {isAssistantOpen && (
+        <React.Suspense fallback={null}>
+          <StaffAssistantPanel
+            isOpen={isAssistantOpen}
+            onClose={() => setIsAssistantOpen(false)}
+            mode="mobile-sheet"
+            stocks={detailedStocks}
+            orders={orders}
+            isMountainGlass={isMountainGlass}
+            isDark={isModernDark}
+            onNavigateTab={(target) => {
+              setIsAssistantOpen(false);
+              setIsQuickOrderOpen(false);
+              if (target === 'pesanan') setActiveTab('pesanan');
+              else if (target === 'stok') setActiveTab('stok');
+              else {
+                setActiveTab('beranda');
+                setBerandaTab('rekap');
+              }
+            }}
+            onOpenQuickOrder={() => {
+              setIsAssistantOpen(false);
+              openQuickOrder('ai-extract');
+            }}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 };

@@ -100,7 +100,9 @@ import { OrderManagementModule } from './OrderManagementModule';
 import { ReturnConditionModal } from './ReturnConditionModal';
 import { MobileAppView } from '../mobile/MobileAppView';
 import { QuickOrderWidget } from './QuickOrderWidget';
-import { StaffAssistantPanel } from '../assistant/StaffAssistantPanel';
+const StaffAssistantPanel = React.lazy(() =>
+  import('../assistant/StaffAssistantPanel').then((m) => ({ default: m.StaffAssistantPanel }))
+);
 import { StockDistributionPieChart } from './StockDistributionPieChart';
 import { DsBusinessInsightPanel } from './DsBusinessInsightPanel';
 import { updateSessionUserName } from '../../utils/authSession';
@@ -3619,29 +3621,33 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <StaffAssistantPanel
-        isOpen={isAssistantOpen}
-        onClose={() => setIsAssistantOpen(false)}
-        mode="desktop-drawer"
-        stocks={detailedStocks}
-        orders={allOrders}
-        isMountainGlass={
-          stylePreset === 'mountain-glass' || stylePreset === 'mountain-glass-dark'
-        }
-        isDark={
-          stylePreset === 'cardy-dark' || stylePreset === 'mountain-glass-dark'
-        }
-        onNavigateTab={(target) => {
-          setIsAssistantOpen(false);
-          if (target === 'pesanan') setActiveModule('orders');
-          else if (target === 'stok') setActiveModule('inventory');
-          else setActiveModule('module-b');
-        }}
-        onOpenQuickOrder={() => {
-          setIsAssistantOpen(false);
-          setActiveModule('module-a');
-        }}
-      />
+      {isAssistantOpen && (
+        <React.Suspense fallback={null}>
+          <StaffAssistantPanel
+            isOpen={isAssistantOpen}
+            onClose={() => setIsAssistantOpen(false)}
+            mode="desktop-drawer"
+            stocks={detailedStocks}
+            orders={allOrders}
+            isMountainGlass={
+              stylePreset === 'mountain-glass' || stylePreset === 'mountain-glass-dark'
+            }
+            isDark={
+              stylePreset === 'cardy-dark' || stylePreset === 'mountain-glass-dark'
+            }
+            onNavigateTab={(target) => {
+              setIsAssistantOpen(false);
+              if (target === 'pesanan') setActiveModule('orders');
+              else if (target === 'stok') setActiveModule('inventory');
+              else setActiveModule('module-b');
+            }}
+            onOpenQuickOrder={() => {
+              setIsAssistantOpen(false);
+              setActiveModule('module-a');
+            }}
+          />
+        </React.Suspense>
+      )}
     </>
   );
 };
