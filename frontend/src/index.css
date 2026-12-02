@@ -1236,3 +1236,23 @@
     animation: none;
   }
 }
+
+/* ========================================================================= */
+/* MOBILE / PWA INPUT FOCUS AUTO-ZOOM PREVENTION                             */
+/* iOS Safari / WebKit PWAs auto-zoom whenever focused fields are < 16px.    */
+/* ========================================================================= */
+@media (pointer: coarse), (max-width: 1023px) {
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not(.text-lg):not(.text-xl):not(.text-2xl),
+  textarea:not(.text-lg):not(.text-xl):not(.text-2xl),
+  select:not(.text-lg):not(.text-xl):not(.text-2xl) {
+    font-size: 16px;
+  }
+}
