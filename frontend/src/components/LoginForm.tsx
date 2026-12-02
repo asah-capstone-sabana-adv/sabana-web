@@ -190,7 +190,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             type="button"
             onClick={() => onChangeStep('welcome')}
             aria-label="Kembali ke layar sambutan"
-            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/18 backdrop-blur-md border border-white/18 text-[#FFFFFF] flex items-center justify-center transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-full bg-black/35 hover:bg-black/50 backdrop-blur-md border border-white/25 text-[#FFFFFF] flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.35)] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -198,9 +198,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           <div className="w-10" aria-hidden="true" />
         )}
 
-        <div className="inline-flex items-center gap-2">
+        <div className="inline-flex items-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
           <SabanaMark className="w-5 h-5" />
-          <span className="font-sabana-brand text-[11.5px] uppercase tracking-[0.06em] text-[#F6F4F1]/85">
+          <span className="font-sabana-brand text-[11.5px] uppercase tracking-[0.06em] text-[#F6F4F1]/90">
             SABANA
           </span>
         </div>

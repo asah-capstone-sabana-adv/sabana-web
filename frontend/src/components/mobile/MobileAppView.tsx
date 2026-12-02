@@ -5113,7 +5113,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </button>
             </div>
 
-            {/* 6 Built-In Preset Grid */}
+            {/* Built-In Preset Grid */}
             <div className="grid grid-cols-3 gap-2.5">
               {ADMIN_BG_PRESETS.map((preset) => {
                 const isSelected = adminBg.presetId === preset.id;

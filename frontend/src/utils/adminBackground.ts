@@ -11,6 +11,8 @@ export const ADMIN_BG_PRESETS: AdminBackgroundPreset[] = [
   { id: 'savana', label: 'Savana', url: '/assets/beranda-savana-bg.jpg' },
   { id: 'meadow', label: 'Padang Rumput', url: '/assets/beranda-meadow-bg.jpg' },
   { id: 'hiker', label: 'Jalur Pendaki', url: '/assets/splash-bg.jpg?v=2' },
+  { id: 'welcome-scene', label: 'Lari Puncak', url: '/assets/welcome-bg.jpg' },
+  { id: 'login-scene', label: 'Jalur Bukit', url: '/assets/login-bg.jpg' },
   { id: 'sage', label: 'Sage Cream', url: '/assets/sage-cream-bg.jpg' },
   { id: 'warm', label: 'Hangat', url: '/assets/auth-warm-bg.jpg' },
 ];

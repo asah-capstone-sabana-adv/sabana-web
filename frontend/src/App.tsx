@@ -294,6 +294,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh w-full bg-background flex flex-col justify-center items-center p-0 lg:p-6 text-foreground font-sans">
+      <SplashIntro />
       <Toaster position="top-right" richColors />
       {pwaBanner}
 
@@ -322,14 +323,22 @@ export default function App() {
         <div className="w-full lg:w-[48%] bg-[#090B0A] flex-1 flex flex-col justify-between relative overflow-hidden">
           <div aria-hidden="true" className="pointer-events-none fixed inset-0 lg:absolute lg:inset-0 z-0">
             <div
-              className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-              style={{ backgroundImage: "url('/assets/splash-bg.jpg?v=2')" }}
+              className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                authStep === 'welcome' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
+              }`}
+              style={{ backgroundImage: "url('/assets/welcome-bg.jpg')" }}
             />
             <div
-              className={`absolute inset-0 bg-gradient-to-b transition-colors duration-300 ${
+              className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                authStep === 'login' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
+              }`}
+              style={{ backgroundImage: "url('/assets/login-bg.jpg')" }}
+            />
+            <div
+              className={`absolute inset-0 bg-gradient-to-b transition-opacity duration-500 ${
                 authStep === 'welcome'
-                  ? 'from-black/25 via-black/45 to-[#090B0A]/96'
-                  : 'from-black/40 via-[#0B0D0B]/70 to-[#090B0A]/96'
+                  ? 'from-black/18 via-black/32 to-[#090B0A]/94'
+                  : 'from-black/32 via-[#0B0D0B]/58 to-[#090B0A]/95'
               }`}
             />
           </div>

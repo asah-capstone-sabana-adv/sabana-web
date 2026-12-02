@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 const INTRO_SEEN_KEY = 'sabana_intro_seen';
-const INTRO_VISIBLE_MS = 3200;
+const INTRO_VISIBLE_MS = 2600;
 const INTRO_FADE_MS = 850;
 
 interface SplashIntroProps {
@@ -65,7 +65,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
       className={`fixed inset-0 z-[100] w-full h-full overflow-hidden bg-[#161914] text-[#F6F4F1] flex flex-col items-center justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none cursor-pointer transition-[opacity,transform] duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
         }`}
     >
-      {/* Savana Editorial Background */}
+      {/* Jalur Pendaki Onboarding Background */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
