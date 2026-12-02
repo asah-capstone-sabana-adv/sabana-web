@@ -695,20 +695,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 className={`absolute inset-0 ${isMountainGlassDark ? 'mountain-glass-mesh-dark' : 'mountain-glass-mesh-light'
                   }`}
               />
-              {adminBg.presetId !== 'savana' && (
-                <>
-                  <div
-                    className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[background-image] duration-300"
-                    style={{ backgroundImage: `url("${activeBerandaBgUrl}")` }}
-                  />
-                  <div
-                    className={`absolute inset-0 bg-gradient-to-b ${isMountainGlassDark
-                      ? 'from-[#071113]/82 via-[#102327]/72 to-[#071113]/90'
-                      : 'from-[#2C4446]/62 via-[#5E7B7D]/44 to-[#22393A]/58'
-                      }`}
-                  />
-                </>
-              )}
+              <div
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[background-image] duration-300"
+                style={{ backgroundImage: `url("${activeBerandaBgUrl}")` }}
+              />
+              <div
+                className={`absolute inset-0 bg-gradient-to-b ${isMountainGlassDark
+                  ? 'from-[#071113]/82 via-[#102327]/72 to-[#071113]/90'
+                  : 'from-[#2C4446]/62 via-[#5E7B7D]/44 to-[#22393A]/58'
+                  }`}
+              />
             </>
           ) : (
             <>
@@ -738,7 +734,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 className={`absolute inset-0 ${isMountainGlassDark ? 'mountain-glass-mesh-dark' : 'mountain-glass-mesh-light'
                   }`}
               />
-              {adminBg.presetId !== 'savana' && adminBg.applyToAllPages && (
+              {adminBg.applyToAllPages && (
                 <>
                   <div
                     className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[background-image] duration-300"
@@ -3948,7 +3944,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 setOrderFilter('Semua');
                                 setStockSearchQuery('');
                                 setSelectedCategory(null);
-                                handleSelectStyle('cardy-light');
+                                handleSelectStyle('mountain-glass');
                                 setAdminBg(resetAdminBackground());
                                 onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
                               }}
@@ -4300,7 +4296,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               setOrderFilter('Semua');
                               setStockSearchQuery('');
                               setSelectedCategory(null);
-                              handleSelectStyle('cardy-light');
+                              handleSelectStyle('mountain-glass');
                               setAdminBg(resetAdminBackground());
                               onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
                             }}
@@ -5300,7 +5296,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 onClick={() => {
                   setAdminBg(resetAdminBackground());
                   setCustomBgUrlInput('');
-                  onShowToast?.('success', 'Gambar latar dikembalikan ke Savana default.');
+                  onShowToast?.('success', 'Gambar latar dikembalikan ke Pegunungan default.');
                 }}
                 className={`min-h-[44px] px-4 rounded-full text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${isModernDark
                   ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'

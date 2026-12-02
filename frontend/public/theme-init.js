@@ -10,22 +10,13 @@
     ];
     var rawStyle = localStorage.getItem('sabana_style_preset');
     var hasValidStyle = rawStyle && validStyles.indexOf(rawStyle) !== -1;
-    var stylePreset = hasValidStyle ? rawStyle : 'cardy-light';
+    var stylePreset = hasValidStyle ? rawStyle : 'mountain-glass';
     document.documentElement.dataset.style = stylePreset;
 
-    var isDark;
-    if (hasValidStyle) {
-      isDark =
-        stylePreset === 'cardy-dark' ||
-        stylePreset === 'mountain-glass-dark' ||
-        stylePreset === 'hiking-dark';
-    } else {
-      var pref = localStorage.getItem('sabana_theme') || 'dark';
-      isDark =
-        pref === 'dark' ||
-        (pref === 'system' &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches);
-    }
+    var isDark =
+      stylePreset === 'cardy-dark' ||
+      stylePreset === 'mountain-glass-dark' ||
+      stylePreset === 'hiking-dark';
 
     var resolved = isDark ? 'dark' : 'light';
     document.documentElement.dataset.theme = resolved;

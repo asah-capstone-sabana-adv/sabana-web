@@ -7,9 +7,9 @@ export interface AdminBackgroundPreset {
 }
 
 export const ADMIN_BG_PRESETS: AdminBackgroundPreset[] = [
+  { id: 'mountain', label: 'Pegunungan', url: '/assets/overview-mountain-bg.jpg' },
   { id: 'savana', label: 'Savana', url: '/assets/beranda-savana-bg.jpg' },
   { id: 'meadow', label: 'Padang Rumput', url: '/assets/beranda-meadow-bg.jpg' },
-  { id: 'mountain', label: 'Pegunungan', url: '/assets/overview-mountain-bg.jpg' },
   { id: 'hiker', label: 'Jalur Pendaki', url: '/assets/splash-bg.jpg?v=2' },
   { id: 'sage', label: 'Sage Cream', url: '/assets/sage-cream-bg.jpg' },
   { id: 'warm', label: 'Hangat', url: '/assets/auth-warm-bg.jpg' },
@@ -22,8 +22,8 @@ export interface AdminBackgroundConfig {
 }
 
 export const DEFAULT_ADMIN_BG: AdminBackgroundConfig = {
-  presetId: 'savana',
-  applyToAllPages: false,
+  presetId: 'mountain',
+  applyToAllPages: true,
 };
 
 export function isValidBackgroundUrl(raw: string | undefined | null): boolean {
@@ -43,12 +43,12 @@ export function readAdminBackground(): AdminBackgroundConfig {
     if (!raw) return DEFAULT_ADMIN_BG;
     const parsed = JSON.parse(raw) as Partial<AdminBackgroundConfig>;
     if (!parsed || typeof parsed !== 'object') return DEFAULT_ADMIN_BG;
-    const presetId = typeof parsed.presetId === 'string' && parsed.presetId ? parsed.presetId : 'savana';
+    const presetId = typeof parsed.presetId === 'string' && parsed.presetId ? parsed.presetId : 'mountain';
     const customUrl = isValidBackgroundUrl(parsed.customUrl) ? parsed.customUrl!.trim() : undefined;
-    const applyToAllPages = Boolean(parsed.applyToAllPages);
+    const applyToAllPages = typeof parsed.applyToAllPages === 'boolean' ? parsed.applyToAllPages : true;
 
     if ((presetId === 'custom-upload' || presetId === 'custom-url') && !customUrl) {
-      return { presetId: 'savana', applyToAllPages };
+      return { presetId: 'mountain', applyToAllPages };
     }
     return { presetId, ...(customUrl ? { customUrl } : {}), applyToAllPages };
   } catch {
@@ -96,8 +96,8 @@ export function getAdminBackgroundLabel(config: AdminBackgroundConfig): string {
     return 'URL Kustom';
   }
   const found = ADMIN_BG_PRESETS.find((p) => p.id === config.presetId);
-  if (!found || found.id === 'savana') {
-    return 'Savana (Default)';
+  if (!found || found.id === 'mountain') {
+    return 'Pegunungan (Default)';
   }
   return found.label;
 }

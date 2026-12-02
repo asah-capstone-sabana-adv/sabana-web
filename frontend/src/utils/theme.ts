@@ -53,15 +53,15 @@ export function normalizeStylePreset(raw: string | null | undefined): StylePrese
   ) {
     return raw;
   }
-  return 'cardy-light';
+  return 'mountain-glass';
 }
 
 export function readStylePreset(): StylePreset {
-  if (typeof window === 'undefined') return 'cardy-light';
+  if (typeof window === 'undefined') return 'mountain-glass';
   try {
     return normalizeStylePreset(window.localStorage.getItem(STYLE_STORAGE_KEY));
   } catch {
-    return 'cardy-light';
+    return 'mountain-glass';
   }
 }
 
