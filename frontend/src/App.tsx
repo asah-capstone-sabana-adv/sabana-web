@@ -68,6 +68,7 @@ export default function App() {
     return readSession()?.token ? 'dashboard' : 'login';
   });
 
+  const [authStep, setAuthStep] = useState<'welcome' | 'login'>('welcome');
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
   const [forgotUsername, setForgotUsername] = useState('');
@@ -122,6 +123,7 @@ export default function App() {
   useEffect(() => {
     const handleUnauthorized = () => {
       setCurrentUser(null);
+      setAuthStep('login');
       setCurrentView('login');
       toast.error('Sesi Anda telah berakhir. Silakan masuk kembali.');
     };
@@ -146,6 +148,7 @@ export default function App() {
       await authApi.logout();
     } catch {}
     setCurrentUser(null);
+    setAuthStep('login');
     setCurrentView('login');
     if (window.location.pathname !== '/') {
       window.history.pushState(null, '', '/');
@@ -158,10 +161,18 @@ export default function App() {
     setIsForgotOpen(true);
   };
 
+  const navigateToCatalog = () => {
+    if (window.location.pathname !== '/katalog') {
+      window.history.pushState(null, '', '/katalog');
+    }
+    setCurrentView('catalog');
+  };
+
   const navigateToLogin = () => {
     if (window.location.pathname !== '/') {
       window.history.pushState(null, '', '/');
     }
+    setAuthStep('login');
     setCurrentView('login');
   };
 
@@ -259,7 +270,6 @@ export default function App() {
 
   return (
     <div className="min-h-dvh w-full bg-background flex flex-col justify-center items-center p-0 lg:p-6 text-foreground font-sans">
-      <SplashIntro />
       <Toaster position="top-right" richColors />
       {pwaBanner}
 
@@ -284,20 +294,29 @@ export default function App() {
           </div>
         </div>
 
-        {/* PANEL KANAN: Form Login Pegawai */}
-        <div className="w-full lg:w-[48%] bg-[#161914] flex-1 flex flex-col justify-between relative overflow-hidden">
+        {/* PANEL KANAN: Welcome Interaktif & Form Login Minimalis Gelap */}
+        <div className="w-full lg:w-[48%] bg-[#090B0A] flex-1 flex flex-col justify-between relative overflow-hidden">
           <div aria-hidden="true" className="pointer-events-none fixed inset-0 lg:absolute lg:inset-0 z-0">
             <div
               className="absolute inset-0 bg-cover bg-center bg-no-repeat"
               style={{ backgroundImage: "url('/assets/splash-bg.jpg?v=2')" }}
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/45 to-black/55" />
+            <div
+              className={`absolute inset-0 bg-gradient-to-b transition-colors duration-300 ${
+                authStep === 'welcome'
+                  ? 'from-black/25 via-black/45 to-[#090B0A]/96'
+                  : 'from-black/40 via-[#0B0D0B]/70 to-[#090B0A]/96'
+              }`}
+            />
           </div>
           <div className="relative z-10 flex-1 flex flex-col justify-between">
             <LoginForm
+              step={authStep}
+              onChangeStep={setAuthStep}
               onSuccessLogin={handleLoginSuccess}
               onOpenForgotPassword={handleOpenForgot}
               onOpenSupport={() => setIsSupportOpen(true)}
+              onOpenCatalog={navigateToCatalog}
             />
           </div>
         </div>
