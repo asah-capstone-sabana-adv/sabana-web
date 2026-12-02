@@ -158,13 +158,6 @@ export default function App() {
     setIsForgotOpen(true);
   };
 
-  const navigateToCatalog = () => {
-    if (window.location.pathname !== '/katalog') {
-      window.history.pushState(null, '', '/katalog');
-    }
-    setCurrentView('catalog');
-  };
-
   const navigateToLogin = () => {
     if (window.location.pathname !== '/') {
       window.history.pushState(null, '', '/');
@@ -305,7 +298,6 @@ export default function App() {
               onSuccessLogin={handleLoginSuccess}
               onOpenForgotPassword={handleOpenForgot}
               onOpenSupport={() => setIsSupportOpen(true)}
-              onOpenCatalog={navigateToCatalog}
             />
           </div>
         </div>

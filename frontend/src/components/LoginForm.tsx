@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { User, Lock, Eye, EyeOff, ArrowRight, KeyRound, Check, AlertCircle, Loader2, ShoppingBag } from 'lucide-react';
+import { User, Lock, Eye, EyeOff, ArrowRight, KeyRound, Check, AlertCircle, Loader2 } from 'lucide-react';
 import { validateLoginForm, type LoginFormErrors } from '../utils/rentalAuth';
 import { authApi } from '../api';
 import { API_BASE_URL } from '../api/client';
@@ -15,14 +15,12 @@ interface LoginFormProps {
   onSuccessLogin: (user: StaffUser) => void;
   onOpenForgotPassword: (username: string) => void;
   onOpenSupport: () => void;
-  onOpenCatalog?: () => void;
 }
 
 export const LoginForm: React.FC<LoginFormProps> = ({
   onSuccessLogin,
   onOpenForgotPassword,
   onOpenSupport,
-  onOpenCatalog,
 }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -271,19 +269,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 </>
               )}
             </Button>
-
-            {onOpenCatalog && (
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={onOpenCatalog}
-                className="w-full h-11 rounded-[14px] gap-2 border-[#3B3022]/15 bg-white/60 hover:bg-white/80 backdrop-blur-md text-[#1C1812]"
-              >
-                <ShoppingBag className="size-4 text-[#E63C3A]" />
-                <span>Buka Katalog Pelanggan</span>
-              </Button>
-            )}
           </div>
         </form>
         </div>
