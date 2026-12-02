@@ -25,7 +25,7 @@ export interface StockDistributionPieProps {
   totalAsset: number;
   availabilityRate: number;
   compact?: boolean;
-  variant?: 'default' | 'cardy';
+  variant?: 'default' | 'cardy' | 'mountain-glass' | 'mountain-glass-dark';
   onDetailClick?: () => void;
 }
 
@@ -81,6 +81,58 @@ const cardyChartConfig = {
   },
 } satisfies ChartConfig;
 
+const mountainGlassChartConfig = {
+  units: {
+    label: 'Unit',
+  },
+  ready: {
+    label: 'Ready',
+    color: '#0D2B2A',
+  },
+  inUse: {
+    label: 'Disewa',
+    color: '#2A7B76',
+  },
+  dirty: {
+    label: 'Kotor',
+    color: '#9BB4B2',
+  },
+  washing: {
+    label: 'Dicuci',
+    color: '#5B7E7C',
+  },
+  damaged: {
+    label: 'Rusak',
+    color: '#E63C3A',
+  },
+} satisfies ChartConfig;
+
+const mountainGlassDarkChartConfig = {
+  units: {
+    label: 'Unit',
+  },
+  ready: {
+    label: 'Ready',
+    color: '#2DD4BF',
+  },
+  inUse: {
+    label: 'Disewa',
+    color: '#F59E0B',
+  },
+  dirty: {
+    label: 'Kotor',
+    color: '#7CA3A0',
+  },
+  washing: {
+    label: 'Dicuci',
+    color: '#4B6E6C',
+  },
+  damaged: {
+    label: 'Rusak',
+    color: '#F87171',
+  },
+} satisfies ChartConfig;
+
 export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
   ready,
   inUse,
@@ -94,25 +146,68 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
   onDetailClick,
 }) => {
   const isCardy = variant === 'cardy';
-  const activeConfig = isCardy ? cardyChartConfig : defaultChartConfig;
+  const isMountainGlass =
+    variant === 'mountain-glass' || variant === 'mountain-glass-dark';
+  const isMgDark = variant === 'mountain-glass-dark';
+  const useModernDonut = isCardy || isMountainGlass;
+
+  const activeConfig = isMountainGlass
+    ? isMgDark
+      ? mountainGlassDarkChartConfig
+      : mountainGlassChartConfig
+    : isCardy
+      ? cardyChartConfig
+      : defaultChartConfig;
 
   const chartData = useMemo(() => {
-    const raw = [
-      { status: 'ready', units: ready, fill: isCardy ? 'var(--sabana-primary)' : 'var(--color-ready)' },
-      { status: 'inUse', units: inUse, fill: isCardy ? '#F95C4B' : 'var(--color-inUse)' },
-      { status: 'dirty', units: dirty, fill: isCardy ? '#C8BFA8' : 'var(--color-dirty)' },
-      { status: 'washing', units: washing, fill: isCardy ? '#8C877E' : 'var(--color-washing)' },
-      { status: 'damaged', units: damaged, fill: isCardy ? '#D93829' : 'var(--color-damaged)' },
-    ];
+    const raw = isMountainGlass
+      ? isMgDark
+        ? [
+            { status: 'ready', units: ready, fill: '#2DD4BF' },
+            { status: 'inUse', units: inUse, fill: '#F59E0B' },
+            { status: 'dirty', units: dirty, fill: '#7CA3A0' },
+            { status: 'washing', units: washing, fill: '#4B6E6C' },
+            { status: 'damaged', units: damaged, fill: '#F87171' },
+          ]
+        : [
+            { status: 'ready', units: ready, fill: '#0D2B2A' },
+            { status: 'inUse', units: inUse, fill: '#2A7B76' },
+            { status: 'dirty', units: dirty, fill: '#9BB4B2' },
+            { status: 'washing', units: washing, fill: '#5B7E7C' },
+            { status: 'damaged', units: damaged, fill: '#E63C3A' },
+          ]
+      : [
+          { status: 'ready', units: ready, fill: isCardy ? 'var(--sabana-primary)' : 'var(--color-ready)' },
+          { status: 'inUse', units: inUse, fill: isCardy ? '#F95C4B' : 'var(--color-inUse)' },
+          { status: 'dirty', units: dirty, fill: isCardy ? '#C8BFA8' : 'var(--color-dirty)' },
+          { status: 'washing', units: washing, fill: isCardy ? '#8C877E' : 'var(--color-washing)' },
+          { status: 'damaged', units: damaged, fill: isCardy ? '#D93829' : 'var(--color-damaged)' },
+        ];
     const nonZero = raw.filter((item) => item.units > 0);
     return nonZero.length > 0
       ? nonZero
-      : [{ status: 'ready', units: 0, fill: isCardy ? 'var(--sabana-primary)' : 'var(--color-ready)' }];
-  }, [ready, inUse, dirty, washing, damaged, isCardy]);
+      : [
+          {
+            status: 'ready',
+            units: 0,
+            fill: isMountainGlass
+              ? isMgDark
+                ? '#2DD4BF'
+                : '#0D2B2A'
+              : isCardy
+                ? 'var(--sabana-primary)'
+                : 'var(--color-ready)',
+          },
+        ];
+  }, [ready, inUse, dirty, washing, damaged, isCardy, isMountainGlass, isMgDark]);
 
   return (
     <Card
-      className={`flex flex-col shadow-xs ${isCardy
+      className={`flex flex-col shadow-xs ${isMountainGlass
+        ? isMgDark
+          ? 'rounded-[24px] bg-[#112428]/66 backdrop-blur-xl border-[#CEE8E5]/18 text-[#EEF6F5] shadow-[0_12px_28px_rgba(0,0,0,0.38)]'
+          : 'rounded-[24px] bg-[#F0F8F7]/44 backdrop-blur-xl border-white/54 text-[#0D2423] shadow-[0_12px_28px_rgba(10,30,29,0.12)]'
+        : isCardy
           ? 'border-black/8 bg-[#FFFFFF] text-[#000000] rounded-[24px]'
           : 'border-border bg-card text-card-foreground'
         }`}
@@ -123,7 +218,16 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
             <CardTitle className={compact ? 'text-[15px]' : 'text-base'}>
               Distribusi Kondisi Stok
             </CardTitle>
-            <CardDescription className={`text-xs mt-0.5 ${isCardy ? 'text-[#6E6A63]' : ''}`}>
+            <CardDescription
+              className={`text-xs mt-0.5 ${isMountainGlass
+                ? isMgDark
+                  ? 'text-[#9AB7B5]'
+                  : 'text-[#294644]'
+                : isCardy
+                  ? 'text-[#6E6A63]'
+                  : ''
+                }`}
+            >
               Master Data · {totalAsset} Total Unit Aset
             </CardDescription>
           </div>
@@ -131,7 +235,11 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
             <button
               type="button"
               onClick={onDetailClick}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${isCardy
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${isMountainGlass
+                ? isMgDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#EEF6F5] border border-[#CEE8E5]/18'
+                  : 'bg-white/36 hover:bg-white/52 text-[#0D2423] border border-white/54'
+                : isCardy
                   ? 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#000000]'
                   : 'bg-muted hover:bg-accent text-foreground'
                 }`}
@@ -145,7 +253,11 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
       <CardContent className="flex-1 pb-0">
         <ChartContainer
           config={activeConfig}
-          className={`mx-auto aspect-square max-h-[240px] pb-0 [&_.recharts-pie-label-text]:text-[11px] [&_.recharts-pie-label-text]:font-semibold ${isCardy
+          className={`mx-auto aspect-square max-h-[240px] pb-0 [&_.recharts-pie-label-text]:text-[11px] [&_.recharts-pie-label-text]:font-semibold ${isMountainGlass
+            ? isMgDark
+              ? '[&_.recharts-pie-label-text]:fill-[#EEF6F5]'
+              : '[&_.recharts-pie-label-text]:fill-[#0D2423]'
+            : isCardy
               ? '[&_.recharts-pie-label-text]:fill-[#000000] dark:[&_.recharts-pie-label-text]:fill-[#F4F2EE]'
               : '[&_.recharts-pie-label-text]:fill-foreground'
             }`}
@@ -156,9 +268,9 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
               data={chartData}
               dataKey="units"
               nameKey="status"
-              innerRadius={isCardy ? 48 : 0}
-              outerRadius={isCardy ? 82 : undefined}
-              paddingAngle={isCardy ? 2 : 0}
+              innerRadius={useModernDonut ? 48 : 0}
+              outerRadius={useModernDonut ? 82 : undefined}
+              paddingAngle={useModernDonut ? 2 : 0}
               label
               strokeWidth={1.5}
             />
@@ -168,17 +280,35 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
 
       <CardFooter className="flex-col gap-2 text-xs pt-2">
         <div
-          className={`flex items-center gap-2 leading-none font-semibold tabular-nums ${isCardy ? 'text-[#000000]' : 'text-foreground font-medium'
+          className={`flex items-center gap-2 leading-none font-semibold tabular-nums ${isMountainGlass
+            ? isMgDark
+              ? 'text-[#EEF6F5]'
+              : 'text-[#0D2423]'
+            : isCardy
+              ? 'text-[#000000]'
+              : 'text-foreground font-medium'
             }`}
         >
           <span>{availabilityRate}% unit siap disewa hari ini</span>
           <TrendingUp
-            className={`h-3.5 w-3.5 ${isCardy ? 'text-[#F95C4B]' : 'text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
+            className={`h-3.5 w-3.5 ${isMountainGlass
+              ? isMgDark
+                ? 'text-[#2DD4BF]'
+                : 'text-[#1F7A72]'
+              : isCardy
+                ? 'text-[#F95C4B]'
+                : 'text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
               }`}
           />
         </div>
         <div
-          className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1 leading-none tabular-nums ${isCardy ? 'text-[#6E6A63]' : 'text-muted-foreground'
+          className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1 leading-none tabular-nums ${isMountainGlass
+            ? isMgDark
+              ? 'text-[#9AB7B5]'
+              : 'text-[#294644]'
+            : isCardy
+              ? 'text-[#6E6A63]'
+              : 'text-muted-foreground'
             }`}
         >
           <span>Ready {ready}</span>

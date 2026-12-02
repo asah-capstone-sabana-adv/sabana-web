@@ -29,6 +29,7 @@ import { formatRupiah } from '../../utils/rentalAuth';
 interface DsBusinessInsightPanelProps {
   compact?: boolean;
   cardy?: boolean;
+  variant?: 'default' | 'cardy' | 'mountain-glass' | 'mountain-glass-dark';
   mode?: 'compact-accordion' | 'full';
   onOpenDetail?: () => void;
 }
@@ -56,9 +57,16 @@ function formatAxisRupiah(val: number): string {
 export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
   compact = false,
   cardy = false,
+  variant,
   mode = 'full',
   onOpenDetail,
 }) => {
+  const resolvedVariant = variant ?? (cardy ? 'cardy' : 'default');
+  const isMountainGlass =
+    resolvedVariant === 'mountain-glass' || resolvedVariant === 'mountain-glass-dark';
+  const isMgDark = resolvedVariant === 'mountain-glass-dark';
+  const useCardyShell = cardy || resolvedVariant === 'cardy' || isMountainGlass;
+
   const [data, setData] = useState<BusinessInsightData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -86,20 +94,60 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
     void fetchInsights();
   }, [fetchInsights]);
 
-  const shellClass = cardy
-    ? 'rounded-[26px] bg-[#F6F4F1]/88 dark:bg-[#1A1D1A]/90 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_10px_28px_rgba(20,20,20,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4)] text-[#141414] dark:text-[#F4F2EE]'
-    : 'rounded-[20px] glass-card text-[var(--sabana-ink)]';
+  const shellClass = isMountainGlass
+    ? isMgDark
+      ? 'rounded-[26px] bg-[#112428]/66 backdrop-blur-xl border border-[#CEE8E5]/18 shadow-[0_14px_34px_rgba(0,0,0,0.42)] text-[#EEF6F5]'
+      : 'rounded-[26px] bg-[#F0F8F7]/44 backdrop-blur-xl border border-white/54 shadow-[0_12px_28px_rgba(10,30,29,0.14)] text-[#0D2423]'
+    : useCardyShell
+      ? 'rounded-[26px] bg-[#F6F4F1]/88 dark:bg-[#1A1D1A]/90 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_10px_28px_rgba(20,20,20,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4)] text-[#141414] dark:text-[#F4F2EE]'
+      : 'rounded-[20px] glass-card text-[var(--sabana-ink)]';
 
-  const innerSurfaceClass = cardy
-    ? 'rounded-[18px] bg-white/85 dark:bg-[#232723]/92 border border-black/6 dark:border-white/10'
-    : 'rounded-[14px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)]';
+  const innerSurfaceClass = isMountainGlass
+    ? isMgDark
+      ? 'rounded-[18px] bg-white/8 border border-[#CEE8E5]/14'
+      : 'rounded-[18px] bg-white/36 border border-white/48'
+    : useCardyShell
+      ? 'rounded-[18px] bg-white/85 dark:bg-[#232723]/92 border border-black/6 dark:border-white/10'
+      : 'rounded-[14px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)]';
 
-  const tileClass = cardy
-    ? 'rounded-[14px] bg-[#F6F4F1]/90 dark:bg-[#1B1F1B] border border-black/6 dark:border-white/8'
-    : 'rounded-[12px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)]';
+  const tileClass = isMountainGlass
+    ? isMgDark
+      ? 'rounded-[14px] bg-[#0B191C]/65 border border-[#CEE8E5]/14'
+      : 'rounded-[14px] bg-white/40 border border-white/50'
+    : useCardyShell
+      ? 'rounded-[14px] bg-[#F6F4F1]/90 dark:bg-[#1B1F1B] border border-black/6 dark:border-white/8'
+      : 'rounded-[12px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)]';
 
-  const mutedText = cardy ? 'text-[#57534E] dark:text-[#A8A49B]' : 'text-[var(--sabana-muted)]';
-  const primaryText = cardy ? 'text-[#141414] dark:text-[#F4F2EE]' : 'text-[var(--sabana-ink)]';
+  const mutedText = isMountainGlass
+    ? isMgDark
+      ? 'text-[#9AB7B5]'
+      : 'text-[#294644]'
+    : useCardyShell
+      ? 'text-[#57534E] dark:text-[#A8A49B]'
+      : 'text-[var(--sabana-muted)]';
+  const primaryText = isMountainGlass
+    ? isMgDark
+      ? 'text-[#EEF6F5]'
+      : 'text-[#0D2423]'
+    : useCardyShell
+      ? 'text-[#141414] dark:text-[#F4F2EE]'
+      : 'text-[var(--sabana-ink)]';
+  const chartLineStroke = isMountainGlass
+    ? isMgDark
+      ? '#5EEAD4'
+      : '#0D2B2A'
+    : '#E63C3A';
+  const chartUpperFill = isMountainGlass
+    ? isMgDark
+      ? '#2DD4BF'
+      : '#2A7B76'
+    : '#E63C3A';
+  const chartLowerFill = isMountainGlass ? '#D97736' : '#14B8A6';
+  const chartTickColor = isMountainGlass
+    ? isMgDark
+      ? '#9AB7B5'
+      : '#294644'
+    : '#8C877E';
   const syntheticBadgeClass =
     'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/30 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/25';
 
@@ -162,13 +210,17 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
             </span>
           )}
 
-          <div className="inline-flex rounded-full p-0.5 bg-black/8 dark:bg-white/10 text-[11px] font-semibold shrink-0">
+          <div className={`inline-flex rounded-full p-0.5 text-[11px] font-semibold shrink-0 ${isMountainGlass ? (isMgDark ? 'bg-white/10' : 'bg-white/36 border border-white/45') : 'bg-black/8 dark:bg-white/10'}`}>
             <button
               type="button"
               onClick={() => setMetric('pendapatan')}
               className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
                 metric === 'pendapatan'
-                  ? 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
+                  ? isMountainGlass
+                    ? isMgDark
+                      ? 'mg-preserve-white font-bold'
+                      : 'bg-[#0D2B2A] text-[#F4FAF9]'
+                    : 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
                   : `${mutedText} hover:opacity-80`
               }`}
             >
@@ -179,7 +231,11 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
               onClick={() => setMetric('unit')}
               className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
                 metric === 'unit'
-                  ? 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
+                  ? isMountainGlass
+                    ? isMgDark
+                      ? 'mg-preserve-white font-bold'
+                      : 'bg-[#0D2B2A] text-[#F4FAF9]'
+                    : 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
                   : `${mutedText} hover:opacity-80`
               }`}
             >
@@ -192,15 +248,15 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
         <div className="w-full" style={{ height: compact ? 180 : 215 }}>
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={chartRows} margin={{ top: 8, right: 8, left: -4, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.22)" />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11, fill: '#8C877E' }}
+                tick={{ fontSize: 11, fill: chartTickColor }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fontSize: 10.5, fill: '#8C877E' }}
+                tick={{ fontSize: 10.5, fill: chartTickColor }}
                 axisLine={false}
                 tickLine={false}
                 width={46}
@@ -215,8 +271,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                   const fmt = (n: number) =>
                     metric === 'pendapatan' ? formatRupiah(n) : `${n} unit`;
                   return (
-                    <div className="rounded-[12px] bg-[#141414] text-[#FFFFFF] border border-white/10 px-3 py-2 text-[11px] shadow-xl space-y-0.5 tabular-nums">
-                      <div className="font-bold text-[#ECFBA9]">Pekan {row.label}</div>
+                    <div className="rounded-[12px] bg-[#0D2B2A] text-[#FFFFFF] border border-white/15 px-3 py-2 text-[11px] shadow-xl space-y-0.5 tabular-nums">
+                      <div className="font-bold text-[#99F6E4]">Pekan {row.label}</div>
                       <div>
                         Estimasi: <strong>{fmt(row.nilai)}</strong>
                       </div>
@@ -231,24 +287,24 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                 type="monotone"
                 dataKey="atas"
                 stroke="none"
-                fill="#E63C3A"
-                fillOpacity={0.14}
+                fill={chartUpperFill}
+                fillOpacity={isMountainGlass ? 0.16 : 0.14}
                 name="Batas Atas"
               />
               <Area
                 type="monotone"
                 dataKey="bawah"
                 stroke="none"
-                fill="#14B8A6"
+                fill={chartLowerFill}
                 fillOpacity={0.12}
                 name="Batas Bawah"
               />
               <Line
                 type="monotone"
                 dataKey="nilai"
-                stroke="#E63C3A"
+                stroke={chartLineStroke}
                 strokeWidth={2.5}
-                dot={{ r: 4, fill: '#E63C3A', strokeWidth: 2, stroke: '#FFFFFF' }}
+                dot={{ r: 4, fill: chartLineStroke, strokeWidth: 2, stroke: '#FFFFFF' }}
                 activeDot={{ r: 6 }}
                 name="Estimasi"
               />
@@ -368,7 +424,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                     <polyline
                       points={sparkPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
                       fill="none"
-                      stroke="#E63C3A"
+                      stroke={chartLineStroke}
                       strokeWidth="2.4"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -379,7 +435,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                         cx={p.x}
                         cy={p.y}
                         r="2.6"
-                        fill="#E63C3A"
+                        fill={chartLineStroke}
                         stroke="#FFFFFF"
                         strokeWidth="1.2"
                       />
