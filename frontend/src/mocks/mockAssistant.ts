@@ -136,13 +136,32 @@ function extractCleanedSegments(normalizedQuery: string): string[] {
 }
 
 function scoreStockMatch(segment: string, stock: DetailedStockItem): number {
+  const nameLower = stock.name.toLowerCase();
+  const categoryLower = stock.category.toLowerCase();
   const hay = `${stock.name} ${stock.category} ${stock.brand} ${(stock.variants || []).join(' ')}`.toLowerCase();
+  const nameWords = nameLower.split(/\s+/);
   const hayWords = hay.split(/\s+/);
   const segTokens = segment.split(/\s+/).filter(Boolean);
   if (segTokens.length === 0) return 0;
 
+  if (nameLower === segment) {
+    return 1.0;
+  }
+
+  if (nameLower.startsWith(segment)) {
+    return categoryLower.includes(segment) ? 0.99 : 0.98;
+  }
+
+  if (categoryLower === segment) {
+    return 0.96;
+  }
+
+  if (nameLower.includes(segment)) {
+    return segTokens.length === 1 && nameWords.includes(segment) ? 0.85 : 0.82;
+  }
+
   if (hay.includes(segment)) {
-    return 0.95;
+    return 0.84;
   }
 
   let matchedTokens = 0;
@@ -155,7 +174,7 @@ function scoreStockMatch(segment: string, stock: DetailedStockItem): number {
   }
 
   const ratio = matchedTokens / segTokens.length;
-  return ratio >= 0.5 ? Math.min(0.89, 0.4 + ratio * 0.48) : 0;
+  return ratio >= 0.5 ? Math.min(0.81, 0.4 + ratio * 0.4) : 0;
 }
 
 function matchStocksForQuery(
@@ -174,6 +193,7 @@ function matchStocksForQuery(
 
   const picked = new Map<string, DetailedStockItem>();
   let isAmbiguous = false;
+  const maxExactPerSegment = segments.length > 1 ? 2 : MAX_AMBIGUOUS_CANDIDATES;
 
   for (const segment of segments) {
     const scored = activeStocks
@@ -184,7 +204,13 @@ function matchStocksForQuery(
     if (scored.length === 0) continue;
 
     if (scored[0].score >= 0.9) {
-      picked.set(scored[0].stock.id, scored[0].stock);
+      const topScore = scored[0].score;
+      const topMatches = scored
+        .filter((entry) => topScore - entry.score <= 0.02)
+        .slice(0, maxExactPerSegment);
+      for (const match of topMatches) {
+        picked.set(match.stock.id, match.stock);
+      }
     } else {
       const topCandidates = scored.slice(0, MAX_AMBIGUOUS_CANDIDATES);
       if (topCandidates.length > 1) {

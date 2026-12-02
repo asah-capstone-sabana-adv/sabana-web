@@ -205,6 +205,51 @@ test('cari_stok handles multi-item query with camping aliases', () => {
   assert.match(res.data.rows[1].value, /ready 8/);
 });
 
+test('cari_stok prioritizes real tents over tent lamps when both contain "tenda"', () => {
+  const stocksWithTentLamp: DetailedStockItem[] = [
+    {
+      id: 'LMP-01',
+      name: 'Lampu Lentera Tenda LED (Exclude Baterai)',
+      category: 'Penerangan',
+      brand: 'Generic',
+      rentalPricePerDay: 10000,
+      totalStock: 10,
+      stockReady: 9,
+      stockPrepared: 0,
+      stockInUse: 1,
+      stockDirty: 0,
+      stockWashing: 0,
+      stockDamaged: 0,
+      stockRepairing: 0,
+      isActive: true,
+    },
+    ...sampleStocks,
+  ];
+
+  const tentRes = askMockAssistant('stok tenda dan sb hari ini', {
+    stocks: stocksWithTentLamp,
+    orders: sampleOrders,
+    today: '2026-12-02',
+  });
+
+  assert.equal(tentRes.status, 'answered');
+  assert.equal(tentRes.meta.function, 'cari_stok');
+  assert.ok(tentRes.data);
+  assert.equal(tentRes.data.rows.length, 2);
+  assert.equal(tentRes.data.rows[0].label, 'Tenda Dome 4 Orang');
+  assert.equal(tentRes.data.rows[1].label, 'Sleeping Bag Polar');
+
+  const lampRes = askMockAssistant('stok lampu tenda', {
+    stocks: stocksWithTentLamp,
+    orders: sampleOrders,
+    today: '2026-12-02',
+  });
+
+  assert.equal(lampRes.status, 'answered');
+  assert.ok(lampRes.data);
+  assert.equal(lampRes.data.rows[0].label, 'Lampu Lentera Tenda LED (Exclude Baterai)');
+});
+
 test('cari_stok returns clarify with options when item name is missing', () => {
   const res = askMockAssistant('stoknya tinggal berapa ya?', {
     stocks: sampleStocks,

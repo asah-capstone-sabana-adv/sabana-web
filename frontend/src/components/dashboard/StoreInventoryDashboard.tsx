@@ -202,6 +202,8 @@ type PendingHandover =
     resolve?: (success: boolean) => void;
   };
 
+const SHOW_LEGACY_DESKTOP_VIEW = false;
+
 export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = ({
   onSwitchToLogin,
   currentUser,
@@ -1106,6 +1108,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       </div>
 
       {/* Legacy Desktop View disabled — unified mobile-first layout is used on all viewports */}
+      {SHOW_LEGACY_DESKTOP_VIEW && (
       <div className="hidden h-screen w-full sabana-glass-bg flex-col overflow-hidden antialiased text-[var(--sabana-ink)] selection:bg-[var(--sabana-primary-light)] selection:text-[var(--sabana-ink)]">
 
         {/* ===================================================================== */}
@@ -3240,6 +3243,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           />
         )}
       </div>
+      )}
 
       {/* Manual Add Walk-in Modal for Module A (Live dari detailedStocks) */}
       {isManualAddOpen && (

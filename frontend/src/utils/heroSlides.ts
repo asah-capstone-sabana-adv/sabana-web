@@ -12,7 +12,7 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
     id: 'toko-sewa',
     src: '/assets/hero-toko-sewa.jpg',
     alt: 'Rak perlengkapan sewa alat outdoor di toko Sabana Adventure',
-    eyebrow: 'Basecamp Jombor, Sleman',
+    eyebrow: 'Rental Outdoor Terawat',
     headline: 'Alat Terawat, Sewa Terkendali',
     subline: 'Perlengkapan mendaki higienis & siap pakai langsung dari rak toko.',
   },

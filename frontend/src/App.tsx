@@ -224,7 +224,7 @@ export default function App() {
   };
 
   const pwaBanner = (isOffline || swUpdateReg || isServerRecovering) && (
-    <div className="fixed bottom-20 left-4 right-4 z-50 md:bottom-4 md:left-auto md:right-4 md:max-w-sm space-y-2">
+    <div className="fixed top-[calc(0.75rem+env(safe-area-inset-top))] left-4 right-4 z-50 md:left-auto md:right-4 md:max-w-sm space-y-2">
       {isOffline ? (
         <Alert variant="destructive" className="shadow-lg backdrop-blur-md">
           <WifiOff />
