@@ -39,3 +39,14 @@ export const isMockInventory = (): boolean => parseModuleMock('VITE_USE_MOCK_ITE
 export const isMockOrders = (): boolean => parseModuleMock('VITE_USE_MOCK_ORDERS');
 export const isMockChat = (): boolean => parseModuleMock('VITE_USE_MOCK_CHAT');
 export const isMockPublic = (): boolean => parseModuleMock('VITE_USE_MOCK_PUBLIC');
+
+/**
+ * Default mockup frontend-only sampai endpoint Backend FS-A2 (/assistant/ask) siap.
+ * Set VITE_USE_MOCK_ASSISTANT=false saat integrasi live dengan Backend + sabana-ai.
+ */
+export const isMockAssistant = (): boolean => {
+  const val = getEnv('VITE_USE_MOCK_ASSISTANT', '');
+  if (val === 'false') return false;
+  if (val === 'true') return true;
+  return true;
+};

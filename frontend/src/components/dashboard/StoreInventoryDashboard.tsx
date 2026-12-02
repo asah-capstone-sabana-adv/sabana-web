@@ -42,6 +42,7 @@ import {
   Pencil,
   Folder,
   BookOpen,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Badge, StatusDot } from '../ui/badge';
@@ -99,6 +100,7 @@ import { OrderManagementModule } from './OrderManagementModule';
 import { ReturnConditionModal } from './ReturnConditionModal';
 import { MobileAppView } from '../mobile/MobileAppView';
 import { QuickOrderWidget } from './QuickOrderWidget';
+import { StaffAssistantPanel } from '../assistant/StaffAssistantPanel';
 import { StockDistributionPieChart } from './StockDistributionPieChart';
 import { DsBusinessInsightPanel } from './DsBusinessInsightPanel';
 import { updateSessionUserName } from '../../utils/authSession';
@@ -207,6 +209,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   // Navigation Modules (Opsi A): 'module-c' (Overview - Default), 'module-b' (Rekap Harian), 'orders' (Manajemen Pesanan), 'module-a' (Tambah Pesanan), 'inventory' (Manajemen Stok Alat)
   const [activeModule, setActiveModule] = useState<'orders' | 'inventory' | 'module-a' | 'module-b' | 'module-c'>('module-c');
   const [isQuickOrderWidgetOpen, setIsQuickOrderWidgetOpen] = useState(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
 
   // Customer Catalog Portal Modal State (Diagram Page 1 & 2)
   const [isCustomerCatalogOpen, setIsCustomerCatalogOpen] = useState(false);
@@ -1342,6 +1345,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
                       }}
                     >
                       Tambah Pesanan
+                    </SidebarItem>
+                    <SidebarItem
+                      icon={<Sparkles />}
+                      active={isAssistantOpen}
+                      badge={<SidebarCount>Mockup</SidebarCount>}
+                      onClick={() => setIsAssistantOpen(true)}
+                    >
+                      Asisten AI
                     </SidebarItem>
                     <SidebarItem
                       icon={<Layers />}
@@ -3608,6 +3619,29 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <StaffAssistantPanel
+        isOpen={isAssistantOpen}
+        onClose={() => setIsAssistantOpen(false)}
+        mode="desktop-drawer"
+        stocks={detailedStocks}
+        orders={allOrders}
+        isMountainGlass={
+          stylePreset === 'mountain-glass' || stylePreset === 'mountain-glass-dark'
+        }
+        isDark={
+          stylePreset === 'cardy-dark' || stylePreset === 'mountain-glass-dark'
+        }
+        onNavigateTab={(target) => {
+          setIsAssistantOpen(false);
+          if (target === 'pesanan') setActiveModule('orders');
+          else if (target === 'stok') setActiveModule('inventory');
+          else setActiveModule('module-b');
+        }}
+        onOpenQuickOrder={() => {
+          setIsAssistantOpen(false);
+          setActiveModule('module-a');
+        }}
+      />
     </>
   );
 };

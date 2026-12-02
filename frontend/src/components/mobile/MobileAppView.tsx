@@ -99,6 +99,7 @@ import {
   MobileQuickOrderSheet,
   type MobileSampleChatOption,
 } from './MobileQuickOrderSheet';
+import { StaffAssistantPanel } from '../assistant/StaffAssistantPanel';
 import { StockDistributionPieChart } from '../dashboard/StockDistributionPieChart';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Button } from '../ui/button';
@@ -341,8 +342,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [confirmAfkir, setConfirmAfkir] = useState<'kotor' | 'rusak' | null>(null);
   const [expandedOrderHistoryId, setExpandedOrderHistoryId] = useState<string | null>(null);
 
-  // Bottom Sheet 2-Tab "Tambah Pesanan"
+  // Bottom Sheet 2-Tab "Tambah Pesanan" & "Asisten AI Pegawai"
   const [isQuickOrderOpen, setIsQuickOrderOpen] = useState(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+  const [isSparkleMenuOpen, setIsSparkleMenuOpen] = useState(false);
   const [isBgSheetOpen, setIsBgSheetOpen] = useState(false);
   const [quickOrderResetSignal, setQuickOrderResetSignal] = useState(0);
   const [quickOrderInitialTab, setQuickOrderInitialTab] = useState<'ai-extract' | 'manual-walkin'>('ai-extract');
@@ -352,6 +355,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     onSwipePrev: handleSwipePrevTab,
     enabled:
       !isQuickOrderOpen &&
+      !isAssistantOpen &&
+      !isSparkleMenuOpen &&
       !isReceiptCheckOpen &&
       !isOrderFilterOpen &&
       !isGuideOpen &&
@@ -825,11 +830,30 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </div>
               </div>
 
-              {/* Baris 2: Sapaan besar rata tengah */}
-              <div className="w-full pt-2 pb-4 text-center">
+              {/* Baris 2: Sapaan besar rata tengah + Pintasan 1-Tap Asisten AI */}
+              <div className="w-full pt-2 pb-3 text-center flex flex-col items-center gap-2">
                 <h1 className={`font-display text-[28px] sm:text-[30px] leading-[1.1] font-medium tracking-[-0.03em] truncate ${isMountainGlass ? 'mg-on-backdrop' : 'text-[#57534E]'}`}>
                   Halo, <span className={`font-bold ${isMountainGlass ? 'mg-on-backdrop' : 'text-[#141414]'}`}>{staffGreetingName}</span>
                 </h1>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSparkleMenuOpen(false);
+                    setIsAssistantOpen(true);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border transition-colors cursor-pointer active:scale-[0.98] ${
+                    isMountainGlass
+                      ? isMountainGlassDark
+                        ? 'bg-[#0F2426]/75 border-white/18 text-[#EAF4F2] hover:bg-[#173639]/85'
+                        : 'bg-[#F0F8F7]/65 border-white/60 text-[#0D2423] hover:bg-[#FFFFFF]/80'
+                      : isCardyDark
+                        ? 'bg-white/10 border-white/15 text-[#F4F2EE] hover:bg-white/16'
+                        : 'bg-white/75 border-black/10 text-[#141414] hover:bg-white shadow-xs'
+                  }`}
+                >
+                  <Sparkles className="w-3 h-3 text-[#E63C3A]" />
+                  <span>Tanya Asisten AI</span>
+                </button>
               </div>
 
               {/* Sub-menu Beranda berbentuk floating pill tabs (menyatu dengan header) */}
@@ -4715,27 +4739,105 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </nav>
               </LayoutGroup>
 
-              <button
-                type="button"
-                onClick={() => openQuickOrder('ai-extract')}
-                aria-label="Tambah Pesanan AI Ekstraksi"
-                title="Tambah Pesanan AI Ekstraksi"
-                className={`w-[58px] h-[58px] rounded-full flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer shrink-0 ${isMountainGlass
-                  ? 'mg-preserve-pine border border-white/22 hover:brightness-110 shadow-[0_10px_26px_rgba(6,20,20,0.34)]'
-                  : isCardyDark
-                    ? 'bg-[#161916]/95 hover:bg-[#232723] border border-white/12 text-[#F4F2EE] shadow-[0_10px_24px_rgba(0,0,0,0.45)]'
-                    : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
-                  }`}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  className="w-6 h-6"
-                  aria-hidden="true"
+              <div className="relative shrink-0">
+                {isSparkleMenuOpen && (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      onClick={() => setIsSparkleMenuOpen(false)}
+                      className="fixed inset-0 z-30"
+                    />
+                    <div
+                      role="menu"
+                      aria-label="Menu Cepat AI & Pesanan"
+                      className={`absolute bottom-[calc(100%+12px)] right-0 z-50 w-[238px] rounded-[22px] p-1.5 border backdrop-blur-xl shadow-[0_18px_38px_rgba(0,0,0,0.28)] space-y-1 ${
+                        isMountainGlass
+                          ? isMountainGlassDark
+                            ? 'bg-[#0C1D20]/95 border-white/16 text-[#EEF6F5]'
+                            : 'bg-[#F5FAFA]/94 border-white/75 text-[#0D2423]'
+                          : isCardyDark
+                            ? 'bg-[#181B18]/95 border-white/14 text-[#F4F2EE]'
+                            : 'bg-[#FFFFFF]/95 border-black/10 text-[#141414]'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setIsSparkleMenuOpen(false);
+                          setIsAssistantOpen(true);
+                        }}
+                        className={`w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${
+                          isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                        }`}
+                      >
+                        <span className="w-8 h-8 rounded-full bg-[#0D2B2A] text-[#F6F4F1] flex items-center justify-center shrink-0">
+                          <Sparkles className="w-4 h-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[12.5px] font-bold leading-tight">
+                            Asisten AI Pegawai
+                          </span>
+                          <span className="block text-[10.5px] opacity-70 truncate mt-0.5">
+                            Tanya stok, tarif, rekap &amp; resi
+                          </span>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setIsSparkleMenuOpen(false);
+                          openQuickOrder('ai-extract');
+                        }}
+                        className={`w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${
+                          isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                        }`}
+                      >
+                        <span className="w-8 h-8 rounded-full bg-[#E63C3A] text-[#FFFFFF] flex items-center justify-center shrink-0">
+                          <MessageSquarePlus className="w-4 h-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[12.5px] font-bold leading-tight">
+                            Tambah Pesanan
+                          </span>
+                          <span className="block text-[10.5px] opacity-70 truncate mt-0.5">
+                            Ekstrak chat WA &amp; Kasir Walk-in
+                          </span>
+                        </span>
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setIsSparkleMenuOpen((prev) => !prev)}
+                  aria-expanded={isSparkleMenuOpen}
+                  aria-label="Menu Cepat Asisten AI & Tambah Pesanan"
+                  title="Asisten AI & Tambah Pesanan"
+                  className={`w-[58px] h-[58px] rounded-full flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer shrink-0 ${isMountainGlass
+                    ? 'mg-preserve-pine border border-white/22 hover:brightness-110 shadow-[0_10px_26px_rgba(6,20,20,0.34)]'
+                    : isCardyDark
+                      ? 'bg-[#161916]/95 hover:bg-[#232723] border border-white/12 text-[#F4F2EE] shadow-[0_10px_24px_rgba(0,0,0,0.45)]'
+                      : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
+                    }`}
                 >
-                  <path d="M12 2C12.75 8.2 15.8 11.25 22 12C15.8 12.75 12.75 15.8 12 22C11.25 15.8 8.2 12.75 2 12C8.2 11.25 11.25 8.2 12 2Z" />
-                </svg>
-              </button>
+                  {isSparkleMenuOpen ? (
+                    <X className="w-5 h-5" />
+                  ) : (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="w-6 h-6"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 2C12.75 8.2 15.8 11.25 22 12C15.8 12.75 12.75 15.8 12 22C11.25 15.8 8.2 12.75 2 12C8.2 11.25 11.25 8.2 12 2Z" />
+                    </svg>
+                  )}
+                </button>
+              </div>
             </div>
           ) : (
             <nav
@@ -5488,6 +5590,29 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           </div>
         </div>
       )}
+      <StaffAssistantPanel
+        isOpen={isAssistantOpen}
+        onClose={() => setIsAssistantOpen(false)}
+        mode="mobile-sheet"
+        stocks={detailedStocks}
+        orders={orders}
+        isMountainGlass={isMountainGlass}
+        isDark={isModernDark}
+        onNavigateTab={(target) => {
+          setIsAssistantOpen(false);
+          setIsQuickOrderOpen(false);
+          if (target === 'pesanan') setActiveTab('pesanan');
+          else if (target === 'stok') setActiveTab('stok');
+          else {
+            setActiveTab('beranda');
+            setBerandaTab('rekap');
+          }
+        }}
+        onOpenQuickOrder={() => {
+          setIsAssistantOpen(false);
+          openQuickOrder('ai-extract');
+        }}
+      />
     </div>
   );
 };
