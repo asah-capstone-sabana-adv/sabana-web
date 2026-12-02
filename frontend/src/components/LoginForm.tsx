@@ -103,7 +103,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             Masuk Pegawai
           </h1>
           <p className="text-[13px] text-[#5A4E3F] mt-1">
-            Akses kasir, stok, dan rekap harian Sabana Adventure
+            Kelola pesanan, stok &amp; rekap harian
           </p>
         </div>
 
