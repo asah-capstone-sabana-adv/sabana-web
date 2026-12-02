@@ -65,6 +65,73 @@ export function createEmptyBookingDraft(): BookingDraft {
   };
 }
 
+const CHAT_MATCH_STOPWORDS = new Set([
+  'yang',
+  'dan',
+  'atau',
+  'dengan',
+  'exclude',
+  'include',
+  'baterai',
+  'orang',
+  'kapasitas',
+  'ukuran',
+  'size',
+  'pcs',
+  'unit',
+  'buah',
+]);
+
+function normalizeMatchTokens(value: string): string[] {
+  const withoutParens = value.replace(/\([^)]*\)/g, ' ');
+  return withoutParens
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((token) => token.length > 0 && !CHAT_MATCH_STOPWORDS.has(token));
+}
+
+function scoreChatLabelMatch(label: string, stock: DetailedStockItem): number {
+  const cleanLabel = label.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  const cleanStock = stock.name.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!cleanLabel || !cleanStock) return 0;
+
+  if (cleanStock === cleanLabel || stock.name.toLowerCase().trim() === label.toLowerCase().trim()) {
+    return 1.2;
+  }
+
+  if (cleanStock.startsWith(cleanLabel) || cleanLabel.startsWith(cleanStock)) {
+    return 1.05;
+  }
+
+  const labelTokens = normalizeMatchTokens(label);
+  const stockTokens = normalizeMatchTokens(stock.name);
+  if (labelTokens.length === 0 || stockTokens.length === 0) return 0;
+
+  let matchedCount = 0;
+  for (const lTok of labelTokens) {
+    if (
+      stockTokens.some(
+        (sTok) =>
+          sTok === lTok ||
+          (lTok.length >= 4 && sTok.startsWith(lTok)) ||
+          (sTok.length >= 4 && lTok.startsWith(sTok))
+      )
+    ) {
+      matchedCount += 1;
+    }
+  }
+
+  if (matchedCount === 0) return 0;
+
+  const overlapRatio = matchedCount / labelTokens.length;
+  const firstTokenBonus = stockTokens[0] === labelTokens[0] ? 0.2 : 0;
+  const categoryBonus = stock.category.toLowerCase().includes(labelTokens[0]) ? 0.1 : 0;
+  const score = overlapRatio * 0.75 + firstTokenBonus + categoryBonus;
+
+  return score >= 0.5 ? score : 0;
+}
+
 export function resolveChatItemStock(
   item: ChatExtractedItem,
   stocks: DetailedStockItem[]
@@ -75,16 +142,46 @@ export function resolveChatItemStock(
     if (exact) return exact;
   }
 
-  const uniqueCandidateIds = Array.from(
-    new Set(
-      (item.candidates || [])
-        .map((candidate) => candidate.itemId?.trim())
-        .filter((candidateId): candidateId is string => Boolean(candidateId))
-    )
-  );
+  if (item.candidates && item.candidates.length > 0) {
+    const uniqueCandidateIds = Array.from(
+      new Set(
+        item.candidates
+          .map((candidate) => candidate.itemId?.trim())
+          .filter((candidateId): candidateId is string => Boolean(candidateId))
+      )
+    );
 
-  if (uniqueCandidateIds.length !== 1) return undefined;
-  return stocks.find((stock) => stock.id === uniqueCandidateIds[0]);
+    if (uniqueCandidateIds.length !== 1) return undefined;
+    return stocks.find((stock) => stock.id === uniqueCandidateIds[0]);
+  }
+
+  const candidateLabels = [item.matchedName, item.rawName].filter(
+    (label): label is string => Boolean(label && label.trim().length > 0)
+  );
+  if (candidateLabels.length === 0) return undefined;
+
+  const activeStocks = stocks.filter((stock) => stock.isActive !== false);
+  let bestStock: DetailedStockItem | undefined;
+  let bestScore = 0;
+
+  for (const label of candidateLabels) {
+    for (const stock of activeStocks) {
+      const score = scoreChatLabelMatch(label, stock);
+      if (score <= 0) continue;
+      if (
+        score > bestScore + 0.01 ||
+        (Math.abs(score - bestScore) <= 0.01 &&
+          bestStock &&
+          bestStock.stockReady <= 0 &&
+          stock.stockReady > 0)
+      ) {
+        bestScore = score;
+        bestStock = stock;
+      }
+    }
+  }
+
+  return bestStock;
 }
 
 export function validateOrderDraft(

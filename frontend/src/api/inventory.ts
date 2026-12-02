@@ -132,10 +132,28 @@ async function loadConditions(): Promise<StockConditionItemDTO[]> {
   if (isMockInventory()) {
     return mockInventoryApi.getStockConditions();
   }
-  const res = await apiClient.get<{ data: StockConditionItemDTO[] }>(
-    '/stock-conditions'
-  );
-  return res.data.data;
+  type ConditionsPageResponse = {
+    data: StockConditionItemDTO[];
+    pagination?: { total_pages?: number };
+  };
+  const firstPage = await apiClient.get<ConditionsPageResponse>('/stock-conditions', {
+    params: { page: 1, limit: 100 },
+  });
+  const conditions = [...firstPage.data.data];
+  const totalPages = firstPage.data.pagination?.total_pages ?? 1;
+  if (totalPages > 1) {
+    const restPages = await Promise.all(
+      Array.from({ length: totalPages - 1 }, (_, idx) =>
+        apiClient.get<ConditionsPageResponse>('/stock-conditions', {
+          params: { page: idx + 2, limit: 100 },
+        })
+      )
+    );
+    for (const res of restPages) {
+      conditions.push(...res.data.data);
+    }
+  }
+  return conditions;
 }
 
 export const inventoryApi = {

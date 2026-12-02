@@ -189,6 +189,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
           name: matched?.name || item.matchedName || item.rawName,
           qty: Math.max(1, item.qty),
           pricePerDay: matched?.rentalPricePerDay || 0,
+          price3Day: matched?.price3Day,
           availableStock: matched?.stockReady || 0,
           warning: matched
             ? item.needsReview ||
@@ -289,6 +290,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       name: stock.name,
       qty: 1,
       pricePerDay: stock.rentalPricePerDay,
+      price3Day: stock.price3Day,
       availableStock: stock.stockReady,
     };
     const adder = (prev: BookingDraft): BookingDraft => ({

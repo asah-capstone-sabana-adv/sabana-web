@@ -34,6 +34,12 @@ function toDTOStatus(status: OrderFilterParams['status']): OrderStatusDTO | unde
   return toOrderStatusDTO(status);
 }
 
+const ACTIVE_ORDER_STATUSES = new Set<OrderStatusDTO>([
+  'DIAJUKAN',
+  'DISIAPKAN',
+  'DIAMBIL',
+]);
+
 async function loadOrderDetails(
   summaries: OrderSummaryDTO[]
 ): Promise<OrderRecord[]> {
@@ -47,7 +53,17 @@ async function loadOrderDetails(
   }
 
   const results: Array<OrderDTO | null> = [];
-  const targets = summaries.slice(0, 20);
+  const activeIds = new Set(
+    summaries
+      .filter((summary) => ACTIVE_ORDER_STATUSES.has(summary.status))
+      .map((summary) => summary.id)
+  );
+  const selectedIds = new Set(activeIds);
+  for (const summary of summaries) {
+    if (selectedIds.size >= 30) break;
+    selectedIds.add(summary.id);
+  }
+  const targets = summaries.filter((summary) => selectedIds.has(summary.id));
   const batchSize = 5;
   for (let i = 0; i < targets.length; i += batchSize) {
     const batch = targets.slice(i, i + batchSize);

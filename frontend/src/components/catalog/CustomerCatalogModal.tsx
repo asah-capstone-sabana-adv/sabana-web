@@ -40,6 +40,7 @@ import {
 import { formatRupiah } from '../../utils/rentalAuth';
 import { HERO_SLIDES } from '../../utils/heroSlides';
 import {
+  calculateItemRentalCost,
   calculateRentalDays,
   getDefaultRentalDates,
   type BookingDraft,
@@ -248,7 +249,19 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
   const rentalDays = calculateRentalDays(pickupDate, returnDate);
 
   const cartTotalAmount = cart.reduce(
-    (acc, curr) => acc + curr.item.rentalPricePerDay * curr.qty * rentalDays,
+    (acc, curr) =>
+      acc +
+      calculateItemRentalCost(
+        {
+          id: curr.item.id,
+          name: curr.item.name,
+          qty: curr.qty,
+          pricePerDay: curr.item.rentalPricePerDay,
+          price3Day: curr.item.price3Day,
+          availableStock: curr.item.stockReady,
+        },
+        rentalDays
+      ),
     0
   );
 
@@ -356,6 +369,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
         name: c.item.name,
         qty: c.qty,
         pricePerDay: c.item.rentalPricePerDay,
+        price3Day: c.item.price3Day,
         availableStock: c.item.stockReady,
       })),
       notes,
@@ -406,7 +420,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           size: item.variant || 'ALL',
           qty: item.qty,
           pricePerDay: item.pricePerDay,
-          subtotal: item.pricePerDay * item.qty * rentalDays,
+          subtotal: calculateItemRentalCost(item, rentalDays),
         })),
         totalAmount: cartTotalAmount,
         status: toOrderStatus(created.status) || 'Diajukan',
