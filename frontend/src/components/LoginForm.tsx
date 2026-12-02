@@ -130,7 +130,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
   if (step === 'welcome') {
     return (
-      <div className="w-full max-w-[400px] mx-auto px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))] flex flex-col justify-between min-h-dvh lg:min-h-0 lg:h-full text-[#F6F4F1]">
+      <div className="w-full max-w-[400px] mx-auto px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))] flex flex-col justify-between min-h-[100lvh] lg:min-h-0 lg:h-full text-[#F6F4F1]">
         {/* Top Minimal Emblem + Wordmark (Centered like Spotted UI) */}
         <div className="flex flex-col items-center pt-2 gap-2.5">
           <div className="w-12 h-12 rounded-[15px] bg-[#141414]/65 backdrop-blur-md border border-white/18 shadow-[0_12px_28px_rgba(0,0,0,0.35)] flex items-center justify-center">
@@ -182,7 +182,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   }
 
   return (
-    <div className="w-full max-w-[400px] mx-auto px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col justify-between min-h-dvh lg:min-h-0 lg:h-full text-[#F6F4F1]">
+    <div className="w-full max-w-[400px] mx-auto px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col justify-between min-h-[100lvh] lg:min-h-0 lg:h-full text-[#F6F4F1]">
       {/* Top Bar */}
       <div className="flex items-center justify-between pt-1">
         {onChangeStep ? (

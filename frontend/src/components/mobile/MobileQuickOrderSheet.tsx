@@ -518,7 +518,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
 
                 <div
                   ref={extractedCardRef}
-                  className="bg-[#FFFFFF] border border-black/8 shadow-[0_6px_18px_rgba(20,20,20,0.05)] rounded-[20px] p-4 space-y-3.5"
+                  className="bg-[#FFFFFF] border border-black/8 shadow-[0_6px_18px_rgba(20,20,20,0.05)] rounded-[20px] p-4 space-y-3.5 overflow-hidden"
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-black/8">
                     <div className="flex items-center gap-1.5 text-[13px] font-bold text-[#141414]">
@@ -531,7 +531,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5 text-[11px]">
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[11px] font-semibold text-[#141414] mb-1">
                         Nama Pelanggan
                       </label>
@@ -542,10 +542,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         onChange={(e) =>
                           setAiDraft({ ...aiDraft, customerName: e.target.value })
                         }
-                        className="w-full px-2.5 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] font-medium text-[#141414]"
+                        className="w-full min-w-0 max-w-full h-10 px-2.5 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] font-medium text-[#141414]"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[11px] font-semibold text-[#141414] mb-1">
                         No. WhatsApp
                       </label>
@@ -556,10 +556,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         onChange={(e) =>
                           setAiDraft({ ...aiDraft, customerPhone: e.target.value })
                         }
-                        className="w-full px-2.5 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
+                        className="w-full min-w-0 max-w-full h-10 px-2.5 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[11px] font-semibold text-[#141414] mb-1">
                         Tanggal Ambil
                       </label>
@@ -570,10 +570,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         onChange={(e) =>
                           setAiDraft({ ...aiDraft, pickupDate: e.target.value })
                         }
-                        className="w-full px-2 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[11px] text-[#141414] tabular-nums"
+                        className="w-full min-w-0 max-w-full h-10 px-2.5 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[11px] text-[#141414] tabular-nums"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[11px] font-semibold text-[#141414] mb-1">
                         Tanggal Kembali
                       </label>
@@ -584,10 +584,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         onChange={(e) =>
                           setAiDraft({ ...aiDraft, returnDate: e.target.value })
                         }
-                        className="w-full px-2 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[11px] text-[#141414] tabular-nums"
+                        className="w-full min-w-0 max-w-full h-10 px-2.5 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[11px] text-[#141414] tabular-nums"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[11px] font-semibold text-[#141414] mb-1">
                         Asal Kota <span className="text-[#E63C3A]">*</span>
                       </label>
@@ -599,10 +599,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                           setAiDraft({ ...aiDraft, customerOrigin: e.target.value })
                         }
                         placeholder="Contoh: Sleman"
-                        className="w-full px-2.5 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[11px] text-[#141414] placeholder-[#78716C]"
+                        className="w-full min-w-0 max-w-full h-10 px-2.5 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[11px] text-[#141414] placeholder-[#78716C]"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[11px] font-semibold text-[#141414] mb-1">
                         Pembayaran <span className="text-[#E63C3A]">*</span>
                       </label>
@@ -615,7 +615,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                             paymentMethod: (e.target.value || undefined) as BookingDraft['paymentMethod'],
                           })
                         }
-                        className="w-full px-2 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[11px] text-[#141414]"
+                        className="w-full min-w-0 max-w-full h-10 px-2 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[11px] text-[#141414]"
                       >
                         <option value="">Pilih...</option>
                         <option value="Tunai">Tunai</option>
@@ -902,7 +902,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
           {/* STEP 1: ISI DATA PELANGGAN */}
           {walkInStep === 1 && (
             <div className="space-y-3.5">
-              <div className="bg-[#FFFFFF] border border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.05)] rounded-[20px] p-4 space-y-3.5">
+              <div className="bg-[#FFFFFF] border border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.05)] rounded-[20px] p-4 space-y-3.5 overflow-hidden">
                 <div className="flex items-center justify-between pb-2.5 border-b border-black/8">
                   <span className="text-[13.5px] font-bold text-[#141414] flex items-center gap-1.5">
                     <User className="w-4 h-4 text-[#E63C3A]" />
@@ -912,7 +912,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 text-[11px]">
-                  <div className="col-span-2">
+                  <div className="col-span-2 min-w-0">
                     <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
                       Nama Pelanggan <span className="text-[#E63C3A]">*</span>
                     </label>
@@ -924,10 +924,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         setWalkInDraft({ ...walkInDraft, customerName: e.target.value })
                       }
                       placeholder="Nama lengkap..."
-                      className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
+                      className="w-full min-w-0 max-w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
                     />
                   </div>
-                  <div className="col-span-2">
+                  <div className="col-span-2 min-w-0">
                     <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
                       No. WhatsApp / HP <span className="text-[#E63C3A]">*</span>
                     </label>
@@ -939,10 +939,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         setWalkInDraft({ ...walkInDraft, customerPhone: e.target.value })
                       }
                       placeholder="0812-xxxx-xxxx"
-                      className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C] tabular-nums"
+                      className="w-full min-w-0 max-w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C] tabular-nums"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
                       Tanggal Ambil
                     </label>
@@ -953,10 +953,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       onChange={(e) =>
                         setWalkInDraft({ ...walkInDraft, pickupDate: e.target.value })
                       }
-                      className="w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
+                      className="w-full min-w-0 max-w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
                       Tanggal Kembali
                     </label>
@@ -967,10 +967,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       onChange={(e) =>
                         setWalkInDraft({ ...walkInDraft, returnDate: e.target.value })
                       }
-                      className="w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
+                      className="w-full min-w-0 max-w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
                       Asal Kota <span className="text-[#E63C3A]">*</span>
                     </label>
@@ -982,10 +982,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         setWalkInDraft({ ...walkInDraft, customerOrigin: e.target.value })
                       }
                       placeholder="Contoh: Sleman"
-                      className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
+                      className="w-full min-w-0 max-w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
                       Pembayaran <span className="text-[#E63C3A]">*</span>
                     </label>
@@ -998,7 +998,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                           paymentMethod: (e.target.value || undefined) as BookingDraft['paymentMethod'],
                         })
                       }
-                      className="w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12.5px] text-[#141414]"
+                      className="w-full min-w-0 max-w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12.5px] text-[#141414]"
                     >
                       <option value="">Pilih...</option>
                       <option value="Tunai">Tunai</option>
@@ -1006,7 +1006,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       <option value="QRIS">QRIS</option>
                     </select>
                   </div>
-                  <div className="col-span-2">
+                  <div className="col-span-2 min-w-0">
                     <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
                       Jaminan Fisik (opsional)
                     </label>
@@ -1019,7 +1019,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                           guaranteeType: (e.target.value || undefined) as BookingDraft['guaranteeType'],
                         })
                       }
-                      className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12.5px] text-[#141414]"
+                      className="w-full min-w-0 max-w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12.5px] text-[#141414]"
                     >
                       <option value="">Pilih saat serah terima...</option>
                       <option value="KTP">KTP Asli</option>
@@ -1028,7 +1028,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       <option value="Kartu Pelajar">Kartu Pelajar</option>
                     </select>
                   </div>
-                  <div className="col-span-2">
+                  <div className="col-span-2 min-w-0">
                     <label className="block text-[11.5px] font-semibold text-[#141414] mb-1">
                       Catatan Kasir
                     </label>
@@ -1040,7 +1040,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         setWalkInDraft({ ...walkInDraft, notes: e.target.value })
                       }
                       placeholder="Opsional..."
-                      className="w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
+                      className="w-full min-w-0 max-w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
                     />
                   </div>
                 </div>

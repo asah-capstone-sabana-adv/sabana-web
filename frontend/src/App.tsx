@@ -146,6 +146,37 @@ export default function App() {
     };
   }, []);
 
+  // Snap iOS PWA viewport back to y=0 after Face ID / Autofill dismisses
+  useEffect(() => {
+    if (currentView !== 'login' || typeof window === 'undefined') return;
+
+    let rafId = 0;
+    const restoreViewportTop = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+          return;
+        }
+        if (window.scrollY !== 0) {
+          window.scrollTo(0, 0);
+        }
+      });
+    };
+
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', restoreViewportTop);
+    vv?.addEventListener('scroll', restoreViewportTop);
+    window.addEventListener('focusout', restoreViewportTop);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      vv?.removeEventListener('resize', restoreViewportTop);
+      vv?.removeEventListener('scroll', restoreViewportTop);
+      window.removeEventListener('focusout', restoreViewportTop);
+    };
+  }, [currentView]);
+
   const handleLoginSuccess = (user: StaffUser) => {
     resetToDefaultWinterTheme();
     setShowPostLoginInstall(true);
@@ -293,12 +324,12 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh w-full bg-background flex flex-col justify-center items-center p-0 lg:p-6 text-foreground font-sans">
+    <div className="min-h-[100lvh] w-full bg-[#090B0A] lg:bg-background flex flex-col justify-center items-center p-0 lg:p-6 text-foreground font-sans">
       <SplashIntro />
       <Toaster position="top-right" richColors />
       {pwaBanner}
 
-      <div className="w-full max-w-[1080px] min-h-dvh lg:min-h-[680px] bg-card border-0 lg:border lg:border-border lg:rounded-2xl lg:shadow-sm overflow-hidden flex flex-col lg:flex-row">
+      <div className="w-full max-w-[1080px] min-h-[100lvh] lg:min-h-[680px] bg-card border-0 lg:border lg:border-border lg:rounded-2xl lg:shadow-sm overflow-hidden flex flex-col lg:flex-row">
         {/* PANEL KIRI: Visual Ringkas (Desktop Only) */}
         <div className="hidden lg:flex w-full lg:w-[52%] bg-muted/60 border-r border-border p-8 flex-col justify-between relative">
           <div className="flex items-center justify-between">
@@ -321,7 +352,10 @@ export default function App() {
 
         {/* PANEL KANAN: Welcome Interaktif & Form Login Minimalis Gelap */}
         <div className="w-full lg:w-[48%] bg-[#090B0A] flex-1 flex flex-col justify-between relative overflow-hidden">
-          <div aria-hidden="true" className="pointer-events-none fixed inset-0 lg:absolute lg:inset-0 z-0">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] lg:absolute lg:inset-0 lg:top-0 lg:bottom-0 lg:min-h-0 z-0"
+          >
             <div
               className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 authStep === 'welcome' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'

@@ -698,7 +698,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     >
       {/* Full-screen fixed background on Beranda (Header to Bottom Nav — customizable) */}
       {isCardyBeranda && (
-        <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
+        <div
+          aria-hidden="true"
+          className="fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] z-0 pointer-events-none"
+        >
           {isMountainGlass ? (
             <>
               <div
@@ -737,7 +740,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
       {/* Full-screen fixed background on Stok, Pesanan, and Pengaturan */}
       {isCardySageScreen && (
-        <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
+        <div
+          aria-hidden="true"
+          className="fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] z-0 pointer-events-none"
+        >
           {isMountainGlass ? (
             <>
               <div

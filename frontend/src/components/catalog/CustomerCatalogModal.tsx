@@ -2132,7 +2132,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
                         Tgl Ambil
                       </label>
@@ -2141,11 +2141,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         required
                         value={pickupDate}
                         onChange={(e) => setPickupDate(e.target.value)}
-                        className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs tabular-nums focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                        className="w-full min-w-0 max-w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs tabular-nums focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                       />
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
                         Tgl Kembali
                       </label>
@@ -2154,13 +2154,13 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         required
                         value={returnDate}
                         onChange={(e) => setReturnDate(e.target.value)}
-                        className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs tabular-nums focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                        className="w-full min-w-0 max-w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs tabular-nums focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
                         Pembayaran <span className="text-[var(--sabana-crimson)]">*</span>
                       </label>
@@ -2170,7 +2170,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         onChange={(e) =>
                           setPaymentMethod(e.target.value as PaymentMethod | '')
                         }
-                        className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                        className="w-full min-w-0 max-w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                       >
                         <option value="" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Pilih...</option>
                         <option value="Tunai" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Tunai</option>
@@ -2395,7 +2395,7 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
         {/* Right: Interactive Date Picker + Primary Pill CTAs */}
         <div className="md:col-span-5 rounded-[22px] bg-white/[0.08] border border-white/16 p-3.5 sm:p-4 space-y-3">
           <div className="grid grid-cols-2 gap-2">
-            <label className="block space-y-1">
+            <label className="block space-y-1 min-w-0">
               <span className="block text-[9.5px] font-bold tracking-wider uppercase text-[#E4E0D8]/85 px-1">
                 Tanggal Ambil
               </span>
@@ -2403,10 +2403,10 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
                 type="date"
                 value={pickupDate}
                 onChange={(e) => onPickupDateChange(e.target.value)}
-                className="w-full h-9 px-2.5 rounded-[12px] bg-white/92 text-[#141414] text-[11.5px] font-semibold focus:outline-none"
+                className="w-full min-w-0 max-w-full h-9 px-2.5 rounded-[12px] bg-white/92 text-[#141414] text-[11.5px] font-semibold focus:outline-none"
               />
             </label>
-            <label className="block space-y-1">
+            <label className="block space-y-1 min-w-0">
               <span className="block text-[9.5px] font-bold tracking-wider uppercase text-[#E4E0D8]/85 px-1">
                 Tanggal Kembali
               </span>
@@ -2415,7 +2415,7 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
                 value={returnDate}
                 min={pickupDate}
                 onChange={(e) => onReturnDateChange(e.target.value)}
-                className="w-full h-9 px-2.5 rounded-[12px] bg-white/92 text-[#141414] text-[11.5px] font-semibold focus:outline-none"
+                className="w-full min-w-0 max-w-full h-9 px-2.5 rounded-[12px] bg-white/92 text-[#141414] text-[11.5px] font-semibold focus:outline-none"
               />
             </label>
           </div>
