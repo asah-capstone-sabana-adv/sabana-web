@@ -476,6 +476,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     setStylePreset(next);
   };
 
+  const handleSelectSeasonTheme = (family: 'mountain-glass' | 'cardy') => {
+    handleSelectStyle(switchStyleFamily(stylePreset, family));
+    if (family === 'mountain-glass') {
+      updateAdminBg({ presetId: 'mountain', applyToAllPages: true });
+    } else {
+      updateAdminBg({ presetId: 'savana', applyToAllPages: false });
+    }
+  };
+
   const handleSaveProfileName = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = profileNameDraft.trim();
@@ -3804,50 +3813,31 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <ChevronRight className="w-4 h-4 text-[#706F6C]" />
                           </button>
 
-                          {/* Gaya Tampilan (Cardy | Mountain Glass) */}
+                          {/* Tema Musim (Musim Dingin | Musim Kemarau) */}
                           <div className="flex items-center justify-between py-2.5 border-t border-black/6 gap-2">
                             <div className="flex items-center gap-3.5 min-w-0">
                               {renderSettingIcon(<Sparkles className="w-[18px] h-[18px] stroke-[1.75] text-[#141414] shrink-0" />)}
                               <div className="min-w-0">
                                 <div className="text-[15px] font-semibold text-[#141414]">
-                                  Gaya Tampilan
+                                  Tema Musim
                                 </div>
                                 <div className="text-[11px] text-[#706F6C] truncate">
                                   {isMountainGlass
-                                    ? 'Mountain Glass · Kaca pegunungan'
-                                    : 'Cardy · Klasik hangat'}
+                                    ? 'Musim Dingin · Kaca pegunungan'
+                                    : 'Musim Kemarau · Savana hangat'}
                                 </div>
                               </div>
                             </div>
                             <div
                               role="group"
-                              aria-label="Pilih gaya tampilan"
+                              aria-label="Pilih tema musim"
                               className="inline-flex rounded-full p-0.5 bg-[#E4DED2] border border-black/8 text-[11px] font-bold shrink-0"
                             >
                               <button
                                 type="button"
-                                aria-pressed={!isMountainGlass}
-                                onClick={() =>
-                                  handleSelectStyle(switchStyleFamily(stylePreset, 'cardy'))
-                                }
-                                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${!isMountainGlass
-                                  ? isModernDark
-                                    ? 'cardy-dark-preserve-light shadow-xs'
-                                    : 'bg-[#141414] text-[#FFFFFF] shadow-xs'
-                                  : 'text-[#6E6A63] hover:text-[#141414]'
-                                  }`}
-                              >
-                                Cardy
-                              </button>
-                              <button
-                                type="button"
                                 aria-pressed={isMountainGlass}
-                                title="Mountain Glass"
-                                onClick={() =>
-                                  handleSelectStyle(
-                                    switchStyleFamily(stylePreset, 'mountain-glass')
-                                  )
-                                }
+                                title="Musim Dingin"
+                                onClick={() => handleSelectSeasonTheme('mountain-glass')}
                                 className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${isMountainGlass
                                   ? isModernDark
                                     ? 'mg-preserve-white shadow-xs'
@@ -3855,7 +3845,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   : 'text-[#6E6A63] hover:text-[#141414]'
                                   }`}
                               >
-                                Glass
+                                Dingin
+                              </button>
+                              <button
+                                type="button"
+                                aria-pressed={!isMountainGlass}
+                                title="Musim Kemarau"
+                                onClick={() => handleSelectSeasonTheme('cardy')}
+                                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${!isMountainGlass
+                                  ? isModernDark
+                                    ? 'cardy-dark-preserve-light shadow-xs'
+                                    : 'bg-[#141414] text-[#FFFFFF] shadow-xs'
+                                  : 'text-[#6E6A63] hover:text-[#141414]'
+                                  }`}
+                              >
+                                Kemarau
                               </button>
                             </div>
                           </div>
@@ -3877,8 +3881,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <div className="text-[11px] text-[#706F6C]">
                                   {isDarkPreset
                                     ? isMountainGlass
-                                      ? 'Aktif · Mountain Glass Gelap'
-                                      : 'Aktif · palet gelap nyaman di mata'
+                                      ? 'Aktif · Musim Dingin Gelap'
+                                      : 'Aktif · Musim Kemarau Gelap'
                                     : 'Mode nyaman untuk malam hari'}
                                 </div>
                               </div>
