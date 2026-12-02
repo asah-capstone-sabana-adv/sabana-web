@@ -89,13 +89,13 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
       className={`fixed inset-x-0 top-0 z-[100] w-full overflow-hidden bg-[#161914] text-[#F6F4F1] select-none cursor-pointer transition-[opacity,transform] duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
         }`}
     >
-      {/* Jalur Pendaki Onboarding Background (bleeds past bottom safe-area) */}
+      {/* Onboarding Background — selaras dengan halaman Selamat Datang (bleeds past bottom safe-area) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/assets/splash-bg.jpg?v=2')" }}
+          style={{ backgroundImage: "url('/assets/welcome-bg.jpg')" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/45 to-black/55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/18 via-black/32 to-[#090B0A]/80" />
       </div>
 
       {/* Inner Full-Viewport Content Frame */}
