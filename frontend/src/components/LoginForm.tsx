@@ -87,7 +87,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     <div className="w-full max-w-[380px] mx-auto py-8 px-5 sm:px-6 flex flex-col justify-between min-h-dvh lg:min-h-0 lg:h-full">
       <div />
 
-      <div className="my-auto rounded-[28px] bg-white/45 backdrop-blur-xl border border-white/60 shadow-[0_18px_42px_rgba(34,29,22,0.12)] p-6">
+      <div className="my-auto rounded-[28px] bg-white/78 backdrop-blur-xl border border-white/60 shadow-[0_20px_48px_rgba(0,0,0,0.32)] p-6">
         <div className="mb-6 text-center flex flex-col items-center">
           <SabanaLogo
             layout="stacked"
@@ -261,13 +261,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       </div>
 
       <div>
-        <Separator className="mb-4 bg-[#3B3022]/15" />
-        <div className="flex items-center justify-center gap-1.5 text-xs text-[#4E4335]">
+        <Separator className="mb-4 bg-white/20" />
+        <div className="flex items-center justify-center gap-1.5 text-xs text-[#F6F4F1]/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
           <span>Kendala akses?</span>
           <button
             type="button"
             onClick={onOpenSupport}
-            className="font-semibold text-[#1C1812] hover:underline cursor-pointer"
+            className="font-semibold text-[#FFFFFF] hover:underline cursor-pointer"
           >
             Hubungi Bantuan
           </button>

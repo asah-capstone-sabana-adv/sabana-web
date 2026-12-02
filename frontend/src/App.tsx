@@ -292,13 +292,13 @@ export default function App() {
         </div>
 
         {/* PANEL KANAN: Form Login Pegawai */}
-        <div className="w-full lg:w-[48%] bg-transparent lg:bg-[#EFE4D2] flex-1 flex flex-col justify-between relative overflow-hidden">
+        <div className="w-full lg:w-[48%] bg-[#161914] flex-1 flex flex-col justify-between relative overflow-hidden">
           <div aria-hidden="true" className="pointer-events-none fixed inset-0 lg:absolute lg:inset-0 z-0">
             <div
               className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-              style={{ backgroundImage: "url('/assets/auth-warm-bg.jpg')" }}
+              style={{ backgroundImage: "url('/assets/splash-bg.jpg?v=2')" }}
             />
-            <div className="absolute inset-0 bg-[#FAF3E6]/30" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/45 to-black/55" />
           </div>
           <div className="relative z-10 flex-1 flex flex-col justify-between">
             <LoginForm
