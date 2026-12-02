@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { User, Lock, Eye, EyeOff, ArrowRight, KeyRound, Check, AlertCircle, Loader2, ShoppingBag } from 'lucide-react';
-import { SabanaLogo } from './SabanaLogo';
 import { validateLoginForm, type LoginFormErrors } from '../utils/rentalAuth';
 import { authApi } from '../api';
 import { API_BASE_URL } from '../api/client';
@@ -87,25 +86,30 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     <div className="w-full max-w-[380px] mx-auto py-8 px-5 sm:px-6 flex flex-col justify-between min-h-dvh lg:min-h-0 lg:h-full">
       <div />
 
-      <div className="my-auto rounded-[28px] bg-white/78 backdrop-blur-xl border border-white/60 shadow-[0_20px_48px_rgba(0,0,0,0.32)] p-6">
-        <div className="mb-6 text-center flex flex-col items-center">
-          <SabanaLogo
-            layout="stacked"
-            showSubtitle={false}
-            title={
-              <span className="inline-flex items-baseline gap-1.5 uppercase text-[#1C1812]">
-                <span className="font-sabana-brand font-normal">SABANA</span>
-                <span className="font-sabana-subtitle font-bold text-[#E63C3A]">ADVENTURE</span>
-              </span>
-            }
-          />
-          <h1 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1C1812] mt-3">
-            Masuk Pegawai
-          </h1>
-          <p className="text-[13px] text-[#5A4E3F] mt-1">
-            Kelola pesanan, stok &amp; rekap harian
-          </p>
+      <div className="my-auto w-full flex flex-col items-center">
+        <div className="mb-5 flex flex-col items-center text-center">
+          <div className="w-14 h-14 rounded-[18px] bg-[#141414]/65 backdrop-blur-md border border-white/20 shadow-[0_12px_28px_rgba(0,0,0,0.32)] flex items-center justify-center mb-3">
+            <img
+              src="/sabana-logo.svg"
+              alt="Sabana Adventure"
+              className="w-9 h-9 rounded-full"
+            />
+          </div>
+          <div className="inline-flex items-baseline gap-1.5 uppercase text-[19px] leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
+            <span className="font-sabana-brand font-normal text-[#F6F4F1]">SABANA</span>
+            <span className="font-sabana-subtitle font-bold text-[#F6F4F1]/90">ADVENTURE</span>
+          </div>
         </div>
+
+        <div className="w-full rounded-[28px] bg-white/78 backdrop-blur-xl border border-white/60 shadow-[0_20px_48px_rgba(0,0,0,0.32)] p-6">
+          <div className="mb-5 text-center">
+            <h1 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1C1812]">
+              Masuk Pegawai
+            </h1>
+            <p className="text-[13px] text-[#5A4E3F] mt-1">
+              Kelola pesanan, stok &amp; rekap harian
+            </p>
+          </div>
 
         {/* Baris Akun Demo (khusus Mock Mode) */}
         {showDemoAccount && (
@@ -258,6 +262,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             )}
           </div>
         </form>
+        </div>
       </div>
 
       <div>
