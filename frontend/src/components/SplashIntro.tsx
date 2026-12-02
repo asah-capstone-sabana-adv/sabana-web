@@ -149,8 +149,8 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
           </div>
         </div>
 
-        {/* Bottom Coral Edge Bar */}
-        <div className="w-full h-1.5 bg-[#E63C3A] shrink-0" />
+        {/* Bottom Spacer (mirrors top spacer so emblem stays centered) */}
+        <div className="h-8 shrink-0" aria-hidden="true" />
       </div>
     </div>
   );
