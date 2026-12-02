@@ -14,6 +14,8 @@ import { toast } from 'sonner';
 import { authApi } from './api';
 import { readSession } from './utils/authSession';
 import { applyServiceWorkerUpdate, isChunkLoadError } from './utils/pwa';
+import { applyStylePreset, saveStylePreset } from './utils/theme';
+import { resetAdminBackground } from './utils/adminBackground';
 import type { StaffUser } from './types/auth';
 
 function lazyWithChunkRecovery<T extends React.ComponentType<any>>(
@@ -120,8 +122,15 @@ export default function App() {
     };
   }, []);
 
+  const resetToDefaultWinterTheme = () => {
+    saveStylePreset('mountain-glass');
+    applyStylePreset('mountain-glass');
+    resetAdminBackground();
+  };
+
   useEffect(() => {
     const handleUnauthorized = () => {
+      resetToDefaultWinterTheme();
       setCurrentUser(null);
       setAuthStep('login');
       setCurrentView('login');
@@ -135,6 +144,7 @@ export default function App() {
   }, []);
 
   const handleLoginSuccess = (user: StaffUser) => {
+    resetToDefaultWinterTheme();
     setCurrentUser(user);
     setCurrentView('dashboard');
     if (window.location.pathname !== '/') {
@@ -147,6 +157,7 @@ export default function App() {
     try {
       await authApi.logout();
     } catch {}
+    resetToDefaultWinterTheme();
     setCurrentUser(null);
     setAuthStep('login');
     setCurrentView('login');
