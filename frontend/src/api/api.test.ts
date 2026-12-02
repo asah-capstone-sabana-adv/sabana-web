@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { authApi } from './auth';
 import { inventoryApi } from './inventory';
-import { ordersApi } from './orders';
+import { ordersApi, selectOrderSummaryTargets } from './orders';
 import { chatApi } from './chat';
 import { publicApi } from './public';
 import { mockOrdersApi } from '../mocks/mockOrders';
@@ -264,4 +264,44 @@ test('isMockMode defaults to false (real API) when VITE_USE_MOCK is unset', () =
     if (prevGlobal === undefined) delete process.env.VITE_USE_MOCK;
     else process.env.VITE_USE_MOCK = prevGlobal;
   }
+});
+
+test('selectOrderSummaryTargets keeps all active orders plus recent DIKEMBALIKAN and BATAL quotas', () => {
+  const makeSummary = (
+    id: string,
+    status: 'DIAJUKAN' | 'DISIAPKAN' | 'DIAMBIL' | 'DIKEMBALIKAN' | 'BATAL'
+  ) => ({
+    id,
+    customer_name: 'Pelanggan',
+    customer_phone: '081234567890',
+    customer_origin: 'JOGJA' as const,
+    pickup_date: '2026-12-02',
+    return_date: '2026-12-03',
+    total_quantity: 1,
+    items_count: 1,
+    total_cost: 45000,
+    status,
+    source: 'OFFLINE_WALKIN' as const,
+    is_overdue: false,
+    created_at: '2026-12-02T10:00:00Z',
+  });
+
+  const summaries = [
+    ...Array.from({ length: 24 }, (_, i) => makeSummary(`aj-${i}`, 'DIAJUKAN')),
+    ...Array.from({ length: 5 }, (_, i) => makeSummary(`siap-${i}`, 'DISIAPKAN')),
+    ...Array.from({ length: 5 }, (_, i) => makeSummary(`ambil-${i}`, 'DIAMBIL')),
+    ...Array.from({ length: 20 }, (_, i) => makeSummary(`kembali-${i}`, 'DIKEMBALIKAN')),
+    ...Array.from({ length: 8 }, (_, i) => makeSummary(`batal-${i}`, 'BATAL')),
+  ];
+
+  const selected = selectOrderSummaryTargets(summaries);
+  const countByStatus = (target: string) =>
+    selected.filter((entry) => entry.status === target).length;
+
+  assert.equal(countByStatus('DIAJUKAN'), 24);
+  assert.equal(countByStatus('DISIAPKAN'), 5);
+  assert.equal(countByStatus('DIAMBIL'), 5);
+  assert.equal(countByStatus('DIKEMBALIKAN'), 15);
+  assert.equal(countByStatus('BATAL'), 8);
+  assert.equal(selected.length, 57);
 });

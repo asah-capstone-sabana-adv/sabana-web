@@ -968,10 +968,16 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     }
 
     try {
-      await ordersApi.updateOrderStatus(orderId, {
+      const updated = await ordersApi.updateOrderStatus(orderId, {
         status: targetStatus,
       });
+      setAllOrders((prev) =>
+        prev.map((item) => (item.id === updated.id ? updated : item))
+      );
       await refreshDashboardData({ silent: true });
+      setAllOrders((prev) =>
+        prev.some((item) => item.id === updated.id) ? prev : [updated, ...prev]
+      );
       showToast(
         'success',
         `Status pesanan ${order.receiptCode} diperbarui menjadi ${targetStatus}.`
