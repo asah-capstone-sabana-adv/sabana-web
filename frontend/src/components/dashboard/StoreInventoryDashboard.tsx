@@ -171,25 +171,25 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
   const applyUnifiedConditionUpdate = async (
     targetId: string,
     action: UnifiedConditionAction
-  ) => {
-    if (isConditionUpdatingRef.current) return;
+  ): Promise<boolean> => {
+    if (isConditionUpdatingRef.current) return false;
     const current = detailedStocks.find((s) => s.id === targetId);
-    if (!current) return;
+    if (!current) return false;
 
     if (action === 'afkirKotor' && current.stockDirty <= 0) {
       showToast('error', `Stok Kotor ${current.name} kosong.`);
-      return;
+      return false;
     }
     if (action === 'afkirRusak' && current.stockDamaged <= 0) {
       showToast('error', `Stok Rusak ${current.name} kosong.`);
-      return;
+      return false;
     }
     if (
       (action === 'markDirtyToWash' || action === 'markDamagedToRepair') &&
       current.stockReady <= 0
     ) {
       showToast('error', `Stok Ready ${current.name} kosong.`);
-      return;
+      return false;
     }
 
     const transition = DIRECT_CONDITION_TRANSITIONS[action];
@@ -209,15 +209,16 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
             ? `1 unit ${current.name} dihapus dari total stok.`
             : `Status kondisi ${current.name} diperbarui & tersinkron ke seluruh modul.`
         );
+        return true;
       } catch (error) {
         showToast(
           'error',
           error instanceof Error ? error.message : 'Gagal memindahkan kondisi stok.'
         );
+        return false;
       } finally {
         isConditionUpdatingRef.current = false;
       }
-      return;
     }
 
     if (action === 'markCleanToReady') {
@@ -240,7 +241,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
 
       if (steps.length === 0) {
         showToast('error', `Tidak ada unit perawatan pada ${current.name}.`);
-        return;
+        return false;
       }
 
       isConditionUpdatingRef.current = true;
@@ -250,32 +251,40 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         }
         await refreshDashboardData({ silent: true });
         showToast('success', `Unit ${current.name} dipindahkan kembali ke Ready.`);
+        return true;
       } catch (error) {
         showToast(
           'error',
           error instanceof Error ? error.message : 'Gagal memindahkan kondisi stok.'
         );
+        return false;
       } finally {
         isConditionUpdatingRef.current = false;
       }
     }
+    return false;
   };
 
   const handleMobileUpdateCondition = (
     item: OutdoorEquipment,
     action: UnifiedConditionAction
-  ) => {
-    void applyUnifiedConditionUpdate(item.id, action);
+  ): Promise<boolean> => {
+    return applyUnifiedConditionUpdate(item.id, action);
   };
 
-  const handleAdjustTotalAsset = async (targetId: string, delta: number) => {
+  const handleAdjustTotalAsset = async (
+    targetId: string,
+    delta: number
+  ): Promise<boolean> => {
+    if (isConditionUpdatingRef.current) return false;
     const target = detailedStocks.find((s) => s.id === targetId);
-    if (!target) return;
+    if (!target) return false;
     const res = adjustTotalStockAsset(target, delta);
     if (!res.success) {
       showToast('error', res.error || 'Gagal memperbarui total aset.');
-      return;
+      return false;
     }
+    isConditionUpdatingRef.current = true;
     try {
       await inventoryApi.updateItem(targetId, {
         total_stock: res.item.totalStock,
@@ -285,11 +294,15 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         'success',
         `Total aset ${res.item.name} diperbarui menjadi ${res.item.totalStock} unit.`
       );
+      return true;
     } catch (error) {
       showToast(
         'error',
         error instanceof Error ? error.message : 'Gagal memperbarui total aset.'
       );
+      return false;
+    } finally {
+      isConditionUpdatingRef.current = false;
     }
   };
 

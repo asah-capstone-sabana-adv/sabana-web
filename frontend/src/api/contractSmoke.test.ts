@@ -262,9 +262,15 @@ test('contract smoke: login, session, items, orders, and walk-in', async (t) => 
     assert.equal(listRequest.query.end_date, '2026-11-30');
     assert.equal(listRequest.query.is_overdue, 'false');
     assert.equal(listRequest.query.limit, '100');
+    assert.equal(listRequest.query.include_details, 'true');
+    assert.equal(
+      requestsTo('/orders/').filter((request) => request.method === 'GET').length,
+      0
+    );
 
     assert.equal(result.length, 1);
     assert.equal(result[0].customerId, 'CUST-001');
+    assert.equal(result[0].items.length, 1);
     assert.equal(result[0].statusHistory?.[0].status, 'Diajukan');
     assert.equal(result[0].statusHistory?.[0].changedBy, 'pegawai1');
   });

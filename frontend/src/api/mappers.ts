@@ -257,8 +257,19 @@ export function toOrderRecord(dto: OrderDTO): OrderRecord {
     typeof dto.rental_days === 'number' && dto.rental_days > 0
       ? dto.rental_days
       : computeRentalDaysFallback(pickupDate, returnDate);
-  const items = dto.items.map((item) => toOrderItem(item, rentalDays, dto.id));
+  const items = (dto.items || []).map((item) => toOrderItem(item, rentalDays, dto.id));
+  const statusHistory = (dto.status_history || []).map((entry) => ({
+    status: toOrderStatus(entry.status),
+    changedAt: entry.changed_at,
+    changedBy: entry.changed_by,
+    note: entry.note || undefined,
+  }));
   const returned = dto.status === 'DIKEMBALIKAN';
+  const updatedAt =
+    dto.updated_at ||
+    (statusHistory.length > 0
+      ? statusHistory[statusHistory.length - 1].changedAt
+      : dto.created_at);
 
   return {
     id: dto.id,
@@ -283,14 +294,9 @@ export function toOrderRecord(dto: OrderDTO): OrderRecord {
       dto.status === 'DIAMBIL' || returned || Boolean(dto.collateral),
     returnConditions: undefined,
     isOverdue: dto.is_overdue,
-    statusHistory: dto.status_history.map((entry) => ({
-      status: toOrderStatus(entry.status),
-      changedAt: entry.changed_at,
-      changedBy: entry.changed_by,
-      note: entry.note || undefined,
-    })),
+    statusHistory,
     createdAt: dto.created_at,
-    updatedAt: dto.updated_at,
+    updatedAt,
   };
 }
 
@@ -430,8 +436,49 @@ export function toStockSummary(summary: StockSummaryDataDTO) {
   };
 }
 
-export function toChatDraftResult(dto: ChatExtractionDataDTO): ChatDraftResult {
+export function toChatDraftResult(
+  dto: ChatExtractionDataDTO,
+  fallbackRequestId?: string
+): ChatDraftResult {
   const draft = dto.draft;
+  const warnings = Array.isArray(draft.warnings) ? draft.warnings : [];
+  const mappedItems = draft.items.map((item) => {
+    const flags = Array.isArray(item.flags) ? item.flags : [];
+    const candidates = Array.isArray(item.candidates)
+      ? [...item.candidates]
+          .sort((a, b) => b.confidence - a.confidence)
+          .slice(0, 3)
+          .map((candidate) => ({
+            itemId: candidate.item_id,
+            name: candidate.name,
+            confidence: candidate.confidence,
+          }))
+      : undefined;
+
+    return {
+      equipmentId: item.item_id || undefined,
+      rawName: item.raw_name,
+      matchedName: item.matched_name || undefined,
+      size: item.size || undefined,
+      qty: item.quantity === null || item.quantity === undefined ? null : item.quantity,
+      confidence: item.confidence,
+      needsReview: item.needs_review,
+      flags,
+      candidates,
+    };
+  });
+
+  const confidence: ChatDraftResult['confidence'] =
+    mappedItems.length === 0
+      ? 'low'
+      : mappedItems.some(
+            (item) =>
+              item.needsReview ||
+              item.qty === null ||
+              (item.flags && item.flags.length > 0)
+          ) || warnings.length > 0
+        ? 'medium'
+        : 'high';
 
   return {
     customerName: draft.customer_name || undefined,
@@ -440,23 +487,10 @@ export function toChatDraftResult(dto: ChatExtractionDataDTO): ChatDraftResult {
     returnDate: draft.return_date || undefined,
     mentionedDurationDays: draft.mentioned_duration_days || undefined,
     notes: draft.notes || undefined,
-    items: draft.items.map((item) => ({
-      equipmentId: item.item_id || undefined,
-      rawName: item.raw_name,
-      matchedName: item.matched_name || undefined,
-      size: item.size || undefined,
-      qty: item.quantity,
-      confidence: item.confidence,
-      needsReview: item.needs_review,
-      candidates: item.candidates?.map((candidate) => ({
-        itemId: candidate.item_id,
-        name: candidate.name,
-        confidence: candidate.confidence,
-      })),
-    })),
-    confidence: draft.items.some((item) => item.needs_review)
-      ? 'medium'
-      : 'high',
+    warnings,
+    requestId: dto.request_id || fallbackRequestId || undefined,
+    items: mappedItems,
+    confidence,
   };
 }
 

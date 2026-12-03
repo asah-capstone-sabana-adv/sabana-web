@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useTransition } from 'react';
-import { LayoutGroup, motion } from 'motion/react';
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import {
   Tent,
   Compass,
@@ -99,6 +99,19 @@ import { StockDistributionPieChart } from '../dashboard/StockDistributionPieChar
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Skeleton } from '../ui/skeleton';
 import type { ValidatedBookingDraft } from '../../utils/orderValidation';
+import { StockActionPopup, type ActiveStockAnimState } from './StockActionPopup';
+import {
+  STOCK_ANIM_DURATION_MS,
+  STOCK_ANIM_EASE,
+  STOCK_TONE_TOKENS,
+  formatStockTransitionTicket,
+  getStockActionAnimSpec,
+  isStockAnimActionKey,
+  resolveStockAssetAnimAction,
+  type ConditionLedgerLabel,
+  type StockAnimActionKey,
+  type StockCountSnapshot,
+} from '../../utils/stockActionAnimation';
 
 type MobileConditionAction =
   | 'markDirtyToWash'
@@ -123,8 +136,11 @@ interface MobileAppViewProps {
   onOpenReturnModal: (order: OrderRecord) => void;
   onOpenCustomerCatalog: () => void;
   onOpenAddModal?: () => void;
-  onUpdateCondition?: (item: OutdoorEquipment, action: MobileConditionAction) => void;
-  onAdjustTotalAsset?: (targetId: string, delta: number) => void;
+  onUpdateCondition?: (
+    item: OutdoorEquipment,
+    action: MobileConditionAction
+  ) => void | boolean | Promise<boolean>;
+  onAdjustTotalAsset?: (targetId: string, delta: number) => void | boolean | Promise<boolean>;
   onCreateOrderFromAI?: (order: OrderRecord) => void;
   onConfirmDirectWalkIn?: (
     draft: ValidatedBookingDraft,
@@ -266,6 +282,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       if (expandedStockId) {
         setExpandedStockId(null);
         setConfirmAfkir(null);
+        setStockTransitionAnim(null);
         if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
@@ -333,7 +350,86 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [recapTab, setRecapTab] = useState<'disiapkan' | 'ambil' | 'kembali' | 'terlambat'>('disiapkan');
   const [expandedStockId, setExpandedStockId] = useState<string | null>(null);
   const [confirmAfkir, setConfirmAfkir] = useState<'kotor' | 'rusak' | null>(null);
+  const [pendingConditionAction, setPendingConditionAction] = useState<MobileConditionAction | null>(null);
+  const [pendingAssetDelta, setPendingAssetDelta] = useState<1 | -1 | null>(null);
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const [stockTransitionAnim, setStockTransitionAnim] = useState<
+    (ActiveStockAnimState & { itemId: string }) | null
+  >(null);
+  const stockAnimSeqRef = useRef(0);
+  const stockAnimTimerRef = useRef<number | null>(null);
   const [expandedOrderHistoryId, setExpandedOrderHistoryId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (stockAnimTimerRef.current !== null) {
+        window.clearTimeout(stockAnimTimerRef.current);
+      }
+    };
+  }, []);
+
+  const snapshotStockCounts = (item: OutdoorEquipment): StockCountSnapshot => ({
+    totalStock: item.totalStock,
+    stockReady: item.stockReady,
+    stockDirty: item.stockDirty,
+    stockWashing: item.stockWashing || 0,
+    stockDamaged: item.stockDamaged,
+    stockRepairing: item.stockRepairing || 0,
+    stockDiscarded: item.stockDiscarded || 0,
+  });
+
+  const fireStockTransitionAnim = (
+    itemId: string,
+    action: StockAnimActionKey,
+    before: StockCountSnapshot
+  ) => {
+    if (stockAnimTimerRef.current !== null) {
+      window.clearTimeout(stockAnimTimerRef.current);
+    }
+    stockAnimSeqRef.current += 1;
+    setStockTransitionAnim({
+      seq: stockAnimSeqRef.current,
+      itemId,
+      spec: getStockActionAnimSpec(action),
+      ticket: formatStockTransitionTicket(action, before),
+    });
+    stockAnimTimerRef.current = window.setTimeout(() => {
+      setStockTransitionAnim(null);
+      stockAnimTimerRef.current = null;
+    }, STOCK_ANIM_DURATION_MS);
+  };
+
+  const triggerStockConditionAction = async (
+    item: OutdoorEquipment,
+    action: MobileConditionAction
+  ): Promise<boolean> => {
+    if (!onUpdateCondition || pendingConditionAction || pendingAssetDelta !== null) return false;
+    const before = snapshotStockCounts(item);
+    setPendingConditionAction(action);
+    try {
+      const ok = await onUpdateCondition(item, action);
+      if (ok === false) return false;
+      if (isStockAnimActionKey(action)) {
+        fireStockTransitionAnim(item.id, action, before);
+      }
+      return true;
+    } finally {
+      setPendingConditionAction(null);
+    }
+  };
+
+  const triggerStockAssetAdjust = async (item: OutdoorEquipment, delta: 1 | -1) => {
+    if (!onAdjustTotalAsset || pendingAssetDelta !== null || pendingConditionAction) return;
+    const before = snapshotStockCounts(item);
+    setPendingAssetDelta(delta);
+    try {
+      const ok = await onAdjustTotalAsset(item.id, delta);
+      if (ok === false) return;
+      fireStockTransitionAnim(item.id, resolveStockAssetAnimAction(delta), before);
+    } finally {
+      setPendingAssetDelta(null);
+    }
+  };
 
   // Bottom Sheet 2-Tab "Tambah Pesanan" & "Asisten AI Pegawai"
   const [isQuickOrderOpen, setIsQuickOrderOpen] = useState(false);
@@ -1210,6 +1306,138 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <Skeleton className="w-14 h-14 rounded-full bg-black/12 shrink-0" />
                 </div>
               </div>
+            ) : activeTab === 'profil' ? (
+              <div
+                className="space-y-4 pt-1"
+                aria-busy="true"
+                aria-label="Memuat halaman pengaturan"
+              >
+                {/* Header Profil Skeleton */}
+                {isMountainGlass ? (
+                  <div className="rounded-[24px] bg-[#FFFFFF]/44 backdrop-blur-xl border border-white/54 p-4 space-y-3.5 shadow-[0_10px_28px_rgba(10,30,29,0.12)]">
+                    <div className="flex items-center gap-3.5">
+                      <Skeleton
+                        className={`w-[60px] h-[60px] rounded-full shrink-0 ${isMountainGlassDark ? 'bg-[#CEE8E5]/20' : 'bg-[#0D2B2A]/20'
+                          }`}
+                      />
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <Skeleton
+                          className={`h-5 w-40 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/14'
+                            }`}
+                        />
+                        <Skeleton
+                          className={`h-3.5 w-28 rounded-full ${isModernDark ? 'bg-white/14' : 'bg-black/10'
+                            }`}
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[1, 2, 3].map((n) => (
+                        <div
+                          key={n}
+                          className="rounded-[14px] bg-[#E4DED2] border border-white/45 py-2.5 px-2 flex flex-col items-center gap-1.5"
+                        >
+                          <Skeleton
+                            className={`h-2.5 w-10 rounded-full ${isModernDark ? 'bg-white/14' : 'bg-black/10'
+                              }`}
+                          />
+                          <Skeleton
+                            className={`h-3.5 w-12 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/14'
+                              }`}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center text-center pt-2 pb-1 space-y-2.5">
+                    <Skeleton
+                      className={`w-[84px] h-[84px] rounded-full ${isModernDark ? 'bg-white/18' : 'bg-[#141414]/20'
+                        }`}
+                    />
+                    <Skeleton
+                      className={`h-5 w-36 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/14'
+                        }`}
+                    />
+                    <Skeleton
+                      className={`h-3.5 w-28 rounded-full ${isModernDark ? 'bg-white/14' : 'bg-black/10'
+                        }`}
+                    />
+                  </div>
+                )}
+
+                {/* Daftar Menu Pengaturan Skeleton */}
+                <div className="rounded-[24px] bg-[#FFFFFF]/80 backdrop-blur-md border border-white/70 px-4 py-1 shadow-[0_8px_24px_rgba(20,20,20,0.06)] divide-y divide-black/6">
+                  {(
+                    [
+                      { subtitle: false, control: 'chevron', danger: false },
+                      { subtitle: true, control: 'segmented', danger: false },
+                      { subtitle: true, control: 'switch', danger: false },
+                      { subtitle: true, control: 'thumb', danger: false },
+                      { subtitle: true, control: 'pill', danger: false },
+                      { subtitle: true, control: 'chevron', danger: false },
+                      { subtitle: false, control: 'none', danger: true },
+                    ] as const
+                  ).map((row, idx) => {
+                    const bone = isModernDark ? 'bg-white/14' : 'bg-black/10';
+                    const boneStrong = isModernDark ? 'bg-white/20' : 'bg-black/14';
+                    return (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between py-2.5 gap-3"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                          <Skeleton
+                            className={`shrink-0 ${isMountainGlass
+                              ? 'w-9 h-9 rounded-full'
+                              : 'w-5 h-5 rounded-md'
+                              } ${row.danger ? 'bg-[#E63C3A]/18' : boneStrong}`}
+                          />
+                          <div className="space-y-1.5 min-w-0 flex-1">
+                            <Skeleton
+                              className={`h-3.5 ${row.subtitle ? 'w-28' : 'w-24'} rounded-full ${row.danger ? 'bg-[#E63C3A]/20' : boneStrong
+                                }`}
+                            />
+                            {row.subtitle && (
+                              <Skeleton className={`h-2.5 w-40 max-w-full rounded-full ${bone}`} />
+                            )}
+                          </div>
+                        </div>
+                        {row.control === 'chevron' && (
+                          <Skeleton className={`w-4 h-4 rounded-full shrink-0 ${bone}`} />
+                        )}
+                        {row.control === 'segmented' && (
+                          <Skeleton className={`w-[104px] h-7 rounded-full shrink-0 ${bone}`} />
+                        )}
+                        {row.control === 'switch' && (
+                          <Skeleton className={`w-10 h-6 rounded-full shrink-0 ${bone}`} />
+                        )}
+                        {row.control === 'thumb' && (
+                          <div className="flex items-center gap-2 shrink-0">
+                            <Skeleton className={`w-7 h-7 rounded-[8px] ${boneStrong}`} />
+                            <Skeleton className={`w-4 h-4 rounded-full ${bone}`} />
+                          </div>
+                        )}
+                        {row.control === 'pill' && (
+                          <Skeleton className={`w-14 h-7 rounded-full shrink-0 ${bone}`} />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Footer Copyright Skeleton */}
+                <div className="pt-1 flex flex-col items-center gap-1.5">
+                  <Skeleton
+                    className={`h-2.5 w-48 rounded-full ${isModernDark ? 'bg-white/14' : 'bg-black/10'
+                      }`}
+                  />
+                  <Skeleton
+                    className={`h-2.5 w-32 rounded-full ${isModernDark ? 'bg-white/12' : 'bg-black/8'
+                      }`}
+                  />
+                </div>
+              </div>
             ) : (
               <div className="space-y-3.5 pt-2" aria-busy="true" aria-label="Memuat data pesanan dan stok">
                 <Skeleton className="h-11 w-full rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/60" />
@@ -1244,8 +1472,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </div>
             )
           ) : (
-            <div className="space-y-3.5 pt-2" aria-busy="true" aria-label="Memuat data pesanan dan stok">
+            <div className="space-y-3.5 pt-2" aria-busy="true" aria-label={activeTab === 'profil' ? 'Memuat halaman pengaturan' : 'Memuat data pesanan dan stok'}>
               {/* Summary Card Skeleton */}
+              {activeTab !== 'profil' && (
               <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
                 <div className="bg-[#3D6F52]/80 px-4 py-3 flex items-center justify-between">
                   <Skeleton className="h-4 w-32 rounded-full bg-white/25" />
@@ -1260,6 +1489,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   ))}
                 </div>
               </div>
+              )}
 
               {activeTab === 'beranda' ? (
                 <>
@@ -1307,6 +1537,39 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <Skeleton className="h-2.5 w-24 rounded-full bg-[#D7E6DC]" />
                         </div>
                         <Skeleton className="h-5 w-16 rounded-full bg-[#111B14]/15" />
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : activeTab === 'profil' ? (
+                <>
+                  {/* Hero Profil Pegawai Skeleton */}
+                  <div className="rounded-[28px] p-5 space-y-5 bg-[#3D6F52]/85">
+                    <div className="flex items-center justify-between gap-2">
+                      <Skeleton className="h-6 w-36 rounded-full bg-white/20" />
+                      <Skeleton className="w-8 h-8 rounded-full bg-white/20" />
+                    </div>
+                    <div className="flex items-center gap-3.5">
+                      <Skeleton className="w-12 h-12 rounded-full bg-white/25 shrink-0" />
+                      <div className="space-y-2 flex-1">
+                        <Skeleton className="h-5 w-40 rounded-full bg-white/25" />
+                        <Skeleton className="h-3 w-28 rounded-full bg-white/20" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Daftar Pengaturan Skeleton */}
+                  <div className="rounded-[24px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] p-4 divide-y divide-[var(--sabana-border)]">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <div key={n} className="flex items-center justify-between py-3 first:pt-1 last:pb-1">
+                        <div className="flex items-center gap-3">
+                          <Skeleton className="w-8 h-8 rounded-full bg-white/12 shrink-0" />
+                          <div className="space-y-1.5">
+                            <Skeleton className="h-3.5 w-28 rounded-full bg-white/15" />
+                            <Skeleton className="h-2.5 w-36 rounded-full bg-white/10" />
+                          </div>
+                        </div>
+                        <Skeleton className="w-10 h-6 rounded-full bg-white/12 shrink-0" />
                       </div>
                     ))}
                   </div>
@@ -3225,8 +3488,137 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   {/* Bright Spotlight Equipment Cards (Compact List -> Drill-Down Page) */}
                   {(() => {
                     if (selectedStockItem) {
+                      const preparedQty = selectedStockItem.stockPrepared || 0;
+                      const washingQty = selectedStockItem.stockWashing || 0;
+                      const repairingQty = selectedStockItem.stockRepairing || 0;
+                      const discardedQty = selectedStockItem.stockDiscarded || 0;
+                      const dirtyTotal = selectedStockItem.stockDirty + washingQty;
+                      const repairTotal = selectedStockItem.stockDamaged + repairingQty;
+                      const inUseTotal = preparedQty + selectedStockItem.stockInUse;
+                      const healthBase = Math.max(1, selectedStockItem.totalStock);
+                      const pct = (val: number) => `${Math.min(100, Math.round((val / healthBase) * 100))}%`;
+
+                      const activeItemAnim =
+                        stockTransitionAnim && stockTransitionAnim.itemId === selectedStockItem.id
+                          ? stockTransitionAnim
+                          : null;
+                      const activeToneTokens = activeItemAnim
+                        ? STOCK_TONE_TOKENS[activeItemAnim.spec.tone]
+                        : null;
+                      const isAnyStockActionPending =
+                        pendingConditionAction !== null || pendingAssetDelta !== null;
+
+                      const frostedCardClass = isModernDark
+                        ? 'rounded-[24px] bg-[#112428]/82 backdrop-blur-xl border border-white/12 text-[#EEF6F5] shadow-[0_10px_28px_rgba(0,0,0,0.28)]'
+                        : isCardy
+                          ? 'rounded-[24px] mg-data-card bg-[#FFFFFF]/88 backdrop-blur-xl border border-white/70 text-[#141414] shadow-[0_8px_24px_rgba(20,20,20,0.06)]'
+                          : 'rounded-[24px] bg-[#F4F6F3] border border-[#D2DFD6] text-[#111B14]';
+
+                      const hairline = isModernDark ? 'border-white/10' : 'border-black/8';
+                      const dividerClass = isModernDark
+                        ? 'divide-y divide-white/10'
+                        : 'divide-y divide-black/6';
+                      const mutedText = isModernDark
+                        ? 'text-[#9FB3AF]'
+                        : isCardy
+                          ? 'text-[#6E6A63]'
+                          : 'text-[#586B5E]';
+
+                      const ledgerCells: Array<{
+                        label: ConditionLedgerLabel;
+                        value: number;
+                        dotColor: string;
+                      }> = [
+                        { label: 'Ready', value: selectedStockItem.stockReady, dotColor: '#0D9488' },
+                        { label: 'Siap', value: preparedQty, dotColor: '#0284C7' },
+                        { label: 'Ambil', value: selectedStockItem.stockInUse, dotColor: '#0284C7' },
+                        { label: 'Afkir', value: discardedQty, dotColor: '#64748B' },
+                        { label: 'Kotor', value: selectedStockItem.stockDirty, dotColor: '#D97706' },
+                        { label: 'Cuci', value: washingQty, dotColor: '#0284C7' },
+                        { label: 'Rusak', value: selectedStockItem.stockDamaged, dotColor: '#DC2626' },
+                        { label: 'Servis', value: repairingQty, dotColor: '#D97706' },
+                      ];
+
+                      const pipelines: Array<{
+                        id: 'cleaning' | 'repair';
+                        title: string;
+                        meta: string;
+                        steps: Array<{
+                          title: string;
+                          sub: string;
+                          disabled: boolean;
+                          action: MobileConditionAction;
+                          isPrimary?: boolean;
+                        }>;
+                      }> = [
+                        {
+                          id: 'cleaning',
+                          title: 'Alur Kebersihan',
+                          meta: dirtyTotal > 0 ? `${dirtyTotal} proses` : 'Bersih',
+                          steps: [
+                            {
+                              title: 'Tandai Kotor',
+                              sub:
+                                selectedStockItem.stockReady > 0
+                                  ? `${selectedStockItem.stockReady} ready`
+                                  : 'Ready 0',
+                              disabled: selectedStockItem.stockReady === 0,
+                              action: 'markDirtyToWash',
+                            },
+                            {
+                              title: 'Mulai Cuci',
+                              sub: `${selectedStockItem.stockDirty} kotor`,
+                              disabled: selectedStockItem.stockDirty === 0,
+                              action: 'kotorToCuci',
+                            },
+                            {
+                              title: 'Siap Pakai',
+                              sub: `${washingQty} cuci`,
+                              disabled: washingQty === 0,
+                              action: 'cuciToReady',
+                              isPrimary: true,
+                            },
+                          ],
+                        },
+                        {
+                          id: 'repair',
+                          title: 'Alur Perbaikan',
+                          meta: repairTotal > 0 ? `${repairTotal} proses` : 'Normal',
+                          steps: [
+                            {
+                              title: 'Tandai Rusak',
+                              sub:
+                                selectedStockItem.stockReady > 0
+                                  ? `${selectedStockItem.stockReady} ready`
+                                  : 'Ready 0',
+                              disabled: selectedStockItem.stockReady === 0,
+                              action: 'markDamagedToRepair',
+                            },
+                            {
+                              title: 'Mulai Servis',
+                              sub: `${selectedStockItem.stockDamaged} rusak`,
+                              disabled: selectedStockItem.stockDamaged === 0,
+                              action: 'rusakToPerbaiki',
+                            },
+                            {
+                              title: 'Siap Pakai',
+                              sub: `${repairingQty} servis`,
+                              disabled: repairingQty === 0,
+                              action: 'perbaikiToReady',
+                              isPrimary: true,
+                            },
+                          ],
+                        },
+                      ];
+
                       return (
-                        <div className="space-y-3.5">
+                        <div className="space-y-3">
+                          <StockActionPopup
+                            anim={activeItemAnim}
+                            isDark={isModernDark}
+                            reducedMotion={prefersReducedMotion}
+                          />
+
                           {/* Back Header */}
                           <div className="flex items-center justify-between gap-2">
                             <button
@@ -3234,319 +3626,479 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               onClick={() => {
                                 setExpandedStockId(null);
                                 setConfirmAfkir(null);
+                                setStockTransitionAnim(null);
                               }}
-                              className="min-h-[38px] pl-1.5 pr-3.5 py-1 rounded-full bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                              className={`min-h-[38px] pl-1.5 pr-3.5 py-1 rounded-full border text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${isMountainGlass
+                                ? isMountainGlassDark
+                                  ? 'bg-[#112428]/72 hover:bg-[#173036] backdrop-blur-md border-[#CEE8E5]/18 text-[#EEF6F5]'
+                                  : 'bg-white/70 hover:bg-white/90 backdrop-blur-md border-white/60 text-[#0D2423]'
+                                : 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border-[var(--sabana-border)] text-[var(--sabana-ink)]'
+                                }`}
                             >
                               <span
-                                className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                                className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isMountainGlass
+                                  ? 'bg-[#0D2B2A] text-[#F4FAF9]'
+                                  : isCardy
+                                    ? 'bg-[#000000] text-[#F6F4F1]'
+                                    : 'bg-[#3D6F52] text-[#F4F6F3]'
                                   }`}
                               >
                                 <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
                               </span>
                               <span>Kembali ke Stok</span>
                             </button>
-                            <span className="px-3 py-1 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-muted)] truncate">
+                            <span
+                              className={`px-3 py-1 rounded-full border text-[11px] font-medium truncate ${isMountainGlass
+                                ? isMountainGlassDark
+                                  ? 'bg-[#112428]/72 backdrop-blur-md border-[#CEE8E5]/18 text-[#CEE8E5]'
+                                  : 'bg-white/70 backdrop-blur-md border-white/60 text-[#294644]'
+                                : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-muted)]'
+                                }`}
+                            >
                               {selectedStockItem.category}
                             </span>
                           </div>
 
-                          {/* Hero Alat */}
-                          <div
-                            className={`rounded-[24px] p-4 flex items-center gap-3.5 shadow-sm ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
-                              }`}
-                          >
-                            <div
-                              className={`w-16 h-16 rounded-[16px] overflow-hidden border shrink-0 ${isCardy
-                                ? 'bg-[#1A1A1A] border-white/15'
-                                : 'bg-[#2F5941] border-white/20'
-                                }`}
-                            >
-                              <img
-                                src={selectedStockItem.imageUrl}
-                                alt={selectedStockItem.name}
-                                className="w-full h-full object-cover"
-                                onError={(e) => {
-                                  (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
-                                }}
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div
-                                className={`text-[11px] font-medium truncate ${isCardy ? 'text-[#E4DED2]' : 'text-[#D8ECE0]'
-                                  }`}
-                              >
-                                {selectedStockItem.brand} &middot; Total {selectedStockItem.totalStock} unit
-                              </div>
-                              <h3 className="font-display text-[17px] font-bold text-[#F4F6F3] leading-snug line-clamp-2 mt-0.5">
-                                {selectedStockItem.name}
-                              </h3>
-                              <div className="flex items-center gap-2 mt-1 tabular-nums">
-                                <span className="text-[13px] font-bold text-[#F4F6F3]">
-                                  {formatRupiah(selectedStockItem.rentalPricePerDay)}
-                                  <span
-                                    className={`text-[11px] font-normal ${isCardy ? 'text-[#9E9B95]' : 'text-[#D8ECE0]'
-                                      }`}
-                                  >
-                                    /hr
-                                  </span>
-                                </span>
-                                <span className="opacity-50">&middot;</span>
-                                <span
-                                  className={`text-[11px] font-semibold ${isCardy ? 'text-[#F95C4B]' : 'text-[#A8F0C6]'
+                          {/* Card 1: Info Alat + Proporsi + Ringkasan 4x2 Hairline */}
+                          <div className={`${frostedCardClass} overflow-hidden`}>
+                            <div className="p-4 space-y-3">
+                              <div className="flex items-center gap-3">
+                                <div
+                                  className={`w-14 h-14 rounded-[14px] overflow-hidden border shrink-0 ${isModernDark
+                                    ? 'bg-[#163136] border-white/10'
+                                    : isCardy
+                                      ? 'bg-[#E4DED2] border-black/5'
+                                      : 'bg-[#E6EFE8] border-[#CFE0D4]'
                                     }`}
                                 >
-                                  Ready {selectedStockItem.stockReady} unit
-                                </span>
+                                  <img
+                                    src={selectedStockItem.imageUrl}
+                                    alt={selectedStockItem.name}
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                      (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                                    }}
+                                  />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className={`text-[11px] font-medium truncate tabular-nums ${mutedText}`}>
+                                      {selectedStockItem.brand} &middot; Total {selectedStockItem.totalStock} unit
+                                    </span>
+                                    <span
+                                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${selectedStockItem.stockReady > 0
+                                        ? isModernDark
+                                          ? 'bg-[#2DD4BF]/20 text-[#5EEAD4]'
+                                          : isMountainGlass
+                                            ? 'bg-[#0D2B2A] text-[#F4FAF9]'
+                                            : isCardy
+                                              ? 'bg-[#141414] text-[#F6F4F1]'
+                                              : 'bg-[#3D6F52] text-[#F4F6F3]'
+                                        : isModernDark
+                                          ? 'bg-[#F95C4B]/20 text-[#FCA5A5]'
+                                          : 'bg-[#FEE2E2] text-[#B91C1C]'
+                                        }`}
+                                    >
+                                      {selectedStockItem.stockReady > 0
+                                        ? `Ready ${selectedStockItem.stockReady}`
+                                        : 'Habis'}
+                                    </span>
+                                  </div>
+                                  <h3 className="font-display text-[15.5px] font-bold truncate mt-0.5 leading-snug">
+                                    {selectedStockItem.name}
+                                  </h3>
+                                  <div className="text-[13px] font-bold tabular-nums mt-0.5">
+                                    {formatRupiah(selectedStockItem.rentalPricePerDay)}
+                                    <span className={`text-[11px] font-medium ${mutedText}`}>/hr</span>
+                                  </div>
+                                </div>
                               </div>
+
+                              {/* Quiet 4px stacked proportion bar */}
+                              <div className={`h-1 rounded-full overflow-hidden flex ${isModernDark ? 'bg-white/10' : 'bg-black/8'}`}>
+                                {selectedStockItem.stockReady > 0 && (
+                                  <div style={{ width: pct(selectedStockItem.stockReady) }} className="bg-[#0D9488] h-full" />
+                                )}
+                                {inUseTotal > 0 && (
+                                  <div style={{ width: pct(inUseTotal) }} className="bg-[#0284C7] h-full" />
+                                )}
+                                {dirtyTotal > 0 && (
+                                  <div style={{ width: pct(dirtyTotal) }} className="bg-[#D97706] h-full" />
+                                )}
+                                {repairTotal > 0 && (
+                                  <div style={{ width: pct(repairTotal) }} className="bg-[#DC2626] h-full" />
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Unified 4x2 Hairline Ledger */}
+                            <div className={`border-t ${hairline} grid grid-cols-4 tabular-nums`}>
+                              {ledgerCells.map((cell, idx) => {
+                                const isSource = activeItemAnim?.spec.sourceBox === cell.label;
+                                const isTarget = activeItemAnim?.spec.targetBox === cell.label;
+                                const isChangedCell = isSource || isTarget;
+
+                                const cellBg =
+                                  isTarget && activeToneTokens
+                                    ? isModernDark
+                                      ? activeToneTokens.cellTintDark
+                                      : activeToneTokens.cellTintLight
+                                    : isSource
+                                      ? isModernDark
+                                        ? 'bg-white/[0.06]'
+                                        : 'bg-black/[0.04]'
+                                      : '';
+
+                                const borderRight = idx % 4 !== 3 ? `border-r ${hairline}` : '';
+                                const borderBottom = idx < 4 ? `border-b ${hairline}` : '';
+
+                                return (
+                                  <div
+                                    key={cell.label}
+                                    className={`px-2.5 py-2 transition-colors ${borderRight} ${borderBottom} ${cellBg}`}
+                                  >
+                                    <div className="flex items-center gap-1.5">
+                                      {cell.value > 0 && (
+                                        <span
+                                          className="w-[5px] h-[5px] rounded-full shrink-0"
+                                          style={{ backgroundColor: cell.dotColor }}
+                                        />
+                                      )}
+                                      <span className={`text-[11px] font-medium ${mutedText}`}>
+                                        {cell.label}
+                                      </span>
+                                    </div>
+                                    <div className="mt-0.5 flex items-baseline gap-1">
+                                      <motion.span
+                                        key={
+                                          isChangedCell
+                                            ? `${cell.label}-seq-${activeItemAnim?.seq}`
+                                            : `${cell.label}-idle`
+                                        }
+                                        initial={
+                                          isChangedCell
+                                            ? prefersReducedMotion
+                                              ? { opacity: 0.45 }
+                                              : { opacity: 0.45, y: 4 }
+                                            : false
+                                        }
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{
+                                          duration: prefersReducedMotion ? 0.16 : 0.26,
+                                          ease: STOCK_ANIM_EASE,
+                                        }}
+                                        className={`text-[15px] font-semibold leading-tight ${cell.value > 0
+                                          ? ''
+                                          : isModernDark
+                                            ? 'opacity-30'
+                                            : 'opacity-35'
+                                          }`}
+                                      >
+                                        {cell.value}
+                                      </motion.span>
+                                      {isTarget && activeToneTokens ? (
+                                        <motion.span
+                                          initial={{ opacity: 0 }}
+                                          animate={{ opacity: 1 }}
+                                          transition={{ duration: 0.2, ease: STOCK_ANIM_EASE }}
+                                          className={`font-mono text-[11px] font-medium ${isModernDark
+                                            ? activeToneTokens.deltaTextDark
+                                            : activeToneTokens.deltaTextLight
+                                            }`}
+                                        >
+                                          +1
+                                        </motion.span>
+                                      ) : isSource ? (
+                                        <motion.span
+                                          initial={{ opacity: 0 }}
+                                          animate={{ opacity: 1 }}
+                                          transition={{ duration: 0.2, ease: STOCK_ANIM_EASE }}
+                                          className={`font-mono text-[11px] ${mutedText}`}
+                                        >
+                                          -1
+                                        </motion.span>
+                                      ) : null}
+                                    </div>
+                                  </div>
+                                );
+                              })}
                             </div>
                           </div>
 
-                          {/* Panel Detail 8 Kondisi & Aksi */}
-                          <div
-                            className={`rounded-[24px] p-4 space-y-4 border ${isCardy
-                              ? 'mg-data-card bg-[#FFFFFF] text-[#000000] border-black/8'
-                              : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
-                              }`}
-                          >
-                            {/* Ringkasan 8 Kondisi */}
-                            <div className="space-y-2">
-                              <div
-                                className={`text-[11.5px] font-bold ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'
-                                  }`}
-                              >
-                                Ringkasan Kondisi Unit
-                              </div>
-                              <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
-                                <div
-                                  className={`py-2 px-1 rounded-[12px] ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
-                                    }`}
-                                >
-                                  <div className="text-[10.5px] opacity-85">Ready</div>
-                                  <div className="text-[14px] font-bold">{selectedStockItem.stockReady}</div>
-                                </div>
-                                <div
-                                  className={`py-2 px-1 rounded-[12px] border ${isCardy
-                                    ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
-                                    : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
-                                    }`}
-                                >
-                                  <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
-                                    Siap
+                          {/* Card 2: Kelola Unit (divide-y rows matching Pengaturan) */}
+                          {(onAdjustTotalAsset || onUpdateCondition) && (
+                            <div className={`${frostedCardClass} px-4 ${dividerClass}`}>
+                              {/* Row 1: Total Aset Gudang */}
+                              {onAdjustTotalAsset && (
+                                <div className="py-3.5 flex items-center justify-between gap-3">
+                                  <div className="min-w-0">
+                                    <div className="text-[14px] font-semibold leading-tight">
+                                      Total Aset Gudang
+                                    </div>
+                                    <div className={`text-[11px] tabular-nums mt-0.5 ${mutedText}`}>
+                                      {selectedStockItem.totalStock} unit tercatat
+                                    </div>
                                   </div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockPrepared || 0}</div>
-                                </div>
-                                <div
-                                  className={`py-2 px-1 rounded-[12px] border ${isCardy
-                                    ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
-                                    : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
-                                    }`}
-                                >
-                                  <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
-                                    Ambil
-                                  </div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockInUse}</div>
-                                </div>
-                                <div className="py-2 px-1 rounded-[12px] bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E]">
-                                  <div className="text-[10.5px]">Kotor</div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockDirty}</div>
-                                </div>
-                                <div
-                                  className={`py-2 px-1 rounded-[12px] border ${isCardy
-                                    ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
-                                    : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
-                                    }`}
-                                >
-                                  <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
-                                    Cuci
-                                  </div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockWashing || 0}</div>
-                                </div>
-                                <div className="py-2 px-1 rounded-[12px] bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C]">
-                                  <div className="text-[10.5px]">Rusak</div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockDamaged}</div>
-                                </div>
-                                <div className="py-2 px-1 rounded-[12px] bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E]">
-                                  <div className="text-[10.5px]">Servis</div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockRepairing || 0}</div>
-                                </div>
-                                <div
-                                  className={`py-2 px-1 rounded-[12px] border ${isCardy
-                                    ? 'bg-[#F6F4F1] border-black/8 text-[#6E6A63]'
-                                    : 'bg-[#111B14]/[0.07] border-[#D2DFD6] text-[#586B5E]'
-                                    }`}
-                                >
-                                  <div className="text-[10.5px]">Afkir</div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockDiscarded || 0}</div>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Stepper Total Aset */}
-                            {onAdjustTotalAsset && (
-                              <div
-                                className={`flex items-center justify-between p-3.5 rounded-[16px] border ${isCardy
-                                  ? 'bg-[#E4DED2] border-black/5'
-                                  : 'bg-[#E6EFE8] border-[#CFE0D4]'
-                                  }`}
-                              >
-                                <div>
-                                  <div className="text-[12.5px] font-bold text-[#111B14]">
-                                    Total Aset Gudang
-                                  </div>
-                                  <div className={`text-[11px] tabular-nums ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
-                                    {selectedStockItem.totalStock} unit tercatat
-                                  </div>
-                                </div>
-                                <div
-                                  className={`flex items-center gap-1 rounded-full p-1 border ${isCardy
-                                    ? 'bg-[#FFFFFF] border-black/8'
-                                    : 'bg-[#F4F6F3] border-[#CFE0D4]'
-                                    }`}
-                                >
-                                  <button
-                                    type="button"
-                                    disabled={selectedStockItem.stockReady === 0}
-                                    onClick={() => onAdjustTotalAsset(selectedStockItem.id, -1)}
-                                    className="min-h-[30px] px-3 rounded-full text-[#B91C1C] hover:bg-[#FEE2E2] text-[12px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                  <div
+                                    className={`flex items-center gap-1 rounded-full p-1 border ${hairline} shrink-0 ${isModernDark
+                                      ? 'bg-[#0B191C]'
+                                      : isCardy
+                                        ? 'bg-[#F5F2EC]'
+                                        : 'bg-[#E6EFE8]'
+                                      }`}
                                   >
-                                    -1
-                                  </button>
-                                  <span className="text-[12.5px] font-bold text-[#111B14] px-2 tabular-nums">
-                                    {selectedStockItem.totalStock}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => onAdjustTotalAsset(selectedStockItem.id, 1)}
-                                    className="min-h-[30px] px-3 rounded-full bg-[#3D6F52] text-[#F4F6F3] hover:bg-[#2F5941] text-[12px] font-semibold cursor-pointer transition-colors"
-                                  >
-                                    +1
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Alur Perawatan & Afkir */}
-                            {onUpdateCondition && (
-                              <div className="space-y-3.5 pt-1">
-                                <div className="space-y-1.5">
-                                  <div className="text-[11.5px] font-bold text-[#4B6353]">
-                                    Alur Kebersihan (Kotor &rarr; Cuci &rarr; Ready)
-                                  </div>
-                                  <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold tabular-nums">
                                     <button
                                       type="button"
-                                      disabled={selectedStockItem.stockReady === 0}
-                                      onClick={() => onUpdateCondition(selectedStockItem, 'markDirtyToWash')}
-                                      className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#FEF3C7] text-[#92400E] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                      aria-label="Kurangi 1 total aset gudang"
+                                      disabled={selectedStockItem.stockReady === 0 || isAnyStockActionPending}
+                                      onClick={() => void triggerStockAssetAdjust(selectedStockItem, -1)}
+                                      className={`w-8 h-8 rounded-full text-[12px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center transition-colors ${isModernDark
+                                        ? 'text-[#FCA5A5] hover:bg-white/10'
+                                        : 'text-[#B91C1C] hover:bg-black/5'
+                                        }`}
                                     >
-                                      + Kotor ({selectedStockItem.stockReady})
+                                      {pendingAssetDelta === -1 ? (
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                      ) : (
+                                        '-1'
+                                      )}
                                     </button>
+                                    <motion.span
+                                      key={
+                                        activeItemAnim?.spec.key === 'assetIncrement' ||
+                                        activeItemAnim?.spec.key === 'assetDecrement'
+                                          ? `total-seq-${activeItemAnim.seq}`
+                                          : 'total-idle'
+                                      }
+                                      initial={
+                                        activeItemAnim?.spec.key === 'assetIncrement' ||
+                                        activeItemAnim?.spec.key === 'assetDecrement'
+                                          ? prefersReducedMotion
+                                            ? { opacity: 0.45 }
+                                            : { opacity: 0.45, y: 4 }
+                                          : false
+                                      }
+                                      animate={{ opacity: 1, y: 0 }}
+                                      transition={{
+                                        duration: prefersReducedMotion ? 0.16 : 0.26,
+                                        ease: STOCK_ANIM_EASE,
+                                      }}
+                                      className="text-[13px] font-bold px-2 tabular-nums"
+                                    >
+                                      {selectedStockItem.totalStock}
+                                    </motion.span>
                                     <button
                                       type="button"
-                                      disabled={selectedStockItem.stockDirty === 0}
-                                      onClick={() => onUpdateCondition(selectedStockItem, 'kotorToCuci')}
-                                      className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                      aria-label="Tambah 1 total aset gudang"
+                                      disabled={isAnyStockActionPending}
+                                      onClick={() => void triggerStockAssetAdjust(selectedStockItem, 1)}
+                                      className={`w-8 h-8 rounded-full text-[12px] font-semibold disabled:opacity-45 cursor-pointer flex items-center justify-center transition-colors ${isMountainGlass
+                                        ? 'bg-[#0D2B2A] hover:bg-[#133D3B] text-[#F4FAF9]'
+                                        : isCardy
+                                          ? 'bg-[#141414] hover:bg-[#222222] text-[#F6F4F1]'
+                                          : 'bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3]'
+                                        }`}
                                     >
-                                      Dicuci ({selectedStockItem.stockDirty})
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={(selectedStockItem.stockWashing || 0) === 0}
-                                      onClick={() => onUpdateCondition(selectedStockItem, 'cuciToReady')}
-                                      className="min-h-[38px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                    >
-                                      Ready ({selectedStockItem.stockWashing || 0})
-                                    </button>
-                                  </div>
-                                </div>
-
-                                <div className="space-y-1.5">
-                                  <div className="text-[11.5px] font-bold text-[#4B6353]">
-                                    Alur Perbaikan (Rusak &rarr; Servis &rarr; Ready)
-                                  </div>
-                                  <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold tabular-nums">
-                                    <button
-                                      type="button"
-                                      disabled={selectedStockItem.stockReady === 0}
-                                      onClick={() => onUpdateCondition(selectedStockItem, 'markDamagedToRepair')}
-                                      className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#FEE2E2] text-[#B91C1C] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                    >
-                                      + Rusak ({selectedStockItem.stockReady})
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={selectedStockItem.stockDamaged === 0}
-                                      onClick={() => onUpdateCondition(selectedStockItem, 'rusakToPerbaiki')}
-                                      className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                    >
-                                      Servis ({selectedStockItem.stockDamaged})
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={(selectedStockItem.stockRepairing || 0) === 0}
-                                      onClick={() => onUpdateCondition(selectedStockItem, 'perbaikiToReady')}
-                                      className="min-h-[38px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                    >
-                                      Ready ({selectedStockItem.stockRepairing || 0})
+                                      {pendingAssetDelta === 1 ? (
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                      ) : (
+                                        '+1'
+                                      )}
                                     </button>
                                   </div>
                                 </div>
+                              )}
 
-                                <div className="pt-2 border-t border-[#D2DFD6] space-y-2">
+                              {/* Row 2 & Row 3: Alur Kebersihan & Alur Perbaikan */}
+                              {onUpdateCondition &&
+                                pipelines.map((pipeline) => (
+                                  <div key={pipeline.id} className="py-3.5 space-y-2.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="text-[13px] font-semibold">{pipeline.title}</span>
+                                      <span className={`font-mono text-[11px] tabular-nums ${mutedText}`}>
+                                        {pipeline.meta}
+                                      </span>
+                                    </div>
+                                    <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1.5 tabular-nums">
+                                      {pipeline.steps.map((step, idx) => {
+                                        const isRunningStep = pendingConditionAction === step.action;
+                                        const isStepDisabled = step.disabled || isAnyStockActionPending;
+                                        const isArrowActive =
+                                          activeItemAnim?.spec.pipelineFlow?.pipelineId === pipeline.id &&
+                                          activeItemAnim.spec.pipelineFlow.arrowIndex === idx;
+
+                                        const activeBtnClass = step.isPrimary
+                                          ? isMountainGlass
+                                            ? 'bg-[#0D2B2A] hover:bg-[#133D3B] border-[#0D2B2A] text-[#F4FAF9]'
+                                            : isCardy
+                                              ? 'bg-[#141414] hover:bg-[#222222] border-[#141414] text-[#F6F4F1]'
+                                              : 'bg-[#3D6F52] hover:bg-[#2F5941] border-[#3D6F52] text-[#F4F6F3]'
+                                          : isModernDark
+                                            ? 'bg-white/[0.06] hover:bg-white/[0.11] border-white/12 text-[#EEF6F5]'
+                                            : isCardy
+                                              ? 'bg-[#F5F2EC] hover:bg-[#EAE3D5] border-black/8 text-[#141414]'
+                                              : 'bg-[#E6EFE8] hover:bg-[#DAE7DD] border-[#CFE0D4] text-[#111B14]';
+
+                                        const disabledBtnClass = isModernDark
+                                          ? 'bg-white/[0.02] border-white/8 text-[#9FB3AF] opacity-40'
+                                          : 'bg-black/[0.025] border-black/6 text-[#6E6A63] opacity-45';
+
+                                        return (
+                                          <React.Fragment key={step.title}>
+                                            <button
+                                              type="button"
+                                              disabled={isStepDisabled}
+                                              onClick={() => void triggerStockConditionAction(selectedStockItem, step.action)}
+                                              className={`min-h-[46px] px-1.5 py-1.5 rounded-[12px] border flex flex-col items-center justify-center text-center transition-colors active:scale-[0.98] ${step.disabled
+                                                ? `${disabledBtnClass} cursor-not-allowed`
+                                                : isAnyStockActionPending
+                                                  ? `${activeBtnClass} opacity-70 cursor-wait`
+                                                  : `${activeBtnClass} cursor-pointer`
+                                                }`}
+                                            >
+                                              <span className="text-[11px] font-semibold leading-tight">
+                                                {step.title}
+                                              </span>
+                                              {isRunningStep ? (
+                                                <Loader2 className="w-3.5 h-3.5 animate-spin mt-0.5" />
+                                              ) : (
+                                                <span className="font-mono text-[10px] opacity-70 leading-tight mt-0.5">
+                                                  {step.sub}
+                                                </span>
+                                              )}
+                                            </button>
+                                            {idx < pipeline.steps.length - 1 && (
+                                              <motion.span
+                                                key={
+                                                  isArrowActive
+                                                    ? `arrow-${pipeline.id}-${idx}-${activeItemAnim?.seq}`
+                                                    : `arrow-${pipeline.id}-${idx}-idle`
+                                                }
+                                                aria-hidden="true"
+                                                initial={false}
+                                                animate={
+                                                  isArrowActive && !prefersReducedMotion
+                                                    ? { x: [0, 3, 0] }
+                                                    : { x: 0 }
+                                                }
+                                                transition={{ duration: 0.32, ease: STOCK_ANIM_EASE }}
+                                                className={`inline-flex shrink-0 transition-colors ${isArrowActive && activeToneTokens
+                                                  ? activeToneTokens.arrowInk
+                                                  : isModernDark
+                                                    ? 'text-white/25'
+                                                    : 'text-black/25'
+                                                  }`}
+                                              >
+                                                <ArrowRight className="w-3.5 h-3.5" />
+                                              </motion.span>
+                                            )}
+                                          </React.Fragment>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                ))}
+
+                              {/* Row 4: Afkir Permanen */}
+                              {onUpdateCondition && (
+                                <div className="py-3.5 space-y-2">
                                   {confirmAfkir ? (
-                                    <div className="p-3 rounded-[16px] bg-[#FEE2E2] border border-[#FECACA] flex items-center justify-between gap-2 text-[11.5px]">
-                                      <span className="font-semibold text-[#B91C1C]">
-                                        Hapus 1 unit {confirmAfkir} permanen?
+                                    <div
+                                      className={`p-2.5 rounded-[14px] border flex items-center justify-between gap-2 text-[12px] ${isModernDark
+                                        ? 'bg-[#450A0A]/45 border-[#DC2626]/35'
+                                        : 'bg-[#FEF2F2] border-[#FECACA]'
+                                        }`}
+                                    >
+                                      <span
+                                        className={`font-medium ${isModernDark ? 'text-[#FCA5A5]' : 'text-[#B91C1C]'
+                                          }`}
+                                      >
+                                        Hapus 1 unit {confirmAfkir} permanen
                                       </span>
                                       <div className="flex items-center gap-1.5 shrink-0">
                                         <button
                                           type="button"
+                                          disabled={isAnyStockActionPending}
                                           onClick={() => setConfirmAfkir(null)}
-                                          className="px-3 py-1 rounded-full bg-[#FFFFFF] text-[#111B14] font-semibold cursor-pointer"
+                                          className={`px-3 py-1.5 rounded-full font-semibold cursor-pointer ${isModernDark
+                                            ? 'bg-white/12 text-[#EEF6F5]'
+                                            : 'bg-[#FFFFFF] text-[#141414]'
+                                            }`}
                                         >
                                           Batal
                                         </button>
                                         <button
                                           type="button"
+                                          disabled={isAnyStockActionPending}
                                           onClick={() => {
-                                            onUpdateCondition(
-                                              selectedStockItem,
-                                              confirmAfkir === 'kotor' ? 'afkirKotor' : 'afkirRusak'
-                                            );
-                                            setConfirmAfkir(null);
+                                            const action =
+                                              confirmAfkir === 'kotor' ? 'afkirKotor' : 'afkirRusak';
+                                            void (async () => {
+                                              const ok = await triggerStockConditionAction(
+                                                selectedStockItem,
+                                                action
+                                              );
+                                              if (ok) setConfirmAfkir(null);
+                                            })();
                                           }}
-                                          className="px-3 py-1 rounded-full bg-[#C22D2D] text-[#FFFFFF] font-semibold cursor-pointer"
+                                          className="px-3 py-1.5 rounded-full bg-[#C22D2D] text-[#FFFFFF] font-semibold cursor-pointer inline-flex items-center gap-1"
                                         >
-                                          Ya, Hapus
+                                          {pendingConditionAction === 'afkirKotor' ||
+                                          pendingConditionAction === 'afkirRusak' ? (
+                                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                          ) : (
+                                            'Hapus'
+                                          )}
                                         </button>
                                       </div>
                                     </div>
                                   ) : (
-                                    <div className="grid grid-cols-2 gap-2 text-[11.5px] font-semibold">
-                                      <button
-                                        type="button"
-                                        disabled={selectedStockItem.stockDirty === 0}
-                                        onClick={() => setConfirmAfkir('kotor')}
-                                        className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                        <span>Hapus Unit Kotor</span>
-                                      </button>
-                                      <button
-                                        type="button"
-                                        disabled={selectedStockItem.stockDamaged === 0}
-                                        onClick={() => setConfirmAfkir('rusak')}
-                                        className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                        <span>Hapus Unit Rusak</span>
-                                      </button>
-                                    </div>
+                                    <>
+                                      <div className={`text-[12px] font-medium ${mutedText}`}>
+                                        Afkir permanen
+                                      </div>
+                                      <div className="grid grid-cols-2 gap-2 text-[12px] font-semibold tabular-nums">
+                                        <button
+                                          type="button"
+                                          disabled={selectedStockItem.stockDirty === 0 || isAnyStockActionPending}
+                                          onClick={() => setConfirmAfkir('kotor')}
+                                          className={`min-h-[38px] px-3 rounded-full border flex items-center justify-center gap-1.5 transition-colors ${selectedStockItem.stockDirty === 0
+                                            ? `${isModernDark
+                                              ? 'bg-white/[0.02] border-white/8 text-[#9FB3AF] opacity-40'
+                                              : 'bg-black/[0.025] border-black/6 text-[#6E6A63] opacity-45'
+                                              } cursor-not-allowed`
+                                            : isModernDark
+                                              ? 'bg-white/[0.05] hover:bg-[#F95C4B]/18 border-white/12 text-[#FCA5A5] cursor-pointer'
+                                              : 'bg-[#FEF2F2] hover:bg-[#FEE2E2] border-[#FECACA] text-[#B91C1C] cursor-pointer'
+                                            }`}
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5 stroke-[1.75] shrink-0" />
+                                          <span>Afkir Kotor ({selectedStockItem.stockDirty})</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={selectedStockItem.stockDamaged === 0 || isAnyStockActionPending}
+                                          onClick={() => setConfirmAfkir('rusak')}
+                                          className={`min-h-[38px] px-3 rounded-full border flex items-center justify-center gap-1.5 transition-colors ${selectedStockItem.stockDamaged === 0
+                                            ? `${isModernDark
+                                              ? 'bg-white/[0.02] border-white/8 text-[#9FB3AF] opacity-40'
+                                              : 'bg-black/[0.025] border-black/6 text-[#6E6A63] opacity-45'
+                                              } cursor-not-allowed`
+                                            : isModernDark
+                                              ? 'bg-white/[0.05] hover:bg-[#F95C4B]/18 border-white/12 text-[#FCA5A5] cursor-pointer'
+                                              : 'bg-[#FEF2F2] hover:bg-[#FEE2E2] border-[#FECACA] text-[#B91C1C] cursor-pointer'
+                                            }`}
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5 stroke-[1.75] shrink-0" />
+                                          <span>Afkir Rusak ({selectedStockItem.stockDamaged})</span>
+                                        </button>
+                                      </div>
+                                    </>
                                   )}
                                 </div>
-                              </div>
-                            )}
-                          </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       );
                     }

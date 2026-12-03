@@ -236,3 +236,56 @@ test('toPublicDetailedStockItem enriches PublicItemDTO with catalogPresentation 
   assert.equal(detailed.brand, 'Tendaki');
   assert.ok((detailed.variants?.length ?? 0) > 0);
 });
+
+test('toChatDraftResult marks empty draft as low, preserves null quantity, flags, warnings, and caps 3 sorted candidates', () => {
+  const emptyDraft = toChatDraftResult(
+    {
+      draft: {
+        customer_name: null,
+        customer_phone: null,
+        warnings: ['Tidak ditemukan daftar barang sewa'],
+        items: [],
+      },
+    },
+    'req-empty-12345'
+  );
+  assert.equal(emptyDraft.confidence, 'low');
+  assert.deepEqual(emptyDraft.warnings, ['Tidak ditemukan daftar barang sewa']);
+  assert.equal(emptyDraft.customerPhone, undefined);
+  assert.equal(emptyDraft.requestId, 'req-empty-12345');
+
+  const partialDraft = toChatDraftResult({
+    draft: {
+      customer_name: 'Rani',
+      customer_phone: null,
+      warnings: ['Durasi sewa diasumsikan 1 hari'],
+      items: [
+        {
+          raw_name: 'tenda',
+          item_id: null,
+          matched_name: null,
+          quantity: null,
+          confidence: 0.45,
+          needs_review: false,
+          flags: ['QUANTITY_MISSING'],
+          candidates: [
+            { item_id: 'TND-03', name: 'Tenda Kapasitas 2', confidence: 0.4 },
+            { item_id: 'TND-01', name: 'Tenda Borneo 4', confidence: 0.85 },
+            { item_id: 'TND-02', name: 'Tenda Arpenaz', confidence: 0.65 },
+            { item_id: 'TND-04', name: 'Tenda Lain', confidence: 0.2 },
+          ],
+        },
+      ],
+    },
+  });
+
+  assert.equal(partialDraft.confidence, 'medium');
+  assert.equal(partialDraft.items[0].qty, null);
+  assert.deepEqual(partialDraft.items[0].flags, ['QUANTITY_MISSING']);
+  assert.deepEqual(partialDraft.warnings, ['Durasi sewa diasumsikan 1 hari']);
+  assert.deepEqual(partialDraft.items[0].candidates, [
+    { itemId: 'TND-01', name: 'Tenda Borneo 4', confidence: 0.85 },
+    { itemId: 'TND-02', name: 'Tenda Arpenaz', confidence: 0.65 },
+    { itemId: 'TND-03', name: 'Tenda Kapasitas 2', confidence: 0.4 },
+  ]);
+});

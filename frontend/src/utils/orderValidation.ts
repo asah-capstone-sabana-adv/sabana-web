@@ -258,8 +258,8 @@ export function validateOrderDraft(
     if (!name) {
       addError('items', `Nama item baris ${index + 1} wajib diisi.`);
     }
-    if (!Number.isInteger(qty) || qty < 1) {
-      addError('items', `Jumlah ${name || `item baris ${index + 1}`} minimal 1.`);
+    if (item.qtyMissing || !Number.isInteger(qty) || qty < 1) {
+      addError('items', `Jumlah ${name || `item baris ${index + 1}`} wajib diisi (minimal 1).`);
       return;
     }
     if (!equipmentId) {

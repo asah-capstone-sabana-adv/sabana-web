@@ -2,12 +2,18 @@
  * Core business rules and calculation utilities for Sabana Adventure 3-Module Dashboard
  */
 
+import type { ChatCandidate } from '../types/chat';
+
 export interface RentItem {
   id: string;
   equipmentId?: string;
   variant?: string;
   name: string;
+  rawName?: string;
   qty: number;
+  qtyMissing?: boolean;
+  flags?: string[];
+  candidates?: ChatCandidate[];
   pricePerDay: number;
   price3Day?: number;
   availableStock: number;
@@ -71,6 +77,7 @@ export function calculateRentalDays(startDateStr: string, endDateStr: string): n
 }
 
 export function calculateItemRentalCost(item: RentItem, rentalDays: number): number {
+  if (item.qtyMissing || item.qty <= 0) return 0;
   const days = Math.max(1, rentalDays);
   const daily = Math.max(0, item.pricePerDay);
   if (days <= 2) return daily * days * item.qty;
