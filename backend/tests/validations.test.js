@@ -7,6 +7,7 @@ const { validate } = require('../src/middlewares/validate.middleware');
 const { updateProfileSchema } = require('../src/validations/auth.validation');
 const { transitionStockConditionSchema } = require('../src/validations/operational.validation');
 const { getBusinessInsightsSchema } = require('../src/validations/insight.validation');
+const { askAssistantSchema } = require('../src/validations/assistant.validation');
 
 function runValidate(schema, req) {
   let nextCalled = false;
@@ -73,5 +74,24 @@ test('getBusinessInsightsSchema validation', async (t) => {
     assert.equal(res.nextCalled, false);
     assert.equal(res.statusCode, 422);
     assert.equal(res.jsonBody.code, 'VALIDATION_ERROR');
+  });
+});
+
+test('askAssistantSchema validation', async (t) => {
+  await t.test('accepts valid question up to 500 characters', () => {
+    const res = runValidate(askAssistantSchema, { body: { question: 'Stok tenda hari ini berapa?' } });
+    assert.equal(res.nextCalled, true);
+  });
+
+  await t.test('rejects empty or >500 character question with 422 VALIDATION_ERROR', () => {
+    const emptyRes = runValidate(askAssistantSchema, { body: { question: '   ' } });
+    assert.equal(emptyRes.nextCalled, false);
+    assert.equal(emptyRes.statusCode, 422);
+    assert.equal(emptyRes.jsonBody.code, 'VALIDATION_ERROR');
+
+    const longRes = runValidate(askAssistantSchema, { body: { question: 'a'.repeat(501) } });
+    assert.equal(longRes.nextCalled, false);
+    assert.equal(longRes.statusCode, 422);
+    assert.equal(longRes.jsonBody.code, 'VALIDATION_ERROR');
   });
 });

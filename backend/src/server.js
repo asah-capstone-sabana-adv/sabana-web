@@ -12,6 +12,11 @@ async function startServer() {
     console.log(`Server Express berhasil berjalan di http://localhost:${config.port}`);
     console.log(`Environment: ${config.nodeEnv}`);
     console.log(`Base API URL: http://localhost:${config.port}/api/v1`);
+    if (!config.aiService.apiKey || config.aiService.apiKey.trim().length < 32) {
+      console.warn(
+        '[PERINGATAN] AI_API_KEY belum diisi atau panjangnya kurang dari 32 karakter. Fitur layanan AI akan mengembalikan AI_CONFIG_ERROR sampai kunci dikonfigurasi.'
+      );
+    }
   });
 
   // Graceful shutdown
