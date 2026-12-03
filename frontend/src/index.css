@@ -289,14 +289,441 @@
   color: #FFFFFF !important;
 }
 
+/* ========================================================================= */
+/* MOUNTAIN GLASS PRESET SYSTEM (ALPINE LIGHT & NOCTURNAL ALPINE DARK)       */
+/* ========================================================================= */
+:root[data-style="mountain-glass"] {
+  --sabana-primary: #0D2B2A;
+  --sabana-primary-hover: #163E3C;
+  --sabana-on-primary: #F4FAF9;
+  --sabana-primary-light: rgba(42, 123, 118, 0.16);
+  --sabana-bg: #5E7B7D;
+  --sabana-surface: rgba(240, 248, 247, 0.44);
+  --sabana-surface-elevated: rgba(246, 251, 250, 0.58);
+  --sabana-surface-muted: rgba(255, 255, 255, 0.30);
+  --sabana-surface-accent: rgba(42, 123, 118, 0.18);
+  --sabana-surface-segmented: rgba(255, 255, 255, 0.34);
+  --sabana-control-muted: rgba(255, 255, 255, 0.36);
+  --sabana-ink: #0D2423;
+  --sabana-ink-secondary: #254240;
+  --sabana-muted: #294644;
+  --sabana-border: rgba(255, 255, 255, 0.54);
+  --sabana-border-subtle: rgba(255, 255, 255, 0.36);
+  --sabana-border-strong: rgba(255, 255, 255, 0.72);
+  --sabana-growth: #1F7A72;
+  --sabana-earth: #7FA2A0;
+  --sabana-amber: #D97736;
+  --sabana-amber-surface: rgba(217, 119, 54, 0.16);
+  --sabana-crimson: #E63C3A;
+  --sabana-crimson-surface: rgba(230, 60, 58, 0.14);
+  --sabana-gray: #355452;
+}
+
+:root[data-style="mountain-glass-dark"] {
+  --sabana-primary: #E6F2F0;
+  --sabana-primary-hover: #FFFFFF;
+  --sabana-on-primary: #0A1E1D;
+  --sabana-primary-light: rgba(45, 212, 191, 0.18);
+  --sabana-bg: #081214;
+  --sabana-surface: rgba(17, 36, 40, 0.66);
+  --sabana-surface-elevated: rgba(23, 46, 51, 0.78);
+  --sabana-surface-muted: rgba(255, 255, 255, 0.09);
+  --sabana-surface-accent: rgba(45, 212, 191, 0.20);
+  --sabana-surface-segmented: rgba(255, 255, 255, 0.08);
+  --sabana-control-muted: rgba(255, 255, 255, 0.10);
+  --sabana-ink: #EEF6F5;
+  --sabana-ink-secondary: #C4DAD8;
+  --sabana-muted: #9AB7B5;
+  --sabana-border: rgba(206, 232, 229, 0.18);
+  --sabana-border-subtle: rgba(206, 232, 229, 0.11);
+  --sabana-border-strong: rgba(206, 232, 229, 0.30);
+  --sabana-growth: #2DD4BF;
+  --sabana-earth: #2A4B4E;
+  --sabana-amber: #F59E0B;
+  --sabana-amber-surface: rgba(245, 158, 11, 0.18);
+  --sabana-crimson: #F87171;
+  --sabana-crimson-surface: rgba(248, 113, 113, 0.18);
+  --sabana-gray: #9AB7B5;
+}
+
+.mountain-glass-mesh-light {
+  background-color: #466163;
+  background-image:
+    radial-gradient(ellipse 85% 55% at 15% 8%, rgba(214, 232, 230, 0.62) 0%, rgba(214, 232, 230, 0) 62%),
+    radial-gradient(ellipse 75% 55% at 88% 24%, rgba(186, 210, 208, 0.48) 0%, rgba(186, 210, 208, 0) 60%),
+    radial-gradient(ellipse 90% 60% at 50% 88%, rgba(26, 52, 53, 0.72) 0%, rgba(26, 52, 53, 0) 68%),
+    linear-gradient(162deg, #324C4E 0%, #5B797B 36%, #8FA9A8 64%, #355050 100%);
+}
+
+.mountain-glass-mesh-dark {
+  background-color: #071113;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 18% 10%, rgba(56, 118, 120, 0.34) 0%, rgba(56, 118, 120, 0) 60%),
+    radial-gradient(ellipse 70% 50% at 85% 28%, rgba(36, 84, 88, 0.28) 0%, rgba(36, 84, 88, 0) 58%),
+    radial-gradient(ellipse 90% 60% at 50% 92%, rgba(5, 14, 16, 0.85) 0%, rgba(5, 14, 16, 0) 70%),
+    linear-gradient(165deg, #071113 0%, #102327 42%, #183236 70%, #091618 100%);
+}
+
+/* Scoped Mountain Glass Light surface & specular rim bridge */
+:root[data-style="mountain-glass"] .mountain-glass-scope {
+  color-scheme: light;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#FFFFFF\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#FFFFFF\]\/95,
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#FFFFFF\]\/90,
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#FFFFFF\]\/88,
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#FFFFFF\]\/85,
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#FFFFFF\]\/80,
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#FFFFFF\]\/75,
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F6F4F1\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F6F4F1\]\/88,
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F6F4F1\]\/85,
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F6F4F1\]\/82,
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F6F4F1\]\/75,
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F5F3EE\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F5F3EE\]\/95,
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F4F1EB\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#FAF8F5\] {
+  background-color: rgba(242, 249, 248, 0.46) !important;
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 10px 26px rgba(10, 30, 29, 0.12);
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#E4DED2\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#EAE4D8\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#ECE7DD\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#E6EFE8\] {
+  background-color: rgba(255, 255, 255, 0.44) !important;
+  border-color: rgba(255, 255, 255, 0.64) !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#000000\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#141414\] {
+  background-color: #0D2B2A !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#141414\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#000000\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#111B14\] {
+  color: #0D2423 !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#57534E\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#6E6A63\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#706F6C\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#4A463F\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#3F3E3B\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#586B5E\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#4B6353\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#5C5B58\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#78716C\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#8E8A84\],
+:root[data-style="mountain-glass"] .mountain-glass-scope .text-\[\#8C877E\] {
+  color: #1E3B39 !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope input::placeholder,
+:root[data-style="mountain-glass"] .mountain-glass-scope textarea::placeholder {
+  color: #355452 !important;
+  opacity: 1 !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .border-black\/5,
+:root[data-style="mountain-glass"] .mountain-glass-scope .border-black\/6,
+:root[data-style="mountain-glass"] .mountain-glass-scope .border-black\/8,
+:root[data-style="mountain-glass"] .mountain-glass-scope .border-black\/10,
+:root[data-style="mountain-glass"] .mountain-glass-scope .border-black\/15,
+:root[data-style="mountain-glass"] .mountain-glass-scope .border-white\/60,
+:root[data-style="mountain-glass"] .mountain-glass-scope .border-white\/70,
+:root[data-style="mountain-glass"] .mountain-glass-scope .border-white\/75,
+:root[data-style="mountain-glass"] .mountain-glass-scope .border-white\/80 {
+  border-color: rgba(255, 255, 255, 0.54) !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .divide-black\/6 > :not(:first-child),
+:root[data-style="mountain-glass"] .mountain-glass-scope .divide-black\/8 > :not(:first-child) {
+  border-color: rgba(13, 36, 35, 0.10) !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .focus\:bg-\[\#FFFFFF\]:focus {
+  background-color: rgba(255, 255, 255, 0.68) !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .focus\:border-\[\#141414\]:focus {
+  border-color: rgba(13, 43, 42, 0.45) !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .mg-sheet-surface {
+  background-color: rgba(238, 246, 245, 0.92) !important;
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  border-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .mg-data-card {
+  background-color: rgba(244, 250, 249, 0.60) !important;
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-color: rgba(255, 255, 255, 0.66) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 8px 24px rgba(10, 30, 29, 0.12) !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .mg-on-backdrop {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 10px rgba(6, 20, 20, 0.55);
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .mg-on-backdrop-muted {
+  color: rgba(242, 250, 249, 0.92) !important;
+  text-shadow: 0 1px 8px rgba(6, 20, 20, 0.50);
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .mg-preserve-pine {
+  background-color: #0A2221 !important;
+  color: #F4FAF9 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .mg-preserve-white {
+  background-color: #FFFFFF !important;
+  color: #0A2221 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16) !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .mg-preserve-white *:not(.mg-preserve-badge) {
+  color: #0A2221 !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .mg-preserve-white-text,
+:root[data-style="mountain-glass"] .mountain-glass-scope .mg-preserve-white-text * {
+  color: #FFFFFF !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .mg-preserve-badge {
+  background-color: #E63C3A !important;
+  color: #FFFFFF !important;
+}
+
+:root[data-style="mountain-glass"] .mountain-glass-scope .mg-icon-badge {
+  background-color: rgba(255, 255, 255, 0.36) !important;
+  border: 1px solid rgba(255, 255, 255, 0.54) !important;
+  color: #0D2423 !important;
+}
+
+/* Scoped Mountain Glass Dark (Nocturnal Alpine Glass) surface & text bridge */
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope {
+  color-scheme: dark;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#FFFFFF\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#FFFFFF\]\/95,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#FFFFFF\]\/90,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#FFFFFF\]\/88,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#FFFFFF\]\/85,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#FFFFFF\]\/80,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#FFFFFF\]\/75,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#F4F6F3\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#F6F4F1\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#F6F4F1\]\/88,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#F6F4F1\]\/85,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#F6F4F1\]\/82,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#F6F4F1\]\/75,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#F5F3EE\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#F5F3EE\]\/95,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#F4F1EB\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#FAF8F5\] {
+  background-color: rgba(17, 36, 40, 0.66) !important;
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 30px rgba(0, 0, 0, 0.38);
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#E4DED2\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#EAE4D8\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#ECE7DD\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#E6EFE8\] {
+  background-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#FCEAE9\] {
+  background-color: rgba(230, 60, 58, 0.20) !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .focus\:bg-\[\#FFFFFF\]:focus {
+  background-color: rgba(25, 50, 56, 0.85) !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .focus\:border-\[\#141414\]:focus {
+  border-color: rgba(206, 232, 229, 0.42) !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#141414\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#000000\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#111B14\] {
+  color: #EEF6F5 !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#57534E\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#6E6A63\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#706F6C\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#4A463F\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#3F3E3B\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#586B5E\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#4B6353\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#5C5B58\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#78716C\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#8E8A84\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#8C877E\] {
+  color: #B8D0CE !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope input::placeholder,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope textarea::placeholder {
+  color: #9DBAB8 !important;
+  opacity: 1 !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-black\/5,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-black\/6,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-black\/8,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-black\/10,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-black\/15,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-black\/20,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-black\/25,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-white\/60,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-white\/75,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-white\/70,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-white\/80,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-\[\#D2DFD6\],
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .border-\[\#CFE0D4\] {
+  border-color: rgba(206, 232, 229, 0.18) !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .divide-black\/6 > :not(:first-child),
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .divide-black\/8 > :not(:first-child) {
+  border-color: rgba(206, 232, 229, 0.10) !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#FEF3C7\] {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+  color: #FDE68A !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#FEE2E2\] {
+  background-color: rgba(239, 68, 68, 0.18) !important;
+  color: #FCA5A5 !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#2F5941\] {
+  color: #99F6E4 !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .text-\[\#B45309\] {
+  color: #FCD34D !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .from-\[\#F6F4F1\] {
+  --tw-gradient-from: #071113 !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-sheet-surface {
+  background-color: rgba(12, 27, 31, 0.94) !important;
+  backdrop-filter: blur(26px) saturate(135%);
+  -webkit-backdrop-filter: blur(26px) saturate(135%);
+  border-color: rgba(206, 232, 229, 0.20) !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-data-card {
+  background-color: rgba(12, 28, 32, 0.66) !important;
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-color: rgba(206, 232, 229, 0.22) !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-on-backdrop {
+  color: #EEF6F5 !important;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-on-backdrop-muted {
+  color: rgba(226, 242, 240, 0.90) !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-preserve-pine {
+  background-color: #071617 !important;
+  color: #EEF6F5 !important;
+  border-color: rgba(206, 232, 229, 0.18) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-preserve-white,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .cardy-dark-preserve-light {
+  background-color: #EAF4F2 !important;
+  color: #0A2221 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-preserve-white *:not(.mg-preserve-badge),
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .cardy-dark-preserve-light * {
+  color: #0A2221 !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-preserve-white-text,
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-preserve-white-text * {
+  color: #EEF6F5 !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-preserve-badge {
+  background-color: #E63C3A !important;
+  color: #FFFFFF !important;
+}
+
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-icon-badge {
+  background-color: rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(206, 232, 229, 0.18) !important;
+  color: #EAF4F2 !important;
+}
+
 @layer base {
+  html {
+    height: 100%;
+    min-height: 100lvh;
+    overscroll-behavior: none;
+    background-color: var(--sabana-bg);
+  }
+
   body {
+    min-height: 100%;
+    min-height: 100lvh;
+    margin: 0;
+    overscroll-behavior: none;
     background-color: var(--sabana-bg);
     color: var(--sabana-ink);
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    min-height: 100%;
+    min-height: 100lvh;
   }
 
   h1,
@@ -320,6 +747,18 @@
   }
 }
 
+.sabana-dark-input:-webkit-autofill,
+.sabana-dark-input:-webkit-autofill:hover,
+.sabana-dark-input:-webkit-autofill:focus,
+.sabana-dark-input:-webkit-autofill:active {
+  -webkit-text-fill-color: #FFFFFF !important;
+  caret-color: #FFFFFF;
+  -webkit-box-shadow: 0 0 0 1000px #1C2320 inset !important;
+  box-shadow: 0 0 0 1000px #1C2320 inset !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   *,
@@ -340,6 +779,22 @@
   .glass-chrome {
     backdrop-filter: none !important;
     background: var(--sabana-surface) !important;
+  }
+
+  :root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#FFFFFF\],
+  :root[data-style="mountain-glass"] .mountain-glass-scope .bg-\[\#F6F4F1\],
+  :root[data-style="mountain-glass"] .mountain-glass-scope .mg-sheet-surface {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: #EAF2F1 !important;
+  }
+
+  :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#FFFFFF\],
+  :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .bg-\[\#F6F4F1\],
+  :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-sheet-surface {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: #102327 !important;
   }
 }
 
@@ -663,37 +1118,37 @@
 }
 
 .sabana-splash-emblem {
-  animation: sabanaEmblemRise 650ms var(--sabana-ease) both;
+  animation: sabanaEmblemRise 1050ms var(--sabana-ease) both;
 }
 
 .sabana-peak {
   transform-box: fill-box;
   transform-origin: center bottom;
-  animation: sabanaPeakReveal 620ms var(--sabana-ease) both;
+  animation: sabanaPeakReveal 1000ms var(--sabana-ease) both;
 }
 
 .sabana-peak-1 {
-  animation-delay: 120ms;
+  animation-delay: 220ms;
 }
 
 .sabana-peak-2 {
-  animation-delay: 200ms;
-}
-
-.sabana-peak-3 {
-  animation-delay: 260ms;
-}
-
-.sabana-peak-4 {
-  animation-delay: 320ms;
-}
-
-.sabana-peak-5 {
   animation-delay: 380ms;
 }
 
+.sabana-peak-3 {
+  animation-delay: 520ms;
+}
+
+.sabana-peak-4 {
+  animation-delay: 660ms;
+}
+
+.sabana-peak-5 {
+  animation-delay: 800ms;
+}
+
 .sabana-splash-wordmark {
-  animation: sabanaWordmarkReveal 650ms var(--sabana-ease) 360ms both;
+  animation: sabanaWordmarkReveal 1050ms var(--sabana-ease) 780ms both;
 }
 
 .sabana-splash-ring {
@@ -821,5 +1276,55 @@
   .orbix-specular::after,
   .orbix-marquee-track {
     animation: none;
+  }
+}
+
+/* ========================================================================= */
+/* MOBILE / PWA INPUT FOCUS AUTO-ZOOM & DATE OVERFLOW PREVENTION             */
+/* iOS Safari / WebKit PWAs auto-zoom whenever focused fields are < 16px,    */
+/* and native <input type="date"> has a wide intrinsic min-width unless reset*/
+/* ========================================================================= */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+input[type="date"].w-full,
+input[type="time"].w-full,
+input[type="datetime-local"].w-full {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  overflow: hidden;
+}
+
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value,
+input[type="datetime-local"]::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+}
+
+@media (pointer: coarse), (max-width: 1023px) {
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not(.text-lg):not(.text-xl):not(.text-2xl),
+  textarea:not(.text-lg):not(.text-xl):not(.text-2xl),
+  select:not(.text-lg):not(.text-xl):not(.text-2xl) {
+    font-size: 16px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 }

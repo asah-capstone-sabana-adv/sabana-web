@@ -5,6 +5,7 @@ import { PhoneMockup } from './components/PhoneMockup';
 import { LoginForm } from './components/LoginForm';
 import { SupportModal } from './components/SupportModal';
 import { ForgotPasswordModal } from './components/ForgotPasswordModal';
+import { PwaInstallPromptSheet } from './components/PwaInstallPromptSheet';
 import { Toaster } from './components/ui/sonner';
 import { Badge } from './components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from './components/ui/alert';
@@ -14,6 +15,8 @@ import { toast } from 'sonner';
 import { authApi } from './api';
 import { readSession } from './utils/authSession';
 import { applyServiceWorkerUpdate, isChunkLoadError } from './utils/pwa';
+import { applyStylePreset, saveStylePreset } from './utils/theme';
+import { resetAdminBackground } from './utils/adminBackground';
 import type { StaffUser } from './types/auth';
 
 function lazyWithChunkRecovery<T extends React.ComponentType<any>>(
@@ -68,6 +71,8 @@ export default function App() {
     return readSession()?.token ? 'dashboard' : 'login';
   });
 
+  const [authStep, setAuthStep] = useState<'welcome' | 'login'>('welcome');
+  const [showPostLoginInstall, setShowPostLoginInstall] = useState(false);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
   const [forgotUsername, setForgotUsername] = useState('');
@@ -119,9 +124,18 @@ export default function App() {
     };
   }, []);
 
+  const resetToDefaultWinterTheme = () => {
+    saveStylePreset('mountain-glass');
+    applyStylePreset('mountain-glass');
+    resetAdminBackground();
+  };
+
   useEffect(() => {
     const handleUnauthorized = () => {
+      resetToDefaultWinterTheme();
+      setShowPostLoginInstall(false);
       setCurrentUser(null);
+      setAuthStep('login');
       setCurrentView('login');
       toast.error('Sesi Anda telah berakhir. Silakan masuk kembali.');
     };
@@ -132,7 +146,40 @@ export default function App() {
     };
   }, []);
 
+  // Snap iOS PWA viewport back to y=0 after Face ID / Autofill dismisses
+  useEffect(() => {
+    if (currentView !== 'login' || typeof window === 'undefined') return;
+
+    let rafId = 0;
+    const restoreViewportTop = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+          return;
+        }
+        if (window.scrollY !== 0) {
+          window.scrollTo(0, 0);
+        }
+      });
+    };
+
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', restoreViewportTop);
+    vv?.addEventListener('scroll', restoreViewportTop);
+    window.addEventListener('focusout', restoreViewportTop);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      vv?.removeEventListener('resize', restoreViewportTop);
+      vv?.removeEventListener('scroll', restoreViewportTop);
+      window.removeEventListener('focusout', restoreViewportTop);
+    };
+  }, [currentView]);
+
   const handleLoginSuccess = (user: StaffUser) => {
+    resetToDefaultWinterTheme();
+    setShowPostLoginInstall(true);
     setCurrentUser(user);
     setCurrentView('dashboard');
     if (window.location.pathname !== '/') {
@@ -145,7 +192,10 @@ export default function App() {
     try {
       await authApi.logout();
     } catch {}
+    resetToDefaultWinterTheme();
+    setShowPostLoginInstall(false);
     setCurrentUser(null);
+    setAuthStep('login');
     setCurrentView('login');
     if (window.location.pathname !== '/') {
       window.history.pushState(null, '', '/');
@@ -169,11 +219,12 @@ export default function App() {
     if (window.location.pathname !== '/') {
       window.history.pushState(null, '', '/');
     }
+    setAuthStep('login');
     setCurrentView('login');
   };
 
   const pwaBanner = (isOffline || swUpdateReg || isServerRecovering) && (
-    <div className="fixed bottom-20 left-4 right-4 z-50 md:bottom-4 md:left-auto md:right-4 md:max-w-sm space-y-2">
+    <div className="fixed top-[calc(0.75rem+env(safe-area-inset-top))] left-4 right-4 z-50 md:left-auto md:right-4 md:max-w-sm space-y-2">
       {isOffline ? (
         <Alert variant="destructive" className="shadow-lg backdrop-blur-md">
           <WifiOff />
@@ -260,17 +311,25 @@ export default function App() {
             onLogout={handleLogout}
           />
         </Suspense>
+        <PwaInstallPromptSheet
+          justLoggedIn={showPostLoginInstall}
+          onDismissSession={() => setShowPostLoginInstall(false)}
+          onInstalled={() => {
+            setShowPostLoginInstall(false);
+            toast.success('Sabana Adventure berhasil dipasang di perangkat Anda!');
+          }}
+        />
       </>
     );
   }
 
   return (
-    <div className="min-h-dvh w-full bg-background flex flex-col justify-center items-center p-0 lg:p-6 text-foreground font-sans">
+    <div className="min-h-[100lvh] w-full bg-[#090B0A] lg:bg-background flex flex-col justify-center items-center p-0 lg:p-6 text-foreground font-sans">
       <SplashIntro />
       <Toaster position="top-right" richColors />
       {pwaBanner}
 
-      <div className="w-full max-w-[1080px] min-h-dvh lg:min-h-[680px] bg-card border-0 lg:border lg:border-border lg:rounded-2xl lg:shadow-sm overflow-hidden flex flex-col lg:flex-row">
+      <div className="w-full max-w-[1080px] min-h-[100lvh] lg:min-h-[680px] bg-card border-0 lg:border lg:border-border lg:rounded-2xl lg:shadow-sm overflow-hidden flex flex-col lg:flex-row">
         {/* PANEL KIRI: Visual Ringkas (Desktop Only) */}
         <div className="hidden lg:flex w-full lg:w-[52%] bg-muted/60 border-r border-border p-8 flex-col justify-between relative">
           <div className="flex items-center justify-between">
@@ -291,17 +350,36 @@ export default function App() {
           </div>
         </div>
 
-        {/* PANEL KANAN: Form Login Pegawai */}
-        <div className="w-full lg:w-[48%] bg-transparent lg:bg-[#EFE4D2] flex-1 flex flex-col justify-between relative overflow-hidden">
-          <div aria-hidden="true" className="pointer-events-none fixed inset-0 lg:absolute lg:inset-0 z-0">
+        {/* PANEL KANAN: Welcome Interaktif & Form Login Minimalis Gelap */}
+        <div className="w-full lg:w-[48%] bg-[#090B0A] flex-1 flex flex-col justify-between relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] lg:absolute lg:inset-0 lg:top-0 lg:bottom-0 lg:min-h-0 z-0"
+          >
             <div
-              className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-              style={{ backgroundImage: "url('/assets/auth-warm-bg.jpg')" }}
+              className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                authStep === 'welcome' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
+              }`}
+              style={{ backgroundImage: "url('/assets/welcome-bg.jpg')" }}
             />
-            <div className="absolute inset-0 bg-[#FAF3E6]/30" />
+            <div
+              className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                authStep === 'login' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
+              }`}
+              style={{ backgroundImage: "url('/assets/login-bg.jpg')" }}
+            />
+            <div
+              className={`absolute inset-0 bg-gradient-to-b transition-opacity duration-500 ${
+                authStep === 'welcome'
+                  ? 'from-black/18 via-black/32 to-[#090B0A]/94'
+                  : 'from-black/32 via-[#0B0D0B]/58 to-[#090B0A]/95'
+              }`}
+            />
           </div>
           <div className="relative z-10 flex-1 flex flex-col justify-between">
             <LoginForm
+              step={authStep}
+              onChangeStep={setAuthStep}
               onSuccessLogin={handleLoginSuccess}
               onOpenForgotPassword={handleOpenForgot}
               onOpenSupport={() => setIsSupportOpen(true)}

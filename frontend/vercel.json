@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|icons/|sabana|favicon|manifest|sw\\.js|theme-init\\.js).*)",
+      "source": "/((?!assets/|icons/|sabana|favicon|manifest|sw\\.js|theme-init\\.js|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ],

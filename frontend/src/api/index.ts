@@ -7,5 +7,6 @@ export * from './auth';
 export * from './inventory';
 export * from './orders';
 export * from './chat';
+export * from './assistant';
 export * from './public';
 export * from './insights';

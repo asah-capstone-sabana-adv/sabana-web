@@ -1,28 +1,67 @@
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
-export type StylePreset = 'hiking-dark' | 'cardy-light' | 'cardy-dark' | 'forest-light';
+export type StylePreset =
+  | 'hiking-dark'
+  | 'cardy-light'
+  | 'cardy-dark'
+  | 'forest-light'
+  | 'mountain-glass'
+  | 'mountain-glass-dark';
+export type StyleFamily = 'cardy' | 'mountain-glass';
 
 export const THEME_STORAGE_KEY = 'sabana_theme';
 export const STYLE_STORAGE_KEY = 'sabana_style_preset';
+
+export function isMountainGlassPreset(preset: StylePreset): boolean {
+  return preset === 'mountain-glass' || preset === 'mountain-glass-dark';
+}
+
+export function isDarkStylePreset(preset: StylePreset): boolean {
+  return (
+    preset === 'hiking-dark' ||
+    preset === 'cardy-dark' ||
+    preset === 'mountain-glass-dark'
+  );
+}
+
+export function toggleStyleDarkMode(preset: StylePreset): StylePreset {
+  if (preset === 'mountain-glass') return 'mountain-glass-dark';
+  if (preset === 'mountain-glass-dark') return 'mountain-glass';
+  if (preset === 'cardy-dark' || preset === 'hiking-dark') return 'cardy-light';
+  return 'cardy-dark';
+}
+
+export function switchStyleFamily(
+  preset: StylePreset,
+  family: StyleFamily
+): StylePreset {
+  const dark = isDarkStylePreset(preset);
+  if (family === 'mountain-glass') {
+    return dark ? 'mountain-glass-dark' : 'mountain-glass';
+  }
+  return dark ? 'cardy-dark' : 'cardy-light';
+}
 
 export function normalizeStylePreset(raw: string | null | undefined): StylePreset {
   if (
     raw === 'cardy-light' ||
     raw === 'cardy-dark' ||
     raw === 'forest-light' ||
-    raw === 'hiking-dark'
+    raw === 'hiking-dark' ||
+    raw === 'mountain-glass' ||
+    raw === 'mountain-glass-dark'
   ) {
     return raw;
   }
-  return 'cardy-light';
+  return 'mountain-glass';
 }
 
 export function readStylePreset(): StylePreset {
-  if (typeof window === 'undefined') return 'cardy-light';
+  if (typeof window === 'undefined') return 'mountain-glass';
   try {
     return normalizeStylePreset(window.localStorage.getItem(STYLE_STORAGE_KEY));
   } catch {
-    return 'cardy-light';
+    return 'mountain-glass';
   }
 }
 
@@ -36,8 +75,8 @@ export function saveStylePreset(preset: StylePreset): void {
 }
 
 export function applyStylePreset(preset: StylePreset): ResolvedTheme {
-  const theme: ThemePreference =
-    preset === 'hiking-dark' || preset === 'cardy-dark' ? 'dark' : 'light';
+  const theme: ThemePreference = isDarkStylePreset(preset) ? 'dark' : 'light';
+  saveThemePreference(theme);
   const resolved = applyThemePreference(theme);
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.style = preset;

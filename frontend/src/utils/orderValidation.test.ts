@@ -231,6 +231,51 @@ test('resolveChatItemStock only trusts exact matches or one candidate', () => {
   );
 });
 
+test('resolveChatItemStock falls back cleanly from local eq-* IDs to real DB item names without mixing tent lamps', () => {
+  const realDbStocks = [
+    createStock({
+      id: 'LMP-01',
+      name: 'Lampu Lentera Tenda LED (Exclude Baterai)',
+      category: 'Penerangan',
+    }),
+    createStock({
+      id: 'TND-04',
+      name: 'Tenda Tendaki Borneo / Java 4',
+      category: 'Tenda',
+    }),
+    createStock({
+      id: 'CAR-01',
+      name: 'Carrier 60L',
+      category: 'Carrier & Tas',
+    }),
+  ];
+
+  assert.equal(
+    resolveChatItemStock(
+      {
+        equipmentId: 'eq-01',
+        rawName: 'Tenda Tendaki Borneo / Java 4',
+        matchedName: 'Tenda Tendaki Borneo / Java 4',
+        qty: 1,
+      },
+      realDbStocks
+    )?.id,
+    'TND-04'
+  );
+
+  assert.equal(
+    resolveChatItemStock(
+      {
+        equipmentId: 'eq-02',
+        rawName: 'Carrier 60L (Consina Tarebi, Rei Admos, Cotrek)',
+        qty: 2,
+      },
+      realDbStocks
+    )?.id,
+    'CAR-01'
+  );
+});
+
 test('toCreateOrderPayload uses validated fields and explicit fallback notes', () => {
   const result = validateOrderDraft(createDraft(), [createStock()]);
   assert.equal(result.valid, true);

@@ -34,6 +34,37 @@ function toDTOStatus(status: OrderFilterParams['status']): OrderStatusDTO | unde
   return toOrderStatusDTO(status);
 }
 
+const ACTIVE_ORDER_STATUSES = new Set<OrderStatusDTO>([
+  'DIAJUKAN',
+  'DISIAPKAN',
+  'DIAMBIL',
+]);
+
+const RECENT_RETURNED_QUOTA = 15;
+const RECENT_CANCELLED_QUOTA = 15;
+
+export function selectOrderSummaryTargets(
+  summaries: OrderSummaryDTO[]
+): OrderSummaryDTO[] {
+  const selectedIds = new Set<string>();
+  let returnedCount = 0;
+  let cancelledCount = 0;
+
+  for (const summary of summaries) {
+    if (ACTIVE_ORDER_STATUSES.has(summary.status)) {
+      selectedIds.add(summary.id);
+    } else if (summary.status === 'DIKEMBALIKAN' && returnedCount < RECENT_RETURNED_QUOTA) {
+      selectedIds.add(summary.id);
+      returnedCount += 1;
+    } else if (summary.status === 'BATAL' && cancelledCount < RECENT_CANCELLED_QUOTA) {
+      selectedIds.add(summary.id);
+      cancelledCount += 1;
+    }
+  }
+
+  return summaries.filter((summary) => selectedIds.has(summary.id));
+}
+
 async function loadOrderDetails(
   summaries: OrderSummaryDTO[]
 ): Promise<OrderRecord[]> {
@@ -47,8 +78,8 @@ async function loadOrderDetails(
   }
 
   const results: Array<OrderDTO | null> = [];
-  const targets = summaries.slice(0, 20);
-  const batchSize = 5;
+  const targets = selectOrderSummaryTargets(summaries);
+  const batchSize = 8;
   for (let i = 0; i < targets.length; i += batchSize) {
     const batch = targets.slice(i, i + batchSize);
     const batchDetails = await Promise.all(

@@ -1,25 +1,70 @@
 import React, { useEffect, useState } from 'react';
-import { User, Lock, Eye, EyeOff, ArrowRight, KeyRound, Check, AlertCircle, Loader2, ShoppingBag } from 'lucide-react';
-import { SabanaLogo } from './SabanaLogo';
+import {
+  User,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+  ArrowRight,
+  KeyRound,
+  Check,
+  AlertCircle,
+  Loader2,
+  ShoppingBag,
+} from 'lucide-react';
 import { validateLoginForm, type LoginFormErrors } from '../utils/rentalAuth';
 import { authApi } from '../api';
 import { API_BASE_URL } from '../api/client';
 import { isMockAuth } from '../api/env';
 import type { StaffUser } from '../types/auth';
-import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
-import { Separator } from './ui/separator';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 interface LoginFormProps {
+  step?: 'welcome' | 'login';
+  onChangeStep?: (next: 'welcome' | 'login') => void;
   onSuccessLogin: (user: StaffUser) => void;
   onOpenForgotPassword: (username: string) => void;
   onOpenSupport: () => void;
   onOpenCatalog?: () => void;
 }
 
+const SabanaMark: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => (
+  <svg
+    viewBox="0 0 1024 1024"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    role="img"
+    aria-label="Sabana Adventure"
+  >
+    <path
+      d="M527.271 160C528.858 161.711 533.614 170.026 535.104 172.531L550.428 198.209L618.184 311.464C611.177 325.108 598.69 345.139 590.712 358.525L540.47 442.63L539.939 443.257C537.754 442.031 459.717 306.216 450.902 291.147C455.785 280.799 467.821 261.762 474.063 250.96C491.517 220.441 509.25 190.119 527.271 160Z"
+      fill="#F6F4F1"
+    />
+    <path
+      d="M168 543.497C234.572 434.171 300.622 324.465 366.146 214.383C372.15 223.034 381.6 240.299 387.215 249.899L430.076 323.432L489.345 425.223C497.677 439.677 509.117 458.114 516.489 472.624C509.676 483.351 502.929 495.732 496.092 506.836C492.442 501.273 489.734 496.819 486.41 491.031C456.271 443.521 426.554 394.671 396.116 347.548L323.547 468.916C315.27 483.015 306.924 497.066 298.511 511.068C297.152 513.337 290.266 525.192 289.182 526.463L279.131 543.356L168 543.497Z"
+      fill="#F6F4F1"
+    />
+    <path
+      d="M516.694 538.042C529.093 519.52 541.523 498.146 553.436 479.051L641.047 337.717L666.422 296.82C668.828 292.913 678.099 275.532 681.333 275.042L682.701 277.132C724.031 345.311 765.013 413.728 805.654 482.379L838.422 536.987C843.378 545.207 851.399 557.645 855.571 565.977H747.695C730.428 538.793 711.328 506.517 695.062 479.051C681.874 460.366 665.721 428.628 652.663 410.305C619.677 463.046 577.151 528.225 544.314 580.917C535.143 568.541 525.331 551.201 516.694 538.042Z"
+      fill="#F6F4F1"
+    />
+    <path
+      d="M168 798C171.8 792.812 176.697 783.5 180.316 777.627C186.972 766.839 193.603 755.924 200.021 744.969L245.688 668.219C295.04 583.581 345.127 499.464 395.944 415.882C438.816 483.011 481.123 552.338 523.12 620.217L512.105 638.368C510.222 641.807 508.219 645.159 506.112 648.432L448.93 744.829C446.219 749.412 430.915 776.869 427.843 780.128C425.047 785.456 420.614 792.486 417.53 798H168Z"
+      fill="#E4DED2"
+    />
+    <path
+      d="M652.534 469.569C654.308 471.492 666.186 492.967 668.216 496.549L703.309 558.059C749.027 637.607 794.283 717.53 839.071 797.831L659.66 797.878H460.771C465.253 791.379 648.434 477.098 652.534 469.569L524.071 705.052L611.789 544.165C611.789 544.165 638.848 493.661 652.534 469.569Z"
+      fill="#E4DED2"
+    />
+  </svg>
+);
+
 export const LoginForm: React.FC<LoginFormProps> = ({
+  step = 'login',
+  onChangeStep,
   onSuccessLogin,
   onOpenForgotPassword,
   onOpenSupport,
@@ -83,27 +128,92 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     setTimeout(() => setDemoApplied(false), 2500);
   };
 
-  return (
-    <div className="w-full max-w-[380px] mx-auto py-8 px-5 sm:px-6 flex flex-col justify-between min-h-dvh lg:min-h-0 lg:h-full">
-      <div />
+  if (step === 'welcome') {
+    return (
+      <div className="w-full max-w-[400px] mx-auto px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))] flex flex-col justify-between min-h-[100lvh] lg:min-h-0 lg:h-full text-[#F6F4F1]">
+        {/* Top Minimal Emblem + Wordmark (Centered like Spotted UI) */}
+        <div className="flex flex-col items-center pt-2 gap-2.5">
+          <div className="w-12 h-12 rounded-[15px] bg-[#141414]/65 backdrop-blur-md border border-white/18 shadow-[0_12px_28px_rgba(0,0,0,0.35)] flex items-center justify-center">
+            <SabanaMark className="w-7 h-7" />
+          </div>
+          <div className="inline-flex items-baseline gap-1.5 uppercase text-[13px] tracking-[0.06em] leading-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]">
+            <span className="font-sabana-brand font-normal text-[#F6F4F1]">SABANA</span>
+            <span className="font-sabana-subtitle font-bold text-[#F6F4F1]/85">ADVENTURE</span>
+          </div>
+        </div>
 
-      <div className="my-auto rounded-[28px] bg-white/45 backdrop-blur-xl border border-white/60 shadow-[0_18px_42px_rgba(34,29,22,0.12)] p-6">
-        <div className="mb-6 text-center flex flex-col items-center">
-          <SabanaLogo
-            layout="stacked"
-            showSubtitle={false}
-            title={
-              <span className="inline-flex items-baseline gap-1.5 uppercase text-[#1C1812]">
-                <span className="font-sabana-brand font-normal">SABANA</span>
-                <span className="font-sabana-subtitle font-bold text-[#E63C3A]">ADVENTURE</span>
-              </span>
-            }
-          />
-          <h1 className="font-display text-[22px] font-extrabold tracking-[-0.025em] text-[#1C1812] mt-3">
-            Selamat Datang Kembali
+        {/* Bottom Minimalist Welcome Block */}
+        <div className="mt-auto pt-12 pb-1 flex flex-col items-center text-center">
+          <h1 className="font-display text-[34px] sm:text-[36px] font-bold tracking-[-0.03em] leading-[1.08] text-[#FFFFFF]">
+            Selamat Datang
           </h1>
-          <p className="text-[13px] text-[#5A4E3F] mt-1">
-            Masuk ke akun pegawai Sabana Adventure
+          <p className="text-[14px] leading-relaxed text-[#F6F4F1]/72 mt-2 max-w-[290px]">
+            Kelola sewa alat gunung, stok &amp; rekap harian dari satu tempat.
+          </p>
+
+          <div className="w-full mt-7 space-y-3">
+            <button
+              type="button"
+              onClick={() => onChangeStep?.('login')}
+              className="w-full h-[52px] rounded-full bg-[#FFFFFF] hover:bg-[#F2EFEA] text-[#0E110F] font-bold text-[14.5px] shadow-[0_12px_30px_rgba(0,0,0,0.4)] inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer"
+            >
+              <span>Masuk Pegawai</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            {onOpenCatalog && (
+              <button
+                type="button"
+                onClick={onOpenCatalog}
+                className="w-full h-[52px] rounded-full bg-[#1C1F1D]/88 hover:bg-[#252926] backdrop-blur-md border border-white/14 text-[#F6F4F1] font-semibold text-[14px] inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer"
+              >
+                <ShoppingBag className="w-4 h-4 text-[#F6F4F1]/85" />
+                <span>Lihat Katalog Pelanggan</span>
+              </button>
+            )}
+          </div>
+
+          <p className="mt-6 text-[11px] leading-relaxed text-white/45">
+            Sabana Adventure &middot; Jombor, Sleman, Yogyakarta
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full max-w-[400px] mx-auto px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col justify-between min-h-[100lvh] lg:min-h-0 lg:h-full text-[#F6F4F1]">
+      {/* Top Bar */}
+      <div className="flex items-center justify-between pt-1">
+        {onChangeStep ? (
+          <button
+            type="button"
+            onClick={() => onChangeStep('welcome')}
+            aria-label="Kembali ke layar sambutan"
+            className="w-10 h-10 rounded-full bg-black/35 hover:bg-black/50 backdrop-blur-md border border-white/25 text-[#FFFFFF] flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.35)] transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+        ) : (
+          <div className="w-10" aria-hidden="true" />
+        )}
+
+        <div className="inline-flex items-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+          <SabanaMark className="w-5 h-5" />
+          <span className="font-sabana-brand text-[11.5px] uppercase tracking-[0.06em] text-[#F6F4F1]/90">
+            SABANA
+          </span>
+        </div>
+      </div>
+
+      {/* Main Minimalist Dark Form */}
+      <div className="my-auto py-6">
+        <div className="mb-6">
+          <h1 className="font-display text-[30px] font-bold tracking-[-0.03em] leading-tight text-[#FFFFFF]">
+            Masuk Pegawai
+          </h1>
+          <p className="text-[13.5px] text-[#F6F4F1]/70 mt-1.5">
+            Kelola pesanan, stok &amp; rekap harian
           </p>
         </div>
 
@@ -112,15 +222,15 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           <button
             type="button"
             onClick={handleFillDemo}
-            className="w-full mb-5 px-3 py-2 rounded-lg bg-muted/70 hover:bg-accent border border-border hover:border-primary/30 flex items-center justify-between text-xs transition-colors cursor-pointer active:scale-[0.99]"
+            className="w-full mb-5 px-3.5 py-2.5 rounded-[14px] bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/18 flex items-center justify-between text-xs text-[#F6F4F1] transition-colors cursor-pointer active:scale-[0.99]"
           >
-            <span className="flex items-center gap-2 text-muted-foreground">
-              <KeyRound className="w-3.5 h-3.5 stroke-[1.5] text-[var(--sabana-growth)] dark:text-[#C7CBB8] shrink-0" />
+            <span className="flex items-center gap-2 text-white/75">
+              <KeyRound className="w-3.5 h-3.5 stroke-[1.5] text-[#FFFFFF] shrink-0" />
               <span>
-                Demo: <strong className="font-mono font-medium text-foreground">admin1</strong>
+                Demo: <strong className="font-mono font-medium text-[#FFFFFF]">admin1</strong>
               </span>
             </span>
-            <span className="font-medium text-[var(--sabana-growth)] dark:text-[#C7CBB8] flex items-center gap-1">
+            <span className="font-medium text-[#FFFFFF] flex items-center gap-1">
               {demoApplied ? (
                 <>
                   <Check className="w-3.5 h-3.5" />
@@ -133,21 +243,25 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           </button>
         )}
 
-        {/* Banner Pesan Error API (shadcn Alert) */}
+        {/* Banner Pesan Error API */}
         {apiError && (
-          <Alert variant="destructive" className="mb-4">
+          <Alert
+            variant="destructive"
+            className="mb-5 rounded-[16px] bg-[#E63C3A]/20 border-[#E63C3A]/45 text-[#FFE4E4] backdrop-blur-md [&>svg]:text-[#FCA5A5]"
+          >
             <AlertCircle />
-            <AlertTitle className="text-xs">Gagal Masuk</AlertTitle>
-            <AlertDescription>{apiError}</AlertDescription>
+            <AlertTitle className="text-xs text-[#FFFFFF]">Gagal Masuk</AlertTitle>
+            <AlertDescription className="text-[#FFE4E4]/90">{apiError}</AlertDescription>
           </Alert>
         )}
 
-        {/* Form Login */}
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate style={{ colorScheme: 'dark' }} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="login-username" className="text-[#2C251B] font-semibold">Email atau Username</Label>
+            <Label htmlFor="login-username" className="text-[12.5px] font-medium text-[#F6F4F1]/85">
+              Email atau Username
+            </Label>
             <div className="relative">
-              <User className="w-4 h-4 text-[#6B5D4C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <User className="z-10 w-4 h-4 text-white/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 id="login-username"
                 name="username"
@@ -161,18 +275,20 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 }}
                 placeholder="Masukkan email atau username"
                 aria-invalid={!!errors.username}
-                className="pl-9 h-11 rounded-[14px] border-[#3B3022]/15 bg-white/65 focus:bg-white/85 backdrop-blur-md text-[#1C1812] placeholder:text-[#786B59]"
+                className="sabana-dark-input pl-10 h-12 rounded-[16px] border-white/18 bg-white/10 focus:bg-white/16 focus:border-white/50 focus-visible:ring-0 backdrop-blur-md text-[#FFFFFF] placeholder:text-white/45 text-[14px]"
               />
             </div>
             {errors.username && (
-              <p className="text-xs text-destructive">{errors.username}</p>
+              <p className="text-xs text-[#FCA5A5]">{errors.username}</p>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="login-password" className="text-[#2C251B] font-semibold">Kata Sandi</Label>
+            <Label htmlFor="login-password" className="text-[12.5px] font-medium text-[#F6F4F1]/85">
+              Kata Sandi
+            </Label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#6B5D4C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Lock className="z-10 w-4 h-4 text-white/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 id="login-password"
                 name="password"
@@ -186,50 +302,47 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 }}
                 placeholder="Masukkan kata sandi"
                 aria-invalid={!!errors.password}
-                className="pl-9 pr-10 h-11 rounded-[14px] border-[#3B3022]/15 bg-white/65 focus:bg-white/85 backdrop-blur-md text-[#1C1812] placeholder:text-[#786B59]"
+                className="sabana-dark-input pl-10 pr-11 h-12 rounded-[16px] border-white/18 bg-white/10 focus:bg-white/16 focus:border-white/50 focus-visible:ring-0 backdrop-blur-md text-[#FFFFFF] placeholder:text-white/45 text-[14px]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md text-[#6B5D4C] hover:text-[#1C1812] focus:outline-none cursor-pointer"
+                className="z-10 absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-full text-white/80 hover:text-white focus:outline-none cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
             {errors.password && (
-              <p className="text-xs text-destructive">{errors.password}</p>
+              <p className="text-xs text-[#FCA5A5]">{errors.password}</p>
             )}
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between pt-0.5">
             <label className="flex items-center gap-2 cursor-pointer select-none min-h-[36px]">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded-[4px] border-[#3B3022]/30 accent-[#E63C3A] cursor-pointer"
+                className="w-4 h-4 rounded-[4px] border-white/30 bg-white/10 accent-[#FFFFFF] cursor-pointer"
               />
-              <span className="text-[13px] text-[#4E4335]">
-                Ingat sesi
-              </span>
+              <span className="text-[13px] text-[#F6F4F1]/80">Ingat sesi</span>
             </label>
 
             <button
               type="button"
               onClick={() => onOpenForgotPassword(username)}
-              className="text-[13px] font-semibold text-[#2A2218] hover:underline transition-colors cursor-pointer min-h-[36px] flex items-center"
+              className="text-[13px] font-semibold text-[#FFFFFF] hover:underline transition-colors cursor-pointer min-h-[36px] flex items-center"
             >
               Lupa sandi?
             </button>
           </div>
 
-          <div className="pt-1 flex flex-col gap-2.5">
-            <Button
+          <div className="pt-2">
+            <button
               type="submit"
-              size="lg"
               disabled={isLoading}
-              className="w-full h-12 rounded-[14px] bg-[#E63C3A] hover:bg-[#D43331] text-[#FFFFFF] font-bold tracking-wide shadow-[0_10px_22px_rgba(230,60,58,0.25)]"
+              className="w-full h-[52px] rounded-full bg-[#FFFFFF] hover:bg-[#F2EFEA] text-[#0E110F] font-bold text-[14.5px] shadow-[0_12px_30px_rgba(0,0,0,0.4)] inline-flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[0.99] transition-all cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -238,40 +351,25 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 </>
               ) : (
                 <>
-                  <span>MASUK</span>
+                  <span>Masuk</span>
                   <ArrowRight className="size-4" />
                 </>
               )}
-            </Button>
-
-            {onOpenCatalog && (
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={onOpenCatalog}
-                className="w-full h-11 rounded-[14px] gap-2 border-[#3B3022]/15 bg-white/60 hover:bg-white/80 backdrop-blur-md text-[#1C1812]"
-              >
-                <ShoppingBag className="size-4 text-[#E63C3A]" />
-                <span>Buka Katalog Pelanggan</span>
-              </Button>
-            )}
+            </button>
           </div>
         </form>
       </div>
 
-      <div>
-        <Separator className="mb-4 bg-[#3B3022]/15" />
-        <div className="flex items-center justify-center gap-1.5 text-xs text-[#4E4335]">
-          <span>Kendala akses?</span>
-          <button
-            type="button"
-            onClick={onOpenSupport}
-            className="font-semibold text-[#1C1812] hover:underline cursor-pointer"
-          >
-            Hubungi Bantuan
-          </button>
-        </div>
+      {/* Bottom Support Link */}
+      <div className="pt-4 border-t border-white/15 flex items-center justify-center gap-1.5 text-xs text-[#F6F4F1]/70">
+        <span>Kendala akses?</span>
+        <button
+          type="button"
+          onClick={onOpenSupport}
+          className="font-semibold text-[#FFFFFF] hover:underline cursor-pointer"
+        >
+          Hubungi Bantuan
+        </button>
       </div>
     </div>
   );

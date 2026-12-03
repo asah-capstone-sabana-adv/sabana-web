@@ -3,11 +3,9 @@ import { LayoutGroup, motion } from 'motion/react';
 import {
   Tent,
   Compass,
-  Flame,
   Moon,
   Search,
   Package,
-  PackagePlus,
   Layers,
   User,
   CheckCircle2,
@@ -15,7 +13,6 @@ import {
   ArrowRight,
   ChevronRight,
   ChevronDown,
-  ChevronUp,
   Eye,
   EyeOff,
   Lock,
@@ -24,10 +21,7 @@ import {
   Monitor,
   ShoppingBag,
   Plus,
-  Wrench,
-  RotateCw,
   Calendar,
-  TrendingUp,
   MessageSquarePlus,
   Sun,
   ShieldCheck,
@@ -39,16 +33,31 @@ import {
   ReceiptText,
   Pencil,
   Download,
-  Sparkles,
-  PackageCheck,
   Settings,
   Cookie,
   SlidersHorizontal,
   BookOpen,
+  Image as ImageIcon,
+  Upload,
+  Link2,
+  RotateCcw,
+  Sparkles,
 } from 'lucide-react';
+import {
+  ADMIN_BG_PRESETS,
+  readAdminBackground,
+  saveAdminBackground,
+  resetAdminBackground,
+  resolveAdminBackgroundUrl,
+  getAdminBackgroundLabel,
+  isValidBackgroundUrl,
+  compressImageFileToDataUrl,
+  type AdminBackgroundConfig,
+} from '../../utils/adminBackground';
 import {
   isIosSafariUserAgent,
   isStandaloneDisplayMode,
+  resetPwaInstallPromptPreference,
   subscribeInstallPrompt,
   triggerInstallPrompt,
 } from '../../utils/pwa';
@@ -61,8 +70,12 @@ import {
 } from '../../utils/swipeNavigation';
 import {
   applyStylePreset,
+  isDarkStylePreset,
+  isMountainGlassPreset,
   readStylePreset,
   saveStylePreset,
+  switchStyleFamily,
+  toggleStyleDarkMode,
   type StylePreset,
 } from '../../utils/theme';
 import {
@@ -75,13 +88,15 @@ import {
 import { type OutdoorEquipment } from '../../utils/inventoryLogic';
 import { getDefaultRentalDates } from '../../utils/dashboardLogic';
 import { formatRupiah } from '../../utils/rentalAuth';
-import {
-  MobileQuickOrderSheet,
-  type MobileSampleChatOption,
-} from './MobileQuickOrderSheet';
+import { type MobileSampleChatOption } from './MobileQuickOrderSheet';
+const MobileQuickOrderSheet = React.lazy(() =>
+  import('./MobileQuickOrderSheet').then((m) => ({ default: m.MobileQuickOrderSheet }))
+);
+const StaffAssistantPanel = React.lazy(() =>
+  import('../assistant/StaffAssistantPanel').then((m) => ({ default: m.StaffAssistantPanel }))
+);
 import { StockDistributionPieChart } from '../dashboard/StockDistributionPieChart';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { Button } from '../ui/button';
 import { Skeleton } from '../ui/skeleton';
 import type { ValidatedBookingDraft } from '../../utils/orderValidation';
 
@@ -161,7 +176,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   onShowToast,
   onUpdateOrderStatus,
   onOpenReturnModal,
-  onOpenCustomerCatalog,
   onOpenAddModal,
   onUpdateCondition,
   onAdjustTotalAsset,
@@ -293,6 +307,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   >('all');
   const [isOrderFilterOpen, setIsOrderFilterOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [pendingConfirmAction, setPendingConfirmAction] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    onConfirm: () => void;
+  } | null>(null);
   const ORDERS_PAGE_SIZE = 10;
   const [visibleOrderLimit, setVisibleOrderLimit] = useState(ORDERS_PAGE_SIZE);
 
@@ -315,15 +335,26 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [confirmAfkir, setConfirmAfkir] = useState<'kotor' | 'rusak' | null>(null);
   const [expandedOrderHistoryId, setExpandedOrderHistoryId] = useState<string | null>(null);
 
-  // Bottom Sheet 2-Tab "Tambah Pesanan"
+  // Bottom Sheet 2-Tab "Tambah Pesanan" & "Asisten AI Pegawai"
   const [isQuickOrderOpen, setIsQuickOrderOpen] = useState(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+  const [isSparkleMenuOpen, setIsSparkleMenuOpen] = useState(false);
+  const [isBgSheetOpen, setIsBgSheetOpen] = useState(false);
   const [quickOrderResetSignal, setQuickOrderResetSignal] = useState(0);
   const [quickOrderInitialTab, setQuickOrderInitialTab] = useState<'ai-extract' | 'manual-walkin'>('ai-extract');
 
   const mainSwipeHandlers = useHorizontalSwipe({
     onSwipeNext: handleSwipeNextTab,
     onSwipePrev: handleSwipePrevTab,
-    enabled: !isQuickOrderOpen && !isReceiptCheckOpen && !isOrderFilterOpen && !isGuideOpen,
+    enabled:
+      !isQuickOrderOpen &&
+      !isAssistantOpen &&
+      !isSparkleMenuOpen &&
+      !isReceiptCheckOpen &&
+      !isOrderFilterOpen &&
+      !isGuideOpen &&
+      !isBgSheetOpen &&
+      !pendingConfirmAction,
   });
 
   // Mobile Profile Login State (when logged out)
@@ -342,13 +373,115 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [profileSaveFeedback, setProfileSaveFeedback] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [stylePreset, setStylePreset] = useState<StylePreset>(() => readStylePreset());
-  const isCardy = stylePreset === 'cardy-light' || stylePreset === 'cardy-dark';
+  const isMountainGlass = isMountainGlassPreset(stylePreset);
+  const isMountainGlassDark = stylePreset === 'mountain-glass-dark';
+  const isCardy =
+    stylePreset === 'cardy-light' ||
+    stylePreset === 'cardy-dark' ||
+    isMountainGlass;
   const isCardyDark = stylePreset === 'cardy-dark';
+  const isDarkPreset = isDarkStylePreset(stylePreset);
+  const isModernDark = isCardyDark || isMountainGlassDark;
+  const chartVariant: 'default' | 'cardy' | 'mountain-glass' | 'mountain-glass-dark' =
+    isMountainGlass
+      ? isMountainGlassDark
+        ? 'mountain-glass-dark'
+        : 'mountain-glass'
+      : isCardy
+        ? 'cardy'
+        : 'default';
+
+  // Admin Background Image Customization State
+  const [adminBg, setAdminBg] = useState<AdminBackgroundConfig>(() => readAdminBackground());
+  const [customBgUrlInput, setCustomBgUrlInput] = useState('');
+  const [isUploadingBg, setIsUploadingBg] = useState(false);
+  const bgFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const activeBerandaBgUrl = useMemo(() => resolveAdminBackgroundUrl(adminBg), [adminBg]);
+  const activeSageBgUrl = adminBg.applyToAllPages
+    ? activeBerandaBgUrl
+    : '/assets/sage-cream-bg.jpg';
+
+  const updateAdminBg = (next: AdminBackgroundConfig, toastMsg?: string) => {
+    const saved = saveAdminBackground(next);
+    if (!saved) {
+      onShowToast?.(
+        'error',
+        'Ukuran gambar terlalu besar untuk disimpan di browser. Pilih gambar lain yang lebih ringan.'
+      );
+      return;
+    }
+    setAdminBg(next);
+    if (toastMsg) {
+      onShowToast?.('success', toastMsg);
+    }
+  };
+
+  const handleBgFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      onShowToast?.('error', 'File harus berupa gambar (JPG, PNG, atau WebP).');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      onShowToast?.('error', 'Ukuran file gambar maksimal 10 MB.');
+      return;
+    }
+
+    setIsUploadingBg(true);
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file, 1280, 0.82);
+      updateAdminBg(
+        {
+          presetId: 'custom-upload',
+          customUrl: dataUrl,
+          applyToAllPages: adminBg.applyToAllPages,
+        },
+        'Foto latar admin berhasil diterapkan.'
+      );
+    } catch (err) {
+      onShowToast?.(
+        'error',
+        err instanceof Error ? err.message : 'Gagal memproses gambar dari perangkat.'
+      );
+    } finally {
+      setIsUploadingBg(false);
+    }
+  };
+
+  const handleApplyCustomBgUrl = () => {
+    const trimmed = customBgUrlInput.trim();
+    if (!trimmed || !(trimmed.startsWith('https://') || trimmed.startsWith('/assets/')) || !isValidBackgroundUrl(trimmed)) {
+      onShowToast?.('error', 'Masukkan URL gambar valid diawali https:// atau /assets/.');
+      return;
+    }
+    updateAdminBg(
+      {
+        presetId: 'custom-url',
+        customUrl: trimmed,
+        applyToAllPages: adminBg.applyToAllPages,
+      },
+      'URL gambar latar berhasil diterapkan.'
+    );
+    setCustomBgUrlInput('');
+  };
 
   const handleSelectStyle = (next: StylePreset) => {
     saveStylePreset(next);
     applyStylePreset(next);
     setStylePreset(next);
+  };
+
+  const handleSelectSeasonTheme = (family: 'mountain-glass' | 'cardy') => {
+    handleSelectStyle(switchStyleFamily(stylePreset, family));
+    if (family === 'mountain-glass') {
+      updateAdminBg({ presetId: 'mountain', applyToAllPages: true });
+    } else {
+      updateAdminBg({ presetId: 'savana', applyToAllPages: false });
+    }
   };
 
   const handleSaveProfileName = async (e: React.FormEvent) => {
@@ -456,7 +589,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     });
   }, [equipmentList, stockSearchQuery, selectedCategory]);
 
-  const filteredOrders = useMemo(() => {
+  const baseFilteredOrders = useMemo(() => {
     const q = orderSearchQuery.trim().toLowerCase();
     const now = new Date();
     const toIso = (d: Date) =>
@@ -470,7 +603,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     const d30Iso = toIso(d30);
 
     return orders.filter((o) => {
-      const matchesStatus = orderFilter === 'Semua' || o.status === orderFilter;
       const matchesSearch =
         !q ||
         o.customerName.toLowerCase().includes(q) ||
@@ -485,9 +617,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             : orderDateRange === '7d'
               ? o.pickupDate >= d7Iso
               : o.pickupDate >= d30Iso;
-      return matchesStatus && matchesSearch && matchesSource && matchesDate;
+      return matchesSearch && matchesSource && matchesDate;
     });
-  }, [orders, orderFilter, orderSearchQuery, orderDateRange, orderSourceFilter]);
+  }, [orders, orderSearchQuery, orderDateRange, orderSourceFilter]);
+
+  const filteredOrders = useMemo(() => {
+    return baseFilteredOrders.filter(
+      (o) => orderFilter === 'Semua' || o.status === orderFilter
+    );
+  }, [baseFilteredOrders, orderFilter]);
 
   const filteredRecapOrders = useMemo(
     () => dailyRecap[recapTab],
@@ -522,50 +660,123 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   return (
     <div
-      className={`relative w-full flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyDark ? 'cardy-dark-scope ' : ''}${isCardyBeranda
-        ? isCardyDark
-          ? 'h-dvh overflow-hidden bg-[#0E110E]'
-          : 'h-dvh overflow-hidden bg-[#EAEFF3]'
-        : isCardySageScreen
-          ? isCardyDark
-            ? 'h-dvh overflow-hidden bg-[#101310]'
-            : 'h-dvh overflow-hidden bg-[#D6DEC9]'
-          : isCardyQuickOrder
-            ? isCardyDark
-              ? 'h-dvh overflow-hidden bg-[#101310] text-[#F4F2EE]'
-              : 'h-dvh overflow-hidden bg-[#F5F3EE] text-[#141414]'
-            : 'min-h-screen bg-[var(--sabana-bg)]'
+      className={`relative w-full flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyDark
+        ? 'cardy-dark-scope '
+        : isMountainGlass
+          ? isMountainGlassDark
+            ? 'mountain-glass-scope mountain-glass-dark-scope '
+            : 'mountain-glass-scope '
+          : ''
+        }${isCardyBeranda
+          ? isMountainGlass
+            ? isMountainGlassDark
+              ? 'h-dvh overflow-hidden bg-[#071113]'
+              : 'h-dvh overflow-hidden bg-[#466163]'
+            : isCardyDark
+              ? 'h-dvh overflow-hidden bg-[#0E110E]'
+              : 'h-dvh overflow-hidden bg-[#EAEFF3]'
+          : isCardySageScreen
+            ? isMountainGlass
+              ? isMountainGlassDark
+                ? 'h-dvh overflow-hidden bg-[#071113]'
+                : 'h-dvh overflow-hidden bg-[#466163]'
+              : isCardyDark
+                ? 'h-dvh overflow-hidden bg-[#101310]'
+                : 'h-dvh overflow-hidden bg-[#D6DEC9]'
+            : isCardyQuickOrder
+              ? isMountainGlass
+                ? isMountainGlassDark
+                  ? 'h-dvh overflow-hidden mountain-glass-mesh-dark text-[#EEF6F5]'
+                  : 'h-dvh overflow-hidden mountain-glass-mesh-light text-[#0D2423]'
+                : isCardyDark
+                  ? 'h-dvh overflow-hidden bg-[#101310] text-[#F4F2EE]'
+                  : 'h-dvh overflow-hidden bg-[#F5F3EE] text-[#141414]'
+              : 'min-h-screen bg-[var(--sabana-bg)]'
         }`}
     >
-      {/* Full-screen fixed background on Beranda (Header to Bottom Nav — Savana asli) */}
+      {/* Full-screen fixed background on Beranda (Header to Bottom Nav — customizable) */}
       {isCardyBeranda && (
-        <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
-          <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
-          />
-          <div
-            className={`absolute inset-0 bg-gradient-to-b ${
-              isCardyDark
-                ? 'from-[#0C0F0C]/82 via-[#111510]/70 to-[#090B09]/92'
-                : 'from-[#F6F4F1]/40 via-transparent to-[#141414]/20'
-            }`}
-          />
+        <div
+          aria-hidden="true"
+          className="fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] z-0 pointer-events-none"
+        >
+          {isMountainGlass ? (
+            <>
+              <div
+                className={`absolute inset-0 ${isMountainGlassDark ? 'mountain-glass-mesh-dark' : 'mountain-glass-mesh-light'
+                  }`}
+              />
+              <div
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[background-image] duration-300"
+                style={{ backgroundImage: `url("${activeBerandaBgUrl}")` }}
+              />
+              <div
+                className={`absolute inset-0 bg-gradient-to-b ${isMountainGlassDark
+                  ? 'from-[#071113]/82 via-[#102327]/72 to-[#071113]/90'
+                  : 'from-[#2C4446]/62 via-[#5E7B7D]/44 to-[#22393A]/58'
+                  }`}
+              />
+            </>
+          ) : (
+            <>
+              <div
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[background-image] duration-300"
+                style={{ backgroundImage: `url("${activeBerandaBgUrl}")` }}
+              />
+              <div
+                className={`absolute inset-0 bg-gradient-to-b ${isCardyDark
+                  ? 'from-[#0C0F0C]/82 via-[#111510]/70 to-[#090B09]/92'
+                  : adminBg.presetId !== 'savana'
+                    ? 'from-[#F6F4F1]/68 via-[#F6F4F1]/25 to-[#141414]/25'
+                    : 'from-[#F6F4F1]/40 via-transparent to-[#141414]/20'
+                  }`}
+              />
+            </>
+          )}
         </div>
       )}
 
-      {/* Full-screen fixed sage-cream background on Stok, Pesanan, and Pengaturan */}
+      {/* Full-screen fixed background on Stok, Pesanan, and Pengaturan */}
       {isCardySageScreen && (
-        <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
-          <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: "url('/assets/sage-cream-bg.jpg')" }}
-          />
-          <div
-            className={`absolute inset-0 ${
-              isCardyDark ? 'bg-[#101310]/88' : 'bg-[#F6F4F1]/18'
-            }`}
-          />
+        <div
+          aria-hidden="true"
+          className="fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] z-0 pointer-events-none"
+        >
+          {isMountainGlass ? (
+            <>
+              <div
+                className={`absolute inset-0 ${isMountainGlassDark ? 'mountain-glass-mesh-dark' : 'mountain-glass-mesh-light'
+                  }`}
+              />
+              {adminBg.applyToAllPages && (
+                <>
+                  <div
+                    className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[background-image] duration-300"
+                    style={{ backgroundImage: `url("${activeSageBgUrl}")` }}
+                  />
+                  <div
+                    className={`absolute inset-0 ${isMountainGlassDark ? 'bg-[#071113]/82' : 'bg-[#355050]/48'
+                      }`}
+                  />
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <div
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[background-image] duration-300"
+                style={{ backgroundImage: `url("${activeSageBgUrl}")` }}
+              />
+              <div
+                className={`absolute inset-0 ${isCardyDark
+                  ? 'bg-[#101310]/88'
+                  : adminBg.applyToAllPages
+                    ? 'bg-[#F6F4F1]/48'
+                    : 'bg-[#F6F4F1]/18'
+                  }`}
+              />
+            </>
+          )}
         </div>
       )}
 
@@ -577,9 +788,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 w-full max-w-[560px] mx-auto flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda
             ? 'bg-transparent'
             : isCardySageScreen
-              ? 'bg-transparent border-b border-black/8'
+              ? isMountainGlass
+                ? 'bg-transparent border-b border-white/20'
+                : 'bg-transparent border-b border-black/8'
               : isCardyQuickOrder
-                ? 'bg-[#F5F3EE]/95 backdrop-blur-md border-b border-black/8'
+                ? isMountainGlass
+                  ? isMountainGlassDark
+                    ? 'bg-[#0B1C1E]/75 backdrop-blur-md border-b border-white/15'
+                    : 'bg-white/20 backdrop-blur-md border-b border-white/35'
+                  : 'bg-[#F5F3EE]/95 backdrop-blur-md border-b border-black/8'
                 : isCardyProfil || isCardy
                   ? 'bg-[#F6F4F1]/75 backdrop-blur-xl border-b border-black/8 sticky top-0'
                   : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)] sticky top-0'
@@ -588,7 +805,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           {isCardyBeranda ? (
             <div className="w-full flex flex-col">
               {/* Baris 1: Logo Sabana Adventure di tengah atas */}
-              <div className="w-full flex justify-center pt-2.5 pb-1.5">
+              <div className={`w-full flex justify-center transition-[padding] duration-200 ${berandaTab === 'all' ? 'pt-14 pb-2' : 'pt-2.5 pb-1.5'}`}>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <img
                     src="/sabana-logo.svg"
@@ -596,28 +813,46 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     className="w-6 h-6 rounded-full shrink-0"
                   />
                   <div className="flex flex-col leading-none uppercase">
-                    <span className="font-sabana-brand text-[10.5px] font-normal text-[#141414] tracking-tight">
+                    <span className={`font-sabana-brand text-[10.5px] font-normal tracking-tight ${isMountainGlass ? 'mg-on-backdrop' : 'text-[#141414]'}`}>
                       SABANA
                     </span>
-                    <span className="font-sabana-subtitle text-[8.5px] font-bold text-[#57534E] tracking-tight">
+                    <span className={`font-sabana-subtitle text-[8.5px] font-bold tracking-tight ${isMountainGlass ? 'mg-on-backdrop-muted' : 'text-[#57534E]'}`}>
                       ADVENTURE
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Baris 2: Sapaan besar rata tengah */}
-              <div className="w-full pt-2 pb-4 text-center">
-                <h1 className="font-display text-[28px] sm:text-[30px] leading-[1.1] font-medium tracking-[-0.03em] text-[#57534E] truncate">
-                  Halo, <span className="font-extrabold text-[#141414]">{staffGreetingName}!</span>
+              {/* Baris 2: Sapaan besar rata tengah + Pintasan 1-Tap Asisten AI */}
+              <div className="w-full pt-2 pb-3 text-center flex flex-col items-center gap-2">
+                <h1 className={`font-display text-[28px] sm:text-[30px] leading-[1.1] font-medium tracking-[-0.03em] truncate ${isMountainGlass ? 'mg-on-backdrop' : 'text-[#57534E]'}`}>
+                  Halo, <span className={`font-bold ${isMountainGlass ? 'mg-on-backdrop' : 'text-[#141414]'}`}>{staffGreetingName}</span>
                 </h1>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSparkleMenuOpen(false);
+                    setIsAssistantOpen(true);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border transition-colors cursor-pointer active:scale-[0.98] ${isMountainGlass
+                      ? isMountainGlassDark
+                        ? 'bg-[#0F2426]/75 border-white/18 text-[#EAF4F2] hover:bg-[#173639]/85'
+                        : 'bg-[#F0F8F7]/65 border-white/60 text-[#0D2423] hover:bg-[#FFFFFF]/80'
+                      : isCardyDark
+                        ? 'bg-white/10 border-white/15 text-[#F4F2EE] hover:bg-white/16'
+                        : 'bg-white/75 border-black/10 text-[#141414] hover:bg-white shadow-xs'
+                    }`}
+                >
+                  <Sparkles className="w-3 h-3 text-[#E63C3A]" />
+                  <span>Tanya Asisten AI</span>
+                </button>
               </div>
 
               {/* Sub-menu Beranda berbentuk floating pill tabs (menyatu dengan header) */}
               <div
                 role="tablist"
                 aria-label="Sub-menu Beranda"
-                className="w-full pt-0.5 pb-3.5 flex items-center justify-between gap-1 overflow-x-auto scrollbar-none snap-x"
+                className={`w-full pt-0.5 flex items-center justify-between gap-1 overflow-x-auto scrollbar-none snap-x transition-[padding] duration-200 ${berandaTab === 'all' ? 'pb-6' : 'pb-3.5'}`}
               >
                 {(
                   [
@@ -639,26 +874,34 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setBerandaTab(tab.id)}
-                      className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-[11.5px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1 transition-all cursor-pointer ${
-                        isActive
-                          ? isCardyDark
+                      className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-[11.5px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1 transition-colors cursor-pointer ${isActive
+                        ? isMountainGlass
+                          ? 'mg-preserve-white font-bold shadow-[0_4px_14px_rgba(6,24,24,0.22)]'
+                          : isCardyDark
                             ? 'cardy-dark-preserve-light font-bold shadow-[0_2px_10px_rgba(0,0,0,0.35)]'
                             : 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_2px_10px_rgba(20,20,20,0.08)]'
+                        : isMountainGlass
+                          ? isMountainGlassDark
+                            ? 'bg-white/10 hover:bg-white/16 backdrop-blur-md text-[#D8ECEA] font-medium border border-white/16'
+                            : 'bg-white/20 hover:bg-white/28 backdrop-blur-md text-[#F4FAF9] font-medium border border-white/34'
                           : isCardyDark
                             ? 'bg-white/10 hover:bg-white/16 backdrop-blur-md text-[#E7E4DC] font-medium border border-white/10'
                             : 'bg-black/10 hover:bg-black/16 backdrop-blur-md text-[#141414]/80 font-medium'
-                      }`}
+                        }`}
                     >
                       <span>{tab.label}</span>
                       {'count' in tab && (tab.count ?? 0) > 0 && (
                         <span
-                          className={`min-w-[16px] h-4 px-1 rounded-full text-[9.5px] font-bold tabular-nums leading-none flex items-center justify-center ${
-                            isActive
-                              ? 'bg-[#141414] text-[#FFFFFF]'
+                          className={`min-w-[16px] h-4 px-1 rounded-full text-[9.5px] font-bold tabular-nums leading-none flex items-center justify-center ${isActive
+                            ? isMountainGlass
+                              ? 'bg-[#0A2221]/14 text-[#0A2221]'
+                              : 'bg-[#141414] text-[#FFFFFF]'
+                            : isMountainGlass
+                              ? 'bg-white/22 text-[#F4FAF9]'
                               : isCardyDark
                                 ? 'bg-white/18 text-[#F4F2EE]'
                                 : 'bg-[#FFFFFF]/80 text-[#141414]'
-                          }`}
+                            }`}
                         >
                           {tab.count}
                         </span>
@@ -671,11 +914,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           ) : isCardyProfil ? (
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
               <div aria-hidden="true" />
-              <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[#000000] truncate text-center">
+              <h1 className={`font-display text-[20px] font-bold tracking-[-0.02em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[#000000]'}`}>
                 Pengaturan
               </h1>
               <div className="flex justify-end">
-                <span className="px-2.5 py-0.5 rounded-full bg-[#E4DED2] text-[#6E6A63] text-[11px] font-semibold tabular-nums shrink-0">
+                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${isMountainGlass ? 'bg-white/20 backdrop-blur-md border border-white/35 mg-on-backdrop' : 'bg-[#E4DED2] text-[#6E6A63]'}`}>
                   v2.6
                 </span>
               </div>
@@ -762,7 +1005,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </button>
               </div>
               <h1
-                className={`font-display text-[19px] font-bold tracking-[-0.02em] truncate text-center ${isCardy ? 'text-[#141414]' : 'text-[var(--sabana-ink)]'
+                className={`font-display text-[19px] font-bold tracking-[-0.02em] truncate text-center ${isMountainGlass
+                  ? 'mg-on-backdrop'
+                  : isCardy
+                    ? 'text-[#141414]'
+                    : 'text-[var(--sabana-ink)]'
                   }`}
               >
                 Tambah Pesanan
@@ -770,7 +1017,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={() => setQuickOrderResetSignal((prev) => prev + 1)}
+                  onClick={() =>
+                    setPendingConfirmAction({
+                      title: 'Kosongkan Draf Pesanan?',
+                      description:
+                        'Seluruh teks chat AI dan isian form pesanan sementara akan dihapus.',
+                      confirmLabel: 'Ya, Kosongkan',
+                      onConfirm: () => setQuickOrderResetSignal((prev) => prev + 1),
+                    })
+                  }
                   aria-label="Kosongkan draf Tambah Pesanan"
                   title="Kosongkan draf"
                   className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isCardy
@@ -784,13 +1039,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             </div>
           ) : activeTab === 'pesanan' ? (
             <div className="flex items-center justify-center w-full">
-              <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate text-center">
+              <h1 className={`font-display text-[20px] font-bold tracking-[-0.02em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
                 Kelola Pesanan
               </h1>
             </div>
           ) : (
             <div className="flex items-center justify-center w-full">
-              <h1 className="font-display text-[20px] font-bold tracking-[-0.02em] text-[var(--sabana-ink)] truncate text-center">
+              <h1 className={`font-display text-[20px] font-bold tracking-[-0.02em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
                 Kelola Stok
               </h1>
             </div>
@@ -801,13 +1056,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* Floating Alert Toast Notification */}
       {toast && (
         <div
-          className={`fixed left-4 right-4 max-w-[520px] mx-auto z-[70] pointer-events-none ${
-            isCardyBeranda
-              ? 'top-[calc(10.5rem+env(safe-area-inset-top))]'
-              : isManagingStockDetail
-                ? 'top-[calc(1rem+env(safe-area-inset-top))]'
-                : 'top-[calc(4.5rem+env(safe-area-inset-top))]'
-          }`}
+          className={`fixed left-4 right-4 max-w-[520px] mx-auto z-[70] pointer-events-none ${isCardyBeranda
+            ? 'top-[calc(10.5rem+env(safe-area-inset-top))]'
+            : isManagingStockDetail
+              ? 'top-[calc(1rem+env(safe-area-inset-top))]'
+              : 'top-[calc(4.5rem+env(safe-area-inset-top))]'
+            }`}
         >
           <Alert
             role="status"
@@ -818,13 +1072,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   ? 'success'
                   : 'default'
             }
-            className={`rounded-[16px] shadow-[0_14px_34px_rgba(20,20,20,0.22)] backdrop-blur-xl font-medium ${
-              toast.type === 'error'
-                ? '!bg-[#FEF2F2]/96 !text-[#991B1B] !border-[#FCA5A5] [&>svg]:!text-[#DC2626]'
-                : toast.type === 'success'
-                  ? '!bg-[#ECFDF5]/96 !text-[#065F46] !border-[#6EE7B7] [&>svg]:!text-[#059669]'
-                  : '!bg-[#141414]/95 !text-[#FFFFFF] !border-white/15 [&>svg]:!text-[#FF6B68]'
-            }`}
+            className={`rounded-[16px] shadow-[0_14px_34px_rgba(20,20,20,0.22)] backdrop-blur-xl font-medium ${toast.type === 'error'
+              ? '!bg-[#FEF2F2]/96 !text-[#991B1B] !border-[#FCA5A5] [&>svg]:!text-[#DC2626]'
+              : toast.type === 'success'
+                ? '!bg-[#ECFDF5]/96 !text-[#065F46] !border-[#6EE7B7] [&>svg]:!text-[#059669]'
+                : '!bg-[#141414]/95 !text-[#FFFFFF] !border-white/15 [&>svg]:!text-[#FF6B68]'
+              }`}
           >
             {toast.type === 'loading' && <Loader2 className="animate-spin" />}
             {toast.type === 'success' && <CheckCircle2 />}
@@ -849,9 +1102,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         style={
           isCardyBeranda || isCardySageScreen || isCardyQuickOrder
             ? {
-                WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
-                maskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
-              }
+              WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+              maskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+            }
             : undefined
         }
         className={`relative z-10 flex-1 w-full max-w-[560px] mx-auto px-4 space-y-4 ${isQuickOrderOpen
@@ -866,30 +1119,38 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           }`}
       >
         {isQuickOrderOpen ? (
-          <MobileQuickOrderSheet
-            isOpen={isQuickOrderOpen}
-            initialTab={quickOrderInitialTab}
-            resetSignal={quickOrderResetSignal}
-            onClose={() => setIsQuickOrderOpen(false)}
-            detailedStocks={resolvedDetailedStocks}
-            sampleChats={sampleChats}
-            onSaveBookingOrder={(newOrder) => {
-              onCreateOrderFromAI?.(newOrder);
-              setIsQuickOrderOpen(false);
-              setActiveTab('pesanan');
-            }}
-            onConfirmDirectWalkIn={async (draft, tab) => {
-              const ok = onConfirmDirectWalkIn
-                ? await onConfirmDirectWalkIn(draft, tab)
-                : false;
-              if (ok) {
+          <React.Suspense
+            fallback={
+              <div className="py-12 text-center text-xs font-medium opacity-75">
+                Memuat form pesanan...
+              </div>
+            }
+          >
+            <MobileQuickOrderSheet
+              isOpen={isQuickOrderOpen}
+              initialTab={quickOrderInitialTab}
+              resetSignal={quickOrderResetSignal}
+              onClose={() => setIsQuickOrderOpen(false)}
+              detailedStocks={resolvedDetailedStocks}
+              sampleChats={sampleChats}
+              onSaveBookingOrder={(newOrder) => {
+                onCreateOrderFromAI?.(newOrder);
                 setIsQuickOrderOpen(false);
                 setActiveTab('pesanan');
-              }
-              return ok;
-            }}
-            onShowToast={onShowToast}
-          />
+              }}
+              onConfirmDirectWalkIn={async (draft, tab) => {
+                const ok = onConfirmDirectWalkIn
+                  ? await onConfirmDirectWalkIn(draft, tab)
+                  : false;
+                if (ok) {
+                  setIsQuickOrderOpen(false);
+                  setActiveTab('pesanan');
+                }
+                return ok;
+              }}
+              onShowToast={onShowToast}
+            />
+          </React.Suspense>
         ) : isLoading ? (
           isCardy ? (
             activeTab === 'beranda' ? (
@@ -956,9 +1217,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   {[1, 2, 3, 4].map((n) => (
                     <Skeleton
                       key={n}
-                      className={`h-9 w-24 rounded-full shrink-0 ${
-                        n === 1 ? 'bg-[#141414]/85' : 'bg-[#F6F4F1]/75 border border-white/60'
-                      }`}
+                      className={`h-9 w-24 rounded-full shrink-0 ${n === 1 ? 'bg-[#141414]/85' : 'bg-[#F6F4F1]/75 border border-white/60'
+                        }`}
                     />
                   ))}
                 </div>
@@ -1095,10 +1355,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             {/* TAB 1: BERANDA (1 Halaman Penuh: Insight + Master Stok + Rekap) */}
             {/* =============================================================== */}
             {activeTab === 'beranda' && (() => {
-              const topEquipment = [...equipmentList].sort(
-                (a, b) => (b.totalRentedCount || 0) - (a.totalRentedCount || 0)
-              )[0];
-
               const revenueByDate = new Map<string, number>();
               orders
                 .filter((o) => o.status !== 'Batal')
@@ -1140,24 +1396,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             role="tab"
                             aria-selected={isActive}
                             onClick={() => setBerandaTab(tab.id)}
-                            className={`pb-2.5 text-[12.5px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
-                              isActive
-                                ? isCardy
-                                  ? 'border-[#E63C3A] text-[#141414] font-bold'
-                                  : 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
-                                : isCardy
-                                  ? 'border-transparent text-[#57534E] hover:text-[#141414] font-medium'
-                                  : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
-                            }`}
+                            className={`pb-2.5 text-[12.5px] whitespace-nowrap shrink-0 snap-start border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${isActive
+                              ? isCardy
+                                ? 'border-[#E63C3A] text-[#141414] font-bold'
+                                : 'border-[var(--sabana-growth)] text-[var(--sabana-ink)] font-semibold'
+                              : isCardy
+                                ? 'border-transparent text-[#57534E] hover:text-[#141414] font-medium'
+                                : 'border-transparent text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] font-medium'
+                              }`}
                           >
                             <span>{tab.label}</span>
                             {'count' in tab && (tab.count ?? 0) > 0 && (
                               <span
-                                className={`px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums leading-none ${
-                                  isCardy
-                                    ? 'bg-[#141414] text-[#FFFFFF]'
-                                    : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
-                                }`}
+                                className={`px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums leading-none ${isCardy
+                                  ? 'bg-[#141414] text-[#FFFFFF]'
+                                  : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
+                                  }`}
                               >
                                 {tab.count}
                               </span>
@@ -1196,8 +1450,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <div className="pt-4 space-y-3.5 text-[#141414]">
                             {/* Baris 1: Bento 2 Kolom (Sesuai Referensi Warna) */}
                             <div className="grid grid-cols-2 gap-3.5 items-stretch">
-                              {/* Kiri: Warm Olive-Charcoal Frosted Glass STOK SIAP + 29.3% Dot-Matrix + 3 Pills */}
-                              <div className="min-h-[272px] rounded-[26px] bg-[#252420]/68 backdrop-blur-xl border border-white/25 text-[#F6F4F1] p-4 flex flex-col justify-between shadow-[0_14px_32px_rgba(0,0,0,0.2)]">
+                              {/* Kiri: Warm Olive-Charcoal / Smoked Alpine Frosted Glass STOK SIAP + Dot-Matrix + 3 Pills */}
+                              <div
+                                className={`min-h-[272px] rounded-[26px] backdrop-blur-xl border p-4 flex flex-col justify-between ${isMountainGlass
+                                  ? isMountainGlassDark
+                                    ? 'bg-[#0A1C1F]/78 border-[#2DD4BF]/25 text-[#EEF6F5] mg-preserve-white-text shadow-[0_14px_34px_rgba(0,0,0,0.4)]'
+                                    : 'bg-[#0D2625]/66 border-white/30 text-[#F4FAF9] mg-preserve-white-text shadow-[0_14px_32px_rgba(8,24,24,0.24)]'
+                                  : 'bg-[#252420]/68 border-white/25 text-[#F6F4F1] shadow-[0_14px_32px_rgba(0,0,0,0.2)]'
+                                  }`}
+                              >
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('master')}
@@ -1259,56 +1520,66 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                               {/* Kanan: 2 Stacked Frosted Cards */}
                               <div className="flex flex-col gap-3.5 h-full">
-                                {/* Kanan Atas: Light-Top to Olive-Savannah Frosted Card Insight Bisnis */}
+                                {/* Kanan Atas: Light-Top to Olive-Savannah / Frosted Alpine Card Insight Bisnis */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('insight')}
-                                  className="flex-1 min-h-[129px] relative overflow-hidden text-left rounded-[26px] border border-white/45 p-4 flex flex-col justify-between cursor-pointer transition-all hover:border-white/70 shadow-[0_12px_28px_rgba(0,0,0,0.12)]"
+                                  className={`flex-1 min-h-[129px] relative overflow-hidden text-left rounded-[26px] border p-4 flex flex-col justify-between cursor-pointer transition-all ${isMountainGlass
+                                    ? isMountainGlassDark
+                                      ? 'border-[#CEE8E5]/20 hover:border-[#CEE8E5]/38 shadow-[0_12px_28px_rgba(0,0,0,0.38)]'
+                                      : 'border-white/54 hover:border-white/75 shadow-[0_12px_28px_rgba(10,30,29,0.16)]'
+                                    : 'border-white/45 hover:border-white/70 shadow-[0_12px_28px_rgba(0,0,0,0.12)]'
+                                    }`}
                                 >
+                                  {!isMountainGlass && (
+                                    <div
+                                      aria-hidden="true"
+                                      className="absolute inset-0 bg-cover bg-center scale-110 blur-[2px]"
+                                      style={{ backgroundImage: `url("${activeBerandaBgUrl}")` }}
+                                    />
+                                  )}
                                   <div
                                     aria-hidden="true"
-                                    className="absolute inset-0 bg-cover bg-center scale-110 blur-[2px]"
-                                    style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
-                                  />
-                                  <div
-                                    aria-hidden="true"
-                                    className={`absolute inset-0 bg-gradient-to-b ${
-                                      isCardyDark
+                                    className={`absolute inset-0 bg-gradient-to-b ${isMountainGlass
+                                      ? isMountainGlassDark
+                                        ? 'from-[#193539]/88 via-[#12272B]/84 to-[#091619]/95 backdrop-blur-xl'
+                                        : 'from-[#EAF4F3]/56 via-[#4F7273]/58 to-[#0D2B2A]/88 backdrop-blur-xl'
+                                      : isCardyDark
                                         ? 'from-[#1F251D]/84 via-[#181E16]/76 to-[#111610]/92'
                                         : 'from-[#EAE8E1]/82 via-[#B8B498]/45 to-[#4C5035]/80'
-                                    }`}
+                                      }`}
                                   />
-                                  <div className="relative z-10 text-[12.5px] font-semibold text-[#141414]">
+                                  <div className={`relative z-10 text-[12.5px] font-semibold ${isMountainGlass ? (isMountainGlassDark ? 'text-[#EEF6F5]' : 'text-[#0D2423]') : 'text-[#141414]'}`}>
                                     Pendapatan Hari Ini
                                   </div>
                                   {(() => {
                                     const pts =
                                       trendEntries.length === 0
                                         ? [
-                                            { x: 2, y: 20 },
-                                            { x: 118, y: 20 },
-                                          ]
+                                          { x: 2, y: 20 },
+                                          { x: 118, y: 20 },
+                                        ]
                                         : trendEntries.length === 1
                                           ? [
-                                              { x: 2, y: 14 },
-                                              { x: 118, y: 14 },
-                                            ]
+                                            { x: 2, y: 14 },
+                                            { x: 118, y: 14 },
+                                          ]
                                           : (() => {
-                                              const vals = trendEntries.map(([, v]) => v);
-                                              const minV = Math.min(...vals);
-                                              const maxV = Math.max(...vals);
-                                              const range = maxV - minV;
-                                              return vals.map((v, i) => ({
-                                                x: 2 + (i / (vals.length - 1)) * 116,
-                                                y: range === 0 ? 14 : 22 - ((v - minV) / range) * 18,
-                                              }));
-                                            })();
+                                            const vals = trendEntries.map(([, v]) => v);
+                                            const minV = Math.min(...vals);
+                                            const maxV = Math.max(...vals);
+                                            const range = maxV - minV;
+                                            return vals.map((v, i) => ({
+                                              x: 2 + (i / (vals.length - 1)) * 116,
+                                              y: range === 0 ? 14 : 22 - ((v - minV) / range) * 18,
+                                            }));
+                                          })();
                                     return (
                                       <svg viewBox="0 0 120 26" className="relative z-10 w-full h-[24px] my-0.5 overflow-visible drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]">
                                         <polyline
                                           points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
                                           fill="none"
-                                          stroke="#FFFFFF"
+                                          stroke={isMountainGlassDark ? '#5EEAD4' : '#FFFFFF'}
                                           strokeWidth="2.4"
                                           strokeLinecap="round"
                                           strokeLinejoin="round"
@@ -1316,7 +1587,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       </svg>
                                     );
                                   })()}
-                                  <div className="relative z-10 tabular-nums">
+                                  <div className={`relative z-10 tabular-nums ${isMountainGlass ? 'mg-preserve-white-text' : ''}`}>
                                     <div className="font-display text-[18px] font-extrabold text-[#FFFFFF] leading-tight">
                                       {formatRupiah(overview.recordedRevenue)}
                                     </div>
@@ -1326,21 +1597,25 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </div>
                                 </button>
 
-                                {/* Kanan Bawah: Warm Cream-Sand / Obsidian Frosted Card Rekap Harian */}
+                                {/* Kanan Bawah: Warm Cream-Sand / Obsidian / Frosted Alpine Card Rekap Harian */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('rekap')}
-                                  className={`flex-1 min-h-[129px] text-left rounded-[26px] bg-gradient-to-br backdrop-blur-xl border p-4 flex flex-col justify-between cursor-pointer transition-all ${
-                                    isCardyDark
+                                  className={`flex-1 min-h-[129px] text-left rounded-[26px] bg-gradient-to-br backdrop-blur-xl border p-4 flex flex-col justify-between cursor-pointer transition-all ${isMountainGlass
+                                    ? isMountainGlassDark
+                                      ? 'from-[#162D31]/74 via-[#112428]/70 to-[#0C1B1E]/78 hover:from-[#1B373C]/82 hover:to-[#102226]/84 border-[#CEE8E5]/18 text-[#EEF6F5] shadow-[0_12px_28px_rgba(0,0,0,0.38)]'
+                                      : 'from-[#F4FAF9]/48 via-[#DCECEB]/34 to-[#C4DAD8]/42 hover:from-[#F4FAF9]/62 hover:to-[#C4DAD8]/56 border-white/54 text-[#0D2423] shadow-[0_10px_24px_rgba(10,30,29,0.12)]'
+                                    : isCardyDark
                                       ? 'from-[#1D201C]/92 via-[#191C18]/90 to-[#141713]/92 hover:from-[#232722]/95 hover:to-[#1A1D19]/95 border-white/12 text-[#F4F2EE] shadow-[0_12px_28px_rgba(0,0,0,0.35)]'
                                       : 'from-[#F7F4EE]/86 via-[#EFE9DE]/80 to-[#E5DCCB]/86 hover:from-[#F7F4EE]/95 hover:to-[#E5DCCB]/95 border-white/75 text-[#141414] shadow-[0_10px_24px_rgba(20,20,20,0.08)]'
-                                  }`}
+                                    }`}
                                 >
                                   <div className="flex items-center gap-2">
                                     <span
-                                      className={`w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0 ${
-                                        isCardyDark ? 'bg-white/10' : 'bg-[#E3DAC8]'
-                                      }`}
+                                      className={`w-7 h-7 flex items-center justify-center shrink-0 ${isMountainGlass
+                                        ? 'rounded-full mg-icon-badge'
+                                        : `rounded-[9px] ${isCardyDark ? 'bg-white/10' : 'bg-[#E3DAC8]'}`
+                                        }`}
                                     >
                                       <Package className="w-4 h-4 text-[#141414] stroke-[1.75]" />
                                     </span>
@@ -1364,9 +1639,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                           : dailyRecap.totalUnitsOut}
                                       </span>
                                       <span
-                                        className={`text-[13px] font-medium ${
-                                          dailyRecap.terlambat.length > 0 ? 'text-[#D93432]' : 'text-[#3F3E3B]'
-                                        }`}
+                                        className={`text-[13px] font-medium ${dailyRecap.terlambat.length > 0 ? 'text-[#D93432]' : 'text-[#3F3E3B]'
+                                          }`}
                                       >
                                         {dailyRecap.terlambat.length > 0 ? 'Terlambat' : 'di Luar'}
                                       </span>
@@ -1379,6 +1653,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <DsBusinessInsightPanel
                               compact
                               cardy
+                              variant={chartVariant}
                               mode="compact-accordion"
                               onOpenDetail={() => setBerandaTab('insight')}
                             />
@@ -1575,7 +1850,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     {/* 1. BUSINESS INSIGHT (Pure Data Tim DS) */}
                     {berandaTab === 'insight' && (
                       <section className="pt-2">
-                        <DsBusinessInsightPanel compact cardy={isCardy} />
+                        <DsBusinessInsightPanel compact cardy={isCardy} variant={chartVariant} />
                       </section>
                     )}
 
@@ -1583,7 +1858,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     {berandaTab === 'master' && (
                       isCardy ? (
                         <section className="space-y-4 text-[#000000]">
-                          {/* Circular Donut Chart (Cardy Paper Palette) */}
+                          {/* Circular Donut Chart */}
                           <StockDistributionPieChart
                             ready={overview.totalReady}
                             inUse={stokDisewa}
@@ -1593,7 +1868,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             totalAsset={overview.totalAsset}
                             availabilityRate={overview.availabilityRate}
                             compact
-                            variant="cardy"
+                            variant={chartVariant === 'default' ? 'cardy' : chartVariant}
                             onDetailClick={() => {
                               setSelectedCategory(null);
                               setActiveTab('stok');
@@ -1813,17 +2088,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             return (
                               <div className="space-y-3.5 text-[#141414]">
                                 {/* Dark 7-Day Daily Strip Card */}
-                                <div className="rounded-[24px] bg-[#141414] text-[#FFFFFF] p-4 space-y-3 shadow-[0_14px_30px_rgba(20,20,20,0.16)]">
+                                <div className={`rounded-[24px] p-4 space-y-3 ${isMountainGlass ? 'bg-[#0A2221]/78 backdrop-blur-xl border border-white/22 mg-preserve-white-text shadow-[0_14px_30px_rgba(6,20,20,0.28)]' : 'bg-[#141414] text-[#FFFFFF] shadow-[0_14px_30px_rgba(20,20,20,0.16)]'}`}>
                                   <div className="flex items-center justify-between gap-2">
                                     <span className="text-[12px] font-semibold text-[#D6D4CE]">
                                       Jadwal Mingguan
                                     </span>
                                     <span
-                                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                        dailyRecap.terlambat.length > 0
-                                          ? 'bg-[#E63C3A] text-[#FFFFFF]'
-                                          : 'bg-white/15 text-[#FFFFFF]'
-                                      }`}
+                                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${dailyRecap.terlambat.length > 0
+                                        ? 'bg-[#E63C3A] text-[#FFFFFF]'
+                                        : 'bg-white/15 text-[#FFFFFF]'
+                                        }`}
                                     >
                                       {loadLabel}
                                     </span>
@@ -1835,11 +2109,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         key={day.iso}
                                         type="button"
                                         onClick={() => setSelectedRecapDate(day.iso)}
-                                        className={`py-2 px-1 rounded-[14px] flex flex-col items-center justify-center transition-colors cursor-pointer ${
-                                          day.isSelected
-                                            ? 'bg-[#E63C3A] text-[#FFFFFF]'
-                                            : 'text-[#D6D4CE] hover:bg-white/10'
-                                        }`}
+                                        className={`py-2 px-1 rounded-[14px] flex flex-col items-center justify-center transition-colors cursor-pointer ${day.isSelected
+                                          ? 'bg-[#E63C3A] text-[#FFFFFF]'
+                                          : 'text-[#D6D4CE] hover:bg-white/10'
+                                          }`}
                                       >
                                         <span className={`text-[10px] ${day.isSelected ? 'text-white/90 font-semibold' : 'text-[#91908D]'}`}>
                                           {day.dayLabel}
@@ -1848,15 +2121,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                           {day.dayNum}
                                         </span>
                                         <span
-                                          className={`w-1.5 h-1.5 rounded-full mt-1.5 ${
-                                            day.isSelected
-                                              ? 'bg-[#FFFFFF]'
-                                              : day.hasLate
+                                          className={`w-1.5 h-1.5 rounded-full mt-1.5 ${day.isSelected
+                                            ? 'bg-[#FFFFFF]'
+                                            : day.hasLate
                                               ? 'bg-[#E63C3A]'
                                               : day.hasActivity
-                                              ? 'bg-[#14B8A6]'
-                                              : 'bg-white/15'
-                                          }`}
+                                                ? 'bg-[#14B8A6]'
+                                                : 'bg-white/15'
+                                            }`}
                                         />
                                       </button>
                                     ))}
@@ -1883,11 +2155,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </div>
                                   <div className="px-2">
                                     <div
-                                      className={`font-display text-[18px] font-extrabold leading-tight ${
-                                        dailyRecap.totalMaintenanceUnits > 0
-                                          ? 'text-[#E63C3A]'
-                                          : 'text-[#141414]'
-                                      }`}
+                                      className={`font-display text-[18px] font-extrabold leading-tight ${dailyRecap.totalMaintenanceUnits > 0
+                                        ? 'text-[#E63C3A]'
+                                        : 'text-[#141414]'
+                                        }`}
                                     >
                                       {dailyRecap.totalMaintenanceUnits}
                                     </div>
@@ -1982,48 +2253,64 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           )}
 
                           {/* Single-Row Horizontal Filter Pills */}
-                          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5 text-[12px] font-medium">
-                            {(
-                              [
-                                { id: 'disiapkan', label: `Disiapkan (${dailyRecap.disiapkan.length})` },
-                                { id: 'ambil', label: `Ambil (${dailyRecap.ambil.length})` },
-                                { id: 'kembali', label: `Kembali (${dailyRecap.kembali.length})` },
-                                { id: 'terlambat', label: `Terlambat (${dailyRecap.terlambat.length})` },
-                              ] as const
-                            ).map((tab) => {
-                              const isActive = recapTab === tab.id;
-                              const isLate = tab.id === 'terlambat';
-                              return (
-                                <button
-                                  key={tab.id}
-                                  type="button"
-                                  onClick={() => setRecapTab(tab.id)}
-                                  className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-center whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
-                                    ? isLate
-                                      ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
-                                      : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
-                                    : isLate && dailyRecap.terlambat.length > 0
-                                      ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
-                                      : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
-                                    }`}
-                                >
-                                  {tab.label}
-                                </button>
-                              );
-                            })}
+                          <div className="relative -mx-4">
+                            <div className="px-4 pr-8 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x text-[12px] font-medium">
+                              {(
+                                [
+                                  { id: 'disiapkan', label: `Disiapkan (${dailyRecap.disiapkan.length})` },
+                                  { id: 'ambil', label: `Ambil (${dailyRecap.ambil.length})` },
+                                  { id: 'kembali', label: `Kembali (${dailyRecap.kembali.length})` },
+                                  { id: 'terlambat', label: `Terlambat (${dailyRecap.terlambat.length})` },
+                                ] as const
+                              ).map((tab) => {
+                                const isActive = recapTab === tab.id;
+                                const isLate = tab.id === 'terlambat';
+                                return (
+                                  <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setRecapTab(tab.id)}
+                                    className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-center whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
+                                      ? isMountainGlass
+                                        ? isMountainGlassDark
+                                          ? 'mg-preserve-white font-semibold'
+                                          : 'mg-preserve-pine mg-preserve-white-text font-semibold'
+                                        : isCardy
+                                          ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
+                                          : isLate
+                                            ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
+                                            : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                                      : isCardy
+                                        ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4]'
+                                        : isLate && dailyRecap.terlambat.length > 0
+                                          ? 'glass-crimson-tint text-[var(--sabana-crimson)] hover:brightness-110'
+                                          : 'bg-[var(--sabana-surface)] text-[var(--sabana-ink-secondary)] border border-[var(--sabana-border)] hover:bg-[var(--sabana-surface-muted)]'
+                                      }`}
+                                  >
+                                    {tab.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {isCardy && !isMountainGlass && (
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#F6F4F1] to-transparent"
+                              />
+                            )}
                           </div>
 
                           {/* Bright Spotlight Order Cards */}
                           <div className="space-y-3">
                             {filteredRecapOrders.length === 0 ? (
-                              <div className="bg-[var(--sabana-surface)] border border-[var(--sabana-border)] rounded-[22px] p-6 text-center text-[var(--sabana-muted)] text-[13px]">
+                              <div className={`rounded-[22px] p-6 text-center text-[13px] border ${isMountainGlass ? 'mg-data-card border-white/60 text-[#1E3B39] dark:text-[#B8D0CE]' : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-muted)]'}`}>
                                 Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
                               </div>
                             ) : (
                               filteredRecapOrders.map((ord) => (
                                 <div
                                   key={ord.id}
-                                  className="bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-3"
+                                  className="mg-data-card bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-3"
                                 >
                                   <div className="flex items-start justify-between gap-2">
                                     <div className="min-w-0">
@@ -2130,7 +2417,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               const diajukanCount = orders.filter((o) => o.status === 'Diajukan').length;
               const disiapkanCount = orders.filter((o) => o.status === 'Disiapkan').length;
               const diambilCount = orders.filter((o) => o.status === 'Diambil').length;
-              const dikembalikanCount = orders.filter((o) => o.status === 'Dikembalikan').length;
               const batalCount = orders.filter((o) => o.status === 'Batal').length;
               const activeOrderCount = diajukanCount + disiapkanCount + diambilCount;
               const orderLoadBars = Math.min(10, Math.max(2, Math.ceil(activeOrderCount / 2) + 1));
@@ -2140,13 +2426,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 <div className="space-y-3.5">
                   {/* 2-Layer Combined Summary Card */}
                   <div
-                    className={`rounded-[22px] overflow-hidden border ${isCardy
-                      ? 'border-black/5 bg-[#E4DED2]'
-                      : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
+                    className={`rounded-[22px] overflow-hidden border ${isMountainGlass
+                      ? 'border-white/50 bg-[#FFFFFF]/44 backdrop-blur-xl'
+                      : isCardy
+                        ? 'border-black/5 bg-[#E4DED2]'
+                        : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
                       }`}
                   >
                     <div
-                      className={`px-4 py-3 flex items-center justify-between gap-3 ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                      className={`px-4 py-3 flex items-center justify-between gap-3 ${isMountainGlass
+                        ? 'mg-preserve-pine mg-preserve-white-text'
+                        : isCardy
+                          ? 'bg-[#000000] text-[#F6F4F1]'
+                          : 'bg-[#3D6F52] text-[#F4F6F3]'
                         }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
@@ -2164,9 +2456,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             key={idx}
                             style={{ height: `${h}px` }}
                             className={`w-[3.5px] rounded-full transition-colors ${idx < orderLoadBars
-                              ? isCardy
-                                ? 'bg-[#F95C4B]'
-                                : 'bg-[#F4F6F3]'
+                              ? isMountainGlass
+                                ? 'bg-[#2DD4BF]'
+                                : isCardy
+                                  ? 'bg-[#F95C4B]'
+                                  : 'bg-[#F4F6F3]'
                               : isCardy
                                 ? 'bg-white/20'
                                 : 'bg-[#F4F6F3]/25'
@@ -2240,11 +2534,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       aria-label="Filter rentang waktu dan sumber pesanan"
                       aria-expanded={isOrderFilterOpen}
                       title="Filter Pesanan"
-                      className={`relative w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${
-                        isCardyDark
-                          ? 'cardy-dark-preserve-light hover:opacity-90'
-                          : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
-                      }`}
+                      className={`relative w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isModernDark
+                        ? 'cardy-dark-preserve-light hover:opacity-90'
+                        : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
+                        }`}
                     >
                       <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
                       {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && (
@@ -2258,12 +2551,27 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     <div className="px-4 pr-8 pb-0.5 flex items-center gap-2 overflow-x-auto scrollbar-none touch-pan-x text-[12px] font-medium">
                       {(
                         [
-                          { id: 'Semua', label: `Semua (${orders.length})` },
-                          { id: 'Diajukan', label: `Diajukan (${diajukanCount})` },
-                          { id: 'Disiapkan', label: `Disiapkan (${disiapkanCount})` },
-                          { id: 'Diambil', label: `Diambil (${diambilCount})` },
-                          { id: 'Dikembalikan', label: `Kembali (${dikembalikanCount})` },
-                          { id: 'Batal', label: `Batal (${batalCount})` },
+                          { id: 'Semua', label: `Semua (${baseFilteredOrders.length})` },
+                          {
+                            id: 'Diajukan',
+                            label: `Diajukan (${baseFilteredOrders.filter((o) => o.status === 'Diajukan').length})`,
+                          },
+                          {
+                            id: 'Disiapkan',
+                            label: `Disiapkan (${baseFilteredOrders.filter((o) => o.status === 'Disiapkan').length})`,
+                          },
+                          {
+                            id: 'Diambil',
+                            label: `Diambil (${baseFilteredOrders.filter((o) => o.status === 'Diambil').length})`,
+                          },
+                          {
+                            id: 'Dikembalikan',
+                            label: `Kembali (${baseFilteredOrders.filter((o) => o.status === 'Dikembalikan').length})`,
+                          },
+                          {
+                            id: 'Batal',
+                            label: `Batal (${baseFilteredOrders.filter((o) => o.status === 'Batal').length})`,
+                          },
                         ] as const
                       ).map((tab) => {
                         const isActive = orderFilter === tab.id;
@@ -2277,11 +2585,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             type="button"
                             onClick={() => setOrderFilter(tab.id)}
                             className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full whitespace-nowrap tabular-nums transition-colors cursor-pointer ${isActive
-                              ? isCardy
-                                ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
-                                : isBatal
-                                  ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
-                                  : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                              ? isMountainGlass
+                                ? isMountainGlassDark
+                                  ? 'mg-preserve-white font-semibold'
+                                  : 'mg-preserve-pine mg-preserve-white-text font-semibold'
+                                : isCardy
+                                  ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
+                                  : isBatal
+                                    ? 'bg-[#C22D2D] text-[#F4F6F3] font-semibold'
+                                    : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
                               : isCardy
                                 ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4]'
                                 : isBatal && batalCount > 0
@@ -2294,7 +2606,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         );
                       })}
                     </div>
-                    {isCardy && (
+                    {isCardy && !isMountainGlass && (
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#F6F4F1] to-transparent"
@@ -2303,29 +2615,60 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </div>
 
                   {/* Indikator Pencarian / Filter Aktif di Pesanan */}
-                  {(orderSearchQuery.trim() ||
-                    orderFilter !== 'Semua' ||
-                    orderDateRange !== 'all' ||
-                    orderSourceFilter !== 'all') && (
-                    <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
-                      <span className="truncate">
-                        Menampilkan <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">{filteredOrders.length}</strong> pesanan
-                        {orderSearchQuery.trim() ? ` untuk "${orderSearchQuery.trim()}"` : ''}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOrderSearchQuery('');
-                          setOrderFilter('Semua');
-                          setOrderDateRange('all');
-                          setOrderSourceFilter('all');
-                        }}
-                        className="text-[#F95C4B] font-semibold shrink-0 cursor-pointer hover:underline"
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  )}
+                  {(() => {
+                    const activeTags: string[] = [];
+                    if (orderFilter !== 'Semua') activeTags.push(orderFilter);
+                    if (orderDateRange !== 'all') {
+                      activeTags.push(
+                        orderDateRange === 'today'
+                          ? 'Hari Ini'
+                          : orderDateRange === '7d'
+                            ? '7 Hari'
+                            : '30 Hari'
+                      );
+                    }
+                    if (orderSourceFilter !== 'all') {
+                      activeTags.push(
+                        orderSourceFilter === 'customer-catalog'
+                          ? 'Katalog'
+                          : orderSourceFilter === 'chat-ai'
+                            ? 'Chat AI'
+                            : 'Walk-in'
+                      );
+                    }
+                    if (orderSearchQuery.trim()) {
+                      activeTags.push(`"${orderSearchQuery.trim()}"`);
+                    }
+                    if (activeTags.length === 0) return null;
+
+                    return (
+                      <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[12px] text-[var(--sabana-ink-secondary)]">
+                        <span className="truncate">
+                          Filter{' '}
+                          <strong className="font-semibold text-[var(--sabana-ink)]">
+                            {activeTags.join(' · ')}
+                          </strong>{' '}
+                          &mdash;{' '}
+                          <strong className="font-semibold text-[var(--sabana-ink)] tabular-nums">
+                            {filteredOrders.length}
+                          </strong>{' '}
+                          pesanan
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOrderSearchQuery('');
+                            setOrderFilter('Semua');
+                            setOrderDateRange('all');
+                            setOrderSourceFilter('all');
+                          }}
+                          className="text-[#F95C4B] font-semibold shrink-0 cursor-pointer hover:underline"
+                        >
+                          Reset
+                        </button>
+                      </div>
+                    );
+                  })()}
 
                   {/* Bright Spotlight Orders List */}
                   <div className="space-y-3">
@@ -2337,19 +2680,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           orderFilter !== 'Semua' ||
                           orderDateRange !== 'all' ||
                           orderSourceFilter !== 'all') && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOrderSearchQuery('');
-                              setOrderFilter('Semua');
-                              setOrderDateRange('all');
-                              setOrderSourceFilter('all');
-                            }}
-                            className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
-                          >
-                            Reset Filter
-                          </button>
-                        )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOrderSearchQuery('');
+                                setOrderFilter('Semua');
+                                setOrderDateRange('all');
+                                setOrderSourceFilter('all');
+                              }}
+                              className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] text-[#111B14] text-[12px] font-semibold cursor-pointer transition-colors"
+                            >
+                              Reset Filter
+                            </button>
+                          )}
                       </div>
                     ) : (
                       filteredOrders.slice(0, visibleOrderLimit).map((ord) => {
@@ -2372,7 +2715,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <div
                             key={ord.id}
                             className={`rounded-[22px] p-4 space-y-3 border ${isCardy
-                              ? 'bg-[#FFFFFF] text-[#141414] border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.06)]'
+                              ? 'mg-data-card bg-[#FFFFFF] text-[#141414] border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.06)]'
                               : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
                               }`}
                           >
@@ -2535,7 +2878,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
+                                    onClick={() =>
+                                      setPendingConfirmAction({
+                                        title: 'Batalkan Pesanan?',
+                                        description: `Pesanan #${ord.receiptCode} atas nama ${ord.customerName} akan dibatalkan dan tidak dapat dikembalikan ke status aktif.`,
+                                        confirmLabel: 'Ya, Batalkan',
+                                        onConfirm: () => onUpdateOrderStatus(ord.id, 'Batal'),
+                                      })
+                                    }
                                     className="min-h-[40px] px-3.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
                                   >
                                     Batal
@@ -2560,7 +2910,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => onUpdateOrderStatus(ord.id, 'Batal')}
+                                    onClick={() =>
+                                      setPendingConfirmAction({
+                                        title: 'Batalkan Pesanan?',
+                                        description: `Pesanan #${ord.receiptCode} atas nama ${ord.customerName} akan dibatalkan dan tidak dapat dikembalikan ke status aktif.`,
+                                        confirmLabel: 'Ya, Batalkan',
+                                        onConfirm: () => onUpdateOrderStatus(ord.id, 'Batal'),
+                                      })
+                                    }
                                     className="min-h-[40px] px-3.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-[12px] font-semibold shrink-0 cursor-pointer transition-colors"
                                   >
                                     Batal
@@ -2612,17 +2969,25 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setVisibleOrderLimit((prev) => prev + ORDERS_PAGE_SIZE)}
-                          className={`w-full min-h-[44px] px-4 py-2.5 rounded-full text-[12.5px] font-semibold transition-all active:scale-[0.99] cursor-pointer tabular-nums ${
-                            isCardyDark
-                              ? 'cardy-dark-preserve-light hover:opacity-90'
-                              : isCardy
-                                ? 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
-                                : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)]'
-                          }`}
+                          className={`w-full min-h-[44px] px-4 py-2.5 rounded-full text-[12.5px] font-semibold transition-all active:scale-[0.99] cursor-pointer tabular-nums ${isModernDark
+                            ? 'cardy-dark-preserve-light hover:opacity-90'
+                            : isCardy
+                              ? 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                              : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink)]'
+                            }`}
                         >
                           Muat {Math.min(ORDERS_PAGE_SIZE, filteredOrders.length - visibleOrderLimit)} pesanan lagi
                         </button>
-                        <span className={`text-[11px] tabular-nums ${isCardy ? 'text-[#57534E]' : 'text-[var(--sabana-muted)]'}`}>
+                        <span
+                          className={`text-[11px] tabular-nums ${isMountainGlass
+                            ? 'mg-on-backdrop-muted'
+                            : isCardyDark
+                              ? 'text-[#C8D4CB]'
+                              : isCardy
+                                ? 'text-[#57534E]'
+                                : 'text-[var(--sabana-muted)]'
+                            }`}
+                        >
                           Menampilkan {Math.min(visibleOrderLimit, filteredOrders.length)} dari {filteredOrders.length} pesanan
                         </span>
                       </div>
@@ -2660,13 +3025,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     <>
                       {/* 2-Layer Combined Summary Card */}
                       <div
-                        className={`rounded-[22px] overflow-hidden border ${isCardy
-                          ? 'border-black/5 bg-[#E4DED2]'
-                          : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
+                        className={`rounded-[22px] overflow-hidden border ${isMountainGlass
+                          ? 'border-white/50 bg-[#FFFFFF]/44 backdrop-blur-xl'
+                          : isCardy
+                            ? 'border-black/5 bg-[#E4DED2]'
+                            : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
                           }`}
                       >
                         <div
-                          className={`px-4 py-3 flex items-center justify-between gap-3 ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                          className={`px-4 py-3 flex items-center justify-between gap-3 ${isMountainGlass
+                            ? 'mg-preserve-pine mg-preserve-white-text'
+                            : isCardy
+                              ? 'bg-[#000000] text-[#F6F4F1]'
+                              : 'bg-[#3D6F52] text-[#F4F6F3]'
                             }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
@@ -2684,9 +3055,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 key={idx}
                                 style={{ height: `${h}px` }}
                                 className={`w-[3.5px] rounded-full transition-colors ${idx < readyBars
-                                  ? isCardy
-                                    ? 'bg-[#F95C4B]'
-                                    : 'bg-[#F4F6F3]'
+                                  ? isMountainGlass
+                                    ? 'bg-[#2DD4BF]'
+                                    : isCardy
+                                      ? 'bg-[#F95C4B]'
+                                      : 'bg-[#F4F6F3]'
                                   : isCardy
                                     ? 'bg-white/20'
                                     : 'bg-[#F4F6F3]/25'
@@ -2769,7 +3142,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             onClick={onOpenAddModal}
                             aria-label="Tambah Alat"
                             title="Tambah Alat"
-                            className={`w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isCardyDark
+                            className={`w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isModernDark
                               ? 'cardy-dark-preserve-light hover:opacity-90'
                               : isCardy
                                 ? 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
@@ -2802,9 +3175,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 aria-selected={isActive}
                                 onClick={() => setSelectedCategory(cat)}
                                 className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-[12px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${isActive
-                                  ? isCardy
-                                    ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
-                                    : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
+                                  ? isMountainGlass
+                                    ? isMountainGlassDark
+                                      ? 'mg-preserve-white font-semibold'
+                                      : 'mg-preserve-pine mg-preserve-white-text font-semibold'
+                                    : isCardy
+                                      ? 'bg-[#F95C4B] text-[#FFFFFF] font-semibold'
+                                      : 'bg-[#F4F6F3] text-[#111B14] font-semibold'
                                   : isCardy
                                     ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4] font-medium'
                                     : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)] font-medium'
@@ -2815,7 +3192,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             );
                           })}
                         </div>
-                        {isCardy && (
+                        {isCardy && !isMountainGlass && (
                           <div
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#F6F4F1] to-transparent"
@@ -2836,7 +3213,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               setStockSearchQuery('');
                               setSelectedCategory(null);
                             }}
-                            className="text-[#9FC6AE] font-semibold shrink-0 cursor-pointer hover:underline"
+                            className="text-[#E63C3A] font-semibold shrink-0 cursor-pointer hover:underline"
                           >
                             Reset
                           </button>
@@ -2927,7 +3304,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           {/* Panel Detail 8 Kondisi & Aksi */}
                           <div
                             className={`rounded-[24px] p-4 space-y-4 border ${isCardy
-                              ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
+                              ? 'mg-data-card bg-[#FFFFFF] text-[#000000] border-black/8'
                               : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
                               }`}
                           >
@@ -3203,7 +3580,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <div
                                 key={eq.id}
                                 className={`rounded-[22px] p-4 transition-colors border ${isCardy
-                                  ? 'bg-[#FFFFFF] text-[#141414] border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.06)]'
+                                  ? 'mg-data-card bg-[#FFFFFF] text-[#141414] border-black/10 shadow-[0_6px_18px_rgba(20,20,20,0.06)]'
                                   : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
                                   }`}
                               >
@@ -3284,16 +3661,24 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setExpandedStockId(eq.id)}
-                                    className={`min-h-[36px] pl-3.5 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors shrink-0 ${isCardy
-                                      ? 'bg-[#000000] hover:bg-[#1A1A1A] text-[#F6F4F1]'
-                                      : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
+                                    className={`min-h-[36px] pl-3.5 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors shrink-0 ${isMountainGlass
+                                      ? isMountainGlassDark
+                                        ? 'mg-preserve-white hover:opacity-90'
+                                        : 'mg-preserve-pine mg-preserve-white-text hover:brightness-110'
+                                      : isCardy
+                                        ? 'bg-[#000000] hover:bg-[#1A1A1A] text-[#F6F4F1]'
+                                        : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
                                       }`}
                                   >
                                     <span>Kelola</span>
                                     <span
-                                      className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isCardy
-                                        ? 'bg-[#F95C4B] text-[#FFFFFF]'
-                                        : 'bg-[#3D6F52] text-[#F4F6F3]'
+                                      className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isMountainGlass
+                                        ? isMountainGlassDark
+                                          ? 'bg-[#2DD4BF] text-[#0A2221]'
+                                          : 'bg-[#1F7A72] text-[#FFFFFF]'
+                                        : isCardy
+                                          ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                                          : 'bg-[#3D6F52] text-[#F4F6F3]'
                                         }`}
                                     >
                                       <ArrowRight className="w-3.5 h-3.5 stroke-[2]" />
@@ -3317,141 +3702,629 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             {activeTab === 'profil' && (
               <div className="space-y-4">
                 {currentUser ? (
-                  isCardy ? (
-                    <div className="space-y-5 text-[#141414]">
-                      {/* Behance Profile Center Header */}
-                      <div className="flex flex-col items-center text-center pt-2 pb-1">
-                        <div className="relative w-[84px] h-[84px] rounded-full bg-[#141414] text-[#FFFFFF] font-display text-[26px] font-extrabold flex items-center justify-center shadow-sm">
-                          {currentUser.name
-                            .split(' ')
-                            .map((part) => part[0])
-                            .filter(Boolean)
-                            .slice(0, 2)
-                            .join('')
-                            .toUpperCase() || 'SA'}
-                          <span
-                            title="Aktif · Gudang Jombor"
-                            className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-[#14B8A6] border-[3px] border-[#F6F4F1]"
-                          />
-                        </div>
-                        <h3 className="font-display text-[21px] font-extrabold tracking-[-0.02em] text-[#141414] mt-3">
-                          {currentUser.name}
-                        </h3>
-                        <p className="text-[12.5px] text-[#4A463F] font-medium">
-                          {currentUser.role} &middot; {currentUser.username || currentUser.email}
-                        </p>
-                      </div>
-
-                      {profileSaveFeedback && (
-                        <div className="px-3.5 py-2 rounded-full bg-[#FFFFFF]/80 backdrop-blur-md border border-white/60 text-[12px] font-medium text-[#141414] flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-[#14B8A6] shrink-0" />
-                          <span>{profileSaveFeedback}</span>
-                        </div>
-                      )}
-
-                      {isEditingProfile && (
-                        <form
-                          onSubmit={handleSaveProfileName}
-                          className="rounded-[22px] bg-[#FFFFFF]/90 backdrop-blur-md border border-black/10 p-4 space-y-3 shadow-[0_6px_18px_rgba(20,20,20,0.06)]"
+                  isCardy ? (() => {
+                    const userInitials =
+                      currentUser.name
+                        .split(' ')
+                        .map((part) => part[0])
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .join('')
+                        .toUpperCase() || 'SA';
+                    const renderSettingIcon = (icon: React.ReactNode, danger = false) =>
+                      isMountainGlass ? (
+                        <span
+                          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${danger
+                            ? 'bg-[#E63C3A]/14 border border-[#E63C3A]/30 text-[#E63C3A]'
+                            : 'mg-icon-badge'
+                            }`}
                         >
-                          <label
-                            htmlFor="cardy-edit-profile-name"
-                            className="block text-[11px] uppercase tracking-[0.06em] font-semibold text-[#706F6C]"
+                          {icon}
+                        </span>
+                      ) : (
+                        icon
+                      );
+
+                    return (
+                      <div className="space-y-4 text-[#141414]">
+                        {/* Profile Header: Frosted Hero Card on Mountain Glass; Minimalist Center on Cardy */}
+                        {isMountainGlass ? (
+                          <div className="rounded-[24px] bg-[#FFFFFF]/44 backdrop-blur-xl border border-white/54 p-4 space-y-3.5 shadow-[0_10px_28px_rgba(10,30,29,0.12)]">
+                            <div className="flex items-center gap-3.5">
+                              <div className="relative w-[60px] h-[60px] rounded-full bg-[#0D2B2A] text-[#F4FAF9] font-display text-[20px] font-extrabold flex items-center justify-center shrink-0 shadow-sm">
+                                {userInitials}
+                                <span
+                                  title="Aktif · Gudang Jombor"
+                                  className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[#2DD4BF] border-2 border-[#FFFFFF]"
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <h3 className="font-display text-[18px] font-extrabold tracking-[-0.02em] text-[#141414] truncate">
+                                  {currentUser.name}
+                                </h3>
+                                <p className="text-[12px] text-[#4A463F] font-medium truncate">
+                                  {currentUser.role} &middot; {currentUser.username || currentUser.email}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+                              <div className="rounded-[14px] bg-[#E4DED2] border border-white/45 py-2 px-1.5">
+                                <div className="text-[#706F6C] text-[10px]">Peran</div>
+                                <div className="font-bold text-[#141414] truncate">{currentUser.role || 'Admin'}</div>
+                              </div>
+                              <div className="rounded-[14px] bg-[#E4DED2] border border-white/45 py-2 px-1.5">
+                                <div className="text-[#706F6C] text-[10px]">Gudang</div>
+                                <div className="font-bold text-[#141414] truncate">Jombor</div>
+                              </div>
+                              <div className="rounded-[14px] bg-[#E4DED2] border border-white/45 py-2 px-1.5">
+                                <div className="text-[#706F6C] text-[10px]">Status</div>
+                                <div className="font-bold text-[#1F7A72] dark:text-[#2DD4BF]">Aktif</div>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center text-center pt-2 pb-1">
+                            <div className="relative w-[84px] h-[84px] rounded-full bg-[#141414] text-[#FFFFFF] font-display text-[26px] font-extrabold flex items-center justify-center shadow-sm">
+                              {userInitials}
+                              <span
+                                title="Aktif · Gudang Jombor"
+                                className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-[#14B8A6] border-[3px] border-[#F6F4F1]"
+                              />
+                            </div>
+                            <h3 className="font-display text-[21px] font-extrabold tracking-[-0.02em] text-[#141414] mt-3">
+                              {currentUser.name}
+                            </h3>
+                            <p className="text-[12.5px] text-[#4A463F] font-medium">
+                              {currentUser.role} &middot; {currentUser.username || currentUser.email}
+                            </p>
+                          </div>
+                        )}
+
+                        {profileSaveFeedback && (
+                          <div className="px-3.5 py-2 rounded-full bg-[#FFFFFF]/80 backdrop-blur-md border border-white/60 text-[12px] font-medium text-[#141414] flex items-center gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-[#14B8A6] shrink-0" />
+                            <span>{profileSaveFeedback}</span>
+                          </div>
+                        )}
+
+                        {isEditingProfile && (
+                          <form
+                            onSubmit={handleSaveProfileName}
+                            className="rounded-[22px] bg-[#FFFFFF]/90 backdrop-blur-md border border-black/10 p-4 space-y-3 shadow-[0_6px_18px_rgba(20,20,20,0.06)]"
                           >
-                            Ubah Nama Tampilan
-                          </label>
-                          <input
-                            id="cardy-edit-profile-name"
-                            type="text"
-                            required
-                            minLength={2}
-                            maxLength={40}
-                            value={profileNameDraft}
-                            onChange={(e) => setProfileNameDraft(e.target.value)}
-                            placeholder="Nama pegawai..."
-                            className="w-full px-3.5 py-2.5 text-[14px] rounded-[14px] bg-[#F6F4F1] border border-black/10 text-[#141414] focus:outline-none focus:ring-2 focus:ring-[#141414]/20"
-                          />
-                          <div className="flex justify-end gap-2">
+                            <label
+                              htmlFor="cardy-edit-profile-name"
+                              className="block text-[11px] uppercase tracking-[0.06em] font-semibold text-[#706F6C]"
+                            >
+                              Ubah Nama Tampilan
+                            </label>
+                            <input
+                              id="cardy-edit-profile-name"
+                              type="text"
+                              required
+                              minLength={2}
+                              maxLength={40}
+                              value={profileNameDraft}
+                              onChange={(e) => setProfileNameDraft(e.target.value)}
+                              placeholder="Nama pegawai..."
+                              className="w-full px-3.5 py-2.5 text-[14px] rounded-[14px] bg-[#F6F4F1] border border-black/10 text-[#141414] focus:outline-none focus:ring-2 focus:ring-[#141414]/20"
+                            />
+                            <div className="flex justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setIsEditingProfile(false)}
+                                className="px-3.5 py-2 rounded-full bg-[#E4DED2] text-[12px] font-semibold text-[#141414] cursor-pointer"
+                              >
+                                Batal
+                              </button>
+                              <button
+                                type="submit"
+                                disabled={profileNameDraft.trim().length < 2}
+                                className="px-4 py-2 rounded-full bg-[#141414] hover:bg-[#222222] text-[#FFFFFF] text-[12px] font-semibold disabled:opacity-40 cursor-pointer"
+                              >
+                                Simpan
+                              </button>
+                            </div>
+                          </form>
+                        )}
+
+                        {/* Minimalist Profile Menu List */}
+                        <div className="rounded-[24px] bg-[#FFFFFF]/80 backdrop-blur-md border border-white/70 px-4 py-1 shadow-[0_8px_24px_rgba(20,20,20,0.06)] divide-y divide-black/6">
+                          {/* Edit Profil */}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileNameDraft(currentUser.name);
+                              setIsEditingProfile((prev) => !prev);
+                            }}
+                            className="w-full flex items-center justify-between py-3 text-left cursor-pointer"
+                          >
+                            <div className="flex items-center gap-3.5">
+                              {renderSettingIcon(<Pencil className="w-[18px] h-[18px] stroke-[1.75] text-[#141414]" />)}
+                              <span className="text-[15px] font-semibold text-[#141414]">
+                                Edit Profil
+                              </span>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-[#706F6C]" />
+                          </button>
+
+                          {/* Tema Musim (Musim Dingin | Musim Kemarau) */}
+                          <div className="flex items-center justify-between py-2.5 border-t border-black/6 gap-2">
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              {renderSettingIcon(<Sparkles className="w-[18px] h-[18px] stroke-[1.75] text-[#141414] shrink-0" />)}
+                              <div className="min-w-0">
+                                <div className="text-[15px] font-semibold text-[#141414]">
+                                  Tema Musim
+                                </div>
+                                <div className="text-[11px] text-[#706F6C] truncate">
+                                  {isMountainGlass
+                                    ? 'Musim Dingin · Kaca pegunungan'
+                                    : 'Musim Kemarau · Savana hangat'}
+                                </div>
+                              </div>
+                            </div>
+                            <div
+                              role="group"
+                              aria-label="Pilih tema musim"
+                              className="inline-flex rounded-full p-0.5 bg-[#E4DED2] border border-black/8 text-[11px] font-bold shrink-0"
+                            >
+                              <button
+                                type="button"
+                                aria-pressed={isMountainGlass}
+                                title="Musim Dingin"
+                                onClick={() => handleSelectSeasonTheme('mountain-glass')}
+                                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${isMountainGlass
+                                  ? isModernDark
+                                    ? 'mg-preserve-white shadow-xs'
+                                    : 'bg-[#141414] text-[#FFFFFF] shadow-xs'
+                                  : 'text-[#6E6A63] hover:text-[#141414]'
+                                  }`}
+                              >
+                                Dingin
+                              </button>
+                              <button
+                                type="button"
+                                aria-pressed={!isMountainGlass}
+                                title="Musim Kemarau"
+                                onClick={() => handleSelectSeasonTheme('cardy')}
+                                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${!isMountainGlass
+                                  ? isModernDark
+                                    ? 'cardy-dark-preserve-light shadow-xs'
+                                    : 'bg-[#141414] text-[#FFFFFF] shadow-xs'
+                                  : 'text-[#6E6A63] hover:text-[#141414]'
+                                  }`}
+                              >
+                                Kemarau
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Tema Gelap Toggle */}
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isDarkPreset}
+                            onClick={() => handleSelectStyle(toggleStyleDarkMode(stylePreset))}
+                            className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
+                          >
+                            <div className="flex items-center gap-3.5">
+                              {renderSettingIcon(<Moon className="w-[18px] h-[18px] stroke-[1.75] text-[#141414]" />)}
+                              <div>
+                                <div className="text-[15px] font-semibold text-[#141414]">
+                                  Tema Gelap
+                                </div>
+                                <div className="text-[11px] text-[#706F6C]">
+                                  {isDarkPreset
+                                    ? isMountainGlass
+                                      ? 'Aktif · Musim Dingin Gelap'
+                                      : 'Aktif · Musim Kemarau Gelap'
+                                    : 'Mode nyaman untuk malam hari'}
+                                </div>
+                              </div>
+                            </div>
+                            <span
+                              aria-hidden="true"
+                              className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${isDarkPreset
+                                ? 'bg-[#14B8A6] justify-end'
+                                : isMountainGlass
+                                  ? 'bg-[#0D2B2A]/22 justify-start'
+                                  : 'bg-[#D6D1C7] justify-start'
+                                }`}
+                            >
+                              <span className="w-5 h-5 rounded-full bg-[#FFFFFF] shadow-xs" />
+                            </span>
+                          </button>
+
+                          {/* Gambar Latar Admin Picker */}
+                          <button
+                            type="button"
+                            onClick={() => setIsBgSheetOpen(true)}
+                            className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
+                          >
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              {renderSettingIcon(<ImageIcon className="w-[18px] h-[18px] stroke-[1.75] text-[#141414] shrink-0" />)}
+                              <div className="min-w-0">
+                                <div className="text-[15px] font-semibold text-[#141414]">
+                                  Gambar Latar
+                                </div>
+                                <div className="text-[11px] text-[#706F6C] truncate">
+                                  {getAdminBackgroundLabel(adminBg)}
+                                  {adminBg.applyToAllPages ? ' · Semua halaman' : ' · Beranda'}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span
+                                aria-hidden="true"
+                                className="w-7 h-7 rounded-[8px] bg-cover bg-center border border-black/15 shrink-0"
+                                style={{ backgroundImage: `url("${activeBerandaBgUrl}")` }}
+                              />
+                              <ChevronRight className="w-4 h-4 text-[#706F6C]" />
+                            </div>
+                          </button>
+
+                          {/* Cookies & Penyimpanan Lokal */}
+                          <div className="flex items-center justify-between py-2.5 border-t border-black/6 gap-2">
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              {renderSettingIcon(<Cookie className="w-[18px] h-[18px] stroke-[1.75] text-[#141414] shrink-0" />)}
+                              <div className="min-w-0">
+                                <div className="text-[15px] font-semibold text-[#141414]">
+                                  Cookies &amp; Cache
+                                </div>
+                                <div className="text-[11px] text-[#706F6C] truncate">
+                                  Sesi login &amp; preferensi tampilan lokal
+                                </div>
+                              </div>
+                            </div>
                             <button
                               type="button"
-                              onClick={() => setIsEditingProfile(false)}
-                              className="px-3.5 py-2 rounded-full bg-[#E4DED2] text-[12px] font-semibold text-[#141414] cursor-pointer"
+                              onClick={() => {
+                                setOrderSearchQuery('');
+                                setOrderFilter('Semua');
+                                setStockSearchQuery('');
+                                setSelectedCategory(null);
+                                handleSelectStyle('mountain-glass');
+                                setAdminBg(resetAdminBackground());
+                                resetPwaInstallPromptPreference();
+                                onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
+                              }}
+                              className="px-3 py-1.5 rounded-full bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414] text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
                             >
-                              Batal
+                              Reset
                             </button>
+                          </div>
+
+                          {/* Panduan Pegawai (In-App Guide) */}
+                          <button
+                            type="button"
+                            onClick={() => setIsGuideOpen(true)}
+                            className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
+                          >
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              {renderSettingIcon(<BookOpen className="w-[18px] h-[18px] stroke-[1.75] text-[#141414] shrink-0" />)}
+                              <div className="min-w-0">
+                                <div className="text-[15px] font-semibold text-[#141414]">
+                                  Panduan Pegawai
+                                </div>
+                                <div className="text-[11px] text-[#706F6C] truncate">
+                                  Alur cepat catat pesanan, stok &amp; rekap
+                                </div>
+                              </div>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-[#706F6C] shrink-0" />
+                          </button>
+
+                          {/* Mode Desktop (Card Setting Teal Toggle Row) */}
+                          {onSwitchToDesktop && (
                             <button
-                              type="submit"
-                              disabled={profileNameDraft.trim().length < 2}
-                              className="px-4 py-2 rounded-full bg-[#141414] hover:bg-[#222222] text-[#FFFFFF] text-[12px] font-semibold disabled:opacity-40 cursor-pointer"
+                              type="button"
+                              onClick={onSwitchToDesktop}
+                              className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
                             >
-                              Simpan
+                              <div className="flex items-center gap-3.5">
+                                {renderSettingIcon(<Monitor className="w-[18px] h-[18px] stroke-[1.75] text-[#141414]" />)}
+                                <span className="text-[15px] font-semibold text-[#141414]">
+                                  Mode Desktop
+                                </span>
+                              </div>
+                              <span
+                                aria-hidden="true"
+                                className="w-10 h-6 rounded-full bg-[#14B8A6] p-0.5 flex items-center justify-end shrink-0"
+                              >
+                                <span className="w-5 h-5 rounded-full bg-[#FFFFFF] shadow-xs" />
+                              </span>
                             </button>
-                          </div>
-                        </form>
-                      )}
+                          )}
 
-                      {/* Minimalist Behance Profile Menu List */}
-                      <div className="rounded-[24px] bg-[#FFFFFF]/80 backdrop-blur-md border border-white/70 px-4 py-1 shadow-[0_8px_24px_rgba(20,20,20,0.06)] divide-y divide-black/6">
-                        {/* Edit Profil */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setProfileNameDraft(currentUser.name);
-                            setIsEditingProfile((prev) => !prev);
-                          }}
-                          className="w-full flex items-center justify-between py-3 text-left cursor-pointer"
-                        >
-                          <div className="flex items-center gap-3.5">
-                            <Pencil className="w-5 h-5 stroke-[1.75] text-[#141414]" />
-                            <span className="text-[15px] font-semibold text-[#141414]">
-                              Edit Profil
+                          {/* 5. Aplikasi PWA */}
+                          {(isStandalonePwa || canInstallPwa || isIosSafari) && (
+                            <div className="flex items-center justify-between py-2.5 border-t border-black/6 gap-2">
+                              <div className="flex items-center gap-3.5 min-w-0">
+                                {renderSettingIcon(<Download className="w-[18px] h-[18px] stroke-[1.75] text-[#141414] shrink-0" />)}
+                                <div className="min-w-0">
+                                  <div className="text-[15px] font-semibold text-[#141414]">Aplikasi PWA</div>
+                                  <div className="text-[11px] text-[#706F6C] truncate">
+                                    {isStandalonePwa
+                                      ? 'Terpasang sebagai aplikasi'
+                                      : canInstallPwa
+                                        ? 'Pasang di layar utama'
+                                        : 'Safari: Share lalu Add to Home'}
+                                  </div>
+                                </div>
+                              </div>
+                              {canInstallPwa && !isStandalonePwa && (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    const outcome = await triggerInstallPrompt();
+                                    if (outcome === 'accepted') {
+                                      onShowToast?.('success', 'Sabana Adventure berhasil dipasang!');
+                                    }
+                                  }}
+                                  className="px-3.5 py-1.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-semibold cursor-pointer shrink-0"
+                                >
+                                  Pasang
+                                </button>
+                              )}
+                            </div>
+                          )}
+
+                          {/* 6. Keluar */}
+                          {onLogout && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPendingConfirmAction({
+                                  title: 'Keluar dari Akun?',
+                                  description:
+                                    'Anda perlu masuk kembali untuk mengakses dashboard operasional Sabana Adventure.',
+                                  confirmLabel: 'Ya, Keluar',
+                                  onConfirm: () => onLogout(),
+                                })
+                              }
+                              className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left text-[#E63C3A] cursor-pointer"
+                            >
+                              <div className="flex items-center gap-3.5">
+                                {renderSettingIcon(<LogOut className="w-[18px] h-[18px] stroke-[1.75]" />, true)}
+                                <span className="text-[15px] font-semibold">Keluar</span>
+                              </div>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })() : (
+                    <div className="space-y-4">
+                      {/* Hero Profil Pegawai (Non-Cardy) */}
+                      <div className="rounded-[28px] p-5 space-y-5 shadow-[0_18px_38px_-14px_rgba(0,0,0,0.35)] bg-[#3D6F52] text-[#F4F6F3]">
+                        {/* Top Bar: Outlet Status + Edit Circle */}
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold ${isCardy
+                              ? 'bg-[#F95C4B] text-[#FFFFFF]'
+                              : 'bg-white/15 border border-white/15 text-[#F4F6F3]'
+                              }`}
+                          >
+                            <span className={`w-1.5 h-1.5 rounded-full ${isCardy ? 'bg-white' : 'bg-[#A8F0C6]'}`} />
+                            <span>Aktif &middot; Gudang Jombor</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileNameDraft(currentUser.name);
+                              setIsEditingProfile((prev) => !prev);
+                            }}
+                            aria-label={isEditingProfile ? 'Batal edit profil' : 'Edit nama profil'}
+                            className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-[#F4F6F3] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                          >
+                            {isEditingProfile ? (
+                              <X className="w-4 h-4 stroke-[2]" />
+                            ) : (
+                              <Pencil className="w-3.5 h-3.5 stroke-[2]" />
+                            )}
+                          </button>
+                        </div>
+
+                        {/* Centered Stone Avatar + Name & Role */}
+                        {isCardy ? (
+                          <div className="flex flex-col items-center text-center py-1 space-y-2.5">
+                            <div className="w-[72px] h-[72px] rounded-full bg-[#E4DED2] text-[#000000] font-display text-[22px] font-extrabold flex items-center justify-center shadow-sm">
+                              {currentUser.name
+                                .split(' ')
+                                .map((part) => part[0])
+                                .filter(Boolean)
+                                .slice(0, 2)
+                                .join('')
+                                .toUpperCase() || 'SA'}
+                            </div>
+                            <div className="space-y-0.5 min-w-0 max-w-full">
+                              <h3 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] text-[#FFFFFF] truncate">
+                                {currentUser.name}
+                              </h3>
+                              <p className="text-[12.5px] font-medium text-[#9E9B95] truncate">
+                                {currentUser.role} &middot; {currentUser.username || currentUser.email}
+                              </p>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            {/* Editorial Name & Role */}
+                            <div className="space-y-1">
+                              <h3 className="font-display text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[#F4F6F3] truncate">
+                                {currentUser.name}
+                              </h3>
+                              <p className="text-[13px] font-medium text-[#F4F6F3]/85 truncate">
+                                {currentUser.role} &middot; {currentUser.username || currentUser.email}
+                              </p>
+                            </div>
+
+                            {/* Centered Avatar + Translucent Side Circles */}
+                            <div className="flex items-center justify-between gap-4 px-3 py-1">
+                              <div
+                                title="Role terverifikasi"
+                                className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
+                              >
+                                <ShieldCheck className="w-5 h-5 stroke-[1.8]" />
+                              </div>
+
+                              <div className="flex flex-col items-center">
+                                <div className="w-20 h-20 rounded-full border-2 bg-[#111B14] border-white/25 text-[#F4F6F3] font-display text-[24px] font-bold flex items-center justify-center shadow-lg">
+                                  {currentUser.name
+                                    .split(' ')
+                                    .map((part) => part[0])
+                                    .filter(Boolean)
+                                    .slice(0, 2)
+                                    .join('')
+                                    .toUpperCase() || 'SA'}
+                                </div>
+                                <span className="text-[11px] font-medium text-[#F4F6F3]/80 mt-1.5">
+                                  Pegawai Sabana
+                                </span>
+                              </div>
+
+                              <div
+                                title="Sabana Adventure Basecamp"
+                                className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
+                              >
+                                <Tent className="w-5 h-5 stroke-[1.8]" />
+                              </div>
+                            </div>
+                          </>
+                        )}
+
+                        {profileSaveFeedback && (
+                          <div className="px-3.5 py-2 rounded-full bg-[#111B14]/35 border border-white/15 text-[12px] font-medium text-[#F4F6F3] flex items-center gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-[#A8F0C6] shrink-0" />
+                            <span>{profileSaveFeedback}</span>
+                          </div>
+                        )}
+
+                        {isEditingProfile && (
+                          <form
+                            onSubmit={handleSaveProfileName}
+                            className="p-3.5 rounded-[18px] bg-[#111B14]/25 border border-white/15 space-y-3"
+                          >
+                            <div>
+                              <label
+                                htmlFor="edit-profile-name"
+                                className="block text-[11px] font-semibold text-[#F4F6F3]/85 mb-1.5"
+                              >
+                                Nama tampilan
+                              </label>
+                              <input
+                                id="edit-profile-name"
+                                type="text"
+                                required
+                                minLength={2}
+                                value={profileNameDraft}
+                                onChange={(e) => setProfileNameDraft(e.target.value)}
+                                placeholder="Nama pegawai"
+                                className="w-full min-h-[42px] px-4 py-2 rounded-full bg-white/15 border border-white/20 focus:border-[#F4F6F3] focus:outline-none text-[13px] text-[#F4F6F3] placeholder-[#F4F6F3]/60"
+                              />
+                              <p className="text-[11px] text-[#F4F6F3]/70 mt-1.5">
+                                Tersimpan di sesi perangkat dan langsung memperbarui avatar header
+                              </p>
+                            </div>
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setIsEditingProfile(false)}
+                                className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[12px] font-semibold text-[#F4F6F3] cursor-pointer transition-colors"
+                              >
+                                Batal
+                              </button>
+                              <button
+                                type="submit"
+                                disabled={profileNameDraft.trim().length < 2}
+                                className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] hover:bg-[#E6EFE8] text-[#111B14] text-[12px] font-semibold disabled:opacity-40 cursor-pointer transition-colors"
+                              >
+                                Simpan
+                              </button>
+                            </div>
+                          </form>
+                        )}
+
+                        {/* Signature Bottom Pill CTA (Monitor | Tampilan Desktop | ›››) */}
+                        {onSwitchToDesktop && (
+                          <button
+                            type="button"
+                            onClick={onSwitchToDesktop}
+                            className={`w-full min-h-[58px] p-1.5 rounded-full flex items-center justify-between gap-3 cursor-pointer transition-all shadow-[0_14px_28px_-10px_rgba(0,0,0,0.45)] ${isCardy
+                              ? 'bg-[#F6F4F1] hover:bg-[#E4DED2] text-[#000000]'
+                              : 'bg-[#111B14] hover:bg-[#19261D] text-[#F4F6F3]'
+                              }`}
+                          >
+                            <span
+                              className={`w-11 h-11 rounded-full text-[#FFFFFF] flex items-center justify-center shrink-0 ${isCardy ? 'bg-[#F95C4B]' : 'bg-[#3D6F52]'
+                                }`}
+                            >
+                              <Monitor className="w-4 h-4 stroke-[2]" />
                             </span>
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-[#706F6C]" />
-                        </button>
+                            <span className="font-display text-[13.5px] font-semibold tracking-[-0.01em] truncate">
+                              Tampilan Desktop
+                            </span>
+                            <span className={`pr-4 flex items-center -space-x-1.5 shrink-0 ${isCardy ? 'text-[#6E6A63]' : 'text-[#F4F6F3]/75'}`}>
+                              <ChevronRight className="w-4 h-4 opacity-45" />
+                              <ChevronRight className="w-4 h-4 opacity-75" />
+                              <ChevronRight className="w-4 h-4" />
+                            </span>
+                          </button>
+                        )}
+                      </div>
 
-                        {/* Tema Gelap Toggle */}
+                      {/* Pengaturan Tema & Cookies (Mode Gelap) */}
+                      <div className="bg-[var(--sabana-surface)] text-[var(--sabana-ink)] border border-[var(--sabana-border)] rounded-[22px] px-4 py-1 divide-y divide-[var(--sabana-border)]">
                         <button
                           type="button"
                           role="switch"
-                          aria-checked={isCardyDark}
-                          onClick={() => handleSelectStyle(isCardyDark ? 'cardy-light' : 'cardy-dark')}
-                          className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
+                          aria-checked={stylePreset === 'hiking-dark'}
+                          onClick={() =>
+                            handleSelectStyle(
+                              stylePreset === 'hiking-dark' ? 'cardy-light' : 'hiking-dark'
+                            )
+                          }
+                          className="w-full flex items-center justify-between py-3 text-left cursor-pointer"
                         >
-                          <div className="flex items-center gap-3.5">
-                            <Moon className="w-5 h-5 stroke-[1.75] text-[#141414]" />
+                          <div className="flex items-center gap-3">
+                            <span className="w-8 h-8 rounded-full bg-[#3D6F52]/20 text-[#9FC6AE] flex items-center justify-center shrink-0">
+                              {stylePreset === 'hiking-dark' ? (
+                                <Moon className="w-4 h-4 stroke-[1.8]" />
+                              ) : (
+                                <Sun className="w-4 h-4 stroke-[1.8]" />
+                              )}
+                            </span>
                             <div>
-                              <div className="text-[15px] font-semibold text-[#141414]">
+                              <div className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
                                 Tema Gelap
                               </div>
-                              <div className="text-[11px] text-[#706F6C]">
-                                {isCardyDark
-                                  ? 'Aktif · palet gelap nyaman di mata'
-                                  : 'Mode nyaman untuk malam hari'}
+                              <div className="text-[11px] text-[var(--sabana-muted)]">
+                                {stylePreset === 'hiking-dark'
+                                  ? 'Aktif · ketuk untuk kembali ke tema terang'
+                                  : 'Nonaktif · ketuk untuk aktifkan tema gelap'}
                               </div>
                             </div>
                           </div>
                           <span
                             aria-hidden="true"
-                            className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${
-                              isCardyDark
-                                ? 'bg-[#14B8A6] justify-end'
-                                : 'bg-[#D6D1C7] justify-start'
-                            }`}
+                            className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${stylePreset === 'hiking-dark'
+                              ? 'bg-[#3D6F52] justify-end'
+                              : 'bg-white/20 justify-start'
+                              }`}
                           >
-                            <span className="w-5 h-5 rounded-full bg-[#FFFFFF] shadow-xs" />
+                            <span className="w-5 h-5 rounded-full bg-[#F4F6F3] shadow-xs" />
                           </span>
                         </button>
 
-                        {/* Cookies & Penyimpanan Lokal */}
-                        <div className="flex items-center justify-between py-2.5 border-t border-black/6 gap-2">
-                          <div className="flex items-center gap-3.5 min-w-0">
-                            <Cookie className="w-5 h-5 stroke-[1.75] text-[#141414] shrink-0" />
+                        <div className="flex items-center justify-between py-3 gap-2">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="w-8 h-8 rounded-full bg-white/10 text-[var(--sabana-ink)] flex items-center justify-center shrink-0">
+                              <Cookie className="w-4 h-4 stroke-[1.8]" />
+                            </span>
                             <div className="min-w-0">
-                              <div className="text-[15px] font-semibold text-[#141414]">
+                              <div className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
                                 Cookies &amp; Cache
                               </div>
-                              <div className="text-[11px] text-[#706F6C] truncate">
+                              <div className="text-[11px] text-[var(--sabana-muted)] truncate">
                                 Sesi login &amp; preferensi tampilan lokal
                               </div>
                             </div>
@@ -3463,70 +4336,46 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               setOrderFilter('Semua');
                               setStockSearchQuery('');
                               setSelectedCategory(null);
-                              handleSelectStyle('cardy-light');
+                              handleSelectStyle('mountain-glass');
+                              setAdminBg(resetAdminBackground());
+                              resetPwaInstallPromptPreference();
                               onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
                             }}
-                            className="px-3 py-1.5 rounded-full bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414] text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
+                            className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/18 text-[var(--sabana-ink)] text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
                           >
                             Reset
                           </button>
                         </div>
+                      </div>
 
-                        {/* Panduan Pegawai (In-App Guide) */}
-                        <button
-                          type="button"
-                          onClick={() => setIsGuideOpen(true)}
-                          className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
+                      {/* Aplikasi PWA */}
+                      {(isStandalonePwa || canInstallPwa || isIosSafari) && (
+                        <div
+                          className={`rounded-[22px] overflow-hidden text-[13px] border ${isCardy
+                            ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
+                            : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
+                            }`}
                         >
-                          <div className="flex items-center gap-3.5 min-w-0">
-                            <BookOpen className="w-5 h-5 stroke-[1.75] text-[#141414] shrink-0" />
-                            <div className="min-w-0">
-                              <div className="text-[15px] font-semibold text-[#141414]">
-                                Panduan Pegawai
-                              </div>
-                              <div className="text-[11px] text-[#706F6C] truncate">
-                                Alur cepat catat pesanan, stok &amp; rekap
-                              </div>
-                            </div>
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-[#706F6C] shrink-0" />
-                        </button>
-
-                        {/* Mode Desktop (Card Setting Teal Toggle Row) */}
-                        {onSwitchToDesktop && (
-                          <button
-                            type="button"
-                            onClick={onSwitchToDesktop}
-                            className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left cursor-pointer"
-                          >
-                            <div className="flex items-center gap-3.5">
-                              <Monitor className="w-5 h-5 stroke-[1.75] text-[#141414]" />
-                              <span className="text-[15px] font-semibold text-[#141414]">
-                                Mode Desktop
+                          <div className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isCardy
+                                  ? 'bg-[#E4DED2] text-[#000000]'
+                                  : 'bg-[#E6EFE8] text-[#2F5941]'
+                                  }`}
+                              >
+                                <Download className="w-4 h-4 stroke-[1.8]" />
                               </span>
-                            </div>
-                            <span
-                              aria-hidden="true"
-                              className="w-10 h-6 rounded-full bg-[#14B8A6] p-0.5 flex items-center justify-end shrink-0"
-                            >
-                              <span className="w-5 h-5 rounded-full bg-[#FFFFFF] shadow-xs" />
-                            </span>
-                          </button>
-                        )}
-
-                        {/* 5. Aplikasi PWA */}
-                        {(isStandalonePwa || canInstallPwa || isIosSafari) && (
-                          <div className="flex items-center justify-between py-2.5 border-t border-black/6 gap-2">
-                            <div className="flex items-center gap-3.5 min-w-0">
-                              <Download className="w-5 h-5 stroke-[1.75] text-[#141414] shrink-0" />
                               <div className="min-w-0">
-                                <div className="text-[15px] font-semibold text-[#141414]">Aplikasi PWA</div>
-                                <div className="text-[11px] text-[#706F6C] truncate">
+                                <div className={`font-semibold ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
+                                  Aplikasi PWA
+                                </div>
+                                <div className={`text-[11px] truncate ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
                                   {isStandalonePwa
                                     ? 'Terpasang sebagai aplikasi'
                                     : canInstallPwa
-                                    ? 'Pasang di layar utama'
-                                    : 'Safari: Share lalu Add to Home'}
+                                      ? 'Pasang di layar utama perangkat'
+                                      : 'Safari: ketuk Share lalu Tambah ke Layar Utama'}
                                 </div>
                               </div>
                             </div>
@@ -3539,353 +4388,36 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     onShowToast?.('success', 'Sabana Adventure berhasil dipasang!');
                                   }
                                 }}
-                                className="px-3.5 py-1.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-semibold cursor-pointer shrink-0"
+                                className={`min-h-[34px] px-3.5 rounded-full text-xs font-semibold cursor-pointer transition-colors shrink-0 ${isCardy
+                                  ? 'bg-[#000000] hover:bg-[#F95C4B] text-[#FFFFFF]'
+                                  : 'bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3]'
+                                  }`}
                               >
                                 Pasang
                               </button>
                             )}
                           </div>
-                        )}
+                        </div>
+                      )}
 
-                        {/* 6. Keluar */}
-                        {onLogout && (
-                          <button
-                            type="button"
-                            onClick={onLogout}
-                            className="w-full flex items-center justify-between py-2.5 border-t border-black/6 text-left text-[#E63C3A] cursor-pointer"
-                          >
-                            <div className="flex items-center gap-3.5">
-                              <LogOut className="w-5 h-5 stroke-[1.75]" />
-                              <span className="text-[15px] font-semibold">Keluar</span>
-                            </div>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {/* Hero Profil Pegawai (Non-Cardy) */}
-                      <div className="rounded-[28px] p-5 space-y-5 shadow-[0_18px_38px_-14px_rgba(0,0,0,0.35)] bg-[#3D6F52] text-[#F4F6F3]">
-                      {/* Top Bar: Outlet Status + Edit Circle */}
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold ${isCardy
-                            ? 'bg-[#F95C4B] text-[#FFFFFF]'
-                            : 'bg-white/15 border border-white/15 text-[#F4F6F3]'
+                      {/* Aksi Keluar */}
+                      {onLogout && (
+                        <button
+                          type="button"
+                          onClick={onLogout}
+                          className={`w-full min-h-[50px] px-4 py-3 rounded-full border flex items-center justify-between text-[13px] font-semibold transition-colors cursor-pointer ${isCardy
+                            ? 'bg-[#FFFFFF] hover:bg-[#F95C4B]/10 border-black/8 text-[#F95C4B]'
+                            : 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-crimson-surface)] border-[var(--sabana-border)] text-[var(--sabana-crimson)]'
                             }`}
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${isCardy ? 'bg-white' : 'bg-[#A8F0C6]'}`} />
-                          <span>Aktif &middot; Gudang Jombor</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setProfileNameDraft(currentUser.name);
-                            setIsEditingProfile((prev) => !prev);
-                          }}
-                          aria-label={isEditingProfile ? 'Batal edit profil' : 'Edit nama profil'}
-                          className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-[#F4F6F3] flex items-center justify-center cursor-pointer transition-colors shrink-0"
-                        >
-                          {isEditingProfile ? (
-                            <X className="w-4 h-4 stroke-[2]" />
-                          ) : (
-                            <Pencil className="w-3.5 h-3.5 stroke-[2]" />
-                          )}
-                        </button>
-                      </div>
-
-                      {/* Centered Stone Avatar + Name & Role */}
-                      {isCardy ? (
-                        <div className="flex flex-col items-center text-center py-1 space-y-2.5">
-                          <div className="w-[72px] h-[72px] rounded-full bg-[#E4DED2] text-[#000000] font-display text-[22px] font-extrabold flex items-center justify-center shadow-sm">
-                            {currentUser.name
-                              .split(' ')
-                              .map((part) => part[0])
-                              .filter(Boolean)
-                              .slice(0, 2)
-                              .join('')
-                              .toUpperCase() || 'SA'}
+                          <div className="flex items-center gap-3">
+                            <LogOut className="w-4 h-4 stroke-[1.8]" />
+                            <span>Keluar dari Akun</span>
                           </div>
-                          <div className="space-y-0.5 min-w-0 max-w-full">
-                            <h3 className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em] text-[#FFFFFF] truncate">
-                              {currentUser.name}
-                            </h3>
-                            <p className="text-[12.5px] font-medium text-[#9E9B95] truncate">
-                              {currentUser.role} &middot; {currentUser.username || currentUser.email}
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <>
-                          {/* Editorial Name & Role */}
-                          <div className="space-y-1">
-                            <h3 className="font-display text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[#F4F6F3] truncate">
-                              {currentUser.name}
-                            </h3>
-                            <p className="text-[13px] font-medium text-[#F4F6F3]/85 truncate">
-                              {currentUser.role} &middot; {currentUser.username || currentUser.email}
-                            </p>
-                          </div>
-
-                          {/* Centered Avatar + Translucent Side Circles */}
-                          <div className="flex items-center justify-between gap-4 px-3 py-1">
-                            <div
-                              title="Role terverifikasi"
-                              className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
-                            >
-                              <ShieldCheck className="w-5 h-5 stroke-[1.8]" />
-                            </div>
-
-                            <div className="flex flex-col items-center">
-                              <div className="w-20 h-20 rounded-full border-2 bg-[#111B14] border-white/25 text-[#F4F6F3] font-display text-[24px] font-bold flex items-center justify-center shadow-lg">
-                                {currentUser.name
-                                  .split(' ')
-                                  .map((part) => part[0])
-                                  .filter(Boolean)
-                                  .slice(0, 2)
-                                  .join('')
-                                  .toUpperCase() || 'SA'}
-                              </div>
-                              <span className="text-[11px] font-medium text-[#F4F6F3]/80 mt-1.5">
-                                Pegawai Sabana
-                              </span>
-                            </div>
-
-                            <div
-                              title="Sabana Adventure Basecamp"
-                              className="w-12 h-12 rounded-full bg-white/15 border border-white/15 text-[#F4F6F3] flex items-center justify-center shrink-0"
-                            >
-                              <Tent className="w-5 h-5 stroke-[1.8]" />
-                            </div>
-                          </div>
-                        </>
-                      )}
-
-                      {profileSaveFeedback && (
-                        <div className="px-3.5 py-2 rounded-full bg-[#111B14]/35 border border-white/15 text-[12px] font-medium text-[#F4F6F3] flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-[#A8F0C6] shrink-0" />
-                          <span>{profileSaveFeedback}</span>
-                        </div>
-                      )}
-
-                      {isEditingProfile && (
-                        <form
-                          onSubmit={handleSaveProfileName}
-                          className="p-3.5 rounded-[18px] bg-[#111B14]/25 border border-white/15 space-y-3"
-                        >
-                          <div>
-                            <label
-                              htmlFor="edit-profile-name"
-                              className="block text-[11px] font-semibold text-[#F4F6F3]/85 mb-1.5"
-                            >
-                              Nama tampilan
-                            </label>
-                            <input
-                              id="edit-profile-name"
-                              type="text"
-                              required
-                              minLength={2}
-                              value={profileNameDraft}
-                              onChange={(e) => setProfileNameDraft(e.target.value)}
-                              placeholder="Nama pegawai"
-                              className="w-full min-h-[42px] px-4 py-2 rounded-full bg-white/15 border border-white/20 focus:border-[#F4F6F3] focus:outline-none text-[13px] text-[#F4F6F3] placeholder-[#F4F6F3]/60"
-                            />
-                            <p className="text-[11px] text-[#F4F6F3]/70 mt-1.5">
-                              Tersimpan di sesi perangkat dan langsung memperbarui avatar header
-                            </p>
-                          </div>
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setIsEditingProfile(false)}
-                              className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[12px] font-semibold text-[#F4F6F3] cursor-pointer transition-colors"
-                            >
-                              Batal
-                            </button>
-                            <button
-                              type="submit"
-                              disabled={profileNameDraft.trim().length < 2}
-                              className="min-h-[36px] px-4 py-1.5 rounded-full bg-[#F4F6F3] hover:bg-[#E6EFE8] text-[#111B14] text-[12px] font-semibold disabled:opacity-40 cursor-pointer transition-colors"
-                            >
-                              Simpan
-                            </button>
-                          </div>
-                        </form>
-                      )}
-
-                      {/* Signature Bottom Pill CTA (Monitor | Tampilan Desktop | ›››) */}
-                      {onSwitchToDesktop && (
-                        <button
-                          type="button"
-                          onClick={onSwitchToDesktop}
-                          className={`w-full min-h-[58px] p-1.5 rounded-full flex items-center justify-between gap-3 cursor-pointer transition-all shadow-[0_14px_28px_-10px_rgba(0,0,0,0.45)] ${isCardy
-                            ? 'bg-[#F6F4F1] hover:bg-[#E4DED2] text-[#000000]'
-                            : 'bg-[#111B14] hover:bg-[#19261D] text-[#F4F6F3]'
-                            }`}
-                        >
-                          <span
-                            className={`w-11 h-11 rounded-full text-[#FFFFFF] flex items-center justify-center shrink-0 ${isCardy ? 'bg-[#F95C4B]' : 'bg-[#3D6F52]'
-                              }`}
-                          >
-                            <Monitor className="w-4 h-4 stroke-[2]" />
-                          </span>
-                          <span className="font-display text-[13.5px] font-semibold tracking-[-0.01em] truncate">
-                            Tampilan Desktop
-                          </span>
-                          <span className={`pr-4 flex items-center -space-x-1.5 shrink-0 ${isCardy ? 'text-[#6E6A63]' : 'text-[#F4F6F3]/75'}`}>
-                            <ChevronRight className="w-4 h-4 opacity-45" />
-                            <ChevronRight className="w-4 h-4 opacity-75" />
-                            <ChevronRight className="w-4 h-4" />
-                          </span>
+                          <ChevronRight className="w-4 h-4 stroke-[1.8] opacity-65" />
                         </button>
                       )}
                     </div>
-
-                    {/* Pengaturan Tema & Cookies (Mode Gelap) */}
-                    <div className="bg-[var(--sabana-surface)] text-[var(--sabana-ink)] border border-[var(--sabana-border)] rounded-[22px] px-4 py-1 divide-y divide-[var(--sabana-border)]">
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={stylePreset === 'hiking-dark'}
-                        onClick={() =>
-                          handleSelectStyle(
-                            stylePreset === 'hiking-dark' ? 'cardy-light' : 'hiking-dark'
-                          )
-                        }
-                        className="w-full flex items-center justify-between py-3 text-left cursor-pointer"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="w-8 h-8 rounded-full bg-[#3D6F52]/20 text-[#9FC6AE] flex items-center justify-center shrink-0">
-                            {stylePreset === 'hiking-dark' ? (
-                              <Moon className="w-4 h-4 stroke-[1.8]" />
-                            ) : (
-                              <Sun className="w-4 h-4 stroke-[1.8]" />
-                            )}
-                          </span>
-                          <div>
-                            <div className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
-                              Tema Gelap
-                            </div>
-                            <div className="text-[11px] text-[var(--sabana-muted)]">
-                              {stylePreset === 'hiking-dark'
-                                ? 'Aktif · ketuk untuk kembali ke tema terang'
-                                : 'Nonaktif · ketuk untuk aktifkan tema gelap'}
-                            </div>
-                          </div>
-                        </div>
-                        <span
-                          aria-hidden="true"
-                          className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${
-                            stylePreset === 'hiking-dark'
-                              ? 'bg-[#3D6F52] justify-end'
-                              : 'bg-white/20 justify-start'
-                          }`}
-                        >
-                          <span className="w-5 h-5 rounded-full bg-[#F4F6F3] shadow-xs" />
-                        </span>
-                      </button>
-
-                      <div className="flex items-center justify-between py-3 gap-2">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="w-8 h-8 rounded-full bg-white/10 text-[var(--sabana-ink)] flex items-center justify-center shrink-0">
-                            <Cookie className="w-4 h-4 stroke-[1.8]" />
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
-                              Cookies &amp; Cache
-                            </div>
-                            <div className="text-[11px] text-[var(--sabana-muted)] truncate">
-                              Sesi login &amp; preferensi tampilan lokal
-                            </div>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOrderSearchQuery('');
-                            setOrderFilter('Semua');
-                            setStockSearchQuery('');
-                            setSelectedCategory(null);
-                            handleSelectStyle('cardy-light');
-                            onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
-                          }}
-                          className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/18 text-[var(--sabana-ink)] text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
-                        >
-                          Reset
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Aplikasi PWA */}
-                    {(isStandalonePwa || canInstallPwa || isIosSafari) && (
-                      <div
-                        className={`rounded-[22px] overflow-hidden text-[13px] border ${isCardy
-                          ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
-                          : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
-                          }`}
-                      >
-                        <div className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span
-                              className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isCardy
-                                ? 'bg-[#E4DED2] text-[#000000]'
-                                : 'bg-[#E6EFE8] text-[#2F5941]'
-                                }`}
-                            >
-                              <Download className="w-4 h-4 stroke-[1.8]" />
-                            </span>
-                            <div className="min-w-0">
-                              <div className={`font-semibold ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
-                                Aplikasi PWA
-                              </div>
-                              <div className={`text-[11px] truncate ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
-                                {isStandalonePwa
-                                  ? 'Terpasang sebagai aplikasi'
-                                  : canInstallPwa
-                                    ? 'Pasang di layar utama perangkat'
-                                    : 'Safari: ketuk Share lalu Tambah ke Layar Utama'}
-                              </div>
-                            </div>
-                          </div>
-                          {canInstallPwa && !isStandalonePwa && (
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                const outcome = await triggerInstallPrompt();
-                                if (outcome === 'accepted') {
-                                  onShowToast?.('success', 'Sabana Adventure berhasil dipasang!');
-                                }
-                              }}
-                              className={`min-h-[34px] px-3.5 rounded-full text-xs font-semibold cursor-pointer transition-colors shrink-0 ${isCardy
-                                ? 'bg-[#000000] hover:bg-[#F95C4B] text-[#FFFFFF]'
-                                : 'bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3]'
-                                }`}
-                            >
-                              Pasang
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Aksi Keluar */}
-                    {onLogout && (
-                      <button
-                        type="button"
-                        onClick={onLogout}
-                        className={`w-full min-h-[50px] px-4 py-3 rounded-full border flex items-center justify-between text-[13px] font-semibold transition-colors cursor-pointer ${isCardy
-                          ? 'bg-[#FFFFFF] hover:bg-[#F95C4B]/10 border-black/8 text-[#F95C4B]'
-                          : 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-crimson-surface)] border-[var(--sabana-border)] text-[var(--sabana-crimson)]'
-                          }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <LogOut className="w-4 h-4 stroke-[1.8]" />
-                          <span>Keluar dari Akun</span>
-                        </div>
-                        <ChevronRight className="w-4 h-4 stroke-[1.8] opacity-65" />
-                      </button>
-                    )}
-                  </div>
                   )
                 ) : isCardy ? (
                   <div className="py-4 space-y-5 text-[#141414]">
@@ -4084,10 +4616,24 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                 {/* Footer Copyright */}
                 <footer className="pt-2 pb-4 text-center space-y-0.5">
-                  <div className="text-[11px] font-medium text-[var(--sabana-muted)]">
+                  <div
+                    className={`text-[11px] font-medium ${isMountainGlass
+                      ? 'mg-on-backdrop'
+                      : isCardyDark
+                        ? 'text-[#D6DDD7]'
+                        : 'text-[var(--sabana-muted)]'
+                      }`}
+                  >
                     Sabana Adventure &middot; Penyewaan Alat Outdoor Yogyakarta
                   </div>
-                  <div className="text-[11px] text-[var(--sabana-muted)]/80 tabular-nums">
+                  <div
+                    className={`text-[11px] tabular-nums ${isMountainGlass
+                      ? 'mg-on-backdrop-muted'
+                      : isCardyDark
+                        ? 'text-[#A0ACA2]'
+                        : 'text-[var(--sabana-muted)]/85'
+                      }`}
+                  >
                     &copy; 2026 Capstone Project Team A26-CS204
                   </div>
                 </footer>
@@ -4108,202 +4654,290 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
               maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
             }}
-            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isCardyDark
-              ? 'from-[#0B0E0C]/90 via-[#0B0E0C]/45'
-              : isCardyBeranda
-                ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
-                : isCardySageScreen
-                  ? 'from-[#A5B8A1]/70 via-[#A5B8A1]/30'
-                  : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
+            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isMountainGlass
+              ? isMountainGlassDark
+                ? 'from-[#071113]/92 via-[#071113]/50'
+                : 'from-[#2A4345]/78 via-[#2A4345]/35'
+              : isCardyDark
+                ? 'from-[#0B0E0C]/90 via-[#0B0E0C]/45'
+                : isCardyBeranda
+                  ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
+                  : isCardySageScreen
+                    ? 'from-[#A5B8A1]/70 via-[#A5B8A1]/30'
+                    : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
               }`}
           />
-      {isCardy ? (
-        <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
-          <LayoutGroup id="cardy-bottom-nav">
+          {isCardy ? (
+            <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
+              <LayoutGroup id="cardy-bottom-nav">
+                <nav
+                  aria-label="Navigasi Utama Mobile"
+                  className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 ${isMountainGlass
+                    ? `mg-preserve-pine border ${isMountainGlassDark ? 'border-[#CEE8E5]/18' : 'border-white/14'} shadow-[0_14px_34px_rgba(6,20,20,0.38)]`
+                    : isCardyDark
+                      ? 'bg-[#161916]/95 border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
+                      : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
+                    }`}
+                >
+                  {(
+                    [
+                      { id: 'beranda' as const, label: 'Beranda', icon: Tent },
+                      { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
+                      { id: 'stok' as const, label: 'Stok', icon: Layers },
+                      { id: 'profil' as const, label: 'Pengaturan', icon: Settings },
+                    ] as const
+                  ).map(({ id, label, icon: Icon, badge }: { id: 'beranda' | 'pesanan' | 'stok' | 'profil'; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }) => {
+                    const isActive = displayNavTab === id && !isQuickOrderOpen;
+                    const activeTextColor = isMountainGlass
+                      ? 'text-[#0A2221]'
+                      : isCardyDark
+                        ? 'text-[#111111]'
+                        : '';
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => handleSelectBottomTab(id)}
+                        aria-label={label}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${isActive
+                          ? 'flex-[1.95] px-2.5 text-[#000000] gap-1.5'
+                          : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
+                          }`}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId="cardy-bottom-nav-pill"
+                            style={{ borderRadius: 9999 }}
+                            transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
+                            className={`absolute inset-0 will-change-transform ${isMountainGlass
+                              ? 'mg-preserve-white'
+                              : isCardyDark
+                                ? 'cardy-dark-preserve-light'
+                                : 'bg-[#E4DED2]'
+                              }`}
+                          />
+                        )}
+                        <div
+                          className={`relative z-10 flex items-center justify-center shrink-0 ${isActive ? activeTextColor : ''
+                            }`}
+                        >
+                          <Icon className={`w-[18px] h-[18px] transition-transform duration-200 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
+                          {!isActive && badge && badge > 0 ? (
+                            <span
+                              className={`cardy-dark-preserve-badge mg-preserve-badge absolute -top-2 -right-2.5 min-w-[16px] h-[16px] px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9px] leading-none font-bold rounded-full flex items-center justify-center tabular-nums ring-[1.5px] transition-colors duration-200 ${isMountainGlass
+                                ? 'ring-[#0A2221]'
+                                : isCardyDark
+                                  ? 'ring-[#161916]'
+                                  : 'ring-[#000000]'
+                                }`}
+                            >
+                              {badge}
+                            </span>
+                          ) : null}
+                        </div>
+                        {isActive && (
+                          <motion.span
+                            initial={{ opacity: 0, scale: 0.94 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.16, ease: 'easeOut' }}
+                            className={`relative z-10 text-[12px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 ${activeTextColor}`}
+                          >
+                            <span>{label}</span>
+                            {badge && badge > 0 ? (
+                              <span className="cardy-dark-preserve-badge mg-preserve-badge min-w-[18px] h-[18px] px-1.5 bg-[#E63C3A] text-[#FFFFFF] text-[10px] leading-none font-bold rounded-full inline-flex items-center justify-center tabular-nums">
+                                {badge}
+                              </span>
+                            ) : null}
+                          </motion.span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+              </LayoutGroup>
+
+              <div className="relative shrink-0">
+                {isSparkleMenuOpen && (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      onClick={() => setIsSparkleMenuOpen(false)}
+                      className="fixed inset-0 z-30"
+                    />
+                    <div
+                      role="menu"
+                      aria-label="Menu Cepat AI & Pesanan"
+                      className={`absolute bottom-[calc(100%+12px)] right-0 z-50 w-[238px] rounded-[22px] p-1.5 border backdrop-blur-xl shadow-[0_18px_38px_rgba(0,0,0,0.28)] space-y-1 ${isMountainGlass
+                          ? isMountainGlassDark
+                            ? 'bg-[#0C1D20]/95 border-white/16 text-[#EEF6F5]'
+                            : 'bg-[#F5FAFA]/94 border-white/75 text-[#0D2423]'
+                          : isCardyDark
+                            ? 'bg-[#181B18]/95 border-white/14 text-[#F4F2EE]'
+                            : 'bg-[#FFFFFF]/95 border-black/10 text-[#141414]'
+                        }`}
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setIsSparkleMenuOpen(false);
+                          setIsAssistantOpen(true);
+                        }}
+                        className={`w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                          }`}
+                      >
+                        <span className="w-8 h-8 rounded-full bg-[#0D2B2A] text-[#F6F4F1] flex items-center justify-center shrink-0">
+                          <Sparkles className="w-4 h-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[12.5px] font-bold leading-tight">
+                            Asisten AI Pegawai
+                          </span>
+                          <span className="block text-[10.5px] opacity-70 truncate mt-0.5">
+                            Tanya stok, tarif, rekap &amp; resi
+                          </span>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setIsSparkleMenuOpen(false);
+                          openQuickOrder('ai-extract');
+                        }}
+                        className={`w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                          }`}
+                      >
+                        <span className="w-8 h-8 rounded-full bg-[#E63C3A] text-[#FFFFFF] flex items-center justify-center shrink-0">
+                          <MessageSquarePlus className="w-4 h-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[12.5px] font-bold leading-tight">
+                            Tambah Pesanan
+                          </span>
+                          <span className="block text-[10.5px] opacity-70 truncate mt-0.5">
+                            Ekstrak chat WA &amp; Kasir Walk-in
+                          </span>
+                        </span>
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setIsSparkleMenuOpen((prev) => !prev)}
+                  aria-expanded={isSparkleMenuOpen}
+                  aria-label="Menu Cepat Asisten AI & Tambah Pesanan"
+                  title="Asisten AI & Tambah Pesanan"
+                  className={`w-[58px] h-[58px] rounded-full flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer shrink-0 ${isMountainGlass
+                    ? 'mg-preserve-pine border border-white/22 hover:brightness-110 shadow-[0_10px_26px_rgba(6,20,20,0.34)]'
+                    : isCardyDark
+                      ? 'bg-[#161916]/95 hover:bg-[#232723] border border-white/12 text-[#F4F2EE] shadow-[0_10px_24px_rgba(0,0,0,0.45)]'
+                      : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
+                    }`}
+                >
+                  {isSparkleMenuOpen ? (
+                    <X className="w-5 h-5" />
+                  ) : (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="w-6 h-6"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 2C12.75 8.2 15.8 11.25 22 12C15.8 12.75 12.75 15.8 12 22C11.25 15.8 8.2 12.75 2 12C8.2 11.25 11.25 8.2 12 2Z" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
+          ) : (
             <nav
               aria-label="Navigasi Utama Mobile"
-              className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 ${
-                isCardyDark
-                  ? 'bg-[#161916]/95 border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
-                  : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
-              }`}
+              className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] rounded-full bg-[var(--sabana-surface)]/80 dark:bg-[#1E2720]/75 backdrop-blur-md border border-black/10 dark:border-white/14 shadow-[0_8px_24px_rgba(0,0,0,0.18)] ring-1 ring-inset ring-white/15"
             >
-              {(
-                [
+              <div className="grid grid-cols-5 h-[58px] px-2 items-center">
+                {[
                   { id: 'beranda' as const, label: 'Beranda', icon: Tent },
                   { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
-                  { id: 'stok' as const, label: 'Stok', icon: Layers },
-                  { id: 'profil' as const, label: 'Pengaturan', icon: Settings },
-                ] as const
-              ).map(({ id, label, icon: Icon, badge }: { id: 'beranda' | 'pesanan' | 'stok' | 'profil'; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }) => {
-                const isActive = displayNavTab === id && !isQuickOrderOpen;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => handleSelectBottomTab(id)}
-                    aria-label={label}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${
-                      isActive
-                        ? 'flex-[1.95] px-2.5 text-[#000000] gap-1.5'
-                        : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="cardy-bottom-nav-pill"
-                        style={{ borderRadius: 9999 }}
-                        transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
-                        className={`absolute inset-0 will-change-transform ${
-                          isCardyDark ? 'cardy-dark-preserve-light' : 'bg-[#E4DED2]'
+                ].map(({ id, label, icon: Icon, badge }) => {
+                  const isActive = activeTab === id && !isQuickOrderOpen;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setIsQuickOrderOpen(false);
+                        setActiveTab(id);
+                      }}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${isActive
+                        ? 'text-[var(--sabana-ink)]'
+                        : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
                         }`}
-                      />
-                    )}
-                    <div
-                      className={`relative z-10 flex items-center justify-center shrink-0 ${
-                        isActive && isCardyDark ? 'text-[#111111]' : ''
-                      }`}
                     >
-                      <Icon className={`w-[18px] h-[18px] transition-transform duration-200 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
-                      {!isActive && badge && badge > 0 ? (
-                        <span
-                          className={`cardy-dark-preserve-badge absolute -top-2 -right-2.5 min-w-[16px] h-[16px] px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9px] leading-none font-bold rounded-full flex items-center justify-center tabular-nums ring-[1.5px] transition-colors duration-200 ${
-                            isCardyDark ? 'ring-[#161916]' : 'ring-[#000000]'
-                          }`}
-                        >
-                          {badge}
-                        </span>
-                      ) : null}
-                    </div>
-                    {isActive && (
-                      <motion.span
-                        initial={{ opacity: 0, scale: 0.94 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.16, ease: 'easeOut' }}
-                        className={`relative z-10 text-[12px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 ${
-                          isCardyDark ? 'text-[#111111]' : ''
-                        }`}
-                      >
-                        <span>{label}</span>
+                      <div className="relative">
+                        <Icon className={`w-5 h-5 transition-colors ${isActive ? 'stroke-[2]' : 'stroke-[1.6]'}`} />
                         {badge && badge > 0 ? (
-                          <span className="cardy-dark-preserve-badge min-w-[18px] h-[18px] px-1.5 bg-[#E63C3A] text-[#FFFFFF] text-[10px] leading-none font-bold rounded-full inline-flex items-center justify-center tabular-nums">
+                          <span className="absolute -top-1 -right-2 w-4 h-4 bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
                             {badge}
                           </span>
                         ) : null}
-                      </motion.span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          </LayoutGroup>
-
-          <button
-            type="button"
-            onClick={() => openQuickOrder('ai-extract')}
-            aria-label="Tambah Pesanan AI Ekstraksi"
-            title="Tambah Pesanan AI Ekstraksi"
-            className={`w-[58px] h-[58px] rounded-full flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer shrink-0 ${
-              isCardyDark
-                ? 'bg-[#161916]/95 hover:bg-[#232723] border border-white/12 text-[#F4F2EE] shadow-[0_10px_24px_rgba(0,0,0,0.45)]'
-                : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
-            }`}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="w-6 h-6"
-              aria-hidden="true"
-            >
-              <path d="M12 2C12.75 8.2 15.8 11.25 22 12C15.8 12.75 12.75 15.8 12 22C11.25 15.8 8.2 12.75 2 12C8.2 11.25 11.25 8.2 12 2Z" />
-            </svg>
-          </button>
-        </div>
-      ) : (
-        <nav
-          aria-label="Navigasi Utama Mobile"
-          className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] rounded-full bg-[var(--sabana-surface)]/80 dark:bg-[#1E2720]/75 backdrop-blur-md border border-black/10 dark:border-white/14 shadow-[0_8px_24px_rgba(0,0,0,0.18)] ring-1 ring-inset ring-white/15"
-        >
-          <div className="grid grid-cols-5 h-[58px] px-2 items-center">
-            {[
-              { id: 'beranda' as const, label: 'Beranda', icon: Tent },
-              { id: 'pesanan' as const, label: 'Pesanan', icon: Package, badge: pendingCount },
-            ].map(({ id, label, icon: Icon, badge }) => {
-              const isActive = activeTab === id && !isQuickOrderOpen;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setIsQuickOrderOpen(false);
-                    setActiveTab(id);
-                  }}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${isActive
-                    ? 'text-[var(--sabana-ink)]'
-                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-                    }`}
-                >
-                  <div className="relative">
-                    <Icon className={`w-5 h-5 transition-colors ${isActive ? 'stroke-[2]' : 'stroke-[1.6]'}`} />
-                    {badge && badge > 0 ? (
-                      <span className="absolute -top-1 -right-2 w-4 h-4 bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
-                        {badge}
+                      </div>
+                      <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
+                        {label}
                       </span>
-                    ) : null}
-                  </div>
-                  <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
-                    {label}
-                  </span>
-                </button>
-              );
-            })}
+                    </button>
+                  );
+                })}
 
-            {/* Center Circular FAB (+) */}
-            <div className="flex items-center justify-center">
-              <button
-                type="button"
-                onClick={() => openQuickOrder('ai-extract')}
-                aria-label="Tambah Pesanan"
-                title="Tambah Pesanan"
-                className="w-11 h-11 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] shadow-md flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer"
-              >
-                <Plus className="w-5 h-5 stroke-[2.2] text-[var(--sabana-on-primary)]" />
-              </button>
-            </div>
+                {/* Center Circular FAB (+) */}
+                <div className="flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => openQuickOrder('ai-extract')}
+                    aria-label="Tambah Pesanan"
+                    title="Tambah Pesanan"
+                    className="w-11 h-11 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] shadow-md flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer"
+                  >
+                    <Plus className="w-5 h-5 stroke-[2.2] text-[var(--sabana-on-primary)]" />
+                  </button>
+                </div>
 
-            {[
-              { id: 'stok' as const, label: 'Stok', icon: Layers },
-              { id: 'profil' as const, label: 'Pengaturan', icon: Settings },
-            ].map(({ id, label, icon: Icon }) => {
-              const isActive = activeTab === id && !isQuickOrderOpen;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setIsQuickOrderOpen(false);
-                    setActiveTab(id);
-                  }}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${isActive
-                    ? 'text-[var(--sabana-ink)]'
-                    : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-                    }`}
-                >
-                  <div className="relative">
-                    <Icon className={`w-5 h-5 transition-colors ${isActive ? 'stroke-[2]' : 'stroke-[1.6]'}`} />
-                  </div>
-                  <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
-                    {label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-      )}
+                {[
+                  { id: 'stok' as const, label: 'Stok', icon: Layers },
+                  { id: 'profil' as const, label: 'Pengaturan', icon: Settings },
+                ].map(({ id, label, icon: Icon }) => {
+                  const isActive = activeTab === id && !isQuickOrderOpen;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setIsQuickOrderOpen(false);
+                        setActiveTab(id);
+                      }}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`relative flex flex-col items-center justify-center h-[46px] rounded-full transition-colors duration-150 cursor-pointer ${isActive
+                        ? 'text-[var(--sabana-ink)]'
+                        : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                        }`}
+                    >
+                      <div className="relative">
+                        <Icon className={`w-5 h-5 transition-colors ${isActive ? 'stroke-[2]' : 'stroke-[1.6]'}`} />
+                      </div>
+                      <span className={`text-[10.5px] mt-0.5 whitespace-nowrap ${isActive ? 'font-bold' : 'font-normal'}`}>
+                        {label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          )}
         </>
       )}
 
@@ -4320,14 +4954,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-[560px] rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${
-              isCardyDark
-                ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
-                : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
-            }`}
+            className={`w-full max-w-[560px] rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
+              ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
+              : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+              }`}
           >
             <div className="flex justify-center">
-              <span className={`w-10 h-1 rounded-full ${isCardyDark ? 'bg-white/20' : 'bg-black/15'}`} />
+              <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
             </div>
 
             <div className="flex items-center justify-between gap-2">
@@ -4338,11 +4971,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 type="button"
                 onClick={() => setIsOrderFilterOpen(false)}
                 aria-label="Tutup filter pesanan"
-                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
-                  isCardyDark
-                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                    : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
-                }`}
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isModernDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                  }`}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -4350,7 +4982,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
             {/* Rentang Waktu — 4-Column Balanced Row */}
             <div className="space-y-2">
-              <div className={`text-[11px] font-bold uppercase tracking-[0.08em] ${isCardyDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+              <div className={`text-[11px] font-bold uppercase tracking-[0.08em] ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
                 Rentang Waktu
               </div>
               <div className="grid grid-cols-4 gap-2">
@@ -4369,15 +5001,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setOrderDateRange(opt.id)}
-                      className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${
-                        active
-                          ? isCardyDark
-                            ? 'cardy-dark-preserve-light'
-                            : 'bg-[#141414] text-[#FFFFFF]'
-                          : isCardyDark
-                            ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
-                            : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
-                      }`}
+                      className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${active
+                        ? isModernDark
+                          ? 'cardy-dark-preserve-light'
+                          : 'bg-[#141414] text-[#FFFFFF]'
+                        : isModernDark
+                          ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
+                          : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
+                        }`}
                     >
                       {opt.label}
                     </button>
@@ -4388,7 +5019,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
             {/* Sumber Pesanan — 4-Column Balanced Row */}
             <div className="space-y-2">
-              <div className={`text-[11px] font-bold uppercase tracking-[0.08em] ${isCardyDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+              <div className={`text-[11px] font-bold uppercase tracking-[0.08em] ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
                 Sumber Pesanan
               </div>
               <div className="grid grid-cols-4 gap-2">
@@ -4407,15 +5038,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setOrderSourceFilter(opt.id)}
-                      className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${
-                        active
-                          ? isCardyDark
-                            ? 'cardy-dark-preserve-light'
-                            : 'bg-[#141414] text-[#FFFFFF]'
-                          : isCardyDark
-                            ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
-                            : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
-                      }`}
+                      className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${active
+                        ? isModernDark
+                          ? 'cardy-dark-preserve-light'
+                          : 'bg-[#141414] text-[#FFFFFF]'
+                        : isModernDark
+                          ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
+                          : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
+                        }`}
                     >
                       {opt.label}
                     </button>
@@ -4432,22 +5062,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   setOrderDateRange('all');
                   setOrderSourceFilter('all');
                 }}
-                className={`min-h-[44px] px-5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${
-                  isCardyDark
-                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                    : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
-                }`}
+                className={`min-h-[44px] px-5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${isModernDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
+                  }`}
               >
                 Reset
               </button>
               <button
                 type="button"
                 onClick={() => setIsOrderFilterOpen(false)}
-                className={`flex-1 min-h-[44px] px-5 rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] tabular-nums ${
-                  isCardyDark
-                    ? 'cardy-dark-preserve-light hover:opacity-90'
-                    : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
-                }`}
+                className={`flex-1 min-h-[44px] px-5 rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] tabular-nums ${isModernDark
+                  ? 'cardy-dark-preserve-light hover:opacity-90'
+                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                  }`}
               >
                 Terapkan ({filteredOrders.length} pesanan)
               </button>
@@ -4469,14 +5097,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${
-              isCardyDark
-                ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
-                : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
-            }`}
+            className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
+              ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
+              : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+              }`}
           >
             <div className="flex justify-center">
-              <span className={`w-10 h-1 rounded-full ${isCardyDark ? 'bg-white/20' : 'bg-black/15'}`} />
+              <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
             </div>
 
             <div className="flex items-center justify-between gap-2">
@@ -4484,7 +5111,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 <h3 className="font-display text-[17px] font-extrabold tracking-[-0.02em]">
                   Panduan Cepat Pegawai
                 </h3>
-                <p className={`text-[11.5px] mt-0.5 ${isCardyDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                <p className={`text-[11.5px] mt-0.5 ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
                   Alur operasional harian Sabana Adventure Jombor
                 </p>
               </div>
@@ -4492,11 +5119,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 type="button"
                 onClick={() => setIsGuideOpen(false)}
                 aria-label="Tutup panduan pegawai"
-                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${
-                  isCardyDark
-                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                    : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
-                }`}
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${isModernDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                  }`}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -4529,24 +5155,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               ).map((item) => (
                 <div
                   key={item.step}
-                  className={`rounded-[18px] p-3.5 border flex items-start gap-3 ${
-                    isCardyDark
-                      ? 'bg-[#222622] border-white/10'
-                      : 'bg-[#F6F4F1] border-black/6'
-                  }`}
+                  className={`rounded-[18px] p-3.5 border flex items-start gap-3 ${isModernDark
+                    ? 'bg-[#222622] border-white/10'
+                    : 'bg-[#F6F4F1] border-black/6'
+                    }`}
                 >
                   <span
-                    className={`w-7 h-7 rounded-full text-[11px] font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5 ${
-                      isCardyDark
-                        ? 'cardy-dark-preserve-light'
-                        : 'bg-[#141414] text-[#FFFFFF]'
-                    }`}
+                    className={`w-7 h-7 rounded-full text-[11px] font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5 ${isModernDark
+                      ? 'cardy-dark-preserve-light'
+                      : 'bg-[#141414] text-[#FFFFFF]'
+                      }`}
                   >
                     {item.step}
                   </span>
                   <div className="min-w-0 space-y-1">
                     <div className="text-[13px] font-bold leading-snug">{item.title}</div>
-                    <p className={`text-[11.5px] leading-relaxed ${isCardyDark ? 'text-[#B2ADA3]' : 'text-[#57534E]'}`}>
+                    <p className={`text-[11.5px] leading-relaxed ${isModernDark ? 'text-[#B2ADA3]' : 'text-[#57534E]'}`}>
                       {item.desc}
                     </p>
                   </div>
@@ -4557,14 +5181,300 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             <button
               type="button"
               onClick={() => setIsGuideOpen(false)}
-              className={`w-full min-h-[44px] rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] ${
-                isCardyDark
-                  ? 'cardy-dark-preserve-light hover:opacity-90'
-                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
-              }`}
+              className={`w-full min-h-[44px] rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] ${isModernDark
+                ? 'cardy-dark-preserve-light hover:opacity-90'
+                : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                }`}
             >
               Mengerti
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* 4C2. GAMBAR LATAR ADMIN PICKER BOTTOM SHEET                       */}
+      {/* ================================================================= */}
+      {isBgSheetOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pilih Gambar Latar Admin"
+          onClick={() => setIsBgSheetOpen(false)}
+          className="fixed inset-0 z-[75] flex items-end justify-center bg-black/50 backdrop-blur-[2px]"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-[560px] max-h-[86dvh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.25)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
+              ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
+              : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+              }`}
+          >
+            <div className="flex justify-center">
+              <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-[17px] font-extrabold tracking-[-0.02em]">
+                  Gambar Latar Admin
+                </h3>
+                <p className={`text-[11.5px] mt-0.5 ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                  Pilih preset atau unggah foto sendiri
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBgSheetOpen(false)}
+                aria-label="Tutup pengaturan gambar latar"
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${isModernDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                  }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Built-In Preset Grid */}
+            <div className="grid grid-cols-3 gap-2.5">
+              {ADMIN_BG_PRESETS.map((preset) => {
+                const isSelected = adminBg.presetId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() =>
+                      updateAdminBg(
+                        {
+                          presetId: preset.id,
+                          applyToAllPages: adminBg.applyToAllPages,
+                        },
+                        `Latar diubah ke ${preset.label}.`
+                      )
+                    }
+                    className={`relative h-20 rounded-[14px] overflow-hidden bg-cover bg-center text-left cursor-pointer transition-all ${isSelected
+                      ? `ring-2 ring-[#F95C4B] ring-offset-2 ${isModernDark ? 'ring-offset-[#181B18]' : 'ring-offset-[#FFFFFF]'}`
+                      : 'border border-black/10 hover:opacity-95'
+                      }`}
+                    style={{ backgroundImage: `url("${preset.url}")` }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
+                    />
+                    {isSelected && (
+                      <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#F95C4B] text-[#FFFFFF] flex items-center justify-center shadow-xs">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      </span>
+                    )}
+                    <span className="relative z-10 h-full flex items-end p-2 text-[11px] font-semibold text-[#FFFFFF] leading-tight">
+                      {preset.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Scope Toggle: Beranda saja vs Semua halaman */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={adminBg.applyToAllPages}
+              onClick={() =>
+                updateAdminBg({
+                  ...adminBg,
+                  applyToAllPages: !adminBg.applyToAllPages,
+                })
+              }
+              className={`w-full rounded-[18px] px-4 py-3 border flex items-center justify-between gap-3 text-left cursor-pointer ${isModernDark
+                ? 'bg-[#222622] border-white/10'
+                : 'bg-[#F6F4F1] border-black/8'
+                }`}
+            >
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-semibold">
+                  Terapkan ke semua halaman
+                </div>
+                <div className={`text-[11px] truncate ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                  Beranda, Pesanan, Stok &amp; Pengaturan
+                </div>
+              </div>
+              <span
+                aria-hidden="true"
+                className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${adminBg.applyToAllPages
+                  ? 'bg-[#14B8A6] justify-end'
+                  : isModernDark
+                    ? 'bg-white/20 justify-start'
+                    : 'bg-[#D6D1C7] justify-start'
+                  }`}
+              >
+                <span className="w-5 h-5 rounded-full bg-[#FFFFFF] shadow-xs" />
+              </span>
+            </button>
+
+            {/* Upload Custom Photo from Device */}
+            <div className="space-y-2.5">
+              <input
+                ref={bgFileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleBgFileChange}
+                className="hidden"
+                aria-label="Unggah gambar latar dari perangkat"
+              />
+              <button
+                type="button"
+                disabled={isUploadingBg}
+                onClick={() => bgFileInputRef.current?.click()}
+                className={`w-full min-h-[42px] px-4 rounded-[16px] border text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 ${isModernDark
+                  ? 'bg-[#222622] hover:bg-[#2A2F2A] border-white/12 text-[#F4F2EE]'
+                  : 'bg-[#F4F1EB] hover:bg-[#E4DED2] border-black/10 text-[#141414]'
+                  }`}
+              >
+                {isUploadingBg ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Memproses foto...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="w-4 h-4" />
+                    <span>Unggah Foto dari Perangkat</span>
+                  </>
+                )}
+              </button>
+
+              {/* Custom Image URL */}
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <Link2
+                    className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${isModernDark ? 'text-[#A8A49B]' : 'text-[#706F6C]'
+                      }`}
+                  />
+                  <input
+                    type="url"
+                    value={customBgUrlInput}
+                    onChange={(e) => setCustomBgUrlInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleApplyCustomBgUrl();
+                      }
+                    }}
+                    placeholder="https://... (URL gambar)"
+                    aria-label="Masukkan URL gambar latar"
+                    className={`w-full min-h-[40px] pl-8 pr-3 rounded-[14px] border text-[12px] focus:outline-none ${isModernDark
+                      ? 'bg-[#222622] border-white/12 text-[#F4F2EE] placeholder:text-[#8E8A80]'
+                      : 'bg-[#F6F4F1] border-black/10 text-[#141414] placeholder:text-[#706F6C]'
+                      }`}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleApplyCustomBgUrl}
+                  className="min-h-[40px] px-4 rounded-[14px] bg-[#F95C4B] hover:bg-[#E54D3D] text-[#FFFFFF] text-[12px] font-bold cursor-pointer shrink-0 transition-colors"
+                >
+                  Pakai
+                </button>
+              </div>
+            </div>
+
+            {/* Footer Actions */}
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setAdminBg(resetAdminBackground());
+                  setCustomBgUrlInput('');
+                  onShowToast?.('success', 'Gambar latar dikembalikan ke Pegunungan default.');
+                }}
+                className={`min-h-[44px] px-4 rounded-full text-[13px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${isModernDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
+                  }`}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Default</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsBgSheetOpen(false)}
+                className={`min-h-[44px] px-4 rounded-full text-[13px] font-bold cursor-pointer transition-colors ${isModernDark
+                  ? 'cardy-dark-preserve-light hover:opacity-90'
+                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                  }`}
+              >
+                Selesai
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* 4D. MODAL KONFIRMASI AKSI SENSITIF (BATAL / HAPUS / KELUAR)       */}
+      {/* ================================================================= */}
+      {pendingConfirmAction && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="confirm-action-title"
+          aria-describedby="confirm-action-desc"
+          onClick={() => setPendingConfirmAction(null)}
+          className="fixed inset-0 z-[60] flex items-center justify-center p-5 bg-black/60 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-[360px] rounded-[26px] border p-5 space-y-4 shadow-[0_20px_48px_rgba(0,0,0,0.32)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
+              ? 'bg-[#1A1D1A] border-white/12 text-[#F4F2EE]'
+              : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+              }`}
+          >
+            <div className="flex items-start gap-3">
+              <span className="w-10 h-10 rounded-full bg-[#E63C3A]/14 text-[#E63C3A] flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </span>
+              <div className="min-w-0 space-y-1">
+                <h3
+                  id="confirm-action-title"
+                  className="font-display text-[16px] font-extrabold tracking-[-0.015em] leading-snug"
+                >
+                  {pendingConfirmAction.title}
+                </h3>
+                <p
+                  id="confirm-action-desc"
+                  className={`text-[12.5px] leading-relaxed ${isModernDark ? 'text-[#B2ADA3]' : 'text-[#57534E]'
+                    }`}
+                >
+                  {pendingConfirmAction.description}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingConfirmAction(null)}
+                className={`min-h-[42px] px-4 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${isModernDark
+                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                  : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
+                  }`}
+              >
+                Tidak
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const action = pendingConfirmAction.onConfirm;
+                  setPendingConfirmAction(null);
+                  action();
+                }}
+                className="min-h-[42px] px-4 rounded-full bg-[#E63C3A] hover:bg-[#D12E2C] text-[#FFFFFF] text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98]"
+              >
+                {pendingConfirmAction.confirmLabel}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -4694,6 +5604,33 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             </div>
           </div>
         </div>
+      )}
+      {isAssistantOpen && (
+        <React.Suspense fallback={null}>
+          <StaffAssistantPanel
+            isOpen={isAssistantOpen}
+            onClose={() => setIsAssistantOpen(false)}
+            mode="mobile-sheet"
+            stocks={detailedStocks}
+            orders={orders}
+            isMountainGlass={isMountainGlass}
+            isDark={isModernDark}
+            onNavigateTab={(target) => {
+              setIsAssistantOpen(false);
+              setIsQuickOrderOpen(false);
+              if (target === 'pesanan') setActiveTab('pesanan');
+              else if (target === 'stok') setActiveTab('stok');
+              else {
+                setActiveTab('beranda');
+                setBerandaTab('rekap');
+              }
+            }}
+            onOpenQuickOrder={() => {
+              setIsAssistantOpen(false);
+              openQuickOrder('ai-extract');
+            }}
+          />
+        </React.Suspense>
       )}
     </div>
   );

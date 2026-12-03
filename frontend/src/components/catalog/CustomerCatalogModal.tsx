@@ -6,8 +6,6 @@ import {
   Search,
   CheckCircle2,
   Calendar,
-  User,
-  Phone,
   MapPin,
   Shield,
   ArrowRight,
@@ -40,6 +38,7 @@ import {
 import { formatRupiah } from '../../utils/rentalAuth';
 import { HERO_SLIDES } from '../../utils/heroSlides';
 import {
+  calculateItemRentalCost,
   calculateRentalDays,
   getDefaultRentalDates,
   type BookingDraft,
@@ -248,7 +247,19 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
   const rentalDays = calculateRentalDays(pickupDate, returnDate);
 
   const cartTotalAmount = cart.reduce(
-    (acc, curr) => acc + curr.item.rentalPricePerDay * curr.qty * rentalDays,
+    (acc, curr) =>
+      acc +
+      calculateItemRentalCost(
+        {
+          id: curr.item.id,
+          name: curr.item.name,
+          qty: curr.qty,
+          pricePerDay: curr.item.rentalPricePerDay,
+          price3Day: curr.item.price3Day,
+          availableStock: curr.item.stockReady,
+        },
+        rentalDays
+      ),
     0
   );
 
@@ -288,38 +299,6 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
     }
   };
 
-  const handleUpdateCartQty = (itemId: string, variant: string | undefined, delta: number) => {
-    setCart((prev) => {
-      const match = prev.find(
-        (c) => c.item.id === itemId && (c.variant || '') === (variant || '')
-      );
-      if (!match) return prev;
-
-      const nextQty = match.qty + delta;
-      if (nextQty <= 0) {
-        return prev.filter(
-          (c) => !(c.item.id === itemId && (c.variant || '') === (variant || ''))
-        );
-      }
-
-      const otherVariantsTotalQty = prev
-        .filter((c) => c.item.id === itemId && (c.variant || '') !== (variant || ''))
-        .reduce((sum, c) => sum + c.qty, 0);
-
-      const availability = checkEquipmentAvailability(match.item, otherVariantsTotalQty + nextQty);
-      if (!availability.available) {
-        showInlineAlert(`Batas stok tercapai: ${availability.message}`);
-        return prev;
-      }
-
-      return prev.map((c) =>
-        c.item.id === itemId && (c.variant || '') === (variant || '')
-          ? { ...c, qty: nextQty }
-          : c
-      );
-    });
-  };
-
   const toggleWishlist = (itemId: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
     setWishlist((prev) => ({
@@ -356,6 +335,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
         name: c.item.name,
         qty: c.qty,
         pricePerDay: c.item.rentalPricePerDay,
+        price3Day: c.item.price3Day,
         availableStock: c.item.stockReady,
       })),
       notes,
@@ -406,7 +386,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           size: item.variant || 'ALL',
           qty: item.qty,
           pricePerDay: item.pricePerDay,
-          subtotal: item.pricePerDay * item.qty * rentalDays,
+          subtotal: calculateItemRentalCost(item, rentalDays),
         })),
         totalAmount: cartTotalAmount,
         status: toOrderStatus(created.status) || 'Diajukan',
@@ -1130,11 +1110,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 {/* Integrated Banner Sewa untuk Timmu */}
                 <div className="pt-4 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <div className="inline-flex items-center gap-2 text-[10px] font-dotmatrix font-bold tracking-[0.16em] uppercase text-[#ECFBA9]">
-                      <Users className="w-3.5 h-3.5 text-[#FF6B68]" />
-                      <span>PRAMUKA • SEKOLAH • ORGANISASI</span>
+                    <div className="inline-flex items-center gap-2 text-[11px] font-medium text-[#ECFBA9]">
+                      <Users className="w-3.5 h-3.5 text-white/75" />
+                      <span>Pramuka, sekolah &amp; organisasi</span>
                     </div>
-                    <h3 className="font-display text-[18px] sm:text-[20px] font-bold">
+                    <h3 className="font-display text-[18px] sm:text-[20px] font-semibold">
                       Sewa untuk <span className="font-serif-accent text-[#ECFBA9] text-[22px]">Timmu</span>
                     </h3>
                     <p className="text-[12px] text-white/70 max-w-xl leading-relaxed">
@@ -1148,7 +1128,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       setCurrentView('catalog-full');
                       showInlineAlert('Pilih perlengkapan untuk pesanan rombongan atau hubungi WA kami.');
                     }}
-                    className="orbix-specular orbix-pill-shadow h-10 px-5 rounded-full bg-[#FFFFFF] hover:bg-[#F4F1EB] text-[#010101] font-display text-[12px] font-bold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer shrink-0"
+                    className="orbix-specular orbix-pill-shadow h-10 px-5 rounded-full bg-[#FFFFFF] hover:bg-[#F4F1EB] text-[#010101] font-display text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98] cursor-pointer shrink-0"
                   >
                     <span>Ajukan Pesanan Rombongan</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#E63C3A]" />
@@ -1158,8 +1138,8 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
               {/* Mudah Bayar & Jaminan Strip */}
               <section className="rounded-[20px] bg-[#F6F4F1]/82 backdrop-blur-xl border border-white/70 px-4 py-3 text-center space-y-2 shadow-[0_6px_18px_rgba(20,20,20,0.05)]">
-                <div className="text-[10px] font-bold tracking-[0.16em] uppercase text-[#57534E]">
-                  Mudah Bayar &amp; Jaminan
+                <div className="text-[11px] font-medium text-[#57534E]">
+                  Metode bayar &amp; jaminan
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-semibold text-[#141414]">
                   {['QRIS', 'Transfer', 'Tunai', 'KTP', 'SIM', 'KTM', 'BPJS / NPWP'].map((badge) => (
@@ -1907,22 +1887,22 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     className={`relative flex items-center justify-center gap-1.5 h-[46px] rounded-full transition-colors cursor-pointer ${isActive
                       ? 'bg-[#F6F4F1] text-[#141414] px-4 font-semibold shadow-xs'
                       : 'text-[#8E8E93] hover:text-[#FFFFFF] px-3.5 font-medium flex-1'
-                  }`}
-                >
-                  <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
-                  {isActive && (
-                    <span className="text-[12px] whitespace-nowrap">{label}</span>
-                  )}
-                </button>
-              );
-            })}
-            <span
-              aria-hidden="true"
-              className="hidden sm:inline-flex items-center justify-center h-8 px-2.5 mr-1 rounded-full bg-white/10 text-[10.5px] font-dotmatrix font-bold text-[#ECFBA9] tabular-nums shrink-0"
-            >
-              {scrollProgress}%
-            </span>
-          </nav>
+                      }`}
+                  >
+                    <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
+                    {isActive && (
+                      <span className="text-[12px] whitespace-nowrap">{label}</span>
+                    )}
+                  </button>
+                );
+              })}
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline-flex items-center justify-center h-8 px-2.5 mr-1 rounded-full bg-white/10 text-[10.5px] font-dotmatrix font-bold text-[#ECFBA9] tabular-nums shrink-0"
+              >
+                {scrollProgress}%
+              </span>
+            </nav>
 
             <button
               type="button"
@@ -2132,7 +2112,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
                         Tgl Ambil
                       </label>
@@ -2141,11 +2121,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         required
                         value={pickupDate}
                         onChange={(e) => setPickupDate(e.target.value)}
-                        className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs tabular-nums focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                        className="w-full min-w-0 max-w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs tabular-nums focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                       />
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
                         Tgl Kembali
                       </label>
@@ -2154,13 +2134,13 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         required
                         value={returnDate}
                         onChange={(e) => setReturnDate(e.target.value)}
-                        className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs tabular-nums focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                        className="w-full min-w-0 max-w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs tabular-nums focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[11px] font-medium text-[var(--sabana-ink-secondary)] mb-1">
                         Pembayaran <span className="text-[var(--sabana-crimson)]">*</span>
                       </label>
@@ -2170,7 +2150,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         onChange={(e) =>
                           setPaymentMethod(e.target.value as PaymentMethod | '')
                         }
-                        className="w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
+                        className="w-full min-w-0 max-w-full px-2.5 py-2 rounded-[10px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border-strong)] text-[var(--sabana-ink)] text-xs focus:outline-none focus:border-[var(--sabana-primary-hover)] transition-colors"
                       >
                         <option value="" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Pilih...</option>
                         <option value="Tunai" className="bg-[var(--sabana-surface-elevated)] text-[var(--sabana-ink)]">Tunai</option>
@@ -2346,13 +2326,13 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
         {/* Left: Editorial Copy + Trust Pill */}
         <div className="md:col-span-7 space-y-3">
           <div className="flex items-center justify-between md:justify-start gap-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 font-dotmatrix text-[10.5px] font-bold tracking-[0.16em] uppercase text-[#ECFBA9]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B68] animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-[#ECFBA9]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B68]" />
               {current.eyebrow}
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-white/90">
-              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-              <span>4.9 • Basecamp Jombor</span>
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-white/85">
+              <MapPin className="w-3 h-3 text-white/70" />
+              <span>Basecamp Jombor, Sleman</span>
             </span>
           </div>
 
@@ -2383,11 +2363,10 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
                 aria-label={`Tampilkan slide ${idx + 1}: ${slide.eyebrow}`}
                 aria-selected={idx === slideIndex}
                 onClick={() => setSlideIndex(idx)}
-                className={`h-1.5 rounded-full transition-[width,background-color] cursor-pointer ${
-                  idx === slideIndex
-                    ? 'w-5 bg-[#FF6B68]'
-                    : 'w-1.5 bg-white/35 hover:bg-white/65'
-                }`}
+                className={`h-1.5 rounded-full transition-[width,background-color] cursor-pointer ${idx === slideIndex
+                  ? 'w-5 bg-[#FF6B68]'
+                  : 'w-1.5 bg-white/35 hover:bg-white/65'
+                  }`}
               />
             ))}
           </div>
@@ -2396,7 +2375,7 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
         {/* Right: Interactive Date Picker + Primary Pill CTAs */}
         <div className="md:col-span-5 rounded-[22px] bg-white/[0.08] border border-white/16 p-3.5 sm:p-4 space-y-3">
           <div className="grid grid-cols-2 gap-2">
-            <label className="block space-y-1">
+            <label className="block space-y-1 min-w-0">
               <span className="block text-[9.5px] font-bold tracking-wider uppercase text-[#E4E0D8]/85 px-1">
                 Tanggal Ambil
               </span>
@@ -2404,10 +2383,10 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
                 type="date"
                 value={pickupDate}
                 onChange={(e) => onPickupDateChange(e.target.value)}
-                className="w-full h-9 px-2.5 rounded-[12px] bg-white/92 text-[#141414] text-[11.5px] font-semibold focus:outline-none"
+                className="w-full min-w-0 max-w-full h-9 px-2.5 rounded-[12px] bg-white/92 text-[#141414] text-[11.5px] font-semibold focus:outline-none"
               />
             </label>
-            <label className="block space-y-1">
+            <label className="block space-y-1 min-w-0">
               <span className="block text-[9.5px] font-bold tracking-wider uppercase text-[#E4E0D8]/85 px-1">
                 Tanggal Kembali
               </span>
@@ -2416,7 +2395,7 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
                 value={returnDate}
                 min={pickupDate}
                 onChange={(e) => onReturnDateChange(e.target.value)}
-                className="w-full h-9 px-2.5 rounded-[12px] bg-white/92 text-[#141414] text-[11.5px] font-semibold focus:outline-none"
+                className="w-full min-w-0 max-w-full h-9 px-2.5 rounded-[12px] bg-white/92 text-[#141414] text-[11.5px] font-semibold focus:outline-none"
               />
             </label>
           </div>
