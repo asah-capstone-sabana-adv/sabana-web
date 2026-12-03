@@ -482,7 +482,8 @@ export async function startContractServer(): Promise<ContractServer> {
 
       if (record.method === 'GET' && path === '/orders') {
         const limit = Number(record.query.limit || 20);
-        sendPaginated(res, orders.map(toSummary), { limit });
+        const includeDetails = record.query.include_details === 'true';
+        sendPaginated(res, includeDetails ? orders : orders.map(toSummary), { limit });
         return;
       }
 

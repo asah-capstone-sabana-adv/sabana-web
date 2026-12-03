@@ -43,9 +43,9 @@ const ACTIVE_ORDER_STATUSES = new Set<OrderStatusDTO>([
 const RECENT_RETURNED_QUOTA = 15;
 const RECENT_CANCELLED_QUOTA = 15;
 
-export function selectOrderSummaryTargets(
-  summaries: OrderSummaryDTO[]
-): OrderSummaryDTO[] {
+export function selectOrderSummaryTargets<
+  T extends { id: string; status: OrderStatusDTO }
+>(summaries: T[]): T[] {
   const selectedIds = new Set<string>();
   let returnedCount = 0;
   let cancelledCount = 0;
@@ -65,8 +65,14 @@ export function selectOrderSummaryTargets(
   return summaries.filter((summary) => selectedIds.has(summary.id));
 }
 
+function hasEmbeddedOrderDetails(
+  order: OrderSummaryDTO | OrderDTO
+): order is OrderDTO {
+  return Array.isArray((order as Partial<OrderDTO>).items);
+}
+
 async function loadOrderDetails(
-  summaries: OrderSummaryDTO[]
+  summaries: Array<OrderSummaryDTO | OrderDTO>
 ): Promise<OrderRecord[]> {
   if (isMockOrders()) {
     const details = await Promise.all(
@@ -84,6 +90,9 @@ async function loadOrderDetails(
     const batch = targets.slice(i, i + batchSize);
     const batchDetails = await Promise.all(
       batch.map(async (summary) => {
+        if (hasEmbeddedOrderDetails(summary)) {
+          return summary;
+        }
         try {
           const res = await apiClient.get<{ data: OrderDTO }>(
             `/orders/${summary.id}`
@@ -113,6 +122,7 @@ export const ordersApi = {
       end_date: params?.endDate,
       is_overdue: params?.isOverdue,
       limit: 100,
+      include_details: true,
     };
 
     if (isMockOrders()) {
@@ -123,7 +133,12 @@ export const ordersApi = {
     const res = await apiClient.get<OrderListResponse>('/orders', {
       params: requestParams,
     });
-    return loadOrderDetails(res.data.data);
+    const rows = res.data.data || [];
+    if (rows.length === 0) return [];
+    if (rows.every(hasEmbeddedOrderDetails)) {
+      return rows.map(toOrderRecord);
+    }
+    return loadOrderDetails(rows);
   },
 
   async getOrderById(id: string): Promise<OrderRecord | null> {

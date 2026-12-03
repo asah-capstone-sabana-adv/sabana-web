@@ -319,7 +319,7 @@ export interface PublicOrderCreatedDTO {
 }
 
 export type OrderResponse = ApiResponse<OrderDTO>;
-export type OrderListResponse = PaginatedResponse<OrderSummaryDTO>;
+export type OrderListResponse = PaginatedResponse<OrderSummaryDTO | OrderDTO>;
 export type OrderCreatedResponse = ApiResponse<OrderDTO>;
 export type DailyRecapResponse = ApiResponse<DailyRecapDataDTO>;
 export type ChatExtractionResponse = ApiResponse<ChatExtractionDataDTO>;

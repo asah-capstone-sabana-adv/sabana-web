@@ -257,8 +257,19 @@ export function toOrderRecord(dto: OrderDTO): OrderRecord {
     typeof dto.rental_days === 'number' && dto.rental_days > 0
       ? dto.rental_days
       : computeRentalDaysFallback(pickupDate, returnDate);
-  const items = dto.items.map((item) => toOrderItem(item, rentalDays, dto.id));
+  const items = (dto.items || []).map((item) => toOrderItem(item, rentalDays, dto.id));
+  const statusHistory = (dto.status_history || []).map((entry) => ({
+    status: toOrderStatus(entry.status),
+    changedAt: entry.changed_at,
+    changedBy: entry.changed_by,
+    note: entry.note || undefined,
+  }));
   const returned = dto.status === 'DIKEMBALIKAN';
+  const updatedAt =
+    dto.updated_at ||
+    (statusHistory.length > 0
+      ? statusHistory[statusHistory.length - 1].changedAt
+      : dto.created_at);
 
   return {
     id: dto.id,
@@ -283,14 +294,9 @@ export function toOrderRecord(dto: OrderDTO): OrderRecord {
       dto.status === 'DIAMBIL' || returned || Boolean(dto.collateral),
     returnConditions: undefined,
     isOverdue: dto.is_overdue,
-    statusHistory: dto.status_history.map((entry) => ({
-      status: toOrderStatus(entry.status),
-      changedAt: entry.changed_at,
-      changedBy: entry.changed_by,
-      note: entry.note || undefined,
-    })),
+    statusHistory,
     createdAt: dto.created_at,
-    updatedAt: dto.updated_at,
+    updatedAt,
   };
 }
 
