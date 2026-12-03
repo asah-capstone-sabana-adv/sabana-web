@@ -13,6 +13,10 @@ const getOrdersQuerySchema = {
       Joi.boolean(),
       Joi.string().valid('true', 'false')
     ).optional(),
+    include_details: Joi.alternatives().try(
+      Joi.boolean(),
+      Joi.string().valid('true', 'false')
+    ).optional(),
   }),
 };
 
