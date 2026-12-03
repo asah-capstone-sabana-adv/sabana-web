@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useTransition } from 'react';
-import { LayoutGroup, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import {
   Tent,
   Compass,
@@ -123,7 +123,10 @@ interface MobileAppViewProps {
   onOpenReturnModal: (order: OrderRecord) => void;
   onOpenCustomerCatalog: () => void;
   onOpenAddModal?: () => void;
-  onUpdateCondition?: (item: OutdoorEquipment, action: MobileConditionAction) => void;
+  onUpdateCondition?: (
+    item: OutdoorEquipment,
+    action: MobileConditionAction
+  ) => void | boolean | Promise<boolean>;
   onAdjustTotalAsset?: (targetId: string, delta: number) => void;
   onCreateOrderFromAI?: (order: OrderRecord) => void;
   onConfirmDirectWalkIn?: (
@@ -333,7 +336,96 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [recapTab, setRecapTab] = useState<'disiapkan' | 'ambil' | 'kembali' | 'terlambat'>('disiapkan');
   const [expandedStockId, setExpandedStockId] = useState<string | null>(null);
   const [confirmAfkir, setConfirmAfkir] = useState<'kotor' | 'rusak' | null>(null);
+  const [pendingConditionAction, setPendingConditionAction] = useState<MobileConditionAction | null>(null);
+  const [stockTransitionAnim, setStockTransitionAnim] = useState<{
+    id: number;
+    itemId: string;
+    kind: 'cleaned' | 'repaired' | 'moved';
+    targetBox: 'Ready' | 'Kotor' | 'Cuci' | 'Rusak' | 'Servis';
+    label: string;
+  } | null>(null);
+  const stockAnimTimerRef = useRef<number | null>(null);
   const [expandedOrderHistoryId, setExpandedOrderHistoryId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (stockAnimTimerRef.current !== null) {
+        window.clearTimeout(stockAnimTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerStockConditionAction = async (
+    item: OutdoorEquipment,
+    action: MobileConditionAction
+  ) => {
+    if (!onUpdateCondition || pendingConditionAction) return;
+    setPendingConditionAction(action);
+    try {
+      const ok = await onUpdateCondition(item, action);
+      if (ok === false) return;
+
+      const animConfig: Partial<
+        Record<
+          MobileConditionAction,
+          {
+            kind: 'cleaned' | 'repaired' | 'moved';
+            targetBox: 'Ready' | 'Kotor' | 'Cuci' | 'Rusak' | 'Servis';
+            label: string;
+          }
+        >
+      > = {
+        cuciToReady: {
+          kind: 'cleaned',
+          targetBox: 'Ready',
+          label: '1 unit selesai dicuci — kembali Ready!',
+        },
+        perbaikiToReady: {
+          kind: 'repaired',
+          targetBox: 'Ready',
+          label: '1 unit selesai diperbaiki — kembali Ready!',
+        },
+        markDirtyToWash: {
+          kind: 'moved',
+          targetBox: 'Kotor',
+          label: 'Unit dipindahkan ke Kotor',
+        },
+        kotorToCuci: {
+          kind: 'moved',
+          targetBox: 'Cuci',
+          label: 'Unit masuk proses Cuci',
+        },
+        markDamagedToRepair: {
+          kind: 'moved',
+          targetBox: 'Rusak',
+          label: 'Unit ditandai Rusak',
+        },
+        rusakToPerbaiki: {
+          kind: 'moved',
+          targetBox: 'Servis',
+          label: 'Unit masuk proses Servis',
+        },
+      };
+
+      const matched = animConfig[action];
+      if (!matched) return;
+
+      if (stockAnimTimerRef.current !== null) {
+        window.clearTimeout(stockAnimTimerRef.current);
+      }
+      setStockTransitionAnim({
+        id: Date.now(),
+        itemId: item.id,
+        ...matched,
+      });
+      stockAnimTimerRef.current = window.setTimeout(() => {
+        setStockTransitionAnim(null);
+        stockAnimTimerRef.current = null;
+      }, 1900);
+    } finally {
+      setPendingConditionAction(null);
+    }
+  };
 
   // Bottom Sheet 2-Tab "Tambah Pesanan" & "Asisten AI Pegawai"
   const [isQuickOrderOpen, setIsQuickOrderOpen] = useState(false);
@@ -3613,6 +3705,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         },
                       ];
 
+                      const activeItemAnim =
+                        stockTransitionAnim && stockTransitionAnim.itemId === selectedStockItem.id
+                          ? stockTransitionAnim
+                          : null;
+                      const isReadyCelebration =
+                        activeItemAnim !== null &&
+                        (activeItemAnim.kind === 'cleaned' || activeItemAnim.kind === 'repaired');
+
                       return (
                         <div className="space-y-3.5">
                           {/* Back Header */}
@@ -3622,6 +3722,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               onClick={() => {
                                 setExpandedStockId(null);
                                 setConfirmAfkir(null);
+                                setStockTransitionAnim(null);
                               }}
                               className={`min-h-[38px] pl-1.5 pr-3.5 py-1 rounded-full border text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${isMountainGlass
                                 ? isMountainGlassDark
@@ -3699,7 +3800,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       /hr
                                     </span>
                                   </span>
-                                  <span
+                                  <motion.span
+                                    key={isReadyCelebration ? `hero-ready-${activeItemAnim?.id}` : 'hero-ready-idle'}
+                                    initial={isReadyCelebration ? { scale: 0.9 } : false}
+                                    animate={
+                                      isReadyCelebration
+                                        ? {
+                                            scale: [1, 1.12, 1],
+                                            boxShadow: [
+                                              '0 0 0 0 rgba(45,212,191,0)',
+                                              '0 0 0 6px rgba(45,212,191,0.32)',
+                                              '0 0 0 0 rgba(45,212,191,0)',
+                                            ],
+                                          }
+                                        : { scale: 1 }
+                                    }
+                                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold ${selectedStockItem.stockReady > 0
                                       ? 'bg-[#2DD4BF]/18 text-[#5EEAD4] border-[#2DD4BF]/30'
                                       : 'bg-[#F95C4B]/20 text-[#FCA5A5] border-[#F95C4B]/35'
@@ -3708,7 +3824,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     {selectedStockItem.stockReady > 0
                                       ? `Ready ${selectedStockItem.stockReady} unit`
                                       : 'Stok Habis'}
-                                  </span>
+                                  </motion.span>
                                 </div>
                               </div>
                             </div>
@@ -3753,6 +3869,43 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
                               }`}
                           >
+                            {/* Banner Feedback Animasi Selesai Dicuci / Diperbaiki */}
+                            <AnimatePresence initial={false}>
+                              {isReadyCelebration && activeItemAnim && (
+                                <motion.div
+                                  key={activeItemAnim.id}
+                                  initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                                  exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                                  transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                                  role="status"
+                                  className={`px-3.5 py-2.5 rounded-[16px] border flex items-center gap-2.5 shadow-xs ${isModernDark
+                                    ? 'bg-[#2DD4BF]/16 border-[#2DD4BF]/35 text-[#A7F3D0]'
+                                    : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]'
+                                    }`}
+                                >
+                                  <motion.span
+                                    initial={{ scale: 0.5, rotate: -15 }}
+                                    animate={{ scale: [0.5, 1.22, 1], rotate: 0 }}
+                                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isModernDark
+                                      ? 'bg-[#2DD4BF]/25 text-[#5EEAD4]'
+                                      : 'bg-[#10B981]/18 text-[#059669]'
+                                      }`}
+                                  >
+                                    <CheckCircle2 className="w-4 h-4 stroke-[2.2]" />
+                                  </motion.span>
+                                  <span className="text-[12px] font-bold flex-1 min-w-0">
+                                    {activeItemAnim.label}
+                                  </span>
+                                  <Sparkles
+                                    aria-hidden="true"
+                                    className="w-4 h-4 shrink-0 opacity-85 animate-pulse"
+                                  />
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+
                             {/* Ringkasan 8 Kondisi */}
                             <div className="space-y-2.5">
                               <div className="flex items-center justify-between gap-2">
@@ -3788,19 +3941,58 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </span>
                               </div>
                               <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
-                                {conditionBoxes.map((box) => (
-                                  <div
-                                    key={box.label}
-                                    className={`py-2 px-1 rounded-[12px] border transition-colors ${box.boxClass}`}
-                                  >
-                                    <div className={`text-[10.5px] font-medium ${box.labelOpacity}`}>
-                                      {box.label}
-                                    </div>
-                                    <div className="text-[14px] font-bold leading-tight mt-0.5">
-                                      {box.value}
-                                    </div>
-                                  </div>
-                                ))}
+                                {conditionBoxes.map((box) => {
+                                  const isTargeted = activeItemAnim?.targetBox === box.label;
+                                  const isReadyTarget = isTargeted && isReadyCelebration;
+
+                                  return (
+                                    <motion.div
+                                      key={`${box.label}-${isTargeted ? activeItemAnim?.id : 'idle'}`}
+                                      initial={isTargeted ? { scale: 0.94 } : false}
+                                      animate={
+                                        isReadyTarget
+                                          ? {
+                                              scale: [1, 1.09, 1],
+                                              boxShadow: [
+                                                '0 0 0 0 rgba(45,212,191,0)',
+                                                '0 0 0 6px rgba(45,212,191,0.38)',
+                                                '0 0 0 0 rgba(45,212,191,0)',
+                                              ],
+                                            }
+                                          : isTargeted
+                                            ? { scale: [1, 1.06, 1] }
+                                            : { scale: 1 }
+                                      }
+                                      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                                      className={`relative py-2 px-1 rounded-[12px] border transition-colors ${box.boxClass}`}
+                                    >
+                                      {isReadyTarget && activeItemAnim && (
+                                        <motion.span
+                                          key={`float-${activeItemAnim.id}`}
+                                          aria-hidden="true"
+                                          initial={{ opacity: 0, y: 6, scale: 0.85 }}
+                                          animate={{ opacity: [0, 1, 1, 0], y: -18, scale: 1 }}
+                                          transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
+                                          className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 px-2 py-0.5 rounded-full bg-[#10B981] text-[#FFFFFF] text-[9.5px] font-bold whitespace-nowrap shadow-sm"
+                                        >
+                                          +1 Ready
+                                        </motion.span>
+                                      )}
+                                      <div className={`text-[10.5px] font-medium ${box.labelOpacity}`}>
+                                        {box.label}
+                                      </div>
+                                      <motion.div
+                                        key={`${box.label}-val-${box.value}`}
+                                        initial={{ scale: 1.25, opacity: 0.65 }}
+                                        animate={{ scale: 1, opacity: 1 }}
+                                        transition={{ type: 'spring', stiffness: 440, damping: 24 }}
+                                        className="text-[14px] font-bold leading-tight mt-0.5"
+                                      >
+                                        {box.value}
+                                      </motion.div>
+                                    </motion.div>
+                                  );
+                                })}
                               </div>
                             </div>
 
@@ -3891,33 +4083,45 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     </div>
 
                                     <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1 tabular-nums">
-                                      {pipeline.steps.map((step, idx) => (
-                                        <React.Fragment key={step.title}>
-                                          <button
-                                            type="button"
-                                            disabled={step.disabled}
-                                            onClick={() => onUpdateCondition(selectedStockItem, step.action)}
-                                            className={`min-h-[50px] px-1.5 py-1.5 rounded-[14px] border flex flex-col items-center justify-center text-center transition-all ${step.disabled
-                                              ? `${mutedStepClass} cursor-not-allowed`
-                                              : `${step.activeClass} cursor-pointer active:scale-[0.97] shadow-xs`
-                                              }`}
-                                          >
-                                            <span className="text-[11px] font-bold leading-tight">
-                                              {step.title}
-                                            </span>
-                                            <span className="text-[10px] font-medium opacity-80 leading-tight mt-0.5">
-                                              {step.sub}
-                                            </span>
-                                          </button>
-                                          {idx < pipeline.steps.length - 1 && (
-                                            <ArrowRight
-                                              aria-hidden="true"
-                                              className={`w-3.5 h-3.5 shrink-0 ${isModernDark ? 'text-white/30' : 'text-black/25'
+                                      {pipeline.steps.map((step, idx) => {
+                                        const isRunningStep = pendingConditionAction === step.action;
+                                        const isStepDisabled =
+                                          step.disabled || pendingConditionAction !== null;
+
+                                        return (
+                                          <React.Fragment key={step.title}>
+                                            <button
+                                              type="button"
+                                              disabled={isStepDisabled}
+                                              onClick={() => void triggerStockConditionAction(selectedStockItem, step.action)}
+                                              className={`min-h-[50px] px-1.5 py-1.5 rounded-[14px] border flex flex-col items-center justify-center text-center transition-all ${step.disabled
+                                                ? `${mutedStepClass} cursor-not-allowed`
+                                                : pendingConditionAction !== null
+                                                  ? `${step.activeClass} opacity-75 cursor-wait`
+                                                  : `${step.activeClass} cursor-pointer active:scale-[0.97] shadow-xs`
                                                 }`}
-                                            />
-                                          )}
-                                        </React.Fragment>
-                                      ))}
+                                            >
+                                              <span className="text-[11px] font-bold leading-tight">
+                                                {step.title}
+                                              </span>
+                                              {isRunningStep ? (
+                                                <Loader2 className="w-3.5 h-3.5 animate-spin mt-0.5" />
+                                              ) : (
+                                                <span className="text-[10px] font-medium opacity-80 leading-tight mt-0.5">
+                                                  {step.sub}
+                                                </span>
+                                              )}
+                                            </button>
+                                            {idx < pipeline.steps.length - 1 && (
+                                              <ArrowRight
+                                                aria-hidden="true"
+                                                className={`w-3.5 h-3.5 shrink-0 ${isModernDark ? 'text-white/30' : 'text-black/25'
+                                                  }`}
+                                              />
+                                            )}
+                                          </React.Fragment>
+                                        );
+                                      })}
                                     </div>
                                   </div>
                                 ))}
