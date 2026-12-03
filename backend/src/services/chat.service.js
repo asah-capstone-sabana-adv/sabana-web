@@ -70,14 +70,6 @@ const getJakartaTodayDate = () => {
 };
 
 const getActiveCatalogSnapshot = async () => {
-  let hasActiveCol = false;
-  try {
-    const [cols] = await pool.query('SHOW COLUMNS FROM alat LIKE "is_active"');
-    hasActiveCol = cols.length > 0;
-  } catch (e) {}
-
-  const activeWhere = hasActiveCol ? 'WHERE a.is_active = 1' : '';
-
   const query = `
     SELECT 
       a.id_alat,
@@ -88,7 +80,7 @@ const getActiveCatalogSnapshot = async () => {
       a.harga_3hari
     FROM alat a
     JOIN kategori k ON a.id_kategori = k.id_kategori
-    ${activeWhere}
+    WHERE a.is_active = 1
     ORDER BY a.id_alat ASC
   `;
   const [rows] = await pool.query(query);
@@ -113,30 +105,118 @@ const getActiveCatalogSnapshot = async () => {
   return { catalog, catalogVersion };
 };
 
-const extractChatOrder = async (chatText, userId = null) => {
-  await ensureChatHistoryTable();
-  const { catalog, catalogVersion } = await getActiveCatalogSnapshot();
-
-  const url = `${env.aiService.url}/v1/extract-order`;
-  const requestId = crypto.randomUUID();
-
-  const headers = {
-    'Content-Type': 'application/json',
-    'X-Request-ID': requestId,
-  };
-
-  if (env.aiService.apiKey) {
-    headers['X-API-Key'] = env.aiService.apiKey;
+const mapAiServiceError = (error, contextLabel = 'ekstraksi chat') => {
+  if (error instanceof AppError) {
+    return error;
   }
 
-  const payload = {
-    chat_text: chatText,
-    today: getJakartaTodayDate(),
-    catalog_version: catalogVersion,
-    catalog,
-  };
+  if (axios.isAxiosError(error)) {
+    if (error.code === 'ECONNABORTED' || (error.message && error.message.includes('timeout'))) {
+      return new AppError(
+        504,
+        `Batas waktu pemrosesan ${contextLabel} pada layanan AI terlampaui`,
+        'AI_TIMEOUT'
+      );
+    }
+
+    if (error.response) {
+      const status = error.response.status;
+      if (status === 504) {
+        return new AppError(
+          504,
+          `Batas waktu pemrosesan ${contextLabel} pada layanan AI terlampaui`,
+          'AI_TIMEOUT'
+        );
+      }
+      if (status === 429) {
+        return new AppError(
+          503,
+          'Batas pemanggilan layanan inferensi AI telah habis',
+          'AI_QUOTA_EXCEEDED'
+        );
+      }
+      if (status === 500 || status === 503) {
+        return new AppError(
+          503,
+          'Layanan microservice AI saat ini sedang tidak dapat dijangkau',
+          'AI_UNAVAILABLE'
+        );
+      }
+      if (status === 401 || status === 403) {
+        console.error(
+          `[AI_CONFIG_ERROR] Layanan AI menolak autentikasi (${status}) saat memproses ${contextLabel}. Periksa konfigurasi AI_API_KEY.`
+        );
+        return new AppError(
+          500,
+          'Layanan AI mengalami kendala konfigurasi. Silakan hubungi administrator.',
+          'AI_CONFIG_ERROR'
+        );
+      }
+      if (status === 502 && error.response.data?.code === 'OUTPUT_INVALID') {
+        return new AppError(
+          502,
+          'Keluaran model AI tidak sesuai skema. Silakan isi draf pesanan secara manual.',
+          'AI_OUTPUT_INVALID'
+        );
+      }
+      if (status === 422) {
+        return new AppError(
+          422,
+          error.response.data?.message || `Permintaan ${contextLabel} tidak dapat diproses`,
+          'VALIDATION_ERROR'
+        );
+      }
+      return new AppError(
+        502,
+        `Layanan ${contextLabel} AI mengembalikan struktur respons yang tidak dikenali`,
+        'AI_INVALID_RESPONSE'
+      );
+    }
+
+    return new AppError(
+      503,
+      'Layanan microservice AI saat ini sedang tidak dapat dijangkau',
+      'AI_UNAVAILABLE'
+    );
+  }
+
+  return new AppError(
+    502,
+    `Layanan ${contextLabel} AI mengembalikan struktur respons yang tidak dikenali`,
+    'AI_INVALID_RESPONSE'
+  );
+};
+
+const extractChatOrder = async (chatText, userId = null) => {
+  await ensureChatHistoryTable();
+  const requestId = crypto.randomUUID();
 
   try {
+    if (!env.aiService.apiKey) {
+      console.error('[AI_CONFIG_ERROR] AI_API_KEY belum dikonfigurasi saat memanggil ekstraksi chat.');
+      throw new AppError(
+        500,
+        'Layanan AI mengalami kendala konfigurasi. Silakan hubungi administrator.',
+        'AI_CONFIG_ERROR'
+      );
+    }
+
+    const { catalog, catalogVersion } = await getActiveCatalogSnapshot();
+    const url = `${env.aiService.url}/v1/extract-order`;
+
+    const headers = {
+      'Content-Type': 'application/json',
+      'X-Request-ID': requestId,
+      'X-API-Key': env.aiService.apiKey,
+    };
+
+    const payload = {
+      chat_text: chatText,
+      today: getJakartaTodayDate(),
+      catalog_version: catalogVersion,
+      catalog,
+    };
+
     const response = await axios.post(url, payload, {
       headers,
       timeout: 25000, // Batas waktu 25 detik
@@ -173,63 +253,7 @@ const extractChatOrder = async (chatText, userId = null) => {
 
     return rawData;
   } catch (error) {
-    let mappedError;
-    if (error instanceof AppError) {
-      mappedError = error;
-    } else if (axios.isAxiosError(error)) {
-      if (error.code === 'ECONNABORTED' || (error.message && error.message.includes('timeout'))) {
-        mappedError = new AppError(
-          504,
-          'Batas waktu pemrosesan ekstraksi chat pada layanan AI terlampaui',
-          'AI_TIMEOUT'
-        );
-      } else if (error.response) {
-        const status = error.response.status;
-        if (status === 429) {
-          mappedError = new AppError(
-            503,
-            'Batas pemanggilan layanan inferensi AI telah habis',
-            'AI_QUOTA_EXCEEDED'
-          );
-        } else if (status === 503) {
-          mappedError = new AppError(
-            503,
-            'Layanan microservice AI saat ini sedang tidak dapat dijangkau',
-            'AI_UNAVAILABLE'
-          );
-        } else if (status === 502 && error.response.data?.code === 'OUTPUT_INVALID') {
-          mappedError = new AppError(
-            502,
-            'Keluaran model AI tidak sesuai skema. Silakan isi draf pesanan secara manual.',
-            'AI_OUTPUT_INVALID'
-          );
-        } else if (status === 422) {
-          mappedError = new AppError(
-            422,
-            error.response.data?.message || 'Data teks percakapan tidak dapat diproses',
-            'VALIDATION_ERROR'
-          );
-        } else {
-          mappedError = new AppError(
-            502,
-            'Layanan ekstraksi AI mengembalikan struktur respons yang tidak dikenali',
-            'AI_INVALID_RESPONSE'
-          );
-        }
-      } else {
-        mappedError = new AppError(
-          503,
-          'Layanan microservice AI saat ini sedang tidak dapat dijangkau',
-          'AI_UNAVAILABLE'
-        );
-      }
-    } else {
-      mappedError = new AppError(
-        502,
-        'Layanan ekstraksi AI mengembalikan struktur respons yang tidak dikenali',
-        'AI_INVALID_RESPONSE'
-      );
-    }
+    const mappedError = mapAiServiceError(error, 'ekstraksi chat');
 
     await saveExtractionHistory({
       requestId,
@@ -244,7 +268,7 @@ const extractChatOrder = async (chatText, userId = null) => {
   }
 };
 
-const getChatExtractionHistory = async ({ page = 1, limit = 20 }) => {
+const getChatExtractionHistory = async ({ page = 1, limit = 20, userId = null }) => {
   await ensureChatHistoryTable();
 
   if (!chatHistoryTableReady) {
@@ -263,15 +287,22 @@ const getChatExtractionHistory = async ({ page = 1, limit = 20 }) => {
   const limitNum = Math.max(1, Number(limit));
   const offset = (pageNum - 1) * limitNum;
 
-  const [countRows] = await pool.query('SELECT COUNT(*) AS total FROM riwayat_ekstraksi_ai');
+  const whereClause = userId !== null && userId !== undefined ? 'WHERE id_pegawai = ?' : '';
+  const whereParams = userId !== null && userId !== undefined ? [userId] : [];
+
+  const [countRows] = await pool.query(
+    `SELECT COUNT(*) AS total FROM riwayat_ekstraksi_ai ${whereClause}`,
+    whereParams
+  );
   const totalItems = Number(countRows[0]?.total || 0);
 
   const [rows] = await pool.query(
     `SELECT id_ekstraksi, request_id, id_pegawai, chat_text, status, error_code, error_message, extracted_draft, created_at
      FROM riwayat_ekstraksi_ai
+     ${whereClause}
      ORDER BY created_at DESC, id_ekstraksi DESC
      LIMIT ? OFFSET ?`,
-    [limitNum, offset]
+    [...whereParams, limitNum, offset]
   );
 
   return {
@@ -304,6 +335,9 @@ const getChatExtractionHistory = async ({ page = 1, limit = 20 }) => {
 };
 
 module.exports = {
+  getJakartaTodayDate,
+  getActiveCatalogSnapshot,
+  mapAiServiceError,
   extractChatOrder,
   getChatExtractionHistory,
 };

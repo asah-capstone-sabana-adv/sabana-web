@@ -37,8 +37,7 @@ module.exports = {
   // Konfigurasi JWT
   jwtSecret,
   jwt: {
-    secret: jwtSecret,
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d'
+    secret: jwtSecret
   },
 
   // Konfigurasi Keamanan CORS
@@ -49,7 +48,7 @@ module.exports = {
   // Layanan AI & Integrasi Data
   aiServiceUrl,
   aiApiKey,
-  exportApiKey: process.env.EXPORT_API_KEY || process.env.DATA_API_KEY || aiApiKey,
+  exportApiKey: process.env.EXPORT_API_KEY || process.env.DATA_API_KEY || '',
   dsOutputsDir: process.env.DS_OUTPUTS_DIR || '',
   aiService: {
     url: aiServiceUrl,

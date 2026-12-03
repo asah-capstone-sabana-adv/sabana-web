@@ -52,7 +52,7 @@ test('authenticate middleware', async (t) => {
     const token = jwt.sign({ id: 7, email: 'admin@sabana.id', role: 'STAFF' }, env.jwtSecret, {
       expiresIn: '1h',
     });
-    const req = { headers: { authorization: `Bearer ${token}` } };
+    const req = { headers: { authorization: `Bearer ${token}` }, method: 'POST', baseUrl: '/api/v1/orders' };
     let capturedErr = 'not-called';
     authenticate(req, {}, (err) => {
       capturedErr = err;
@@ -60,6 +60,62 @@ test('authenticate middleware', async (t) => {
     assert.equal(capturedErr, undefined);
     assert.equal(req.user.id, 7);
     assert.equal(req.user.role, 'STAFF');
+  });
+
+  await t.test('allows assistant:read token on GET /items, /orders, /recaps', () => {
+    const assistantToken = jwt.sign(
+      { id: 7, role: 'STAFF', scope: 'assistant:read' },
+      env.jwtSecret,
+      { subject: '7', audience: 'assistant', expiresIn: 60 }
+    );
+
+    for (const baseUrl of ['/api/v1/items', '/api/v1/orders', '/api/v1/recaps']) {
+      const req = {
+        headers: { authorization: `Bearer ${assistantToken}` },
+        method: 'GET',
+        baseUrl,
+      };
+      let capturedErr = 'not-called';
+      authenticate(req, {}, (err) => {
+        capturedErr = err;
+      });
+      assert.equal(capturedErr, undefined);
+      assert.equal(req.user.scope, 'assistant:read');
+    }
+  });
+
+  await t.test('rejects assistant:read token on mutating methods or disallowed paths with 403 FORBIDDEN', () => {
+    const assistantToken = jwt.sign(
+      { id: 7, role: 'STAFF', scope: 'assistant:read' },
+      env.jwtSecret,
+      { subject: '7', audience: 'assistant', expiresIn: 60 }
+    );
+
+    const forbiddenCases = [
+      { method: 'POST', baseUrl: '/api/v1/orders' },
+      { method: 'PATCH', baseUrl: '/api/v1/items' },
+      { method: 'DELETE', baseUrl: '/api/v1/items' },
+      { method: 'GET', baseUrl: '/api/v1/chat-extractions' },
+      { method: 'POST', baseUrl: '/api/v1/assistant' },
+    ];
+
+    for (const testCase of forbiddenCases) {
+      let capturedErr = null;
+      authenticate(
+        {
+          headers: { authorization: `Bearer ${assistantToken}` },
+          method: testCase.method,
+          baseUrl: testCase.baseUrl,
+        },
+        {},
+        (err) => {
+          capturedErr = err;
+        }
+      );
+      assert.ok(capturedErr instanceof AppError);
+      assert.equal(capturedErr.statusCode, 403);
+      assert.equal(capturedErr.code, 'FORBIDDEN');
+    }
   });
 });
 
@@ -81,6 +137,29 @@ test('apiKeyOrJwtAuth middleware', async (t) => {
       capturedErr = err;
     });
     assert.equal(capturedErr, undefined);
+  });
+
+  await t.test('rejects assistant:read JWT on /api/v1/exports with 403 FORBIDDEN', () => {
+    const assistantToken = jwt.sign(
+      { id: 7, role: 'STAFF', scope: 'assistant:read' },
+      env.jwtSecret,
+      { subject: '7', audience: 'assistant', expiresIn: 60 }
+    );
+    let capturedErr = null;
+    apiKeyOrJwtAuth(
+      {
+        headers: { authorization: `Bearer ${assistantToken}` },
+        method: 'GET',
+        baseUrl: '/api/v1/exports',
+      },
+      {},
+      (err) => {
+        capturedErr = err;
+      }
+    );
+    assert.ok(capturedErr instanceof AppError);
+    assert.equal(capturedErr.statusCode, 403);
+    assert.equal(capturedErr.code, 'FORBIDDEN');
   });
 });
 
