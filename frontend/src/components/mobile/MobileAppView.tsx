@@ -3392,6 +3392,227 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   {/* Bright Spotlight Equipment Cards (Compact List -> Drill-Down Page) */}
                   {(() => {
                     if (selectedStockItem) {
+                      const preparedQty = selectedStockItem.stockPrepared || 0;
+                      const washingQty = selectedStockItem.stockWashing || 0;
+                      const repairingQty = selectedStockItem.stockRepairing || 0;
+                      const discardedQty = selectedStockItem.stockDiscarded || 0;
+                      const dirtyTotal = selectedStockItem.stockDirty + washingQty;
+                      const repairTotal = selectedStockItem.stockDamaged + repairingQty;
+                      const inUseTotal = preparedQty + selectedStockItem.stockInUse;
+                      const maintenanceTotal = dirtyTotal + repairTotal;
+                      const healthBase = Math.max(1, selectedStockItem.totalStock);
+                      const pct = (val: number) => `${Math.min(100, Math.round((val / healthBase) * 100))}%`;
+
+                      const neutralBoxClass = isModernDark
+                        ? 'bg-white/6 border-white/10 text-[#9FB3AF]'
+                        : isCardy
+                          ? 'bg-[#F5F2EC] border-black/6 text-[#6E6A63]'
+                          : 'bg-[#EEF3EE] border-[#D7E3D9] text-[#586B5E]';
+
+                      const subCardClass = isModernDark
+                        ? 'bg-white/6 border-white/10'
+                        : isMountainGlass
+                          ? 'bg-white/48 border-black/8'
+                          : isCardy
+                            ? 'bg-[#F5F2EC] border-black/6'
+                            : 'bg-[#E6EFE8] border-[#CFE0D4]';
+
+                      const conditionBoxes = [
+                        {
+                          label: 'Ready',
+                          value: selectedStockItem.stockReady,
+                          boxClass:
+                            selectedStockItem.stockReady > 0
+                              ? isMountainGlass
+                                ? 'bg-[#0D2B2A] border-[#0D2B2A] text-[#F4FAF9]'
+                                : isCardy
+                                  ? 'bg-[#141414] border-[#141414] text-[#F6F4F1]'
+                                  : 'bg-[#3D6F52] border-[#3D6F52] text-[#F4F6F3]'
+                              : isModernDark
+                                ? 'bg-[#F95C4B]/18 border-[#F95C4B]/40 text-[#FCA5A5]'
+                                : 'bg-[#FEE2E2] border-[#FECACA] text-[#B91C1C]',
+                          labelOpacity: selectedStockItem.stockReady > 0 ? 'opacity-80' : '',
+                        },
+                        {
+                          label: 'Siap',
+                          value: preparedQty,
+                          boxClass:
+                            preparedQty > 0
+                              ? isModernDark
+                                ? 'bg-[#38BDF8]/16 border-[#38BDF8]/35 text-[#BAE6FD]'
+                                : 'bg-[#E0F2FE] border-[#BAE6FD] text-[#0369A1]'
+                              : neutralBoxClass,
+                          labelOpacity: '',
+                        },
+                        {
+                          label: 'Ambil',
+                          value: selectedStockItem.stockInUse,
+                          boxClass:
+                            selectedStockItem.stockInUse > 0
+                              ? isModernDark
+                                ? 'bg-[#38BDF8]/16 border-[#38BDF8]/35 text-[#BAE6FD]'
+                                : 'bg-[#E0F2FE] border-[#BAE6FD] text-[#0369A1]'
+                              : neutralBoxClass,
+                          labelOpacity: '',
+                        },
+                        {
+                          label: 'Kotor',
+                          value: selectedStockItem.stockDirty,
+                          boxClass:
+                            selectedStockItem.stockDirty > 0
+                              ? isModernDark
+                                ? 'bg-[#FBBF24]/18 border-[#FBBF24]/40 text-[#FDE68A]'
+                                : 'bg-[#FEF3C7] border-[#FDE68A] text-[#92400E]'
+                              : neutralBoxClass,
+                          labelOpacity: '',
+                        },
+                        {
+                          label: 'Cuci',
+                          value: washingQty,
+                          boxClass:
+                            washingQty > 0
+                              ? isModernDark
+                                ? 'bg-[#FBBF24]/18 border-[#FBBF24]/40 text-[#FDE68A]'
+                                : 'bg-[#FEF3C7] border-[#FDE68A] text-[#92400E]'
+                              : neutralBoxClass,
+                          labelOpacity: '',
+                        },
+                        {
+                          label: 'Rusak',
+                          value: selectedStockItem.stockDamaged,
+                          boxClass:
+                            selectedStockItem.stockDamaged > 0
+                              ? isModernDark
+                                ? 'bg-[#F95C4B]/18 border-[#F95C4B]/40 text-[#FCA5A5]'
+                                : 'bg-[#FEE2E2] border-[#FECACA] text-[#B91C1C]'
+                              : neutralBoxClass,
+                          labelOpacity: '',
+                        },
+                        {
+                          label: 'Servis',
+                          value: repairingQty,
+                          boxClass:
+                            repairingQty > 0
+                              ? isModernDark
+                                ? 'bg-[#FBBF24]/18 border-[#FBBF24]/40 text-[#FDE68A]'
+                                : 'bg-[#FEF3C7] border-[#FDE68A] text-[#92400E]'
+                              : neutralBoxClass,
+                          labelOpacity: '',
+                        },
+                        {
+                          label: 'Afkir',
+                          value: discardedQty,
+                          boxClass: neutralBoxClass,
+                          labelOpacity: '',
+                        },
+                      ];
+
+                      const mutedStepClass = isModernDark
+                        ? 'bg-white/4 border-dashed border-white/15 text-[#9FB3AF] opacity-45'
+                        : 'bg-black/[0.03] border-dashed border-black/12 text-[#6E6A63] opacity-45';
+
+                      const pipelines: Array<{
+                        id: string;
+                        title: string;
+                        badgeText: string;
+                        hasActiveWork: boolean;
+                        badgeClass: string;
+                        steps: Array<{
+                          title: string;
+                          sub: string;
+                          disabled: boolean;
+                          action: MobileConditionAction;
+                          activeClass: string;
+                        }>;
+                      }> = [
+                        {
+                          id: 'cleaning',
+                          title: 'Alur Kebersihan',
+                          badgeText: dirtyTotal > 0 ? `${dirtyTotal} proses` : 'Bersih',
+                          hasActiveWork: dirtyTotal > 0,
+                          badgeClass:
+                            dirtyTotal > 0
+                              ? isModernDark
+                                ? 'bg-[#FBBF24]/18 text-[#FDE68A] border-[#FBBF24]/35'
+                                : 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
+                              : isModernDark
+                                ? 'bg-[#2DD4BF]/16 text-[#5EEAD4] border-[#2DD4BF]/30'
+                                : 'bg-[#E6EFE8] text-[#2F5941] border-[#CFE0D4]',
+                          steps: [
+                            {
+                              title: 'Tandai Kotor',
+                              sub: selectedStockItem.stockReady > 0 ? `+1 dr Ready (${selectedStockItem.stockReady})` : 'Ready 0',
+                              disabled: selectedStockItem.stockReady === 0,
+                              action: 'markDirtyToWash',
+                              activeClass: isModernDark
+                                ? 'bg-[#FBBF24]/18 hover:bg-[#FBBF24]/28 border-[#FBBF24]/45 text-[#FDE68A]'
+                                : 'bg-[#FEF3C7] hover:bg-[#FDE68A] border-[#F59E0B]/40 text-[#92400E]',
+                            },
+                            {
+                              title: 'Mulai Cuci',
+                              sub: `${selectedStockItem.stockDirty} kotor`,
+                              disabled: selectedStockItem.stockDirty === 0,
+                              action: 'kotorToCuci',
+                              activeClass: isModernDark
+                                ? 'bg-[#38BDF8]/18 hover:bg-[#38BDF8]/28 border-[#38BDF8]/45 text-[#BAE6FD]'
+                                : 'bg-[#E0F2FE] hover:bg-[#BAE6FD] border-[#38BDF8]/40 text-[#0369A1]',
+                            },
+                            {
+                              title: 'Siap Pakai',
+                              sub: `${washingQty} cuci`,
+                              disabled: washingQty === 0,
+                              action: 'cuciToReady',
+                              activeClass: isMountainGlass
+                                ? 'bg-[#0D2B2A] hover:bg-[#133D3B] border-[#0D2B2A] text-[#F4FAF9]'
+                                : 'bg-[#3D6F52] hover:bg-[#2F5941] border-[#3D6F52] text-[#F4F6F3]',
+                            },
+                          ],
+                        },
+                        {
+                          id: 'repair',
+                          title: 'Alur Perbaikan',
+                          badgeText: repairTotal > 0 ? `${repairTotal} proses` : 'Normal',
+                          hasActiveWork: repairTotal > 0,
+                          badgeClass:
+                            repairTotal > 0
+                              ? isModernDark
+                                ? 'bg-[#F95C4B]/18 text-[#FCA5A5] border-[#F95C4B]/35'
+                                : 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]'
+                              : isModernDark
+                                ? 'bg-[#2DD4BF]/16 text-[#5EEAD4] border-[#2DD4BF]/30'
+                                : 'bg-[#E6EFE8] text-[#2F5941] border-[#CFE0D4]',
+                          steps: [
+                            {
+                              title: 'Tandai Rusak',
+                              sub: selectedStockItem.stockReady > 0 ? `+1 dr Ready (${selectedStockItem.stockReady})` : 'Ready 0',
+                              disabled: selectedStockItem.stockReady === 0,
+                              action: 'markDamagedToRepair',
+                              activeClass: isModernDark
+                                ? 'bg-[#F95C4B]/18 hover:bg-[#F95C4B]/28 border-[#F95C4B]/45 text-[#FCA5A5]'
+                                : 'bg-[#FEE2E2] hover:bg-[#FECACA] border-[#F87171]/45 text-[#B91C1C]',
+                            },
+                            {
+                              title: 'Mulai Servis',
+                              sub: `${selectedStockItem.stockDamaged} rusak`,
+                              disabled: selectedStockItem.stockDamaged === 0,
+                              action: 'rusakToPerbaiki',
+                              activeClass: isModernDark
+                                ? 'bg-[#FBBF24]/18 hover:bg-[#FBBF24]/28 border-[#FBBF24]/45 text-[#FDE68A]'
+                                : 'bg-[#FEF3C7] hover:bg-[#FDE68A] border-[#F59E0B]/40 text-[#92400E]',
+                            },
+                            {
+                              title: 'Siap Pakai',
+                              sub: `${repairingQty} servis`,
+                              disabled: repairingQty === 0,
+                              action: 'perbaikiToReady',
+                              activeClass: isMountainGlass
+                                ? 'bg-[#0D2B2A] hover:bg-[#133D3B] border-[#0D2B2A] text-[#F4FAF9]'
+                                : 'bg-[#3D6F52] hover:bg-[#2F5941] border-[#3D6F52] text-[#F4F6F3]',
+                            },
+                          ],
+                        },
+                      ];
+
                       return (
                         <div className="space-y-3.5">
                           {/* Back Header */}
@@ -3402,68 +3623,123 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 setExpandedStockId(null);
                                 setConfirmAfkir(null);
                               }}
-                              className="min-h-[38px] pl-1.5 pr-3.5 py-1 rounded-full bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border border-[var(--sabana-border)] text-[var(--sabana-ink)] text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                              className={`min-h-[38px] pl-1.5 pr-3.5 py-1 rounded-full border text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${isMountainGlass
+                                ? isMountainGlassDark
+                                  ? 'bg-[#112428]/72 hover:bg-[#173036] backdrop-blur-md border-[#CEE8E5]/18 text-[#EEF6F5]'
+                                  : 'bg-white/70 hover:bg-white/90 backdrop-blur-md border-white/60 text-[#0D2423]'
+                                : 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border-[var(--sabana-border)] text-[var(--sabana-ink)]'
+                                }`}
                             >
                               <span
-                                className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                                className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isMountainGlass
+                                  ? 'bg-[#0D2B2A] text-[#F4FAF9]'
+                                  : isCardy
+                                    ? 'bg-[#000000] text-[#F6F4F1]'
+                                    : 'bg-[#3D6F52] text-[#F4F6F3]'
                                   }`}
                               >
                                 <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
                               </span>
                               <span>Kembali ke Stok</span>
                             </button>
-                            <span className="px-3 py-1 rounded-full bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[11px] font-medium text-[var(--sabana-muted)] truncate">
+                            <span
+                              className={`px-3 py-1 rounded-full border text-[11px] font-medium truncate ${isMountainGlass
+                                ? isMountainGlassDark
+                                  ? 'bg-[#112428]/72 backdrop-blur-md border-[#CEE8E5]/18 text-[#CEE8E5]'
+                                  : 'bg-white/70 backdrop-blur-md border-white/60 text-[#294644]'
+                                : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-muted)]'
+                                }`}
+                            >
                               {selectedStockItem.category}
                             </span>
                           </div>
 
                           {/* Hero Alat */}
                           <div
-                            className={`rounded-[24px] p-4 flex items-center gap-3.5 shadow-sm ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
+                            className={`rounded-[24px] p-4 space-y-3.5 shadow-sm ${isMountainGlass
+                              ? 'bg-[#0D2B2A] text-[#F4FAF9]'
+                              : isCardy
+                                ? 'bg-[#141414] text-[#F6F4F1]'
+                                : 'bg-[#3D6F52] text-[#F4F6F3]'
                               }`}
                           >
-                            <div
-                              className={`w-16 h-16 rounded-[16px] overflow-hidden border shrink-0 ${isCardy
-                                ? 'bg-[#1A1A1A] border-white/15'
-                                : 'bg-[#2F5941] border-white/20'
-                                }`}
-                            >
-                              <img
-                                src={selectedStockItem.imageUrl}
-                                alt={selectedStockItem.name}
-                                className="w-full h-full object-cover"
-                                onError={(e) => {
-                                  (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
-                                }}
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-3.5">
                               <div
-                                className={`text-[11px] font-medium truncate ${isCardy ? 'text-[#E4DED2]' : 'text-[#D8ECE0]'
+                                className={`w-16 h-16 rounded-[16px] overflow-hidden border shrink-0 ${isCardy
+                                  ? 'bg-[#1A1A1A] border-white/15'
+                                  : 'bg-[#2F5941] border-white/20'
                                   }`}
                               >
-                                {selectedStockItem.brand} &middot; Total {selectedStockItem.totalStock} unit
+                                <img
+                                  src={selectedStockItem.imageUrl}
+                                  alt={selectedStockItem.name}
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                                  }}
+                                />
                               </div>
-                              <h3 className="font-display text-[17px] font-bold text-[#F4F6F3] leading-snug line-clamp-2 mt-0.5">
-                                {selectedStockItem.name}
-                              </h3>
-                              <div className="flex items-center gap-2 mt-1 tabular-nums">
-                                <span className="text-[13px] font-bold text-[#F4F6F3]">
-                                  {formatRupiah(selectedStockItem.rentalPricePerDay)}
-                                  <span
-                                    className={`text-[11px] font-normal ${isCardy ? 'text-[#9E9B95]' : 'text-[#D8ECE0]'
-                                      }`}
-                                  >
-                                    /hr
-                                  </span>
-                                </span>
-                                <span className="opacity-50">&middot;</span>
-                                <span
-                                  className={`text-[11px] font-semibold ${isCardy ? 'text-[#F95C4B]' : 'text-[#A8F0C6]'
+                              <div className="flex-1 min-w-0">
+                                <div
+                                  className={`text-[11px] font-medium truncate ${isCardy ? 'text-[#C6DDD9]' : 'text-[#D8ECE0]'
                                     }`}
                                 >
-                                  Ready {selectedStockItem.stockReady} unit
-                                </span>
+                                  {selectedStockItem.brand} &middot; Total {selectedStockItem.totalStock} unit
+                                </div>
+                                <h3 className="font-display text-[17px] font-bold text-[#F4F6F3] leading-snug line-clamp-2 mt-0.5">
+                                  {selectedStockItem.name}
+                                </h3>
+                                <div className="flex flex-wrap items-center gap-2 mt-1.5 tabular-nums">
+                                  <span className="text-[13px] font-bold text-[#F4F6F3]">
+                                    {formatRupiah(selectedStockItem.rentalPricePerDay)}
+                                    <span
+                                      className={`text-[11px] font-normal ${isCardy ? 'text-[#A8C2BE]' : 'text-[#D8ECE0]'
+                                        }`}
+                                    >
+                                      /hr
+                                    </span>
+                                  </span>
+                                  <span
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold ${selectedStockItem.stockReady > 0
+                                      ? 'bg-[#2DD4BF]/18 text-[#5EEAD4] border-[#2DD4BF]/30'
+                                      : 'bg-[#F95C4B]/20 text-[#FCA5A5] border-[#F95C4B]/35'
+                                      }`}
+                                  >
+                                    {selectedStockItem.stockReady > 0
+                                      ? `Ready ${selectedStockItem.stockReady} unit`
+                                      : 'Stok Habis'}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Stacked Stock Health Bar */}
+                            <div className="space-y-1">
+                              <div className="h-1.5 rounded-full overflow-hidden flex bg-white/12">
+                                {selectedStockItem.stockReady > 0 && (
+                                  <div
+                                    style={{ width: pct(selectedStockItem.stockReady) }}
+                                    className="bg-[#2DD4BF] h-full transition-all"
+                                  />
+                                )}
+                                {inUseTotal > 0 && (
+                                  <div
+                                    style={{ width: pct(inUseTotal) }}
+                                    className="bg-[#60A5FA] h-full transition-all"
+                                  />
+                                )}
+                                {dirtyTotal > 0 && (
+                                  <div
+                                    style={{ width: pct(dirtyTotal) }}
+                                    className="bg-[#FBBF24] h-full transition-all"
+                                  />
+                                )}
+                                {repairTotal > 0 && (
+                                  <div
+                                    style={{ width: pct(repairTotal) }}
+                                    className="bg-[#F87171] h-full transition-all"
+                                  />
+                                )}
                               </div>
                             </div>
                           </div>
@@ -3471,120 +3747,120 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           {/* Panel Detail 8 Kondisi & Aksi */}
                           <div
                             className={`rounded-[24px] p-4 space-y-4 border ${isCardy
-                              ? 'mg-data-card bg-[#FFFFFF] text-[#000000] border-black/8'
+                              ? isModernDark
+                                ? 'mg-data-card bg-[#112428]/72 text-[#EEF6F5] border-white/12'
+                                : 'mg-data-card bg-[#FFFFFF]/88 text-[#0D2423] border-white/65 shadow-[0_10px_28px_rgba(10,30,29,0.10)]'
                               : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
                               }`}
                           >
                             {/* Ringkasan 8 Kondisi */}
-                            <div className="space-y-2">
-                              <div
-                                className={`text-[11.5px] font-bold ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'
-                                  }`}
-                              >
-                                Ringkasan Kondisi Unit
+                            <div className="space-y-2.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={`text-[12px] font-bold ${isModernDark
+                                    ? 'text-[#CEE8E5]'
+                                    : isCardy
+                                      ? 'text-[#294644]'
+                                      : 'text-[#4B6353]'
+                                    }`}
+                                >
+                                  Ringkasan Kondisi Unit
+                                </span>
+                                <span
+                                  className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold border tabular-nums ${maintenanceTotal > 0
+                                    ? isModernDark
+                                      ? 'bg-[#FBBF24]/18 border-[#FBBF24]/35 text-[#FDE68A]'
+                                      : 'bg-[#FEF3C7] border-[#FDE68A] text-[#92400E]'
+                                    : inUseTotal > 0
+                                      ? isModernDark
+                                        ? 'bg-[#38BDF8]/16 border-[#38BDF8]/35 text-[#BAE6FD]'
+                                        : 'bg-[#E0F2FE] border-[#BAE6FD] text-[#0369A1]'
+                                      : isModernDark
+                                        ? 'bg-[#2DD4BF]/16 border-[#2DD4BF]/30 text-[#5EEAD4]'
+                                        : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#2F5941]'
+                                    }`}
+                                >
+                                  {maintenanceTotal > 0
+                                    ? `${maintenanceTotal} perawatan`
+                                    : inUseTotal > 0
+                                      ? `${inUseTotal} dipakai`
+                                      : 'Semua Siap'}
+                                </span>
                               </div>
                               <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
-                                <div
-                                  className={`py-2 px-1 rounded-[12px] ${isCardy ? 'bg-[#000000] text-[#F6F4F1]' : 'bg-[#3D6F52] text-[#F4F6F3]'
-                                    }`}
-                                >
-                                  <div className="text-[10.5px] opacity-85">Ready</div>
-                                  <div className="text-[14px] font-bold">{selectedStockItem.stockReady}</div>
-                                </div>
-                                <div
-                                  className={`py-2 px-1 rounded-[12px] border ${isCardy
-                                    ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
-                                    : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
-                                    }`}
-                                >
-                                  <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
-                                    Siap
+                                {conditionBoxes.map((box) => (
+                                  <div
+                                    key={box.label}
+                                    className={`py-2 px-1 rounded-[12px] border transition-colors ${box.boxClass}`}
+                                  >
+                                    <div className={`text-[10.5px] font-medium ${box.labelOpacity}`}>
+                                      {box.label}
+                                    </div>
+                                    <div className="text-[14px] font-bold leading-tight mt-0.5">
+                                      {box.value}
+                                    </div>
                                   </div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockPrepared || 0}</div>
-                                </div>
-                                <div
-                                  className={`py-2 px-1 rounded-[12px] border ${isCardy
-                                    ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
-                                    : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
-                                    }`}
-                                >
-                                  <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
-                                    Ambil
-                                  </div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockInUse}</div>
-                                </div>
-                                <div className="py-2 px-1 rounded-[12px] bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E]">
-                                  <div className="text-[10.5px]">Kotor</div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockDirty}</div>
-                                </div>
-                                <div
-                                  className={`py-2 px-1 rounded-[12px] border ${isCardy
-                                    ? 'bg-[#E4DED2] border-black/5 text-[#000000]'
-                                    : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
-                                    }`}
-                                >
-                                  <div className={`text-[10.5px] ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
-                                    Cuci
-                                  </div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockWashing || 0}</div>
-                                </div>
-                                <div className="py-2 px-1 rounded-[12px] bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C]">
-                                  <div className="text-[10.5px]">Rusak</div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockDamaged}</div>
-                                </div>
-                                <div className="py-2 px-1 rounded-[12px] bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E]">
-                                  <div className="text-[10.5px]">Servis</div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockRepairing || 0}</div>
-                                </div>
-                                <div
-                                  className={`py-2 px-1 rounded-[12px] border ${isCardy
-                                    ? 'bg-[#F6F4F1] border-black/8 text-[#6E6A63]'
-                                    : 'bg-[#111B14]/[0.07] border-[#D2DFD6] text-[#586B5E]'
-                                    }`}
-                                >
-                                  <div className="text-[10.5px]">Afkir</div>
-                                  <div className="text-[14px] font-semibold">{selectedStockItem.stockDiscarded || 0}</div>
-                                </div>
+                                ))}
                               </div>
                             </div>
 
                             {/* Stepper Total Aset */}
                             {onAdjustTotalAsset && (
                               <div
-                                className={`flex items-center justify-between p-3.5 rounded-[16px] border ${isCardy
-                                  ? 'bg-[#E4DED2] border-black/5'
-                                  : 'bg-[#E6EFE8] border-[#CFE0D4]'
-                                  }`}
+                                className={`flex items-center justify-between gap-3 p-3.5 rounded-[18px] border ${subCardClass}`}
                               >
-                                <div>
-                                  <div className="text-[12.5px] font-bold text-[#111B14]">
+                                <div className="min-w-0">
+                                  <div
+                                    className={`text-[12.5px] font-bold ${isModernDark ? 'text-[#EEF6F5]' : 'text-[#0D2423]'
+                                      }`}
+                                  >
                                     Total Aset Gudang
                                   </div>
-                                  <div className={`text-[11px] tabular-nums ${isCardy ? 'text-[#6E6A63]' : 'text-[#4B6353]'}`}>
-                                    {selectedStockItem.totalStock} unit tercatat
+                                  <div
+                                    className={`text-[11px] tabular-nums ${isModernDark
+                                      ? 'text-[#9FB3AF]'
+                                      : isCardy
+                                        ? 'text-[#57534E]'
+                                        : 'text-[#4B6353]'
+                                      }`}
+                                  >
+                                    Tambah / kurangi total unit ({selectedStockItem.totalStock} tercatat)
                                   </div>
                                 </div>
                                 <div
-                                  className={`flex items-center gap-1 rounded-full p-1 border ${isCardy
-                                    ? 'bg-[#FFFFFF] border-black/8'
-                                    : 'bg-[#F4F6F3] border-[#CFE0D4]'
+                                  className={`flex items-center gap-1 rounded-full p-1 border shrink-0 ${isModernDark
+                                    ? 'bg-[#0B1B1E] border-white/14'
+                                    : isCardy
+                                      ? 'bg-[#FFFFFF] border-black/10'
+                                      : 'bg-[#F4F6F3] border-[#CFE0D4]'
                                     }`}
                                 >
                                   <button
                                     type="button"
+                                    aria-label="Kurangi 1 total aset gudang"
                                     disabled={selectedStockItem.stockReady === 0}
                                     onClick={() => onAdjustTotalAsset(selectedStockItem.id, -1)}
-                                    className="min-h-[30px] px-3 rounded-full text-[#B91C1C] hover:bg-[#FEE2E2] text-[12px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                    className={`min-w-[34px] min-h-[34px] px-2.5 rounded-full text-[12px] font-bold disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors ${isModernDark
+                                      ? 'text-[#FCA5A5] hover:bg-[#F95C4B]/20'
+                                      : 'text-[#B91C1C] hover:bg-[#FEE2E2]'
+                                      }`}
                                   >
                                     -1
                                   </button>
-                                  <span className="text-[12.5px] font-bold text-[#111B14] px-2 tabular-nums">
+                                  <span
+                                    className={`text-[13px] font-bold px-2 tabular-nums ${isModernDark ? 'text-[#EEF6F5]' : 'text-[#0D2423]'
+                                      }`}
+                                  >
                                     {selectedStockItem.totalStock}
                                   </span>
                                   <button
                                     type="button"
+                                    aria-label="Tambah 1 total aset gudang"
                                     onClick={() => onAdjustTotalAsset(selectedStockItem.id, 1)}
-                                    className="min-h-[30px] px-3 rounded-full bg-[#3D6F52] text-[#F4F6F3] hover:bg-[#2F5941] text-[12px] font-semibold cursor-pointer transition-colors"
+                                    className={`min-w-[34px] min-h-[34px] px-2.5 rounded-full text-[12px] font-bold cursor-pointer transition-colors ${isMountainGlass
+                                      ? 'bg-[#0D2B2A] hover:bg-[#133D3B] text-[#F4FAF9]'
+                                      : 'bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3]'
+                                      }`}
                                   >
                                     +1
                                   </button>
@@ -3594,82 +3870,93 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                             {/* Alur Perawatan & Afkir */}
                             {onUpdateCondition && (
-                              <div className="space-y-3.5 pt-1">
-                                <div className="space-y-1.5">
-                                  <div className="text-[11.5px] font-bold text-[#4B6353]">
-                                    Alur Kebersihan (Kotor &rarr; Cuci &rarr; Ready)
-                                  </div>
-                                  <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold tabular-nums">
-                                    <button
-                                      type="button"
-                                      disabled={selectedStockItem.stockReady === 0}
-                                      onClick={() => onUpdateCondition(selectedStockItem, 'markDirtyToWash')}
-                                      className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#FEF3C7] text-[#92400E] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                    >
-                                      + Kotor ({selectedStockItem.stockReady})
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={selectedStockItem.stockDirty === 0}
-                                      onClick={() => onUpdateCondition(selectedStockItem, 'kotorToCuci')}
-                                      className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                    >
-                                      Dicuci ({selectedStockItem.stockDirty})
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={(selectedStockItem.stockWashing || 0) === 0}
-                                      onClick={() => onUpdateCondition(selectedStockItem, 'cuciToReady')}
-                                      className="min-h-[38px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                    >
-                                      Ready ({selectedStockItem.stockWashing || 0})
-                                    </button>
-                                  </div>
-                                </div>
+                              <div className="space-y-3 pt-0.5">
+                                {pipelines.map((pipeline) => (
+                                  <div
+                                    key={pipeline.id}
+                                    className={`rounded-[18px] p-3 border space-y-2.5 ${subCardClass}`}
+                                  >
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span
+                                        className={`text-[11.5px] font-bold ${isModernDark ? 'text-[#EEF6F5]' : 'text-[#0D2423]'
+                                          }`}
+                                      >
+                                        {pipeline.title}
+                                      </span>
+                                      <span
+                                        className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold tabular-nums ${pipeline.badgeClass}`}
+                                      >
+                                        {pipeline.badgeText}
+                                      </span>
+                                    </div>
 
-                                <div className="space-y-1.5">
-                                  <div className="text-[11.5px] font-bold text-[#4B6353]">
-                                    Alur Perbaikan (Rusak &rarr; Servis &rarr; Ready)
+                                    <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1 tabular-nums">
+                                      {pipeline.steps.map((step, idx) => (
+                                        <React.Fragment key={step.title}>
+                                          <button
+                                            type="button"
+                                            disabled={step.disabled}
+                                            onClick={() => onUpdateCondition(selectedStockItem, step.action)}
+                                            className={`min-h-[50px] px-1.5 py-1.5 rounded-[14px] border flex flex-col items-center justify-center text-center transition-all ${step.disabled
+                                              ? `${mutedStepClass} cursor-not-allowed`
+                                              : `${step.activeClass} cursor-pointer active:scale-[0.97] shadow-xs`
+                                              }`}
+                                          >
+                                            <span className="text-[11px] font-bold leading-tight">
+                                              {step.title}
+                                            </span>
+                                            <span className="text-[10px] font-medium opacity-80 leading-tight mt-0.5">
+                                              {step.sub}
+                                            </span>
+                                          </button>
+                                          {idx < pipeline.steps.length - 1 && (
+                                            <ArrowRight
+                                              aria-hidden="true"
+                                              className={`w-3.5 h-3.5 shrink-0 ${isModernDark ? 'text-white/30' : 'text-black/25'
+                                                }`}
+                                            />
+                                          )}
+                                        </React.Fragment>
+                                      ))}
+                                    </div>
                                   </div>
-                                  <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold tabular-nums">
-                                    <button
-                                      type="button"
-                                      disabled={selectedStockItem.stockReady === 0}
-                                      onClick={() => onUpdateCondition(selectedStockItem, 'markDamagedToRepair')}
-                                      className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#FEE2E2] text-[#B91C1C] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                    >
-                                      + Rusak ({selectedStockItem.stockReady})
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={selectedStockItem.stockDamaged === 0}
-                                      onClick={() => onUpdateCondition(selectedStockItem, 'rusakToPerbaiki')}
-                                      className="min-h-[38px] px-2 rounded-full bg-[#E6EFE8] border border-[#CFE0D4] hover:bg-[#D2E3D7] text-[#111B14] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                    >
-                                      Servis ({selectedStockItem.stockDamaged})
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={(selectedStockItem.stockRepairing || 0) === 0}
-                                      onClick={() => onUpdateCondition(selectedStockItem, 'perbaikiToReady')}
-                                      className="min-h-[38px] px-2 rounded-full bg-[#3D6F52] hover:bg-[#2F5941] text-[#F4F6F3] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                                    >
-                                      Ready ({selectedStockItem.stockRepairing || 0})
-                                    </button>
-                                  </div>
-                                </div>
+                                ))}
 
-                                <div className="pt-2 border-t border-[#D2DFD6] space-y-2">
+                                <div
+                                  className={`pt-2.5 border-t space-y-2 ${isModernDark ? 'border-white/10' : 'border-black/8'
+                                    }`}
+                                >
+                                  <div
+                                    className={`text-[11px] font-semibold ${isModernDark
+                                      ? 'text-[#9FB3AF]'
+                                      : isCardy
+                                        ? 'text-[#57534E]'
+                                        : 'text-[#4B6353]'
+                                      }`}
+                                  >
+                                    Afkir Aset (Hapus Permanen)
+                                  </div>
                                   {confirmAfkir ? (
-                                    <div className="p-3 rounded-[16px] bg-[#FEE2E2] border border-[#FECACA] flex items-center justify-between gap-2 text-[11.5px]">
-                                      <span className="font-semibold text-[#B91C1C]">
+                                    <div
+                                      className={`p-3 rounded-[16px] border flex items-center justify-between gap-2 text-[11.5px] ${isModernDark
+                                        ? 'bg-[#F95C4B]/18 border-[#F95C4B]/40'
+                                        : 'bg-[#FEE2E2] border-[#FECACA]'
+                                        }`}
+                                    >
+                                      <span
+                                        className={`font-semibold ${isModernDark ? 'text-[#FCA5A5]' : 'text-[#B91C1C]'
+                                          }`}
+                                      >
                                         Hapus 1 unit {confirmAfkir} permanen?
                                       </span>
                                       <div className="flex items-center gap-1.5 shrink-0">
                                         <button
                                           type="button"
                                           onClick={() => setConfirmAfkir(null)}
-                                          className="px-3 py-1 rounded-full bg-[#FFFFFF] text-[#111B14] font-semibold cursor-pointer"
+                                          className={`px-3 py-1.5 rounded-full font-semibold cursor-pointer ${isModernDark
+                                            ? 'bg-white/12 text-[#EEF6F5]'
+                                            : 'bg-[#FFFFFF] text-[#111B14]'
+                                            }`}
                                         >
                                           Batal
                                         </button>
@@ -3682,31 +3969,41 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                             );
                                             setConfirmAfkir(null);
                                           }}
-                                          className="px-3 py-1 rounded-full bg-[#C22D2D] text-[#FFFFFF] font-semibold cursor-pointer"
+                                          className="px-3 py-1.5 rounded-full bg-[#C22D2D] text-[#FFFFFF] font-semibold cursor-pointer"
                                         >
                                           Ya, Hapus
                                         </button>
                                       </div>
                                     </div>
                                   ) : (
-                                    <div className="grid grid-cols-2 gap-2 text-[11.5px] font-semibold">
+                                    <div className="grid grid-cols-2 gap-2 text-[11.5px] font-semibold tabular-nums">
                                       <button
                                         type="button"
                                         disabled={selectedStockItem.stockDirty === 0}
                                         onClick={() => setConfirmAfkir('kotor')}
-                                        className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                        className={`min-h-[40px] px-2.5 rounded-full border flex items-center justify-center gap-1.5 transition-colors ${selectedStockItem.stockDirty === 0
+                                          ? `${mutedStepClass} cursor-not-allowed`
+                                          : isModernDark
+                                            ? 'bg-white/6 hover:bg-[#F95C4B]/20 border-white/14 text-[#FCA5A5] cursor-pointer'
+                                            : 'bg-[#FEF2F2] hover:bg-[#FEE2E2] border-[#FECACA] text-[#B91C1C] cursor-pointer'
+                                          }`}
                                       >
-                                        <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                        <span>Hapus Unit Kotor</span>
+                                        <Trash2 className="w-3.5 h-3.5 stroke-[1.75] shrink-0" />
+                                        <span>Afkir Kotor ({selectedStockItem.stockDirty})</span>
                                       </button>
                                       <button
                                         type="button"
                                         disabled={selectedStockItem.stockDamaged === 0}
                                         onClick={() => setConfirmAfkir('rusak')}
-                                        className="min-h-[38px] px-2.5 rounded-full bg-[#E6EFE8] hover:bg-[#FEE2E2] border border-[#CFE0D4] text-[#4B6353] hover:text-[#B91C1C] flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                        className={`min-h-[40px] px-2.5 rounded-full border flex items-center justify-center gap-1.5 transition-colors ${selectedStockItem.stockDamaged === 0
+                                          ? `${mutedStepClass} cursor-not-allowed`
+                                          : isModernDark
+                                            ? 'bg-white/6 hover:bg-[#F95C4B]/20 border-white/14 text-[#FCA5A5] cursor-pointer'
+                                            : 'bg-[#FEF2F2] hover:bg-[#FEE2E2] border-[#FECACA] text-[#B91C1C] cursor-pointer'
+                                          }`}
                                       >
-                                        <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                                        <span>Hapus Unit Rusak</span>
+                                        <Trash2 className="w-3.5 h-3.5 stroke-[1.75] shrink-0" />
+                                        <span>Afkir Rusak ({selectedStockItem.stockDamaged})</span>
                                       </button>
                                     </div>
                                   )}
