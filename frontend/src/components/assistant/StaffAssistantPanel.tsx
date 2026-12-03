@@ -339,7 +339,7 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                   )}
 
                   {status === 'rejected' && (
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                       {msg.redirectToQuickOrder && onOpenQuickOrder ? (
                         <button
                           type="button"
@@ -349,8 +349,12 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                           <span>Buka Tambah Pesanan (Sabana AI)</span>
                           <ArrowRight className="w-3 h-3" />
                         </button>
+                      ) : resp?.meta?.args?.failure_kind === 'validation' ? (
+                        <span className={`text-[11px] ${mutedText}`}>
+                          Periksa kembali panjang atau isi pertanyaan.
+                        </span>
                       ) : (
-                        <>
+                        <div className="flex flex-wrap gap-1.5">
                           <button
                             type="button"
                             onClick={() => handleNavigateTarget('pesanan')}
@@ -373,20 +377,36 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                           >
                             Menu Stok
                           </button>
-                        </>
+                        </div>
+                      )}
+                      {resp?.meta?.args?.failure_kind === 'validation' && resp?.meta?.request_id && (
+                        <span className={`font-mono text-[10px] tabular-nums ${mutedText}`}>
+                          ID: {resp.meta.request_id.slice(0, 8)}
+                        </span>
                       )}
                     </div>
                   )}
 
-                  {status === 'error' && msg.originalQuery && (
-                    <div className="mt-2.5">
-                      <button
-                        type="button"
-                        onClick={() => void submitQuestion(msg.originalQuery!)}
-                        className="px-3.5 py-1.5 rounded-full bg-[#E63C3A] text-[#FFFFFF] text-[11.5px] font-semibold cursor-pointer"
-                      >
-                        Coba Lagi
-                      </button>
+                  {status === 'error' && (
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                      {resp?.meta?.args?.retryable !== false && msg.originalQuery ? (
+                        <button
+                          type="button"
+                          onClick={() => void submitQuestion(msg.originalQuery!)}
+                          className="px-3.5 py-1.5 rounded-full bg-[#E63C3A] hover:bg-[#C92E2C] text-[#FFFFFF] text-[11.5px] font-semibold cursor-pointer transition-colors"
+                        >
+                          Coba Lagi
+                        </button>
+                      ) : (
+                        <span className={`text-[11px] ${mutedText}`}>
+                          Silakan cek menu Pesanan atau Stok sementara waktu.
+                        </span>
+                      )}
+                      {resp?.meta?.request_id && (
+                        <span className={`font-mono text-[10px] tabular-nums ${mutedText}`}>
+                          ID: {resp.meta.request_id.slice(0, 8)}
+                        </span>
+                      )}
                     </div>
                   )}
 

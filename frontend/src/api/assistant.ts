@@ -1,4 +1,9 @@
 import { apiClient } from './client';
+import {
+  classifyAiError,
+  createMockAiFailureError,
+  getMockAiFailureMode,
+} from './aiError';
 import { isMockAssistant } from './env';
 import { ApiRequestError } from './errors';
 import { askMockAssistant } from '../mocks/mockAssistant';
@@ -104,6 +109,26 @@ export const assistantApi = {
 
     if (isMockAssistant()) {
       await simulateMockLatency();
+      const injectedFailure = getMockAiFailureMode();
+      if (injectedFailure) {
+        const classified = classifyAiError(createMockAiFailureError(injectedFailure));
+        return {
+          status: classified.kind === 'validation' ? 'rejected' : 'error',
+          answer: classified.message,
+          data: null,
+          options: [],
+          meta: {
+            request_id: classified.requestId,
+            function: null,
+            args: {
+              failure_kind: classified.kind,
+              retryable: classified.retryable,
+            },
+            answered_by: 'template',
+            router_confidence: null,
+          },
+        };
+      }
       return askMockAssistant(trimmed, localContext);
     }
 
@@ -120,42 +145,54 @@ export const assistantApi = {
       if (payload && payload.status && typeof payload.answer === 'string') {
         return payload;
       }
-      return askMockAssistant(trimmed, localContext);
+
+      const headerReqId = res.headers?.['x-request-id'];
+      throw new ApiRequestError('Format respons asisten tidak valid.', {
+        code: 'AI_OUTPUT_INVALID',
+        status: 502,
+        requestId: typeof headerReqId === 'string' ? headerReqId : undefined,
+      });
     } catch (error) {
-      if (error instanceof ApiRequestError && error.status === 401) {
-        throw error;
-      }
       if (
         error instanceof ApiRequestError &&
-        error.status === 422
+        error.status === 401 &&
+        error.code !== 'AI_CONFIG_ERROR'
       ) {
+        throw error;
+      }
+
+      const classified = classifyAiError(error);
+      if (classified.kind === 'validation') {
         return {
           status: 'rejected',
-          answer: error.message || 'Pertanyaan tidak valid atau melebihi batas panjang.',
+          answer: classified.message,
           data: null,
           options: [],
           meta: {
-            request_id: createRequestId(),
+            request_id: classified.requestId,
             function: null,
-            args: {},
+            args: {
+              failure_kind: classified.kind,
+              retryable: false,
+            },
             answered_by: 'template',
             router_confidence: null,
           },
         };
       }
-      // Saat route Backend FS-A2 belum dideploy (404/503/504/jaringan), fallback aman ke mock lokal
-      if (localContext.stocks.length > 0 || localContext.orders.length > 0) {
-        return askMockAssistant(trimmed, localContext);
-      }
+
       return {
         status: 'error',
-        answer: 'Data belum bisa diambil, coba lagi beberapa saat lagi.',
+        answer: classified.message,
         data: null,
         options: [],
         meta: {
-          request_id: createRequestId(),
+          request_id: classified.requestId,
           function: null,
-          args: {},
+          args: {
+            failure_kind: classified.kind,
+            retryable: classified.retryable,
+          },
           answered_by: 'template',
           router_confidence: null,
         },

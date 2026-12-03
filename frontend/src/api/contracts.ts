@@ -267,9 +267,10 @@ export interface ChatExtractedItemDTO {
   item_id?: string | null;
   matched_name?: string | null;
   size?: string | null;
-  quantity: number;
+  quantity: number | null;
   confidence: number;
   needs_review: boolean;
+  flags?: string[];
   candidates?: ChatCandidateItemDTO[];
 }
 
@@ -280,11 +281,13 @@ export interface ChatOrderDraftDTO {
   return_date?: string | null;
   mentioned_duration_days?: number | null;
   notes?: string | null;
+  warnings?: string[];
   items: ChatExtractedItemDTO[];
 }
 
 export interface ChatExtractionDataDTO {
   draft: ChatOrderDraftDTO;
+  request_id?: string;
 }
 
 export interface ChatExtractionInput {

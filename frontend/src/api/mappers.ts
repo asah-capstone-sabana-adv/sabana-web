@@ -436,8 +436,49 @@ export function toStockSummary(summary: StockSummaryDataDTO) {
   };
 }
 
-export function toChatDraftResult(dto: ChatExtractionDataDTO): ChatDraftResult {
+export function toChatDraftResult(
+  dto: ChatExtractionDataDTO,
+  fallbackRequestId?: string
+): ChatDraftResult {
   const draft = dto.draft;
+  const warnings = Array.isArray(draft.warnings) ? draft.warnings : [];
+  const mappedItems = draft.items.map((item) => {
+    const flags = Array.isArray(item.flags) ? item.flags : [];
+    const candidates = Array.isArray(item.candidates)
+      ? [...item.candidates]
+          .sort((a, b) => b.confidence - a.confidence)
+          .slice(0, 3)
+          .map((candidate) => ({
+            itemId: candidate.item_id,
+            name: candidate.name,
+            confidence: candidate.confidence,
+          }))
+      : undefined;
+
+    return {
+      equipmentId: item.item_id || undefined,
+      rawName: item.raw_name,
+      matchedName: item.matched_name || undefined,
+      size: item.size || undefined,
+      qty: item.quantity === null || item.quantity === undefined ? null : item.quantity,
+      confidence: item.confidence,
+      needsReview: item.needs_review,
+      flags,
+      candidates,
+    };
+  });
+
+  const confidence: ChatDraftResult['confidence'] =
+    mappedItems.length === 0
+      ? 'low'
+      : mappedItems.some(
+            (item) =>
+              item.needsReview ||
+              item.qty === null ||
+              (item.flags && item.flags.length > 0)
+          ) || warnings.length > 0
+        ? 'medium'
+        : 'high';
 
   return {
     customerName: draft.customer_name || undefined,
@@ -446,23 +487,10 @@ export function toChatDraftResult(dto: ChatExtractionDataDTO): ChatDraftResult {
     returnDate: draft.return_date || undefined,
     mentionedDurationDays: draft.mentioned_duration_days || undefined,
     notes: draft.notes || undefined,
-    items: draft.items.map((item) => ({
-      equipmentId: item.item_id || undefined,
-      rawName: item.raw_name,
-      matchedName: item.matched_name || undefined,
-      size: item.size || undefined,
-      qty: item.quantity,
-      confidence: item.confidence,
-      needsReview: item.needs_review,
-      candidates: item.candidates?.map((candidate) => ({
-        itemId: candidate.item_id,
-        name: candidate.name,
-        confidence: candidate.confidence,
-      })),
-    })),
-    confidence: draft.items.some((item) => item.needs_review)
-      ? 'medium'
-      : 'high',
+    warnings,
+    requestId: dto.request_id || fallbackRequestId || undefined,
+    items: mappedItems,
+    confidence,
   };
 }
 

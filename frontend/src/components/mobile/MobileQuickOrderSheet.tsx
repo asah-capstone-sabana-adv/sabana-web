@@ -15,8 +15,13 @@ import {
   Search,
   CheckCircle2,
   ClipboardPaste,
+  AlertTriangle,
+  ChevronDown,
+  ChevronUp,
+  RotateCcw,
 } from 'lucide-react';
 import type { DetailedStockItem, OrderRecord } from '../../utils/systemDiagramLogic';
+import type { ChatCandidate } from '../../types/chat';
 import {
   calculateRentalDays,
   calculateRentalCosts,
@@ -34,6 +39,7 @@ import {
 import { formatRupiah } from '../../utils/rentalAuth';
 import { ordersApi } from '../../api/orders';
 import { chatApi } from '../../api/chat';
+import { classifyAiError, type ClassifiedAiError } from '../../api/aiError';
 import {
   stepOrderedTab,
   useHorizontalSwipe,
@@ -76,6 +82,14 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
   const [rawChatInput, setRawChatInput] = useState('');
   const [hasExtracted, setHasExtracted] = useState(false);
   const [isAiProcessing, setIsAiProcessing] = useState(false);
+  const [aiFailure, setAiFailure] = useState<ClassifiedAiError | null>(null);
+  const [aiDraftMeta, setAiDraftMeta] = useState<{
+    confidence?: 'high' | 'medium' | 'low';
+    warnings: string[];
+    manualFromFailure?: boolean;
+    requestId?: string;
+  }>({ warnings: [] });
+  const [showRawChatRef, setShowRawChatRef] = useState(true);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [pickerQuery, setPickerQuery] = useState('');
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
@@ -128,6 +142,8 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
     if (sheetTab === 'ai-extract') {
       setRawChatInput('');
       setHasExtracted(false);
+      setAiFailure(null);
+      setAiDraftMeta({ warnings: [] });
       setAiDraft(createEmptyBookingDraft());
       onShowToast?.('success', 'Draf Ekstraksi WA AI dikosongkan.');
     } else {
@@ -168,34 +184,61 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
 
   if (!isOpen) return null;
 
+  const formatItemFlagLabel = (flag: string): string => {
+    switch (flag) {
+      case 'QUANTITY_MISSING':
+        return 'Jumlah belum disebut';
+      case 'LOW_CONFIDENCE':
+        return 'Skor rendah';
+      case 'UNMATCHED_ITEM':
+        return 'Belum cocok stok';
+      default:
+        return flag.replace(/_/g, ' ').toLowerCase();
+    }
+  };
+
   const handleRunExtract = async () => {
     if (!rawChatInput.trim()) {
       onShowToast?.('error', 'Tempel percakapan WhatsApp pelanggan terlebih dahulu.');
       return;
     }
+    setAiFailure(null);
     setIsAiProcessing(true);
     try {
       const parsed = await chatApi.extractChat(rawChatInput);
       const defaultDates = getDefaultRentalDates();
       const syncedItems: RentItem[] = parsed.items.map((item, index) => {
         const matched = resolveChatItemStock(item, detailedStocks);
+        const flags = Array.isArray(item.flags) ? item.flags : [];
+        const isQtyMissing =
+          item.qty === null ||
+          item.qty === undefined ||
+          flags.includes('QUANTITY_MISSING');
+        const numericQty = isQtyMissing ? 0 : Math.max(1, item.qty as number);
+        const topCandidates = item.candidates?.slice(0, 3);
 
         return {
           id: `ai-mob-${Date.now()}-${index}`,
           equipmentId: matched?.id,
           variant: item.size,
           name: matched?.name || item.matchedName || item.rawName,
-          qty: Math.max(1, item.qty),
+          rawName: item.rawName,
+          qty: numericQty,
+          qtyMissing: isQtyMissing,
+          flags,
+          candidates: topCandidates,
           pricePerDay: matched?.rentalPricePerDay || 0,
           price3Day: matched?.price3Day,
           availableStock: matched?.stockReady || 0,
-          warning: matched
-            ? item.needsReview ||
-              parsed.confidence === 'low' ||
-              (item.confidence !== undefined && item.confidence < 0.5)
-              ? `Perlu dicek: ${item.rawName}`
-              : undefined
-            : `Belum cocok dengan stok: ${item.rawName}. Pilih ulang atau hapus item ini.`,
+          warning: !matched
+            ? `Belum cocok dengan stok: ${item.rawName}. Pilih kandidat atau alat di bawah.`
+            : isQtyMissing
+              ? 'Jumlah sewa belum terbaca — isi jumlah terlebih dahulu.'
+              : item.needsReview ||
+                  parsed.confidence === 'low' ||
+                  (item.confidence !== undefined && item.confidence < 0.5)
+                ? `Perlu dicek: ${item.rawName}`
+                : undefined,
         };
       });
 
@@ -210,16 +253,59 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
         items: syncedItems,
         notes: parsed.notes || '',
       });
+      setAiDraftMeta({
+        confidence: parsed.confidence,
+        warnings: parsed.warnings || [],
+        manualFromFailure: false,
+        requestId: parsed.requestId,
+      });
       setHasExtracted(true);
-      onShowToast?.('success', 'Chat WA berhasil diekstrak. Periksa draf sebelum disimpan');
+      if (syncedItems.length > 0) {
+        onShowToast?.('success', 'Chat WA berhasil diekstrak. Periksa draf sebelum disimpan');
+      }
     } catch (error) {
-      onShowToast?.(
-        'error',
-        error instanceof Error ? error.message : 'Gagal mengekstrak chat WhatsApp.'
-      );
+      const classified = classifyAiError(error);
+      setAiFailure(classified);
     } finally {
       setIsAiProcessing(false);
     }
+  };
+
+  const handleOpenManualFromFailure = () => {
+    setAiFailure(null);
+    setAiDraft(createEmptyBookingDraft());
+    setAiDraftMeta({
+      confidence: 'low',
+      warnings: [],
+      manualFromFailure: true,
+    });
+    setShowRawChatRef(true);
+    setHasExtracted(true);
+  };
+
+  const handleSelectCandidate = (rentItemId: string, candidate: ChatCandidate) => {
+    const matchedStock = detailedStocks.find((s) => s.id === candidate.itemId);
+    if (!matchedStock) {
+      onShowToast?.('error', `Alat "${candidate.name}" tidak ditemukan di stok gudang.`);
+      return;
+    }
+    setAiDraft((prev) => ({
+      ...prev,
+      items: prev.items.map((it) => {
+        if (it.id !== rentItemId) return it;
+        return {
+          ...it,
+          equipmentId: matchedStock.id,
+          name: matchedStock.name,
+          pricePerDay: matchedStock.rentalPricePerDay,
+          price3Day: matchedStock.price3Day,
+          availableStock: matchedStock.stockReady,
+          warning: it.qtyMissing
+            ? 'Jumlah sewa belum terbaca — isi jumlah terlebih dahulu.'
+            : undefined,
+        };
+      }),
+    }));
   };
 
   const showValidationErrors = (errors: string[]) => {
@@ -237,6 +323,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
         onShowToast?.('error', 'Clipboard masih kosong.');
         return;
       }
+      setAiFailure(null);
       setRawChatInput(clip);
       onShowToast?.('success', 'Chat WhatsApp ditempel dari clipboard.');
     } catch {
@@ -247,9 +334,54 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
   const handleUpdateQty = (itemId: string, delta: number) => {
     const updater = (prev: BookingDraft): BookingDraft => ({
       ...prev,
-      items: prev.items.map((it) =>
-        it.id === itemId ? { ...it, qty: Math.max(1, it.qty + delta) } : it
-      ),
+      items: prev.items.map((it) => {
+        if (it.id !== itemId) return it;
+        if (it.qtyMissing) {
+          if (delta <= 0) return it;
+          return {
+            ...it,
+            qty: 1,
+            qtyMissing: false,
+            flags: it.flags?.filter((f) => f !== 'QUANTITY_MISSING'),
+            warning: it.equipmentId ? undefined : it.warning,
+          };
+        }
+        return {
+          ...it,
+          qty: Math.max(1, it.qty + delta),
+          qtyMissing: false,
+        };
+      }),
+    });
+    if (sheetTab === 'ai-extract') setAiDraft(updater);
+    else setWalkInDraft(updater);
+  };
+
+  const handleSetQtyDirect = (itemId: string, rawValue: string) => {
+    const trimmed = rawValue.replace(/\D/g, '');
+    const updater = (prev: BookingDraft): BookingDraft => ({
+      ...prev,
+      items: prev.items.map((it) => {
+        if (it.id !== itemId) return it;
+        if (!trimmed) {
+          return {
+            ...it,
+            qty: 0,
+            qtyMissing: true,
+          };
+        }
+        const parsedQty = Math.max(1, Number.parseInt(trimmed, 10) || 1);
+        return {
+          ...it,
+          qty: parsedQty,
+          qtyMissing: false,
+          flags: it.flags?.filter((f) => f !== 'QUANTITY_MISSING'),
+          warning:
+            it.equipmentId && it.warning?.startsWith('Jumlah sewa')
+              ? undefined
+              : it.warning,
+        };
+      }),
     });
     if (sheetTab === 'ai-extract') setAiDraft(updater);
     else setWalkInDraft(updater);
@@ -364,9 +496,8 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
             }`}
         >
           <MessageSquarePlus
-            className={`w-3.5 h-3.5 shrink-0 ${
-              sheetTab === 'ai-extract' ? 'text-[#FF6B68]' : 'text-[#5C5B58]'
-            }`}
+            className={`w-3.5 h-3.5 shrink-0 ${sheetTab === 'ai-extract' ? 'text-[#FF6B68]' : 'text-[#5C5B58]'
+              }`}
           />
           <span>Sabana AI</span>
         </button>
@@ -426,11 +557,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                               setRawChatInput(sample.text);
                               onShowToast?.('success', `Contoh "${sample.label}" dimuat.`);
                             }}
-                            className={`min-w-[160px] max-w-[245px] rounded-[16px] px-3.5 py-2.5 text-left transition-all cursor-pointer border shrink-0 ${
-                              isSampleActive
-                                ? 'bg-[#FCEAE9] border-[#E63C3A]/45 text-[#141414] shadow-[0_2px_10px_rgba(230,60,58,0.08)]'
-                                : 'bg-[#FFFFFF] border-black/8 hover:border-black/20 text-[#141414]'
-                            }`}
+                            className={`min-w-[160px] max-w-[245px] rounded-[16px] px-3.5 py-2.5 text-left transition-all cursor-pointer border shrink-0 ${isSampleActive
+                              ? 'bg-[#FCEAE9] border-[#E63C3A]/45 text-[#141414] shadow-[0_2px_10px_rgba(230,60,58,0.08)]'
+                              : 'bg-[#FFFFFF] border-black/8 hover:border-black/20 text-[#141414]'
+                              }`}
                           >
                             <div className="text-[12.5px] font-bold whitespace-nowrap truncate">
                               {sample.label}
@@ -445,16 +575,59 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                   </div>
                 )}
 
-                <div className="pt-1">
+                <div className="pt-1 space-y-3">
                   <textarea
                     ref={aiTextareaRef}
                     rows={6}
                     aria-label="Tempel percakapan WhatsApp mobile"
                     value={rawChatInput}
-                    onChange={(e) => setRawChatInput(e.target.value)}
+                    onChange={(e) => {
+                      if (aiFailure) setAiFailure(null);
+                      setRawChatInput(e.target.value);
+                    }}
                     placeholder="Tempel atau ketik chat WhatsApp pelanggan di sini..."
                     className="w-full min-h-[168px] rounded-[20px] bg-[#FFFFFF] border border-black/10 px-4 py-3.5 text-[14px] text-[#141414] placeholder-[#57534E] shadow-[0_6px_18px_rgba(20,20,20,0.05)] focus:outline-none focus:border-[#141414] resize-none leading-[1.6] max-h-[260px] overflow-y-auto"
                   />
+
+                  {aiFailure && (
+                    <div
+                      role="alert"
+                      className="rounded-[18px] border border-[#FECACA] bg-[#FEF2F2] p-3.5 space-y-2.5 text-[#141414]"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0 space-y-0.5">
+                          <p className="text-[12.5px] font-semibold text-[#991B1B] leading-snug">
+                            {aiFailure.message}
+                          </p>
+                          <div className="text-[10.5px] font-mono text-[#7F1D1D]/75 tabular-nums">
+                            ID: {aiFailure.requestId}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {aiFailure.retryable && (
+                          <button
+                            type="button"
+                            onClick={handleRunExtract}
+                            className="min-h-[34px] px-3.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-[#FFFFFF] text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span>Coba lagi</span>
+                          </button>
+                        )}
+                        {aiFailure.kind !== 'validation' && (
+                          <button
+                            type="button"
+                            onClick={handleOpenManualFromFailure}
+                            className="min-h-[34px] px-3.5 rounded-full bg-[#FFFFFF] hover:bg-[#F5F2EC] border border-black/12 text-[#141414] text-[12px] font-semibold cursor-pointer transition-colors"
+                          >
+                            Isi manual
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -485,9 +658,35 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
             {/* Extracted Result State */}
             {hasExtracted && !isAiProcessing && (
               <div className="space-y-3.5 sabana-ai-bubble-in">
+                {rawChatInput.trim() && (
+                  <div className="rounded-[16px] bg-[#FFFFFF]/90 border border-black/8 overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setShowRawChatRef((prev) => !prev)}
+                      className="w-full px-3.5 py-2 flex items-center justify-between gap-2 text-[11.5px] font-semibold text-[#4A463F] cursor-pointer"
+                    >
+                      <span>Teks Chat Pelanggan</span>
+                      {showRawChatRef ? (
+                        <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                    </button>
+                    {showRawChatRef && (
+                      <div className="px-3.5 pb-2.5 text-[11.5px] text-[#57534E] leading-[1.5] whitespace-pre-line max-h-28 overflow-y-auto border-t border-black/6 pt-2">
+                        {rawChatInput.trim()}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="flex items-center justify-between gap-2 px-0.5">
                   <div className="flex items-center gap-1.5 min-w-0 text-[12.5px] font-semibold text-[#141414] truncate">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#14B8A6] shrink-0" />
+                    {aiDraft.items.length === 0 || aiDraftMeta.confidence === 'low' ? (
+                      <AlertTriangle className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
+                    ) : (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#14B8A6] shrink-0" />
+                    )}
                     <span className="truncate">
                       {aiDraft.customerName || 'Pelanggan'} &middot; {rentalDays} Hari &middot;{' '}
                       {aiDraft.items.length} Alat
@@ -495,7 +694,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={() => setHasExtracted(false)}
+                    onClick={() => {
+                      setHasExtracted(false);
+                      setAiFailure(null);
+                    }}
                     aria-label="Kembali ke input chat"
                     title="Ubah chat input"
                     className="w-7 h-7 rounded-full bg-[#FFFFFF] border border-black/10 text-[#57534E] hover:text-[#E63C3A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
@@ -510,13 +712,32 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-black/8">
                     <div className="flex items-center gap-1.5 text-[13px] font-bold text-[#141414]">
-                      <CheckCircle2 className="w-4 h-4 text-[#E63C3A]" />
-                      <span>Hasil Ekstraksi Pesanan</span>
+                      {aiDraft.items.length === 0 || aiDraftMeta.confidence === 'low' ? (
+                        <AlertTriangle className="w-4 h-4 text-[#D97706]" />
+                      ) : (
+                        <CheckCircle2 className="w-4 h-4 text-[#E63C3A]" />
+                      )}
+                      <span>
+                        {aiDraftMeta.manualFromFailure
+                          ? 'Isi Pesanan Manual'
+                          : 'Hasil Ekstraksi Pesanan'}
+                      </span>
                     </div>
                     <span className="px-2.5 py-0.5 rounded-full bg-[#F4F1EB] text-[11px] font-semibold text-[#57534E] tabular-nums">
                       {rentalDays} Hari
                     </span>
                   </div>
+
+                  {aiDraftMeta.warnings.length > 0 && (
+                    <div className="rounded-[12px] border border-[#FCD34D] bg-[#FEF3C7]/70 px-3 py-2 space-y-1 text-[11.5px] text-[#92400E]">
+                      {aiDraftMeta.warnings.map((warn, idx) => (
+                        <div key={idx} className="flex items-start gap-1.5 leading-snug">
+                          <AlertTriangle className="w-3.5 h-3.5 text-[#D97706] shrink-0 mt-0.5" />
+                          <span>{warn}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-2 gap-2.5 text-[11px]">
                     <div className="min-w-0">
@@ -535,7 +756,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                     </div>
                     <div className="min-w-0">
                       <label className="block text-[11px] font-semibold text-[#141414] mb-1">
-                        No. WhatsApp
+                        No. WhatsApp <span className="text-[#E63C3A]">*</span>
                       </label>
                       <input
                         type="text"
@@ -544,8 +765,18 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         onChange={(e) =>
                           setAiDraft({ ...aiDraft, customerPhone: e.target.value })
                         }
-                        className="w-full min-w-0 max-w-full h-10 px-2.5 py-2 rounded-[10px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
+                        placeholder="08xx (wajib diisi)"
+                        className={`w-full min-w-0 max-w-full h-10 px-2.5 py-2 rounded-[10px] border focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] placeholder-[#78716C] tabular-nums ${
+                          !aiDraft.customerPhone.trim()
+                            ? 'bg-[#FEF3C7]/60 border-[#F59E0B]/55'
+                            : 'bg-[#F4F1EB] border-black/8'
+                        }`}
                       />
+                      {!aiDraft.customerPhone.trim() && (
+                        <p className="text-[10px] text-[#B45309] mt-0.5 leading-tight">
+                          Nomor HP wajib diisi pegawai
+                        </p>
+                      )}
                     </div>
                     <div className="min-w-0">
                       <label className="block text-[11px] font-semibold text-[#141414] mb-1">
@@ -689,54 +920,132 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                     )}
 
                     {aiDraft.items.length === 0 ? (
-                      <div className="p-3 rounded-[14px] border border-dashed border-black/15 bg-[#FAF8F5] text-[12px] text-[#6E6A63] text-center">
-                        Belum ada item alat terdeteksi.
+                      <div className="p-3.5 rounded-[14px] border border-dashed border-[#F59E0B]/55 bg-[#FEF3C7]/45 text-[12px] text-[#78350F] text-center space-y-2">
+                        <div>AI belum bisa membaca barang, isi manual.</div>
+                        <button
+                          type="button"
+                          onClick={() => setIsPickerOpen(true)}
+                          className="px-3 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>Pilih Alat Gudang</span>
+                        </button>
                       </div>
                     ) : (
                       <div className="divide-y divide-black/8 border border-black/8 rounded-[14px] bg-[#FAF8F5]">
                         {aiDraft.items.map((it) => (
-                          <div
-                            key={it.id}
-                            className="px-3 py-2 flex items-center justify-between gap-2"
-                          >
-                            <div className="min-w-0">
-                              <div className="text-[12px] font-semibold text-[#141414] truncate">
-                                {it.name}
+                          <div key={it.id} className="px-3 py-2.5 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="text-[12px] font-semibold text-[#141414] truncate">
+                                  {it.name}
+                                </div>
+                                <div className="text-[11px] text-[#57534E] tabular-nums">
+                                  {it.equipmentId
+                                    ? `${formatRupiah(it.pricePerDay)}/hari`
+                                    : 'Belum cocok stok'}
+                                  {it.variant ? ` · ${it.variant}` : ''}
+                                </div>
                               </div>
-                              <div className="text-[11px] text-[#57534E] tabular-nums">
-                                {formatRupiah(it.pricePerDay)}/hari
-                                {it.variant ? ` · ${it.variant}` : ''}
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  aria-label={`Kurangi ${it.name}`}
+                                  disabled={Boolean(it.qtyMissing) || it.qty <= 1}
+                                  onClick={() => handleUpdateQty(it.id, -1)}
+                                  className="w-7 h-7 rounded-full bg-[#FFFFFF] border border-black/10 disabled:opacity-40 flex items-center justify-center text-[#57534E] hover:text-[#141414] cursor-pointer transition-colors"
+                                >
+                                  <Minus className="w-3 h-3" />
+                                </button>
+                                <input
+                                  type="text"
+                                  inputMode="numeric"
+                                  aria-label={`Jumlah ${it.name}`}
+                                  value={it.qtyMissing ? '' : String(it.qty)}
+                                  placeholder="Isi"
+                                  onChange={(e) => handleSetQtyDirect(it.id, e.target.value)}
+                                  className={`w-9 h-7 rounded-[8px] border text-center text-[12px] font-semibold tabular-nums focus:outline-none ${
+                                    it.qtyMissing
+                                      ? 'bg-[#FEF3C7] border-[#D97706] text-[#92400E] placeholder-[#B45309]'
+                                      : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+                                  }`}
+                                />
+                                <button
+                                  type="button"
+                                  aria-label={`Tambah ${it.name}`}
+                                  onClick={() => handleUpdateQty(it.id, 1)}
+                                  className="w-7 h-7 rounded-full bg-[#FFFFFF] border border-black/10 flex items-center justify-center text-[#57534E] hover:text-[#141414] cursor-pointer transition-colors"
+                                >
+                                  <Plus className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label={`Hapus ${it.name}`}
+                                  onClick={() => handleRemoveItem(it.id)}
+                                  className="p-1.5 text-[#78716C] hover:text-[#E63C3A] cursor-pointer transition-colors"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
                             </div>
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                type="button"
-                                aria-label={`Kurangi ${it.name}`}
-                                onClick={() => handleUpdateQty(it.id, -1)}
-                                className="w-7 h-7 rounded-full bg-[#FFFFFF] border border-black/10 flex items-center justify-center text-[#57534E] hover:text-[#141414] cursor-pointer transition-colors"
-                              >
-                                <Minus className="w-3 h-3" />
-                              </button>
-                              <span className="w-5 text-center text-[12px] font-semibold text-[#141414] tabular-nums">
-                                {it.qty}
-                              </span>
-                              <button
-                                type="button"
-                                aria-label={`Tambah ${it.name}`}
-                                onClick={() => handleUpdateQty(it.id, 1)}
-                                className="w-7 h-7 rounded-full bg-[#FFFFFF] border border-black/10 flex items-center justify-center text-[#57534E] hover:text-[#141414] cursor-pointer transition-colors"
-                              >
-                                <Plus className="w-3 h-3" />
-                              </button>
-                              <button
-                                type="button"
-                                aria-label={`Hapus ${it.name}`}
-                                onClick={() => handleRemoveItem(it.id)}
-                                className="p-1.5 text-[#78716C] hover:text-[#E63C3A] cursor-pointer transition-colors"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
+
+                            {/* Flags & Per-Item Warning */}
+                            {((it.flags && it.flags.length > 0) || it.warning || it.qtyMissing) && (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {it.qtyMissing && !(it.flags || []).includes('QUANTITY_MISSING') && (
+                                  <span className="px-2 py-0.5 rounded-md bg-[#FEF3C7] border border-[#F59E0B]/45 text-[#92400E] text-[10px] font-semibold">
+                                    Jumlah wajib diisi
+                                  </span>
+                                )}
+                                {(it.flags || []).map((flag) => (
+                                  <span
+                                    key={flag}
+                                    className="px-2 py-0.5 rounded-md bg-[#FEF3C7] border border-[#F59E0B]/45 text-[#92400E] text-[10px] font-semibold"
+                                  >
+                                    {formatItemFlagLabel(flag)}
+                                  </span>
+                                ))}
+                                {it.warning && (
+                                  <span className="text-[10.5px] text-[#B45309] leading-tight">
+                                    {it.warning}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+
+                            {/* Top Candidates (max 3, sorted by confidence) */}
+                            {it.candidates && it.candidates.length > 0 && (
+                              <div className="space-y-1 pt-0.5">
+                                <div className="text-[10px] font-medium text-[#6E6A63]">
+                                  Kandidat cocok (ketuk untuk pilih):
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {it.candidates.slice(0, 3).map((cand) => {
+                                    const isSelected = it.equipmentId === cand.itemId;
+                                    const isLowScore = cand.confidence < 0.55;
+                                    return (
+                                      <button
+                                        key={cand.itemId}
+                                        type="button"
+                                        onClick={() => handleSelectCandidate(it.id, cand)}
+                                        className={`px-2.5 py-1 rounded-full border text-[10.5px] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                                          isSelected
+                                            ? 'bg-[#141414] border-[#141414] text-[#FFFFFF]'
+                                            : `bg-[#FFFFFF] hover:bg-[#F4F1EB] border-black/12 text-[#141414] ${
+                                                isLowScore ? 'opacity-65' : ''
+                                              }`
+                                        }`}
+                                      >
+                                        <span className="truncate max-w-[140px]">{cand.name}</span>
+                                        <span className="font-mono text-[9.5px] opacity-75 tabular-nums">
+                                          {Math.round(cand.confidence * 100)}%
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -794,7 +1103,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                   {rawChatInput.trim().length > 0 && (
                     <button
                       type="button"
-                      onClick={() => setRawChatInput('')}
+                      onClick={() => {
+                        setRawChatInput('');
+                        setAiFailure(null);
+                      }}
                       className="min-h-[38px] px-3 rounded-[16px] bg-white/8 hover:bg-white/14 text-[#C8C4BE] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-colors"
                     >
                       Bersihkan
@@ -849,29 +1161,26 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                     onClick={() => {
                       if (canJump) setWalkInStep(step);
                     }}
-                    className={`flex flex-col items-center gap-1 py-1 px-1 rounded-[12px] transition-colors ${
-                      canJump ? 'cursor-pointer hover:bg-[#FAF8F5]' : 'cursor-default'
-                    }`}
+                    className={`flex flex-col items-center gap-1 py-1 px-1 rounded-[12px] transition-colors ${canJump ? 'cursor-pointer hover:bg-[#FAF8F5]' : 'cursor-default'
+                      }`}
                   >
                     <span
-                      className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center transition-colors ${
-                        isDone
-                          ? 'bg-[#141414] text-[#FFFFFF]'
-                          : isCurrent
-                            ? 'bg-[#E63C3A] text-[#FFFFFF] shadow-[0_2px_8px_rgba(230,60,58,0.28)]'
-                            : 'bg-[#EFECE6] text-[#78716C]'
-                      }`}
+                      className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center transition-colors ${isDone
+                        ? 'bg-[#141414] text-[#FFFFFF]'
+                        : isCurrent
+                          ? 'bg-[#E63C3A] text-[#FFFFFF] shadow-[0_2px_8px_rgba(230,60,58,0.28)]'
+                          : 'bg-[#EFECE6] text-[#78716C]'
+                        }`}
                     >
                       {isDone ? <CheckCircle2 className="w-3.5 h-3.5" /> : step}
                     </span>
                     <span
-                      className={`text-[10.5px] leading-tight text-center truncate max-w-full ${
-                        isCurrent
-                          ? 'font-bold text-[#141414]'
-                          : isDone
-                            ? 'font-semibold text-[#141414]'
-                            : 'font-medium text-[#78716C]'
-                      }`}
+                      className={`text-[10.5px] leading-tight text-center truncate max-w-full ${isCurrent
+                        ? 'font-bold text-[#141414]'
+                        : isDone
+                          ? 'font-semibold text-[#141414]'
+                          : 'font-medium text-[#78716C]'
+                        }`}
                     >
                       {label}
                     </span>
@@ -1138,11 +1447,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                                     [stock.id]: v,
                                   }))
                                 }
-                                className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border cursor-pointer transition-colors ${
-                                  activeVar === v
-                                    ? 'bg-[#FCEAE9] text-[#E63C3A] border-[#E63C3A]/40'
-                                    : 'bg-[#FFFFFF] text-[#57534E] border-black/8'
-                                }`}
+                                className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border cursor-pointer transition-colors ${activeVar === v
+                                  ? 'bg-[#FCEAE9] text-[#E63C3A] border-[#E63C3A]/40'
+                                  : 'bg-[#FFFFFF] text-[#57534E] border-black/8'
+                                  }`}
                               >
                                 {v}
                               </button>
