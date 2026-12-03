@@ -1210,6 +1210,138 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <Skeleton className="w-14 h-14 rounded-full bg-black/12 shrink-0" />
                 </div>
               </div>
+            ) : activeTab === 'profil' ? (
+              <div
+                className="space-y-4 pt-1"
+                aria-busy="true"
+                aria-label="Memuat halaman pengaturan"
+              >
+                {/* Header Profil Skeleton */}
+                {isMountainGlass ? (
+                  <div className="rounded-[24px] bg-[#FFFFFF]/44 backdrop-blur-xl border border-white/54 p-4 space-y-3.5 shadow-[0_10px_28px_rgba(10,30,29,0.12)]">
+                    <div className="flex items-center gap-3.5">
+                      <Skeleton
+                        className={`w-[60px] h-[60px] rounded-full shrink-0 ${isMountainGlassDark ? 'bg-[#CEE8E5]/20' : 'bg-[#0D2B2A]/20'
+                          }`}
+                      />
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <Skeleton
+                          className={`h-5 w-40 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/14'
+                            }`}
+                        />
+                        <Skeleton
+                          className={`h-3.5 w-28 rounded-full ${isModernDark ? 'bg-white/14' : 'bg-black/10'
+                            }`}
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[1, 2, 3].map((n) => (
+                        <div
+                          key={n}
+                          className="rounded-[14px] bg-[#E4DED2] border border-white/45 py-2.5 px-2 flex flex-col items-center gap-1.5"
+                        >
+                          <Skeleton
+                            className={`h-2.5 w-10 rounded-full ${isModernDark ? 'bg-white/14' : 'bg-black/10'
+                              }`}
+                          />
+                          <Skeleton
+                            className={`h-3.5 w-12 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/14'
+                              }`}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center text-center pt-2 pb-1 space-y-2.5">
+                    <Skeleton
+                      className={`w-[84px] h-[84px] rounded-full ${isModernDark ? 'bg-white/18' : 'bg-[#141414]/20'
+                        }`}
+                    />
+                    <Skeleton
+                      className={`h-5 w-36 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/14'
+                        }`}
+                    />
+                    <Skeleton
+                      className={`h-3.5 w-28 rounded-full ${isModernDark ? 'bg-white/14' : 'bg-black/10'
+                        }`}
+                    />
+                  </div>
+                )}
+
+                {/* Daftar Menu Pengaturan Skeleton */}
+                <div className="rounded-[24px] bg-[#FFFFFF]/80 backdrop-blur-md border border-white/70 px-4 py-1 shadow-[0_8px_24px_rgba(20,20,20,0.06)] divide-y divide-black/6">
+                  {(
+                    [
+                      { subtitle: false, control: 'chevron', danger: false },
+                      { subtitle: true, control: 'segmented', danger: false },
+                      { subtitle: true, control: 'switch', danger: false },
+                      { subtitle: true, control: 'thumb', danger: false },
+                      { subtitle: true, control: 'pill', danger: false },
+                      { subtitle: true, control: 'chevron', danger: false },
+                      { subtitle: false, control: 'none', danger: true },
+                    ] as const
+                  ).map((row, idx) => {
+                    const bone = isModernDark ? 'bg-white/14' : 'bg-black/10';
+                    const boneStrong = isModernDark ? 'bg-white/20' : 'bg-black/14';
+                    return (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between py-2.5 gap-3"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                          <Skeleton
+                            className={`shrink-0 ${isMountainGlass
+                              ? 'w-9 h-9 rounded-full'
+                              : 'w-5 h-5 rounded-md'
+                              } ${row.danger ? 'bg-[#E63C3A]/18' : boneStrong}`}
+                          />
+                          <div className="space-y-1.5 min-w-0 flex-1">
+                            <Skeleton
+                              className={`h-3.5 ${row.subtitle ? 'w-28' : 'w-24'} rounded-full ${row.danger ? 'bg-[#E63C3A]/20' : boneStrong
+                                }`}
+                            />
+                            {row.subtitle && (
+                              <Skeleton className={`h-2.5 w-40 max-w-full rounded-full ${bone}`} />
+                            )}
+                          </div>
+                        </div>
+                        {row.control === 'chevron' && (
+                          <Skeleton className={`w-4 h-4 rounded-full shrink-0 ${bone}`} />
+                        )}
+                        {row.control === 'segmented' && (
+                          <Skeleton className={`w-[104px] h-7 rounded-full shrink-0 ${bone}`} />
+                        )}
+                        {row.control === 'switch' && (
+                          <Skeleton className={`w-10 h-6 rounded-full shrink-0 ${bone}`} />
+                        )}
+                        {row.control === 'thumb' && (
+                          <div className="flex items-center gap-2 shrink-0">
+                            <Skeleton className={`w-7 h-7 rounded-[8px] ${boneStrong}`} />
+                            <Skeleton className={`w-4 h-4 rounded-full ${bone}`} />
+                          </div>
+                        )}
+                        {row.control === 'pill' && (
+                          <Skeleton className={`w-14 h-7 rounded-full shrink-0 ${bone}`} />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Footer Copyright Skeleton */}
+                <div className="pt-1 flex flex-col items-center gap-1.5">
+                  <Skeleton
+                    className={`h-2.5 w-48 rounded-full ${isModernDark ? 'bg-white/14' : 'bg-black/10'
+                      }`}
+                  />
+                  <Skeleton
+                    className={`h-2.5 w-32 rounded-full ${isModernDark ? 'bg-white/12' : 'bg-black/8'
+                      }`}
+                  />
+                </div>
+              </div>
             ) : (
               <div className="space-y-3.5 pt-2" aria-busy="true" aria-label="Memuat data pesanan dan stok">
                 <Skeleton className="h-11 w-full rounded-full bg-[#F6F4F1]/80 backdrop-blur-md border border-white/60" />
@@ -1244,8 +1376,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </div>
             )
           ) : (
-            <div className="space-y-3.5 pt-2" aria-busy="true" aria-label="Memuat data pesanan dan stok">
+            <div className="space-y-3.5 pt-2" aria-busy="true" aria-label={activeTab === 'profil' ? 'Memuat halaman pengaturan' : 'Memuat data pesanan dan stok'}>
               {/* Summary Card Skeleton */}
+              {activeTab !== 'profil' && (
               <div className="rounded-[22px] overflow-hidden border border-[var(--sabana-border)] bg-[var(--sabana-surface)]">
                 <div className="bg-[#3D6F52]/80 px-4 py-3 flex items-center justify-between">
                   <Skeleton className="h-4 w-32 rounded-full bg-white/25" />
@@ -1260,6 +1393,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   ))}
                 </div>
               </div>
+              )}
 
               {activeTab === 'beranda' ? (
                 <>
@@ -1307,6 +1441,39 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <Skeleton className="h-2.5 w-24 rounded-full bg-[#D7E6DC]" />
                         </div>
                         <Skeleton className="h-5 w-16 rounded-full bg-[#111B14]/15" />
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : activeTab === 'profil' ? (
+                <>
+                  {/* Hero Profil Pegawai Skeleton */}
+                  <div className="rounded-[28px] p-5 space-y-5 bg-[#3D6F52]/85">
+                    <div className="flex items-center justify-between gap-2">
+                      <Skeleton className="h-6 w-36 rounded-full bg-white/20" />
+                      <Skeleton className="w-8 h-8 rounded-full bg-white/20" />
+                    </div>
+                    <div className="flex items-center gap-3.5">
+                      <Skeleton className="w-12 h-12 rounded-full bg-white/25 shrink-0" />
+                      <div className="space-y-2 flex-1">
+                        <Skeleton className="h-5 w-40 rounded-full bg-white/25" />
+                        <Skeleton className="h-3 w-28 rounded-full bg-white/20" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Daftar Pengaturan Skeleton */}
+                  <div className="rounded-[24px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)] p-4 divide-y divide-[var(--sabana-border)]">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <div key={n} className="flex items-center justify-between py-3 first:pt-1 last:pb-1">
+                        <div className="flex items-center gap-3">
+                          <Skeleton className="w-8 h-8 rounded-full bg-white/12 shrink-0" />
+                          <div className="space-y-1.5">
+                            <Skeleton className="h-3.5 w-28 rounded-full bg-white/15" />
+                            <Skeleton className="h-2.5 w-36 rounded-full bg-white/10" />
+                          </div>
+                        </div>
+                        <Skeleton className="w-10 h-6 rounded-full bg-white/12 shrink-0" />
                       </div>
                     ))}
                   </div>
