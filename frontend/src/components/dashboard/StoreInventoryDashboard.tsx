@@ -272,14 +272,19 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     return applyUnifiedConditionUpdate(item.id, action);
   };
 
-  const handleAdjustTotalAsset = async (targetId: string, delta: number) => {
+  const handleAdjustTotalAsset = async (
+    targetId: string,
+    delta: number
+  ): Promise<boolean> => {
+    if (isConditionUpdatingRef.current) return false;
     const target = detailedStocks.find((s) => s.id === targetId);
-    if (!target) return;
+    if (!target) return false;
     const res = adjustTotalStockAsset(target, delta);
     if (!res.success) {
       showToast('error', res.error || 'Gagal memperbarui total aset.');
-      return;
+      return false;
     }
+    isConditionUpdatingRef.current = true;
     try {
       await inventoryApi.updateItem(targetId, {
         total_stock: res.item.totalStock,
@@ -289,11 +294,15 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         'success',
         `Total aset ${res.item.name} diperbarui menjadi ${res.item.totalStock} unit.`
       );
+      return true;
     } catch (error) {
       showToast(
         'error',
         error instanceof Error ? error.message : 'Gagal memperbarui total aset.'
       );
+      return false;
+    } finally {
+      isConditionUpdatingRef.current = false;
     }
   };
 
