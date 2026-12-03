@@ -1,5 +1,6 @@
 const { pool } = require('../config/database');
 const { AppError } = require('../utils/response');
+const { invalidateCatalogCache, invalidateInsightCache } = require('../utils/cache');
 
 let tablesInitialized = false;
 
@@ -207,6 +208,7 @@ const getOrders = async ({
   start_date,
   end_date,
   is_overdue,
+  include_details,
 }) => {
   await initOrderSupportTables();
 
@@ -269,6 +271,8 @@ const getOrders = async ({
       p.tanggal_ambil,
       p.tanggal_kembali,
       p.total_biaya,
+      p.metode_bayar,
+      p.catatan,
       pel.nama_pelanggan,
       pel.no_whatsapp,
       pel.asal_wilayah,
@@ -287,35 +291,137 @@ const getOrders = async ({
   `;
   const [rows] = await pool.query(selectQuery, [...params, Number(limit), Number(offset)]);
 
-  const data = rows.map((r) => ({
-    id_pesanan: r.id_pesanan,
-    id_pelanggan: r.id_pelanggan,
-    nama_pelanggan: r.nama_pelanggan,
-    no_whatsapp: r.no_whatsapp,
-    asal_wilayah: r.asal_wilayah,
-    sumber_pesanan: r.sumber_pesanan,
-    status_sewa: r.status_sewa,
-    tanggal_booking: new Date(r.tanggal_booking).toISOString(),
-    tanggal_ambil: String(r.tanggal_ambil).slice(0, 10),
-    tanggal_kembali: String(r.tanggal_kembali).slice(0, 10),
-    total_biaya: Math.round(Number(r.total_biaya)),
-    total_kuantitas: Number(r.total_quantity),
-    jumlah_item: Number(r.items_count),
+  const includeDetails = String(include_details) === 'true';
 
-    id: r.id_pesanan,
-    source: r.sumber_pesanan,
-    status: r.status_sewa,
-    customer_name: r.nama_pelanggan,
-    customer_phone: r.no_whatsapp,
-    customer_origin: r.asal_wilayah,
-    pickup_date: String(r.tanggal_ambil).slice(0, 10),
-    return_date: String(r.tanggal_kembali).slice(0, 10),
-    total_quantity: Number(r.total_quantity),
-    items_count: Number(r.items_count),
-    total_cost: Math.round(Number(r.total_biaya)),
-    is_overdue: isOrderOverdue(r),
-    created_at: new Date(r.tanggal_booking).toISOString(),
-  }));
+  const itemsByOrder = new Map();
+  const collateralByOrder = new Map();
+  const historyByOrder = new Map();
+
+  if (includeDetails && rows.length > 0) {
+    const orderIds = rows.map((r) => r.id_pesanan);
+
+    const [[allItems], [allCollaterals], [allHistories]] = await Promise.all([
+      pool.query(
+        `SELECT ip.id_item, ip.id_pesanan, ip.id_alat, ip.ukuran, ip.jumlah_sewa, ip.subtotal, ip.catatan, a.nama_alat
+         FROM item_pesanan ip
+         JOIN alat a ON ip.id_alat = a.id_alat
+         WHERE ip.id_pesanan IN (?)
+         ORDER BY ip.id_item ASC`,
+        [orderIds]
+      ),
+      pool.query(
+        'SELECT id_pesanan, jenis_identitas, status_titip, catatan_verifikasi FROM jaminan WHERE id_pesanan IN (?)',
+        [orderIds]
+      ),
+      pool.query(
+        'SELECT id_pesanan, status, changed_at, changed_by, note FROM riwayat_status WHERE id_pesanan IN (?) ORDER BY id_riwayat ASC',
+        [orderIds]
+      ),
+    ]);
+
+    allItems.forEach((item) => {
+      const list = itemsByOrder.get(item.id_pesanan) || [];
+      list.push({
+        id_item: item.id_item,
+        id_pesanan: item.id_pesanan,
+        id_alat: item.id_alat,
+        nama_alat: item.nama_alat,
+        ukuran: item.ukuran,
+        jumlah_sewa: Number(item.jumlah_sewa),
+        subtotal: Math.round(Number(item.subtotal)),
+        catatan: item.catatan || null,
+        id: item.id_item,
+        item_id: item.id_alat,
+        item_name: item.nama_alat,
+        size: item.ukuran,
+        quantity: Number(item.jumlah_sewa),
+        note: item.catatan || null,
+      });
+      itemsByOrder.set(item.id_pesanan, list);
+    });
+
+    allCollaterals.forEach((col) => {
+      collateralByOrder.set(col.id_pesanan, {
+        type: col.jenis_identitas,
+        status: col.status_titip,
+        note: col.catatan_verifikasi || null,
+      });
+    });
+
+    allHistories.forEach((h) => {
+      const list = historyByOrder.get(h.id_pesanan) || [];
+      list.push({
+        status: h.status,
+        changed_at: new Date(h.changed_at).toISOString(),
+        changed_by: h.changed_by,
+        note: h.note,
+      });
+      historyByOrder.set(h.id_pesanan, list);
+    });
+  }
+
+  const data = rows.map((r) => {
+    const base = {
+      id_pesanan: r.id_pesanan,
+      id_pelanggan: r.id_pelanggan,
+      nama_pelanggan: r.nama_pelanggan,
+      no_whatsapp: r.no_whatsapp,
+      asal_wilayah: r.asal_wilayah,
+      sumber_pesanan: r.sumber_pesanan,
+      status_sewa: r.status_sewa,
+      tanggal_booking: new Date(r.tanggal_booking).toISOString(),
+      tanggal_ambil: String(r.tanggal_ambil).slice(0, 10),
+      tanggal_kembali: String(r.tanggal_kembali).slice(0, 10),
+      total_biaya: Math.round(Number(r.total_biaya)),
+      total_kuantitas: Number(r.total_quantity),
+      jumlah_item: Number(r.items_count),
+
+      id: r.id_pesanan,
+      source: r.sumber_pesanan,
+      status: r.status_sewa,
+      customer_name: r.nama_pelanggan,
+      customer_phone: r.no_whatsapp,
+      customer_origin: r.asal_wilayah,
+      pickup_date: String(r.tanggal_ambil).slice(0, 10),
+      return_date: String(r.tanggal_kembali).slice(0, 10),
+      total_quantity: Number(r.total_quantity),
+      items_count: Number(r.items_count),
+      total_cost: Math.round(Number(r.total_biaya)),
+      is_overdue: isOrderOverdue(r),
+      created_at: new Date(r.tanggal_booking).toISOString(),
+    };
+
+    if (!includeDetails) {
+      return base;
+    }
+
+    const items = itemsByOrder.get(r.id_pesanan) || [];
+    const collateral = collateralByOrder.get(r.id_pesanan);
+    const history = historyByOrder.get(r.id_pesanan) || [
+      {
+        status: r.status_sewa,
+        changed_at: new Date(r.tanggal_booking).toISOString(),
+        changed_by: 'pegawai1',
+        note: 'Pesanan terdaftar pada sistem',
+      },
+    ];
+
+    return {
+      ...base,
+      customer_id: r.id_pelanggan,
+      rental_days: calculateRentalDays(r.tanggal_ambil, r.tanggal_kembali),
+      metode_bayar: r.metode_bayar,
+      payment_method: r.metode_bayar,
+      catatan: r.catatan || null,
+      notes: r.catatan || null,
+      item_pesanan: items,
+      items,
+      jaminan: collateral,
+      collateral,
+      riwayat_status: history,
+      status_history: history,
+    };
+  });
 
   return {
     data,
@@ -567,6 +673,8 @@ const createOrder = async (payload, user = {}) => {
     );
 
     await connection.commit();
+    invalidateCatalogCache();
+    invalidateInsightCache();
     return getOrderById(orderId);
   } catch (error) {
     await connection.rollback();
@@ -695,6 +803,8 @@ const updateOrder = async (orderId, payload) => {
     }
 
     await connection.commit();
+    invalidateCatalogCache();
+    invalidateInsightCache();
     return getOrderById(orderId);
   } catch (error) {
     await connection.rollback();
@@ -787,6 +897,8 @@ const updateOrderStatus = async (orderId, payload, user = {}) => {
     );
 
     await connection.commit();
+    invalidateCatalogCache();
+    invalidateInsightCache();
     return getOrderById(orderId);
   } catch (error) {
     await connection.rollback();
@@ -865,6 +977,8 @@ const recordItemConditions = async (orderId, records) => {
     }
 
     await connection.commit();
+    invalidateCatalogCache();
+    invalidateInsightCache();
     return {
       order_id: orderId,
       records_count: records.length,

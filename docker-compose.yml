@@ -7,19 +7,24 @@ services:
     container_name: sabana-backend
     restart: always
     ports:
-      - "8000:8000"
+      - "${PORT:-8000}:8000"
     environment:
-      NODE_ENV: development
+      NODE_ENV: ${NODE_ENV:-development}
       PORT: 8000
-      DB_HOST: gateway01.ap-southeast-1.prod.aws.tidbcloud.com
-      DB_PORT: 4000
-      DB_USER: 8V3QTFXqGkrWd2j.root
-      DB_PASSWORD: hcCre3XoqxXPEGbV
-      DB_NAME: sabana_db
-      DB_SSL: "true"
-      JWT_SECRET: sabana_jwt_secret_local_dev_2026
-      AI_SERVICE_URL: http://ai-service:8001
-      AI_API_KEY: dev_ai_key
+      DATABASE_URL: ${DATABASE_URL:-}
+      DB_HOST: ${DB_HOST:-}
+      DB_PORT: ${DB_PORT:-4000}
+      DB_USER: ${DB_USER:-}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      DB_NAME: ${DB_NAME:-}
+      DB_SSL: ${DB_SSL:-true}
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-http://ai-service:8001}
+      AI_API_KEY: ${AI_API_KEY:-}
+      EXPORT_API_KEY: ${EXPORT_API_KEY:-}
+
   # Microservice AI untuk ekstraksi chat
   ai-service:
     build:
@@ -31,3 +36,5 @@ services:
       - "8001:8001"
     environment:
       PORT: 8001
+      AI_API_KEY: ${AI_API_KEY:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}

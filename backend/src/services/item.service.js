@@ -1,5 +1,6 @@
 const { pool } = require('../config/database');
 const { AppError } = require('../utils/response');
+const { invalidateCatalogCache } = require('../utils/cache');
 
 let columnsChecked = false;
 let hasIsActiveColumn = false;
@@ -234,6 +235,7 @@ const createItem = async (payload) => {
     totalStock,
   ]);
 
+  invalidateCatalogCache();
   return getItemById(itemId);
 };
 
@@ -332,6 +334,7 @@ const updateItem = async (itemId, payload) => {
   if (updates.length > 0) {
     const updateQuery = `UPDATE alat SET ${updates.join(', ')} WHERE id_alat = ?`;
     await pool.query(updateQuery, [...params, itemId]);
+    invalidateCatalogCache();
   }
 
   return getItemById(itemId);
@@ -344,6 +347,7 @@ const deleteItem = async (itemId) => {
 
   if (hasIsActiveColumn) {
     await pool.query('UPDATE alat SET is_active = 0 WHERE id_alat = ?', [itemId]);
+    invalidateCatalogCache();
   }
 
   return {

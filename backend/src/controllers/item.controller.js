@@ -1,4 +1,7 @@
 const itemService = require('../services/item.service');
+const cache = require('../utils/cache');
+
+const CATEGORIES_TTL_MS = 60 * 1000;
 
 const getItems = async (req, res, next) => {
   try {
@@ -11,7 +14,18 @@ const getItems = async (req, res, next) => {
 
 const getItemCategories = async (req, res, next) => {
   try {
+    const cacheKey = 'items:categories';
+    const cached = cache.get(cacheKey);
+
+    res.set('Cache-Control', 'private, max-age=60');
+    if (cached !== undefined) {
+      res.set('X-Cache', 'HIT');
+      return res.status(200).json({ data: cached });
+    }
+
     const categories = await itemService.getItemCategories();
+    cache.set(cacheKey, categories, CATEGORIES_TTL_MS);
+    res.set('X-Cache', 'MISS');
     return res.status(200).json({
       data: categories,
     });

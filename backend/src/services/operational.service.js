@@ -1,5 +1,6 @@
 const { pool } = require('../config/database');
 const { AppError } = require('../utils/response');
+const { invalidateCatalogCache } = require('../utils/cache');
 
 const getJakartaTodayDate = () => {
   return new Intl.DateTimeFormat('en-CA', {
@@ -356,6 +357,7 @@ const transitionStockCondition = async ({ item_id, from_condition, to_condition,
     }
 
     await connection.commit();
+    invalidateCatalogCache();
 
     return {
       item_id,
