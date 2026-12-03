@@ -1,5 +1,6 @@
 const { pool } = require('../config/database');
 const { AppError } = require('../utils/response');
+const { invalidateCatalogCache, invalidateInsightCache } = require('../utils/cache');
 
 let tablesInitialized = false;
 
@@ -672,6 +673,8 @@ const createOrder = async (payload, user = {}) => {
     );
 
     await connection.commit();
+    invalidateCatalogCache();
+    invalidateInsightCache();
     return getOrderById(orderId);
   } catch (error) {
     await connection.rollback();
@@ -800,6 +803,8 @@ const updateOrder = async (orderId, payload) => {
     }
 
     await connection.commit();
+    invalidateCatalogCache();
+    invalidateInsightCache();
     return getOrderById(orderId);
   } catch (error) {
     await connection.rollback();
@@ -892,6 +897,8 @@ const updateOrderStatus = async (orderId, payload, user = {}) => {
     );
 
     await connection.commit();
+    invalidateCatalogCache();
+    invalidateInsightCache();
     return getOrderById(orderId);
   } catch (error) {
     await connection.rollback();
@@ -970,6 +977,8 @@ const recordItemConditions = async (orderId, records) => {
     }
 
     await connection.commit();
+    invalidateCatalogCache();
+    invalidateInsightCache();
     return {
       order_id: orderId,
       records_count: records.length,
