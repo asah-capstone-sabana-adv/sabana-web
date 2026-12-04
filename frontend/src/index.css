@@ -1118,37 +1118,37 @@
 }
 
 .sabana-splash-emblem {
-  animation: sabanaEmblemRise 1050ms var(--sabana-ease) both;
+  animation: sabanaEmblemRise 780ms var(--sabana-ease) both;
 }
 
 .sabana-peak {
   transform-box: fill-box;
   transform-origin: center bottom;
-  animation: sabanaPeakReveal 1000ms var(--sabana-ease) both;
+  animation: sabanaPeakReveal 760ms var(--sabana-ease) both;
 }
 
 .sabana-peak-1 {
-  animation-delay: 220ms;
+  animation-delay: 80ms;
 }
 
 .sabana-peak-2 {
-  animation-delay: 380ms;
+  animation-delay: 200ms;
 }
 
 .sabana-peak-3 {
-  animation-delay: 520ms;
+  animation-delay: 320ms;
 }
 
 .sabana-peak-4 {
-  animation-delay: 660ms;
+  animation-delay: 440ms;
 }
 
 .sabana-peak-5 {
-  animation-delay: 800ms;
+  animation-delay: 560ms;
 }
 
 .sabana-splash-wordmark {
-  animation: sabanaWordmarkReveal 1050ms var(--sabana-ease) 780ms both;
+  animation: sabanaWordmarkReveal 780ms var(--sabana-ease) 520ms both;
 }
 
 .sabana-splash-ring {

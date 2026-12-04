@@ -23,6 +23,7 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 interface LoginFormProps {
   step?: 'welcome' | 'login';
+  introPhase?: 'holding' | 'entering' | 'done';
   onChangeStep?: (next: 'welcome' | 'login') => void;
   onSuccessLogin: (user: StaffUser) => void;
   onOpenForgotPassword: (username: string) => void;
@@ -64,6 +65,7 @@ const SabanaMark: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' })
 
 export const LoginForm: React.FC<LoginFormProps> = ({
   step = 'login',
+  introPhase = 'done',
   onChangeStep,
   onSuccessLogin,
   onOpenForgotPassword,
@@ -129,10 +131,16 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   };
 
   if (step === 'welcome') {
+    const isIntroHolding = introPhase === 'holding';
+
     return (
       <div className="w-full max-w-[400px] mx-auto px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))] flex flex-col justify-between min-h-[100lvh] lg:min-h-0 lg:h-full text-[#F6F4F1]">
-        {/* Top Minimal Emblem + Wordmark (Centered like Spotted UI) */}
-        <div className="flex flex-col items-center pt-2 gap-2.5">
+        {/* Top Minimal Emblem + Wordmark (receives glide handoff from SplashIntro) */}
+        <div
+          className={`flex flex-col items-center pt-2 gap-2.5 transition-[opacity,transform] duration-[550ms] delay-[160ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity motion-reduce:delay-0 motion-reduce:transform-none ${
+            isIntroHolding ? 'opacity-0 translate-y-3.5' : 'opacity-100 translate-y-0'
+          }`}
+        >
           <div className="w-12 h-12 rounded-[15px] bg-[#141414]/65 backdrop-blur-md border border-white/18 shadow-[0_12px_28px_rgba(0,0,0,0.35)] flex items-center justify-center">
             <SabanaMark className="w-7 h-7" />
           </div>
@@ -142,8 +150,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           </div>
         </div>
 
-        {/* Bottom Minimalist Welcome Block */}
-        <div className="mt-auto pt-12 pb-1 flex flex-col items-center text-center">
+        {/* Bottom Minimalist Welcome Block (rises smoothly after logo settles) */}
+        <div
+          className={`mt-auto pt-12 pb-1 flex flex-col items-center text-center transition-[opacity,transform] duration-[650ms] delay-[100ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity motion-reduce:delay-0 motion-reduce:transform-none ${
+            isIntroHolding ? 'opacity-0 translate-y-5' : 'opacity-100 translate-y-0'
+          }`}
+        >
           <h1 className="font-display text-[34px] sm:text-[36px] font-bold tracking-[-0.03em] leading-[1.08] text-[#FFFFFF]">
             Selamat Datang
           </h1>

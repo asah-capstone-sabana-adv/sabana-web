@@ -72,6 +72,14 @@ export default function App() {
   });
 
   const [authStep, setAuthStep] = useState<'welcome' | 'login'>('welcome');
+  const [welcomeIntroPhase, setWelcomeIntroPhase] = useState<'holding' | 'entering' | 'done'>(() => {
+    if (typeof window === 'undefined') return 'done';
+    try {
+      return window.sessionStorage.getItem('sabana_intro_seen') === '1' ? 'done' : 'holding';
+    } catch {
+      return 'done';
+    }
+  });
   const [showPostLoginInstall, setShowPostLoginInstall] = useState(false);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
@@ -325,7 +333,11 @@ export default function App() {
 
   return (
     <div className="min-h-[100lvh] w-full bg-[#090B0A] lg:bg-background flex flex-col justify-center items-center p-0 lg:p-6 text-foreground font-sans">
-      <SplashIntro />
+      <SplashIntro
+        transitionMode={authStep === 'welcome' ? 'welcome-glide' : 'fade'}
+        onStartExit={() => setWelcomeIntroPhase('entering')}
+        onComplete={() => setWelcomeIntroPhase('done')}
+      />
       <Toaster position="top-right" richColors />
       {pwaBanner}
 
@@ -379,6 +391,7 @@ export default function App() {
           <div className="relative z-10 flex-1 flex flex-col justify-between">
             <LoginForm
               step={authStep}
+              introPhase={welcomeIntroPhase}
               onChangeStep={setAuthStep}
               onSuccessLogin={handleLoginSuccess}
               onOpenForgotPassword={handleOpenForgot}
