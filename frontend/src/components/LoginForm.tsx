@@ -132,28 +132,38 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
   if (step === 'welcome') {
     const isIntroHolding = introPhase === 'holding';
+    const isLogoSettled = introPhase === 'done';
 
     return (
       <div className="w-full max-w-[400px] mx-auto px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))] flex flex-col justify-between min-h-[100lvh] lg:min-h-0 lg:h-full text-[#F6F4F1]">
-        {/* Top Minimal Emblem + Wordmark (receives glide handoff from SplashIntro) */}
-        <div
-          className={`flex flex-col items-center pt-2 gap-2.5 transition-[opacity,transform] duration-[550ms] delay-[160ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity motion-reduce:delay-0 motion-reduce:transform-none ${
-            isIntroHolding ? 'opacity-0 translate-y-3.5' : 'opacity-100 translate-y-0'
-          }`}
-        >
-          <div className="w-12 h-12 rounded-[15px] bg-[#141414]/65 backdrop-blur-md border border-white/18 shadow-[0_12px_28px_rgba(0,0,0,0.35)] flex items-center justify-center">
+        {/* Top Minimal Emblem + Wordmark (receives pixel-accurate FLIP handoff from SplashIntro) */}
+        <div className="flex flex-col items-center pt-2 gap-2.5">
+          <div
+            data-sabana-welcome-logo="emblem"
+            className={`w-12 h-12 rounded-[15px] bg-[#141414]/65 backdrop-blur-md border border-white/18 shadow-[0_12px_28px_rgba(0,0,0,0.35)] flex items-center justify-center transition-opacity ease-out motion-reduce:transition-none ${
+              isLogoSettled
+                ? 'opacity-100 duration-150'
+                : isIntroHolding
+                  ? 'opacity-0 duration-0'
+                  : 'opacity-100 duration-150 delay-[620ms]'
+            }`}
+          >
             <SabanaMark className="w-7 h-7" />
           </div>
-          <div className="inline-flex items-baseline gap-1.5 uppercase text-[13px] tracking-[0.06em] leading-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]">
+          <div
+            className={`inline-flex items-baseline gap-1.5 uppercase text-[13px] tracking-[0.06em] leading-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] transition-[opacity,transform] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity motion-reduce:delay-0 motion-reduce:transform-none ${
+              isIntroHolding ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0 delay-[340ms]'
+            }`}
+          >
             <span className="font-sabana-brand font-normal text-[#F6F4F1]">SABANA</span>
             <span className="font-sabana-subtitle font-bold text-[#F6F4F1]/85">ADVENTURE</span>
           </div>
         </div>
 
-        {/* Bottom Minimalist Welcome Block (rises smoothly after logo settles) */}
+        {/* Bottom Minimalist Welcome Block (rises smoothly after logo begins gliding) */}
         <div
-          className={`mt-auto pt-12 pb-1 flex flex-col items-center text-center transition-[opacity,transform] duration-[650ms] delay-[100ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity motion-reduce:delay-0 motion-reduce:transform-none ${
-            isIntroHolding ? 'opacity-0 translate-y-5' : 'opacity-100 translate-y-0'
+          className={`mt-auto pt-12 pb-1 flex flex-col items-center text-center transition-[opacity,transform] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity motion-reduce:delay-0 motion-reduce:transform-none ${
+            isIntroHolding ? 'opacity-0 translate-y-5' : 'opacity-100 translate-y-0 delay-[180ms]'
           }`}
         >
           <h1 className="font-display text-[34px] sm:text-[36px] font-bold tracking-[-0.03em] leading-[1.08] text-[#FFFFFF]">

@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const INTRO_SEEN_KEY = 'sabana_intro_seen';
 const INTRO_VISIBLE_MS = 1600;
-const INTRO_FADE_MS = 750;
+const INTRO_FADE_MS = 780;
 
 interface SplashIntroProps {
   transitionMode?: 'fade' | 'welcome-glide';
@@ -24,9 +24,27 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({
     }
   });
   const [isExiting, setIsExiting] = useState(false);
+  const [glideTransform, setGlideTransform] = useState<string | null>(null);
+  const emblemRef = useRef<HTMLDivElement>(null);
 
   const dismiss = () => {
     if (isExiting) return;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (transitionMode === 'welcome-glide' && !prefersReduced && emblemRef.current) {
+      const targetEl = document.querySelector<HTMLElement>('[data-sabana-welcome-logo="emblem"]');
+      if (targetEl) {
+        const src = emblemRef.current.getBoundingClientRect();
+        const dst = targetEl.getBoundingClientRect();
+        if (src.width > 0 && dst.width > 0) {
+          const dx = (dst.left + dst.width / 2) - (src.left + src.width / 2);
+          const dy = (dst.top + dst.height / 2) - (src.top + src.height / 2);
+          const scale = dst.width / src.width;
+          setGlideTransform(`translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`);
+        }
+      }
+    }
     setIsExiting(true);
     onStartExit?.();
     try {
@@ -116,7 +134,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: "url('/assets/welcome-bg.jpg')" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/18 via-black/32 to-[#090B0A]/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/18 via-black/32 to-[#090B0A]/94" />
       </div>
 
       {/* Inner Full-Viewport Content Frame */}
@@ -124,15 +142,22 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({
         {/* Top Spacer */}
         <div className="h-8 shrink-0" />
 
-        {/* Center Emblem + Brand Reveal (glides smoothly up to Welcome header) */}
-        <div
-          className={`flex flex-col items-center text-center px-6 will-change-transform transition-[transform,opacity] duration-[750ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity motion-reduce:transform-none ${
-            isWelcomeGlide && isExiting
-              ? '-translate-y-[26vh] scale-[0.62] opacity-0'
-              : 'translate-y-0 scale-100 opacity-100'
-          }`}
-        >
-          <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] bg-[#141414]/80 backdrop-blur-md border border-white/15 shadow-[0_18px_40px_rgba(0,0,0,0.38)] flex items-center justify-center sabana-splash-emblem">
+        {/* Center Emblem + Brand Reveal (FLIP pixel-accurate glide to Welcome header) */}
+        <div className="flex flex-col items-center text-center px-6">
+          <div
+            ref={emblemRef}
+            style={
+              isWelcomeGlide && isExiting
+                ? {
+                    transform: glideTransform ?? 'translate3d(0, -26vh, 0) scale(0.62)',
+                    opacity: 0,
+                    transition:
+                      'transform 780ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-out 620ms',
+                  }
+                : undefined
+            }
+            className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] bg-[#141414]/80 backdrop-blur-md border border-white/15 shadow-[0_18px_40px_rgba(0,0,0,0.38)] flex items-center justify-center will-change-transform sabana-splash-emblem"
+          >
             <svg
               viewBox="0 0 1024 1024"
               fill="none"
@@ -168,7 +193,11 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({
             </svg>
           </div>
 
-          <div className="mt-5 sabana-splash-wordmark">
+          <div
+            className={`mt-5 transition-[opacity,transform] duration-[220ms] ease-out ${
+              isWelcomeGlide && isExiting ? 'opacity-0 -translate-y-2' : 'opacity-100 translate-y-0 sabana-splash-wordmark'
+            }`}
+          >
             <div className="inline-flex items-baseline gap-2 uppercase text-[21px] sm:text-[23px] leading-none text-[#F6F4F1] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
               <span className="font-sabana-brand font-normal tracking-tight text-[#F6F4F1]">SABANA</span>
               <span className="font-sabana-subtitle font-bold tracking-tight text-[#E4DED2]">ADVENTURE</span>

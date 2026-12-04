@@ -199,7 +199,7 @@ export default function App() {
   const handleLogout = async () => {
     try {
       await authApi.logout();
-    } catch {}
+    } catch { }
     resetToDefaultWinterTheme();
     setShowPostLoginInstall(false);
     setCurrentUser(null);
@@ -366,26 +366,23 @@ export default function App() {
         <div className="w-full lg:w-[48%] bg-[#090B0A] flex-1 flex flex-col justify-between relative overflow-hidden">
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] lg:absolute lg:inset-0 lg:top-0 lg:bottom-0 lg:min-h-0 z-0"
+            className="pointer-events-none fixed inset-x-0 top-0 bottom-[calc(-1*max(env(safe-area-inset-bottom,0px),96px))] min-h-[calc(100lvh+96px)] lg:absolute lg:inset-0 lg:bottom-0 lg:min-h-0 z-0"
           >
             <div
-              className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                authStep === 'welcome' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
-              }`}
+              className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${authStep === 'welcome' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
+                }`}
               style={{ backgroundImage: "url('/assets/welcome-bg.jpg')" }}
             />
             <div
-              className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                authStep === 'login' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
-              }`}
+              className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${authStep === 'login' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
+                }`}
               style={{ backgroundImage: "url('/assets/login-bg.jpg')" }}
             />
             <div
-              className={`absolute inset-0 bg-gradient-to-b transition-opacity duration-500 ${
-                authStep === 'welcome'
+              className={`absolute inset-0 bg-gradient-to-b transition-opacity duration-500 ${authStep === 'welcome'
                   ? 'from-black/18 via-black/32 to-[#090B0A]/94'
                   : 'from-black/32 via-[#0B0D0B]/58 to-[#090B0A]/95'
-              }`}
+                }`}
             />
           </div>
           <div className="relative z-10 flex-1 flex flex-col justify-between">
