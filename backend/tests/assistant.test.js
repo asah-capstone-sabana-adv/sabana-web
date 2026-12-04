@@ -53,6 +53,21 @@ test('mapAiServiceError maps AI HTTP statuses accurately', async (t) => {
     const err502 = mapAiServiceError(createAxiosError(502, { code: 'OUTPUT_INVALID' }));
     assert.equal(err502.statusCode, 502);
     assert.equal(err502.code, 'AI_OUTPUT_INVALID');
+    assert.equal(
+      err502.message,
+      'Keluaran model AI tidak sesuai skema. Silakan isi draf pesanan secara manual.'
+    );
+
+    const err502Assistant = mapAiServiceError(
+      createAxiosError(502, { code: 'OUTPUT_INVALID' }),
+      'asisten'
+    );
+    assert.equal(err502Assistant.statusCode, 502);
+    assert.equal(err502Assistant.code, 'AI_OUTPUT_INVALID');
+    assert.equal(
+      err502Assistant.message,
+      'Keluaran model AI tidak sesuai skema. Silakan coba lagi.'
+    );
 
     const err422 = mapAiServiceError(createAxiosError(422, { message: 'Pertanyaan tidak valid' }));
     assert.equal(err422.statusCode, 422);

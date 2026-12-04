@@ -153,11 +153,11 @@ const mapAiServiceError = (error, contextLabel = 'ekstraksi chat') => {
         );
       }
       if (status === 502 && error.response.data?.code === 'OUTPUT_INVALID') {
-        return new AppError(
-          502,
-          'Keluaran model AI tidak sesuai skema. Silakan isi draf pesanan secara manual.',
-          'AI_OUTPUT_INVALID'
-        );
+        const message =
+          contextLabel === 'asisten'
+            ? 'Keluaran model AI tidak sesuai skema. Silakan coba lagi.'
+            : 'Keluaran model AI tidak sesuai skema. Silakan isi draf pesanan secara manual.';
+        return new AppError(502, message, 'AI_OUTPUT_INVALID');
       }
       if (status === 422) {
         return new AppError(
