@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const INTRO_SEEN_KEY = 'sabana_intro_seen';
-const INTRO_VISIBLE_MS = 1600;
-const INTRO_FADE_MS = 780;
+const INTRO_VISIBLE_MS = 1250;
+const INTRO_FADE_MS = 760;
 
 interface SplashIntroProps {
   transitionMode?: 'fade' | 'welcome-glide';
@@ -142,7 +142,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({
         {/* Top Spacer */}
         <div className="h-8 shrink-0" />
 
-        {/* Center Emblem + Brand Reveal (FLIP pixel-accurate glide to Welcome header) */}
+        {/* Center Emblem + Brand Reveal (FLIP pixel-accurate glide on outer wrapper, free from keyframe animation lock) */}
         <div className="flex flex-col items-center text-center px-6">
           <div
             ref={emblemRef}
@@ -152,12 +152,13 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({
                     transform: glideTransform ?? 'translate3d(0, -26vh, 0) scale(0.62)',
                     opacity: 0,
                     transition:
-                      'transform 780ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-out 620ms',
+                      'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out 580ms',
                   }
                 : undefined
             }
-            className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] bg-[#141414]/80 backdrop-blur-md border border-white/15 shadow-[0_18px_40px_rgba(0,0,0,0.38)] flex items-center justify-center will-change-transform sabana-splash-emblem"
+            className="will-change-transform"
           >
+            <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] bg-[#141414]/80 backdrop-blur-md border border-white/15 shadow-[0_18px_40px_rgba(0,0,0,0.38)] flex items-center justify-center sabana-splash-emblem">
             <svg
               viewBox="0 0 1024 1024"
               fill="none"
@@ -191,6 +192,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({
                 fill="#E4DED2"
               />
             </svg>
+            </div>
           </div>
 
           <div

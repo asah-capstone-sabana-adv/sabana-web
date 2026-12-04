@@ -145,14 +145,14 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 ? 'opacity-100 duration-150'
                 : isIntroHolding
                   ? 'opacity-0 duration-0'
-                  : 'opacity-100 duration-150 delay-[620ms]'
+                  : 'opacity-100 duration-[180ms] delay-[540ms]'
             }`}
           >
             <SabanaMark className="w-7 h-7" />
           </div>
           <div
-            className={`inline-flex items-baseline gap-1.5 uppercase text-[13px] tracking-[0.06em] leading-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] transition-[opacity,transform] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity motion-reduce:delay-0 motion-reduce:transform-none ${
-              isIntroHolding ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0 delay-[340ms]'
+            className={`inline-flex items-baseline gap-1.5 uppercase text-[13px] tracking-[0.06em] leading-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] transition-[opacity,transform] duration-[460ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity motion-reduce:delay-0 motion-reduce:transform-none ${
+              isIntroHolding ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0 delay-[260ms]'
             }`}
           >
             <span className="font-sabana-brand font-normal text-[#F6F4F1]">SABANA</span>
@@ -162,8 +162,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
         {/* Bottom Minimalist Welcome Block (rises smoothly after logo begins gliding) */}
         <div
-          className={`mt-auto pt-12 pb-1 flex flex-col items-center text-center transition-[opacity,transform] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity motion-reduce:delay-0 motion-reduce:transform-none ${
-            isIntroHolding ? 'opacity-0 translate-y-5' : 'opacity-100 translate-y-0 delay-[180ms]'
+          className={`mt-auto pt-12 pb-1 flex flex-col items-center text-center transition-[opacity,transform] duration-[640ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity motion-reduce:delay-0 motion-reduce:transform-none ${
+            isIntroHolding ? 'opacity-0 translate-y-5' : 'opacity-100 translate-y-0 delay-[120ms]'
           }`}
         >
           <h1 className="font-display text-[34px] sm:text-[36px] font-bold tracking-[-0.03em] leading-[1.08] text-[#FFFFFF]">
