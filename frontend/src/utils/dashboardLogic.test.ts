@@ -6,6 +6,7 @@ import {
   calculateItemRentalCost,
   getDefaultRentalDates,
   parseWhatsAppChatAI,
+  sortOrdersByLatestActivity,
   type RentItem,
 } from './dashboardLogic';
 
@@ -66,4 +67,32 @@ test('parseWhatsAppChatAI leaves missing identity fields empty', () => {
   assert.equal(parsed.customerName, '');
   assert.equal(parsed.customerPhone, '');
   assert.equal(parsed.guaranteeType, undefined);
+});
+
+test('sortOrdersByLatestActivity floats recently updated older bookings to the top', () => {
+  const input = [
+    {
+      id: 'ORD-NEW',
+      createdAt: '2026-12-04T09:00:00.000Z',
+      updatedAt: '2026-12-04T09:00:00.000Z',
+    },
+    {
+      id: 'ORD-OLD-UPDATED',
+      createdAt: '2026-12-01T08:00:00.000Z',
+      updatedAt: '2026-12-04T15:10:00.000Z',
+    },
+    {
+      id: 'ORD-OLD',
+      createdAt: '2026-12-02T10:00:00.000Z',
+      updatedAt: '2026-12-02T10:00:00.000Z',
+    },
+  ];
+
+  const sorted = sortOrdersByLatestActivity(input);
+  assert.deepEqual(
+    sorted.map((o) => o.id),
+    ['ORD-OLD-UPDATED', 'ORD-NEW', 'ORD-OLD']
+  );
+  // Does not mutate caller array
+  assert.equal(input[0].id, 'ORD-NEW');
 });

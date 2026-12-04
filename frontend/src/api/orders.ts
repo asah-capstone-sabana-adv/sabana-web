@@ -28,6 +28,7 @@ import type {
   StockOverviewMetrics,
   UpdateOrderStatusPayload,
 } from '../types/order';
+import { sortOrdersByLatestActivity } from '../utils/dashboardLogic';
 
 function toDTOStatus(status: OrderFilterParams['status']): OrderStatusDTO | undefined {
   if (!status || status === 'Semua') return undefined;
@@ -127,7 +128,7 @@ export const ordersApi = {
 
     if (isMockOrders()) {
       const summaries = await mockOrdersApi.getOrders(requestParams);
-      return loadOrderDetails(summaries);
+      return sortOrdersByLatestActivity(await loadOrderDetails(summaries));
     }
 
     const res = await apiClient.get<OrderListResponse>('/orders', {
@@ -136,9 +137,9 @@ export const ordersApi = {
     const rows = res.data.data || [];
     if (rows.length === 0) return [];
     if (rows.every(hasEmbeddedOrderDetails)) {
-      return rows.map(toOrderRecord);
+      return sortOrdersByLatestActivity(rows.map(toOrderRecord));
     }
-    return loadOrderDetails(rows);
+    return sortOrdersByLatestActivity(await loadOrderDetails(rows));
   },
 
   async getOrderById(id: string): Promise<OrderRecord | null> {

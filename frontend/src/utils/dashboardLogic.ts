@@ -204,3 +204,29 @@ export function parseWhatsAppChatAI(rawText: string): BookingDraft {
     items: detectedItems,
   };
 }
+
+function parseTimestampMs(iso?: string): number {
+  if (!iso) return 0;
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+/**
+ * Mengurutkan daftar pesanan berdasarkan aktivitas status terbaru (`updatedAt` descending),
+ * dengan fallback `createdAt` agar pesanan yang baru diubah statusnya langsung naik ke atas.
+ */
+export function sortOrdersByLatestActivity<
+  T extends { id: string; createdAt?: string; updatedAt?: string }
+>(orders: readonly T[]): T[] {
+  return [...orders].sort((a, b) => {
+    const aActivity = parseTimestampMs(a.updatedAt) || parseTimestampMs(a.createdAt);
+    const bActivity = parseTimestampMs(b.updatedAt) || parseTimestampMs(b.createdAt);
+    if (bActivity !== aActivity) return bActivity - aActivity;
+
+    const aCreated = parseTimestampMs(a.createdAt);
+    const bCreated = parseTimestampMs(b.createdAt);
+    if (bCreated !== aCreated) return bCreated - aCreated;
+
+    return b.id.localeCompare(a.id);
+  });
+}

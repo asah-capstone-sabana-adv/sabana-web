@@ -62,6 +62,7 @@ import {
   triggerInstallPrompt,
 } from '../../utils/pwa';
 import { updateSessionUserName } from '../../utils/authSession';
+import { sortOrdersByLatestActivity } from '../../utils/dashboardLogic';
 import { authApi } from '../../api';
 import { DsBusinessInsightPanel } from '../dashboard/DsBusinessInsightPanel';
 import {
@@ -718,8 +719,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   }, [orders, orderSearchQuery, orderDateRange, orderSourceFilter]);
 
   const filteredOrders = useMemo(() => {
-    return baseFilteredOrders.filter(
-      (o) => orderFilter === 'Semua' || o.status === orderFilter
+    return sortOrdersByLatestActivity(
+      baseFilteredOrders.filter(
+        (o) => orderFilter === 'Semua' || o.status === orderFilter
+      )
     );
   }, [baseFilteredOrders, orderFilter]);
 
