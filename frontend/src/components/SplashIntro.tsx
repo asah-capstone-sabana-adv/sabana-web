@@ -1,14 +1,20 @@
 import React, { useEffect, useState } from 'react';
 
 const INTRO_SEEN_KEY = 'sabana_intro_seen';
-const INTRO_VISIBLE_MS = 2600;
-const INTRO_FADE_MS = 850;
+const INTRO_VISIBLE_MS = 1600;
+const INTRO_FADE_MS = 750;
 
 interface SplashIntroProps {
+  transitionMode?: 'fade' | 'welcome-glide';
+  onStartExit?: () => void;
   onComplete?: () => void;
 }
 
-export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
+export const SplashIntro: React.FC<SplashIntroProps> = ({
+  transitionMode = 'fade',
+  onStartExit,
+  onComplete,
+}) => {
   const [shouldRender, setShouldRender] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -22,6 +28,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
   const dismiss = () => {
     if (isExiting) return;
     setIsExiting(true);
+    onStartExit?.();
     try {
       window.sessionStorage.setItem(INTRO_SEEN_KEY, '1');
     } catch {
@@ -77,6 +84,8 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
 
   if (!shouldRender) return null;
 
+  const isWelcomeGlide = transitionMode === 'welcome-glide';
+
   return (
     <div
       role="status"
@@ -86,11 +95,23 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
         bottom: 'calc(-1 * max(env(safe-area-inset-bottom, 0px), 96px))',
         minHeight: 'calc(100lvh + 96px)',
       }}
-      className={`fixed inset-x-0 top-0 z-[100] w-full overflow-hidden bg-[#161914] text-[#F6F4F1] select-none cursor-pointer transition-[opacity,transform] duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
-        }`}
+      className={`fixed inset-x-0 top-0 z-[100] w-full overflow-hidden text-[#F6F4F1] select-none cursor-pointer ${
+        isWelcomeGlide
+          ? isExiting
+            ? 'pointer-events-none'
+            : ''
+          : `bg-[#161914] transition-[opacity,transform] duration-[750ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isExiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
+            }`
+      }`}
     >
       {/* Onboarding Background — selaras dengan halaman Selamat Datang (bleeds past bottom safe-area) */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 transition-opacity duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isWelcomeGlide && isExiting ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: "url('/assets/welcome-bg.jpg')" }}
@@ -103,8 +124,14 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onComplete }) => {
         {/* Top Spacer */}
         <div className="h-8 shrink-0" />
 
-        {/* Center Emblem + Brand Reveal */}
-        <div className="flex flex-col items-center text-center px-6">
+        {/* Center Emblem + Brand Reveal (glides smoothly up to Welcome header) */}
+        <div
+          className={`flex flex-col items-center text-center px-6 will-change-transform transition-[transform,opacity] duration-[750ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-opacity motion-reduce:transform-none ${
+            isWelcomeGlide && isExiting
+              ? '-translate-y-[26vh] scale-[0.62] opacity-0'
+              : 'translate-y-0 scale-100 opacity-100'
+          }`}
+        >
           <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] bg-[#141414]/80 backdrop-blur-md border border-white/15 shadow-[0_18px_40px_rgba(0,0,0,0.38)] flex items-center justify-center sabana-splash-emblem">
             <svg
               viewBox="0 0 1024 1024"
