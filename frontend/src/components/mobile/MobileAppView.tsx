@@ -1205,7 +1205,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         }
         className={`relative z-10 flex-1 w-full max-w-[560px] mx-auto px-4 space-y-4 ${isQuickOrderOpen
           ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]'
-          : 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]'
+          : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
           } ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden' : ''
           } ${isCardyBeranda
             ? 'pt-1.5'
@@ -5206,7 +5206,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
               maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
             }}
-            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isMountainGlass
+            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(4.5rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isMountainGlass
               ? isMountainGlassDark
                 ? 'from-[#071113]/92 via-[#071113]/50'
                 : 'from-[#2A4345]/78 via-[#2A4345]/35'
@@ -5220,7 +5220,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               }`}
           />
           {isCardy ? (
-            <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] flex items-center gap-2.5">
+            <div className="fixed bottom-[max(0.625rem,calc(env(safe-area-inset-bottom)*0.34))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.25rem)] max-w-[440px] flex items-center gap-2.5">
               <LayoutGroup id="cardy-bottom-nav">
                 <nav
                   aria-label="Navigasi Utama Mobile"
@@ -5409,7 +5409,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           ) : (
             <nav
               aria-label="Navigasi Utama Mobile"
-              className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] rounded-full bg-[var(--sabana-surface)]/80 dark:bg-[#1E2720]/75 backdrop-blur-md border border-black/10 dark:border-white/14 shadow-[0_8px_24px_rgba(0,0,0,0.18)] ring-1 ring-inset ring-white/15"
+              className="fixed bottom-[max(0.625rem,calc(env(safe-area-inset-bottom)*0.34))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.25rem)] max-w-[440px] rounded-full bg-[var(--sabana-surface)]/80 dark:bg-[#1E2720]/75 backdrop-blur-md border border-black/10 dark:border-white/14 shadow-[0_8px_24px_rgba(0,0,0,0.18)] ring-1 ring-inset ring-white/15"
             >
               <div className="grid grid-cols-5 h-[58px] px-2 items-center">
                 {[
