@@ -5354,6 +5354,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </LayoutGroup>
 
               <div className="relative shrink-0">
+                <AnimatePresence>
                 {isSparkleMenuOpen && (
                   <>
                     <div
@@ -5361,10 +5362,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       onClick={() => setIsSparkleMenuOpen(false)}
                       className="fixed inset-0 z-30"
                     />
-                    <div
+                    <motion.div
                       role="menu"
                       aria-label="Menu Cepat AI & Pesanan"
-                      className={`absolute bottom-[calc(100%+12px)] right-0 z-50 w-[238px] rounded-[22px] p-1.5 border backdrop-blur-xl shadow-[0_18px_38px_rgba(0,0,0,0.28)] space-y-1 ${isMountainGlass
+                      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: 10 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 6 }}
+                      transition={APPLE_SPRING_DEFAULT}
+                      style={{ transformOrigin: 'bottom right' }}
+                      className={`absolute bottom-[calc(100%+12px)] right-0 z-50 w-[238px] rounded-[22px] p-1.5 border backdrop-blur-2xl shadow-[0_18px_38px_rgba(0,0,0,0.28)] space-y-1 ${isMountainGlass
                           ? isMountainGlassDark
                             ? 'bg-[#0C1D20]/95 border-white/16 text-[#EEF6F5]'
                             : 'bg-[#F5FAFA]/94 border-white/75 text-[#0D2423]'
@@ -5380,7 +5386,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           setIsSparkleMenuOpen(false);
                           setIsAssistantOpen(true);
                         }}
-                        className={`w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                        className={`apple-pressable w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
                           }`}
                       >
                         <span className="w-8 h-8 rounded-full bg-[#0D2B2A] text-[#F6F4F1] flex items-center justify-center shrink-0">
@@ -5403,7 +5409,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           setIsSparkleMenuOpen(false);
                           openQuickOrder('ai-extract');
                         }}
-                        className={`w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                        className={`apple-pressable w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
                           }`}
                       >
                         <span className="w-8 h-8 rounded-full bg-[#E63C3A] text-[#FFFFFF] flex items-center justify-center shrink-0">
@@ -5418,9 +5424,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </span>
                         </span>
                       </button>
-                    </div>
+                    </motion.div>
                   </>
                 )}
+                </AnimatePresence>
 
                 <button
                   type="button"
@@ -5428,7 +5435,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   aria-expanded={isSparkleMenuOpen}
                   aria-label="Menu Cepat Asisten AI & Tambah Pesanan"
                   title="Asisten AI & Tambah Pesanan"
-                  className={`w-[58px] h-[58px] rounded-full flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer shrink-0 ${isMountainGlass
+                  className={`apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,background-color] cursor-pointer shrink-0 ${isMountainGlass
                     ? 'mg-preserve-pine border border-white/22 hover:brightness-110 shadow-[0_10px_26px_rgba(6,20,20,0.34)]'
                     : isCardyDark
                       ? 'bg-[#161916]/95 hover:bg-[#232723] border border-white/12 text-[#F4F2EE] shadow-[0_10px_24px_rgba(0,0,0,0.45)]'
