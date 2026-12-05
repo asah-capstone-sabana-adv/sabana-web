@@ -447,6 +447,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const [isSparkleMenuOpen, setIsSparkleMenuOpen] = useState(false);
   const [isBgSheetOpen, setIsBgSheetOpen] = useState(false);
+  const bgSheetDrag = useDraggableSheet({
+    isOpen: isBgSheetOpen,
+    onClose: () => setIsBgSheetOpen(false),
+  });
   const [quickOrderResetSignal, setQuickOrderResetSignal] = useState(0);
   const [quickOrderInitialTab, setQuickOrderInitialTab] = useState<'ai-extract' | 'manual-walkin'>('ai-extract');
 
@@ -1211,7 +1215,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         animate={
           prefersReducedMotion
             ? undefined
-            : isOrderFilterOpen || isGuideOpen
+            : isOrderFilterOpen || isGuideOpen || isBgSheetOpen || Boolean(pendingConfirmAction)
               ? { scale: 0.965, opacity: 0.88 }
               : { scale: 1, opacity: 1 }
         }
@@ -5712,22 +5716,26 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={APPLE_SPRING_DEFAULT}
-            style={{ y: guideSheetDrag.y, touchAction: 'none' }}
-            onPointerDown={guideSheetDrag.handlePointerDown}
-            onPointerMove={guideSheetDrag.handlePointerMove}
-            onPointerUp={guideSheetDrag.handlePointerUp}
-            onPointerCancel={guideSheetDrag.handlePointerCancel}
+            style={{ y: guideSheetDrag.y }}
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
               ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
               : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
               }`}
           >
-            <div className="flex justify-center py-1 cursor-grab active:cursor-grabbing">
-              <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
-            </div>
+            <div
+              style={{ touchAction: 'none' }}
+              onPointerDown={guideSheetDrag.handlePointerDown}
+              onPointerMove={guideSheetDrag.handlePointerMove}
+              onPointerUp={guideSheetDrag.handlePointerUp}
+              onPointerCancel={guideSheetDrag.handlePointerCancel}
+              className="space-y-3 cursor-grab active:cursor-grabbing"
+            >
+              <div className="flex justify-center py-1">
+                <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
+              </div>
 
-            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2">
               <div>
                 <h3 className="font-display text-[17px] font-extrabold tracking-[-0.02em]">
                   Panduan Cepat Pegawai
@@ -5747,6 +5755,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               >
                 <X className="w-4 h-4" />
               </button>
+              </div>
             </div>
 
             <div className="space-y-2.5">
@@ -5817,45 +5826,64 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {/* 4C2. GAMBAR LATAR ADMIN PICKER BOTTOM SHEET                       */}
       {/* ================================================================= */}
+      <AnimatePresence>
       {isBgSheetOpen && (
-        <div
+        <motion.div
           role="dialog"
           aria-modal="true"
           aria-label="Pilih Gambar Latar Admin"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
           onClick={() => setIsBgSheetOpen(false)}
           className="fixed inset-0 z-[75] flex items-end justify-center bg-black/50 backdrop-blur-[2px]"
         >
-          <div
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={APPLE_SPRING_DEFAULT}
+            style={{ y: bgSheetDrag.y }}
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-[560px] max-h-[86dvh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.25)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
               ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
               : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
               }`}
           >
-            <div className="flex justify-center">
-              <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
-            </div>
-
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h3 className="font-display text-[17px] font-extrabold tracking-[-0.02em]">
-                  Gambar Latar Admin
-                </h3>
-                <p className={`text-[11.5px] mt-0.5 ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
-                  Pilih preset atau unggah foto sendiri
-                </p>
+            <div
+              style={{ touchAction: 'none' }}
+              onPointerDown={bgSheetDrag.handlePointerDown}
+              onPointerMove={bgSheetDrag.handlePointerMove}
+              onPointerUp={bgSheetDrag.handlePointerUp}
+              onPointerCancel={bgSheetDrag.handlePointerCancel}
+              className="space-y-3 cursor-grab active:cursor-grabbing"
+            >
+              <div className="flex justify-center py-1">
+                <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
               </div>
-              <button
-                type="button"
-                onClick={() => setIsBgSheetOpen(false)}
-                aria-label="Tutup pengaturan gambar latar"
-                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${isModernDark
-                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                  : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
-                  }`}
-              >
-                <X className="w-4 h-4" />
-              </button>
+
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-[17px] font-extrabold tracking-[-0.02em]">
+                    Gambar Latar Admin
+                  </h3>
+                  <p className={`text-[11.5px] mt-0.5 ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                    Pilih preset atau unggah foto sendiri
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsBgSheetOpen(false)}
+                  aria-label="Tutup pengaturan gambar latar"
+                  className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${isModernDark
+                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                    : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                    }`}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {/* Built-In Preset Grid */}
@@ -6022,7 +6050,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsBgSheetOpen(false)}
-                className={`min-h-[44px] px-4 rounded-full text-[13px] font-bold cursor-pointer transition-colors ${isModernDark
+                className={`apple-pressable min-h-[44px] px-4 rounded-full text-[13px] font-bold cursor-pointer transition-colors ${isModernDark
                   ? 'cardy-dark-preserve-light hover:opacity-90'
                   : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
                   }`}
@@ -6030,23 +6058,33 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 Selesai
               </button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* ================================================================= */}
       {/* 4D. MODAL KONFIRMASI AKSI SENSITIF (BATAL / HAPUS / KELUAR)       */}
       {/* ================================================================= */}
+      <AnimatePresence>
       {pendingConfirmAction && (
-        <div
+        <motion.div
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="confirm-action-title"
           aria-describedby="confirm-action-desc"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
           onClick={() => setPendingConfirmAction(null)}
           className="fixed inset-0 z-[60] flex items-center justify-center p-5 bg-black/60 backdrop-blur-xs"
         >
-          <div
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            transition={APPLE_SPRING_DEFAULT}
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-[360px] rounded-[26px] border p-5 space-y-4 shadow-[0_20px_48px_rgba(0,0,0,0.32)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
               ? 'bg-[#1A1D1A] border-white/12 text-[#F4F2EE]'
@@ -6092,14 +6130,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   setPendingConfirmAction(null);
                   action();
                 }}
-                className="min-h-[42px] px-4 rounded-full bg-[#E63C3A] hover:bg-[#D12E2C] text-[#FFFFFF] text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98]"
+                className="apple-pressable min-h-[42px] px-4 rounded-full bg-[#E63C3A] hover:bg-[#D12E2C] text-[#FFFFFF] text-[13px] font-bold cursor-pointer transition-colors"
               >
                 {pendingConfirmAction.confirmLabel}
               </button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* ================================================================= */}
       {/* 5. CEK RESI CEPAT BOTTOM SHEET                                    */}

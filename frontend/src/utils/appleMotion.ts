@@ -46,6 +46,22 @@ export function rubberbandOffset(
 }
 
 /**
+ * Memberikan haptic feedback ringan pada momen bermakna (jika didukung perangkat
+ * dan user tidak mengaktifkan prefers-reduced-motion).
+ */
+export function triggerHaptic(durationMs = 8): void {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  if (typeof navigator.vibrate === 'function') {
+    try {
+      navigator.vibrate(durationMs);
+    } catch {
+      // Ignore vibration errors in restricted browsers
+    }
+  }
+}
+
+/**
  * Menentukan apakah bottom sheet harus menutup berdasarkan posisi + proyeksi momentum.
  */
 export function shouldDismissSheet(
@@ -158,6 +174,7 @@ export function useDraggableSheet({
 
     const currentY = y.get();
     if (shouldDismissSheet(currentY, state.velocity, closeThresholdY)) {
+      triggerHaptic(8);
       animRef.current = animate(y, dismissDistanceY, {
         ...APPLE_SPRING_DEFAULT,
         velocity: state.velocity,
