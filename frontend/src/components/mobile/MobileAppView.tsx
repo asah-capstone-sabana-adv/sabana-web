@@ -6281,6 +6281,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             mode="mobile-sheet"
             stocks={detailedStocks}
             orders={orders}
+            staffName={staffGreetingName}
             isMountainGlass={isMountainGlass}
             isDark={isModernDark}
             onNavigateTab={(target) => {
