@@ -898,7 +898,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {!isManagingStockDetail && (
         <header
-          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 w-full max-w-[560px] mx-auto flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda
+          className={`pt-[max(0px,calc(env(safe-area-inset-top)-6px))] pb-1 min-h-[calc(42px+env(safe-area-inset-top))] px-4 w-full max-w-[560px] mx-auto flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda
             ? 'bg-transparent'
             : isCardySageScreen
               ? isMountainGlass
@@ -918,7 +918,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           {isCardyBeranda ? (
             <div className="w-full flex flex-col">
               {/* Baris 1: Logo Sabana Adventure di tengah atas */}
-              <div className={`w-full flex justify-center transition-[padding] duration-200 ${berandaTab === 'all' ? 'pt-14 pb-2' : 'pt-2.5 pb-1.5'}`}>
+              <div className={`w-full flex justify-center transition-[padding] duration-200 ${berandaTab === 'all' ? 'pt-4 pb-1.5' : 'pt-1.5 pb-1'}`}>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <img
                     src="/sabana-logo.svg"
@@ -1237,10 +1237,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
           } ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden' : ''
           } ${isCardyBeranda
-            ? 'pt-1.5'
+            ? 'pt-1'
             : isManagingStockDetail
-              ? 'pt-[calc(0.75rem+env(safe-area-inset-top))]'
-              : 'pt-3.5'
+              ? 'pt-[calc(0.5rem+env(safe-area-inset-top))]'
+              : 'pt-2'
           }`}
       >
         <motion.div
