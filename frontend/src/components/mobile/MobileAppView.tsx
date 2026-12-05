@@ -206,6 +206,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   onLogout,
 }) => {
   const [activeTab, setActiveTab] = useState<'beranda' | 'pesanan' | 'stok' | 'profil'>('beranda');
+  const prevTabRef = useRef<'beranda' | 'pesanan' | 'stok' | 'profil'>('beranda');
   const [isTabTransitioning, startTabTransition] = useTransition();
   const [optimisticNavTab, setOptimisticNavTab] = useState<'beranda' | 'pesanan' | 'stok' | 'profil' | null>(null);
   const displayNavTab = isTabTransitioning && optimisticNavTab ? optimisticNavTab : activeTab;
@@ -330,6 +331,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     onClose: () => setIsOrderFilterOpen(false),
   });
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const guideSheetDrag = useDraggableSheet({
+    isOpen: isGuideOpen,
+    onClose: () => setIsGuideOpen(false),
+  });
   const [pendingConfirmAction, setPendingConfirmAction] = useState<{
     title: string;
     description: string;
@@ -1201,17 +1206,29 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {/* 2. MAIN WORKSPACE CONTENT                                         */}
       {/* ================================================================= */}
-      <main
+      <motion.main
         {...mainSwipeHandlers}
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : isOrderFilterOpen || isGuideOpen
+              ? { scale: 0.965, opacity: 0.88 }
+              : { scale: 1, opacity: 1 }
+        }
+        transition={APPLE_SPRING_DEFAULT}
         style={
           isCardyBeranda || isCardySageScreen || isCardyQuickOrder
             ? {
-              WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
-              maskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+              WebkitMaskImage: !isQuickOrderOpen
+                ? 'linear-gradient(to bottom, transparent 0px, black 10px, black calc(100% - 76px), transparent 100%)'
+                : 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+              maskImage: !isQuickOrderOpen
+                ? 'linear-gradient(to bottom, transparent 0px, black 10px, black calc(100% - 76px), transparent 100%)'
+                : 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
             }
             : undefined
         }
-        className={`relative z-10 flex-1 w-full max-w-[560px] mx-auto px-4 space-y-4 ${isQuickOrderOpen
+        className={`relative z-10 flex-1 w-full max-w-[560px] mx-auto px-4 ${isQuickOrderOpen
           ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]'
           : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
           } ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden' : ''
@@ -1222,6 +1239,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               : 'pt-3.5'
           }`}
       >
+        <motion.div
+          key={isQuickOrderOpen ? 'quick-order' : activeTab}
+          initial={
+            prefersReducedMotion
+              ? { opacity: 0 }
+              : { opacity: 0, x: (MOBILE_PRIMARY_TABS.indexOf(activeTab) >= MOBILE_PRIMARY_TABS.indexOf(prevTabRef.current) ? 1 : -1) * 20 }
+          }
+          animate={{ opacity: 1, x: 0 }}
+          transition={APPLE_SPRING_DEFAULT}
+          onAnimationComplete={() => {
+            prevTabRef.current = activeTab;
+          }}
+          className="space-y-4"
+        >
         {isQuickOrderOpen ? (
           <React.Suspense
             fallback={
@@ -5201,7 +5232,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             )}
           </>
         )}
-      </main>
+        </motion.div>
+      </motion.main>
 
       {/* ================================================================= */}
       {/* 3. FLOATING BOTTOM NAVIGATION BAR + BOTTOM BLUR SCRIM             */}
@@ -5662,22 +5694,36 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {/* 4C. PANDUAN PEGAWAI BOTTOM SHEET (IN-APP GUIDE)                   */}
       {/* ================================================================= */}
+      <AnimatePresence>
       {isGuideOpen && (
-        <div
+        <motion.div
           role="dialog"
           aria-modal="true"
           aria-label="Panduan Pegawai Sabana Adventure"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
           onClick={() => setIsGuideOpen(false)}
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-xs"
         >
-          <div
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={APPLE_SPRING_DEFAULT}
+            style={{ y: guideSheetDrag.y, touchAction: 'none' }}
+            onPointerDown={guideSheetDrag.handlePointerDown}
+            onPointerMove={guideSheetDrag.handlePointerMove}
+            onPointerUp={guideSheetDrag.handlePointerUp}
+            onPointerCancel={guideSheetDrag.handlePointerCancel}
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
               ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
               : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
               }`}
           >
-            <div className="flex justify-center">
+            <div className="flex justify-center py-1 cursor-grab active:cursor-grabbing">
               <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
             </div>
 
@@ -5756,16 +5802,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             <button
               type="button"
               onClick={() => setIsGuideOpen(false)}
-              className={`w-full min-h-[44px] rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] ${isModernDark
+              className={`apple-pressable w-full min-h-[44px] rounded-full text-[13px] font-bold cursor-pointer transition-colors ${isModernDark
                 ? 'cardy-dark-preserve-light hover:opacity-90'
                 : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
                 }`}
             >
               Mengerti
             </button>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* ================================================================= */}
       {/* 4C2. GAMBAR LATAR ADMIN PICKER BOTTOM SHEET                       */}
