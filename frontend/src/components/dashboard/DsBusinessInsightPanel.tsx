@@ -518,68 +518,16 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
   }
 
   // =========================================================================
-  // MODE 0B: OVERVIEW RECAP & REKOMENDASI (Pengganti Perlu Perhatian)
+  // MODE 0B: OVERVIEW REKOMENDASI OPERASIONAL (Ringkas di bawah Overview)
   // =========================================================================
   if (mode === 'overview-recap') {
     return (
-      <div aria-label="Ringkasan Rekap dan Rekomendasi Insight" className="space-y-3.5">
+      <div aria-label="Rekomendasi Operasional Insight" className="space-y-3.5">
         {loading && !data && !error && (
           <div className={`${shellClass} p-4 space-y-2.5 animate-pulse`}>
             <div className="h-4 w-40 rounded-full bg-black/10 dark:bg-white/10" />
             <div className="h-16 rounded-[14px] bg-black/8 dark:bg-white/8" />
           </div>
-        )}
-
-        {data && !error && recap && (
-          <section className={`${shellClass} p-4 space-y-3 tabular-nums`}>
-            <div className="flex items-center justify-between gap-2">
-              <h3 className={`text-[13.5px] font-bold tracking-[-0.01em] ${primaryText}`}>
-                Ringkasan Rekap Historis
-              </h3>
-              {onOpenDetail && (
-                <button
-                  type="button"
-                  onClick={onOpenDetail}
-                  className="text-[11.5px] font-semibold text-[var(--sabana-primary)] hover:underline cursor-pointer inline-flex items-center gap-1"
-                >
-                  <span>Detail</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            <div className={`${innerSurfaceClass} p-3 flex items-center justify-between gap-3`}>
-              <div className="min-w-0">
-                <div className={`text-[10.5px] font-semibold ${mutedText}`}>
-                  Sewa Selesai ({recap.pesanan_dikembalikan.jumlah.toLocaleString('id-ID')} pesanan)
-                </div>
-                <div className={`font-display text-[19px] font-extrabold tracking-[-0.02em] leading-tight mt-0.5 ${primaryText}`}>
-                  {formatRupiah(recap.pesanan_dikembalikan.pendapatan)}
-                </div>
-              </div>
-              <div className="text-right shrink-0">
-                <div className={`text-[10.5px] font-medium ${mutedText}`}>Terlaris</div>
-                <div className={`text-[12px] font-bold truncate max-w-[125px] ${primaryText}`}>
-                  {recap.kategori_teratas}
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
-              <div className={`${innerSurfaceClass} px-3 py-2 flex items-center justify-between gap-1`}>
-                <span className={mutedText}>Unit disewa</span>
-                <span className={`font-bold ${primaryText}`}>
-                  {recap.pesanan_dikembalikan.unit_disewa.toLocaleString('id-ID')}
-                </span>
-              </div>
-              <div className={`${innerSurfaceClass} px-3 py-2 flex items-center justify-between gap-1`}>
-                <span className={mutedText}>Rata-rata</span>
-                <span className={`font-bold ${primaryText}`}>
-                  {formatCompactRupiah(Math.round(recap.pesanan_dikembalikan.rata_nilai_pesanan))}
-                </span>
-              </div>
-            </div>
-          </section>
         )}
 
         {data && !error && data.insights.length > 0 && (
@@ -598,14 +546,25 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                   Rekomendasi Operasional
                 </h3>
               </div>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold tabular-nums ${isAppleIosDark
-                  ? 'bg-white/10 text-[#EBEBF5]'
-                  : 'bg-[#EFEAE2] text-[#3C3C43]'
-                  }`}
-              >
-                {data.insights.length} saran
-              </span>
+              {onOpenDetail ? (
+                <button
+                  type="button"
+                  onClick={onOpenDetail}
+                  className="text-[11.5px] font-semibold text-[var(--sabana-primary)] hover:underline cursor-pointer inline-flex items-center gap-1 shrink-0"
+                >
+                  <span>Detail</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              ) : (
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold tabular-nums ${isAppleIosDark
+                    ? 'bg-white/10 text-[#EBEBF5]'
+                    : 'bg-[#EFEAE2] text-[#3C3C43]'
+                    }`}
+                >
+                  {data.insights.length} saran
+                </span>
+              )}
             </div>
 
             <div className="space-y-2">
