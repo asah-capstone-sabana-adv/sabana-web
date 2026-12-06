@@ -79,26 +79,26 @@ function useVariantClasses(variant: Variant) {
     return {
       isDark: dark,
       shell: dark
-        ? 'rounded-[18px] bg-[#151515] border border-white/[0.09] text-[#FFFFFF]'
-        : 'rounded-[18px] bg-[#FFFFFF] border border-black/[0.09] text-[#141414]',
+        ? 'rounded-[20px] bg-[#102A21]/60 backdrop-blur-md border border-[#B9F6DF]/14 text-[#F3FAF7]'
+        : 'rounded-[20px] bg-white/82 backdrop-blur-md border border-[#0B3024]/10 text-[#092119]',
       tile: dark
-        ? 'rounded-[14px] bg-[#1D1D1D] border border-white/[0.08]'
-        : 'rounded-[14px] bg-[#F7F7F5] border border-black/[0.07]',
-      muted: dark ? 'text-[#8E8E93]' : 'text-[#737373]',
-      primary: dark ? 'text-[#FFFFFF]' : 'text-[#141414]',
+        ? 'rounded-[14px] bg-[#143428]/65 border border-[#B9F6DF]/12'
+        : 'rounded-[14px] bg-[#EFF6F3] border border-[#0B3024]/[0.07]',
+      muted: dark ? 'text-[#8AB5A5]' : 'text-[#4C7063]',
+      primary: dark ? 'text-[#F3FAF7]' : 'text-[#092119]',
       chip: dark
-        ? 'bg-[#1D1D1D] border border-white/[0.08] text-[#D1D1D6]'
-        : 'bg-[#ECECE8] border border-black/[0.07] text-[#404040]',
-      // Warna aksen sama dengan sub-menu Beranda (Overview / Insight) tema Apple.
+        ? 'bg-white/[0.08] border border-[#B9F6DF]/14 text-[#CBE6DB]'
+        : 'bg-[#E3EFEA] border border-[#0B3024]/[0.08] text-[#264A3E]',
+      // Warna aksen sama dengan sub-menu Beranda (Overview / Insight) tema Cubee Emerald.
       chipActive: dark
-        ? 'bg-[#C8FF32] text-[#0A0A0A] border border-transparent'
+        ? 'bg-[#FFFFFF] text-[#071A14] border border-transparent'
         : 'bg-[#1F7A72] text-[#FFFFFF] border border-transparent',
-      track: dark ? 'bg-white/10' : 'bg-black/8',
-      tick: dark ? '#8E8E93' : '#737373',
-      grid: dark ? 'rgba(255,255,255,0.10)' : 'rgba(20,20,20,0.10)',
+      track: dark ? 'bg-white/12' : 'bg-[#0B3024]/10',
+      tick: dark ? '#8AB5A5' : '#4C7063',
+      grid: dark ? 'rgba(185,246,223,0.12)' : 'rgba(11,48,36,0.10)',
       input: dark
-        ? 'bg-[#1D1D1D] border border-white/10 text-[#FFFFFF] [color-scheme:dark]'
-        : 'bg-[#FFFFFF] border border-black/10 text-[#141414]',
+        ? 'bg-[#0B221A]/80 border border-[#B9F6DF]/16 text-[#F3FAF7] [color-scheme:dark]'
+        : 'bg-white/90 border border-[#0B3024]/12 text-[#092119]',
     };
   }
   const isMg = variant === 'mountain-glass' || variant === 'mountain-glass-dark';
@@ -258,7 +258,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                 isDemo
                   ? 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/30'
                   : isAppleVariant && isDarkApple
-                    ? 'bg-[#C8FF32]/15 text-[#C8FF32] border-[#C8FF32]/30'
+                    ? 'bg-[#34D399]/16 text-[#34D399] border-[#34D399]/30'
                     : 'bg-[#CCFBF1] text-[#115E59] border-[#14B8A6]/30'
               }`}
             >
@@ -272,7 +272,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
               className={`text-[11.5px] font-semibold shrink-0 cursor-pointer transition-opacity hover:opacity-80 ${
                 isAppleVariant
                   ? isDarkApple
-                    ? 'text-[#C8FF32]'
+                    ? 'text-[#34D399]'
                     : 'text-[#1F7A72]'
                   : c.primary
               }`}

@@ -793,9 +793,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             : ''
         }${isCardyBeranda
           ? isAppleIos
-            ? isAppleIosDark
-              ? 'h-dvh overflow-hidden bg-[#0D0D0D]'
-              : 'h-dvh overflow-hidden bg-[#F5F5F3]'
+            ? 'h-dvh overflow-hidden bg-transparent'
             : isMountainGlass
               ? isMountainGlassDark
                 ? 'h-dvh overflow-hidden bg-[#071113]'
@@ -805,9 +803,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 : 'h-dvh overflow-hidden bg-[#EAEFF3]'
           : isCardySageScreen
             ? isAppleIos
-              ? isAppleIosDark
-                ? 'h-dvh overflow-hidden bg-[#0D0D0D]'
-                : 'h-dvh overflow-hidden bg-[#F5F5F3]'
+              ? 'h-dvh overflow-hidden bg-transparent'
               : isMountainGlass
                 ? isMountainGlassDark
                   ? 'h-dvh overflow-hidden bg-[#071113]'
@@ -818,8 +814,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             : isCardyQuickOrder
               ? isAppleIos
                 ? isAppleIosDark
-                  ? 'h-dvh overflow-hidden bg-[#0D0D0D] text-[#FFFFFF]'
-                  : 'h-dvh overflow-hidden bg-[#F5F5F3] text-[#141414]'
+                  ? 'h-dvh overflow-hidden bg-transparent text-[#F3FAF7]'
+                  : 'h-dvh overflow-hidden bg-transparent text-[#092119]'
                 : isMountainGlass
                   ? isMountainGlassDark
                     ? 'h-dvh overflow-hidden mountain-glass-mesh-dark text-[#EEF6F5]'
@@ -846,7 +842,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             viewBox="0 0 440 340"
             fill="none"
             preserveAspectRatio="xMidYMin slice"
-            className={`w-full h-full ${isAppleIosDark ? 'text-white/[0.055]' : 'text-black/[0.055]'}`}
+            className={`w-full h-full ${isAppleIosDark ? 'text-[#86EFAC]/[0.045]' : 'text-[#1F7A72]/[0.06]'}`}
           >
             <path
               d="M-30 62C42 28 118 92 198 54C276 17 348 76 470 38"
@@ -1011,9 +1007,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         SABANA ADVENTURE
                       </div>
                       <h1
-                        className={`font-michroma text-[16px] sm:text-[17.5px] tracking-[-0.01em] leading-tight truncate mt-0.5 ${isAppleIosDark
-                          ? 'text-[#FFFFFF]'
-                          : 'text-[#141414]'
+                        className={`font-display text-[17.5px] sm:text-[19px] font-bold tracking-[-0.02em] leading-tight truncate mt-0.5 ${isAppleIosDark
+                          ? 'text-[#F3FAF7]'
+                          : 'text-[#092119]'
                           }`}
                       >
                         <span>Halo, {staffGreetingName}</span>
@@ -1027,9 +1023,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       setIsSparkleMenuOpen(false);
                       setIsAssistantOpen(true);
                     }}
-                    className={`apple-pressable shrink-0 min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${isAppleIosDark
-                      ? 'bg-[#151515] border-white/12 text-[#FFFFFF] hover:bg-[#1E1E1E]'
-                      : 'bg-[#FFFFFF] border-black/[0.09] text-[#141414] hover:bg-[#F5F5F3]'
+                    className={`apple-pressable shrink-0 min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold border backdrop-blur-md transition-colors cursor-pointer ${isAppleIosDark
+                      ? 'bg-white/[0.08] border-[#B9F6DF]/18 text-[#F3FAF7] hover:bg-white/[0.14]'
+                      : 'bg-white/85 border-[#0B3024]/12 text-[#092119] hover:bg-white'
                       }`}
                   >
                     <Sparkles className="w-3.5 h-3.5 text-[var(--sabana-primary)]" />
@@ -1037,12 +1033,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </button>
                 </div>
 
-                {/* Baris 2: Underline Tabs (Tactical UI Kit - Dark & Light) */}
+                {/* Baris 2: Cubee Segmented Sub-tabs */}
                 {isAppleIos ? (
                   <div
                     role="tablist"
                     aria-label="Sub-menu Beranda"
-                    className={`w-full grid grid-cols-4 border-b ${isAppleIosDark ? 'border-white/10' : 'border-black/[0.09]'}`}
+                    className={`w-full p-1 rounded-full grid grid-cols-4 gap-1 border backdrop-blur-md ${isAppleIosDark
+                      ? 'bg-white/[0.06] border-[#B9F6DF]/14'
+                      : 'bg-[#0B3024]/[0.05] border-[#0B3024]/[0.08]'
+                      }`}
                   >
                     {(
                       [
@@ -1064,23 +1063,25 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           role="tab"
                           aria-selected={isActive}
                           onClick={() => setBerandaTab(tab.id)}
-                          className={`relative py-2 text-[12px] whitespace-nowrap flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer ${isActive
+                          className={`apple-pressable py-1.5 rounded-full text-[11.5px] whitespace-nowrap flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${isActive
                             ? isAppleIosDark
-                              ? 'border-[#C8FF32] text-[#FFFFFF] font-semibold'
-                              : 'border-[#141414] text-[#141414] font-semibold'
+                              ? 'bg-[#FFFFFF] text-[#071A14] font-bold shadow-sm'
+                              : 'bg-[#1F7A72] text-[#FFFFFF] font-bold shadow-sm'
                             : isAppleIosDark
-                              ? 'border-transparent text-[#8A8A8E] hover:text-[#FFFFFF] font-normal'
-                              : 'border-transparent text-[#737373] hover:text-[#141414] font-normal'
+                              ? 'text-[#A6CABD] hover:text-[#F3FAF7] font-medium'
+                              : 'text-[#4C7063] hover:text-[#092119] font-medium'
                             }`}
                         >
                           <span>{tab.label}</span>
                           {'count' in tab && (tab.count ?? 0) > 0 && (
                             <span
                               className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold tabular-nums leading-none ${isActive
-                                ? 'bg-[#C8FF32] text-[#0A0A0A]'
+                                ? isAppleIosDark
+                                  ? 'bg-[#071A14] text-[#FFFFFF]'
+                                  : 'bg-[#FFFFFF] text-[#1F7A72]'
                                 : isAppleIosDark
-                                  ? 'bg-white/10 text-[#D4D4D4]'
-                                  : 'bg-black/[0.07] text-[#404040]'
+                                  ? 'bg-white/12 text-[#CBE6DB]'
+                                  : 'bg-[#0B3024]/10 text-[#264A3E]'
                                 }`}
                             >
                               {tab.count}
@@ -2107,7 +2108,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         <span
                                           className={`block w-full h-[3px] shrink-0 ${col.amount > 0
                                             ? isAppleIosDark
-                                              ? 'bg-[#C8FF32]'
+                                              ? 'bg-[#6EE7B7]'
                                               : 'bg-[#1F7A72]'
                                             : isAppleIosDark
                                               ? 'bg-white/25'
@@ -2117,8 +2118,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         <span
                                           className={`block w-full flex-1 ${col.amount > 0
                                             ? isAppleIosDark
-                                              ? 'bg-gradient-to-b from-[#C8FF32]/45 via-[#C8FF32]/15 to-transparent'
-                                              : 'bg-gradient-to-b from-[#1F7A72]/38 via-[#1F7A72]/12 to-transparent'
+                                              ? 'bg-gradient-to-b from-[#34D399]/55 via-[#34D399]/18 to-transparent'
+                                              : 'bg-gradient-to-b from-[#1F7A72]/42 via-[#1F7A72]/12 to-transparent'
                                             : isAppleIosDark
                                               ? 'bg-gradient-to-b from-white/10 to-transparent'
                                               : 'bg-gradient-to-b from-black/[0.06] to-transparent'
@@ -2126,7 +2127,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         />
                                       </div>
                                     </div>
-                                    <span className={`text-[10px] font-medium tabular-nums truncate max-w-full ${isAppleIosDark ? 'text-[#8A8A8E]' : 'text-[#737373]'}`}>
+                                    <span className={`text-[10px] font-medium tabular-nums truncate max-w-full ${isAppleIosDark ? 'text-[#8AB5A5]' : 'text-[#4C7063]'}`}>
                                       {col.label}
                                     </span>
                                   </div>
@@ -2221,149 +2222,197 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                         return (
                           <div className="pt-1.5 space-y-3.5">
-                            {/* 1. KPI TOP CARDS & RINGKASAN AKTIVITAS */}
+                            {/* 1. CUBEE HERO OMZET + SQUIRCLE + GAUGE STOK + ALUR PESANAN */}
                             <div className="space-y-3">
-                              <div className="grid grid-cols-2 gap-2.5">
+                              {/* Cubee Hero Metric tucked behind Squircle Sabana Hub */}
+                              <div className="flex flex-col items-center text-center pt-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setInsightSubTab('monitoring');
+                                    setBerandaTab('insight');
+                                  }}
+                                  className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] transition-colors cursor-pointer"
+                                >
+                                  <span>Omzet aktif</span>
+                                  <span className="font-semibold text-[var(--sabana-ink)]">Detail &rsaquo;</span>
+                                </button>
+                                <div
+                                  className={`font-display text-[30px] sm:text-[34px] font-extrabold leading-none tracking-tight tabular-nums mt-1 -mb-3 relative z-0 bg-clip-text text-transparent ${isAppleIosDark
+                                    ? 'bg-gradient-to-b from-[#FFFFFF] via-[#E2F8EF] to-[#6EE7B7]'
+                                    : 'bg-gradient-to-b from-[#092119] to-[#1F7A72]'
+                                    }`}
+                                >
+                                  {formatRupiah(overview.totalActiveRevenue)}
+                                </div>
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('master')}
-                                  className={`apple-pressable text-left rounded-[14px] border p-3.5 space-y-2 cursor-pointer transition-colors ${isAppleIosDark
-                                    ? 'border-white/[0.09] bg-[#151515] hover:bg-[#1B1B1B]'
-                                    : 'border-black/[0.09] bg-[#FFFFFF] hover:bg-[#FAFAFA]'
+                                  className={`apple-pressable w-[156px] h-[94px] rounded-[24px] relative z-10 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-transform ${isAppleIosDark
+                                    ? 'bg-gradient-to-br from-[#1B2723] via-[#0C1411] to-[#060B09] border-white/14 shadow-[0_16px_32px_rgba(0,0,0,0.55)] text-[#F3FAF7]'
+                                    : 'bg-gradient-to-br from-[#FFFFFF] to-[#E6F4EE] border-[#0B3024]/12 shadow-[0_12px_26px_rgba(11,48,36,0.12)] text-[#092119]'
                                     }`}
                                 >
-                                  <div className="flex items-center justify-between gap-1">
-                                    <span className={`text-[11px] font-medium ${isAppleIosDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>
-                                      Stok Siap
-                                    </span>
-                                    <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${isAppleIosDark ? 'text-[#737373]' : 'text-[#A3A3A3]'}`} />
-                                  </div>
-                                  <div className={`font-michroma text-[22px] leading-none tabular-nums tracking-tight ${isAppleIosDark ? 'text-white' : 'text-[#141414]'}`}>
-                                    {overview.availabilityRate}%
-                                  </div>
-                                  <div className={`text-[11px] font-semibold tabular-nums ${isAppleIosDark ? 'text-[#C8FF32]' : 'text-[#1F7A72]'}`}>
-                                    {overview.totalReady}/{overview.totalAsset} unit
-                                  </div>
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveTab('pesanan')}
-                                  className={`apple-pressable text-left rounded-[14px] border p-3.5 space-y-2 cursor-pointer transition-colors ${isAppleIosDark
-                                    ? 'border-white/[0.09] bg-[#151515] hover:bg-[#1B1B1B]'
-                                    : 'border-black/[0.09] bg-[#FFFFFF] hover:bg-[#FAFAFA]'
-                                    }`}
-                                >
-                                  <div className="flex items-center justify-between gap-1">
-                                    <span className={`text-[11px] font-medium ${isAppleIosDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>
-                                      Pesanan Aktif
-                                    </span>
-                                    <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${isAppleIosDark ? 'text-[#737373]' : 'text-[#A3A3A3]'}`} />
-                                  </div>
-                                  <div className={`font-michroma text-[22px] leading-none tabular-nums tracking-tight ${isAppleIosDark ? 'text-white' : 'text-[#141414]'}`}>
-                                    {runningOrdersAll.length}
-                                  </div>
-                                  <div
-                                    className={`text-[11px] font-semibold tabular-nums ${pendingCount > 0
-                                      ? isAppleIosDark
-                                        ? 'text-[#FBBF24]'
-                                        : 'text-[#C97A16]'
-                                      : isAppleIosDark
-                                        ? 'text-[#C8FF32]'
-                                        : 'text-[#1F7A72]'
-                                      }`}
-                                  >
-                                    {pendingCount > 0 ? `${pendingCount} Diajukan` : 'Antrean aman'}
-                                  </div>
+                                  <span className="w-9 h-9 rounded-[12px] bg-gradient-to-br from-[#6EE7B7] via-[#10B981] to-[#0D5C3E] flex items-center justify-center shadow-md">
+                                    <Tent className="w-4.5 h-4.5 text-[#04140D] stroke-[2.2]" />
+                                  </span>
+                                  <span className="text-[10.5px] font-semibold tracking-wide opacity-80">
+                                    {overview.totalReady} unit siap &middot; Live
+                                  </span>
                                 </button>
                               </div>
 
-                              <div
-                                className={`rounded-[14px] border p-4 space-y-3 ${isAppleIosDark
-                                  ? 'border-white/[0.09] bg-[#151515]'
-                                  : 'border-black/[0.09] bg-[#FFFFFF]'
-                                  }`}
-                              >
-                                <div className="flex items-center justify-between gap-2">
-                                  <h3 className={`font-michroma text-[16px] tracking-tight ${isAppleIosDark ? 'text-white' : 'text-[#141414]'}`}>
-                                    Ringkasan Aktivitas
-                                  </h3>
-                                  <button
-                                    type="button"
-                                    onClick={() => setBerandaTab('rekap')}
-                                    className={`text-[11px] font-medium transition-colors cursor-pointer ${isAppleIosDark
-                                      ? 'text-[#A3A3A3] hover:text-white'
-                                      : 'text-[#737373] hover:text-[#141414]'
-                                      }`}
-                                  >
-                                    [ Lihat Rekap ]
-                                  </button>
-                                </div>
-
-                                <div className={`divide-y ${isAppleIosDark ? 'divide-white/[0.08]' : 'divide-black/[0.08]'}`}>
-                                  <button
-                                    type="button"
-                                    onClick={() => setActiveTab('stok')}
-                                    className={`w-full py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${isAppleIosDark ? 'hover:bg-white/[0.02]' : 'hover:bg-black/[0.02]'}`}
-                                  >
-                                    <span className={`text-[12.5px] ${isAppleIosDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>Sedang Disewa</span>
-                                    <span className={`text-[13px] font-semibold tabular-nums ${isAppleIosDark ? 'text-white' : 'text-[#141414]'}`}>
-                                      {stokDisewa} unit
-                                    </span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setActiveTab('stok')}
-                                    className={`w-full py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${isAppleIosDark ? 'hover:bg-white/[0.02]' : 'hover:bg-black/[0.02]'}`}
-                                  >
-                                    <span className={`text-[12.5px] ${isAppleIosDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>Rawat / Cuci</span>
-                                    <span className={`text-[13px] font-semibold tabular-nums ${isAppleIosDark ? 'text-white' : 'text-[#141414]'}`}>
-                                      {maintenanceCount} unit
-                                    </span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setBerandaTab('rekap')}
-                                    className={`w-full py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${isAppleIosDark ? 'hover:bg-white/[0.02]' : 'hover:bg-black/[0.02]'}`}
-                                  >
-                                    <span className={`text-[12.5px] ${isAppleIosDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>Siap / Ambil Hari Ini</span>
-                                    <span className={`text-[13px] font-semibold tabular-nums ${isAppleIosDark ? 'text-white' : 'text-[#141414]'}`}>
-                                      {dailyRecap.totalPreparedOrders} pesanan
-                                    </span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setBerandaTab('rekap')}
-                                    className={`w-full py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${isAppleIosDark ? 'hover:bg-white/[0.02]' : 'hover:bg-black/[0.02]'}`}
-                                  >
-                                    <span className={`text-[12.5px] ${isAppleIosDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>Status Terlambat</span>
-                                    <span
-                                      className={`text-[13px] font-semibold tabular-nums ${dailyRecap.terlambat.length > 0
-                                        ? isAppleIosDark
-                                          ? 'text-[#FF6B6B]'
-                                          : 'text-[#D9382E]'
-                                        : isAppleIosDark
-                                          ? 'text-[#C8FF32]'
-                                          : 'text-[#1F7A72]'
-                                        }`}
-                                    >
-                                      {dailyRecap.terlambat.length > 0
-                                        ? `${dailyRecap.terlambat.length} pesanan`
-                                        : 'Semua aman'}
-                                    </span>
-                                  </button>
-                                </div>
-
+                              {/* Cubee 2-Column Bento: Semi-Gauge Stok Siap + Pesanan & Lunas */}
+                              <div className="grid grid-cols-2 gap-2.5 items-stretch">
                                 <button
                                   type="button"
-                                  onClick={() => setActiveTab('pesanan')}
-                                  className={`apple-pressable w-full py-2.5 rounded-[10px] border text-[12px] font-medium transition-colors cursor-pointer ${isAppleIosDark
-                                    ? 'border-white/[0.14] text-[#D4D4D4] hover:bg-white/[0.04] hover:text-white'
-                                    : 'border-black/[0.14] text-[#404040] hover:bg-black/[0.03] hover:text-[#141414]'
+                                  onClick={() => setBerandaTab('master')}
+                                  className={`apple-pressable rounded-[20px] border p-3.5 flex flex-col items-center justify-between text-center cursor-pointer transition-colors backdrop-blur-md ${isAppleIosDark
+                                    ? 'bg-[#102A21]/58 border-[#B9F6DF]/14 hover:bg-[#143428]/70'
+                                    : 'bg-white/82 border-[#0B3024]/10 hover:bg-white'
                                     }`}
                                 >
-                                  Kelola Pesanan &amp; Stok
+                                  <div className="relative w-28 h-16 flex items-end justify-center mt-0.5">
+                                    <svg viewBox="0 0 120 68" className="w-full h-full overflow-visible">
+                                      <path
+                                        d="M 12 60 A 48 48 0 0 1 108 60"
+                                        fill="none"
+                                        stroke={isAppleIosDark ? 'rgba(255,255,255,0.16)' : 'rgba(11,48,36,0.12)'}
+                                        strokeWidth="9"
+                                        strokeLinecap="round"
+                                      />
+                                      <path
+                                        d="M 12 60 A 48 48 0 0 1 108 60"
+                                        fill="none"
+                                        stroke={isAppleIosDark ? '#E8FBF3' : '#1F7A72'}
+                                        strokeWidth="9"
+                                        strokeLinecap="round"
+                                        strokeDasharray="150.8"
+                                        strokeDashoffset={150.8 * (1 - Math.min(100, Math.max(0, overview.availabilityRate)) / 100)}
+                                      />
+                                    </svg>
+                                    <div className="absolute bottom-0 font-display text-[20px] font-bold tracking-tight tabular-nums">
+                                      {overview.availabilityRate}%
+                                    </div>
+                                  </div>
+                                  <div className="mt-2">
+                                    <div className="text-[11px] font-medium text-[var(--sabana-muted)]">Stok siap sewa</div>
+                                    <div className="text-[11.5px] font-semibold tabular-nums mt-0.5">
+                                      {overview.totalReady}/{overview.totalAsset} unit
+                                    </div>
+                                  </div>
                                 </button>
+
+                                <div className="flex flex-col gap-2.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => setActiveTab('pesanan')}
+                                    className={`apple-pressable text-left rounded-[18px] border p-3.5 flex-1 flex flex-col justify-center cursor-pointer transition-colors backdrop-blur-md ${isAppleIosDark
+                                      ? 'bg-[#102A21]/58 border-[#B9F6DF]/14 hover:bg-[#143428]/70'
+                                      : 'bg-white/82 border-[#0B3024]/10 hover:bg-white'
+                                      }`}
+                                  >
+                                    <div className="flex items-center justify-between gap-1">
+                                      <span className="text-[11px] font-medium text-[var(--sabana-muted)]">Pesanan Aktif</span>
+                                      <ChevronRight className="w-3.5 h-3.5 text-[var(--sabana-muted)] shrink-0" />
+                                    </div>
+                                    <div className="flex items-baseline justify-between gap-1.5 mt-1">
+                                      <span className="font-display text-[21px] font-bold leading-none tabular-nums">
+                                        {runningOrdersAll.length}
+                                      </span>
+                                      <span
+                                        className={`text-[10.5px] font-semibold tabular-nums ${pendingCount > 0
+                                          ? 'text-[var(--sabana-amber)]'
+                                          : 'text-[var(--sabana-primary)]'
+                                          }`}
+                                      >
+                                        {pendingCount > 0 ? `${pendingCount} Diajukan` : 'Aman'}
+                                      </span>
+                                    </div>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => setBerandaTab('rekap')}
+                                    className={`apple-pressable text-left rounded-[18px] border p-3.5 flex-1 flex flex-col justify-center cursor-pointer transition-colors backdrop-blur-md ${isAppleIosDark
+                                      ? 'bg-[#102A21]/58 border-[#B9F6DF]/14 hover:bg-[#143428]/70'
+                                      : 'bg-white/82 border-[#0B3024]/10 hover:bg-white'
+                                      }`}
+                                  >
+                                    <div className="flex items-center justify-between gap-1">
+                                      <span className="text-[11px] font-medium text-[var(--sabana-muted)]">Lunas Tercatat</span>
+                                      <ChevronRight className="w-3.5 h-3.5 text-[var(--sabana-muted)] shrink-0" />
+                                    </div>
+                                    <div className="font-display text-[17px] font-bold leading-tight tabular-nums mt-1 truncate">
+                                      {formatRupiah(overview.recordedRevenue)}
+                                    </div>
+                                  </button>
+                                </div>
+                              </div>
+
+                              {/* Cubee 4-Step Flow Strip: Alur Pesanan Hari Ini */}
+                              <div
+                                className={`rounded-[20px] border p-3.5 space-y-2.5 backdrop-blur-md ${isAppleIosDark
+                                  ? 'bg-[#102A21]/58 border-[#B9F6DF]/14'
+                                  : 'bg-white/82 border-[#0B3024]/10'
+                                  }`}
+                              >
+                                <div className="flex items-center justify-between text-[11.5px] font-medium text-[var(--sabana-muted)]">
+                                  <span>Alur pesanan sekarang</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setActiveTab('pesanan')}
+                                    className="font-semibold text-[var(--sabana-primary)] hover:underline cursor-pointer"
+                                  >
+                                    Kelola &rarr;
+                                  </button>
+                                </div>
+                                <div className="flex items-center justify-between gap-1 text-center tabular-nums">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOrderFilter('Diajukan');
+                                      setActiveTab('pesanan');
+                                    }}
+                                    className="flex-1 py-1 rounded-[10px] hover:bg-white/[0.06] transition-colors cursor-pointer"
+                                  >
+                                    <div className="text-[15px] font-bold leading-tight">{pendingCount}</div>
+                                    <div className="text-[10.5px] text-[var(--sabana-muted)] mt-0.5">Diajukan</div>
+                                  </button>
+                                  <span className="text-xs text-[var(--sabana-muted)] opacity-60">&rarr;</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOrderFilter('Disiapkan');
+                                      setActiveTab('pesanan');
+                                    }}
+                                    className="flex-1 py-1 rounded-[10px] hover:bg-white/[0.06] transition-colors cursor-pointer"
+                                  >
+                                    <div className="text-[15px] font-bold leading-tight">{dailyRecap.totalPreparedOrders}</div>
+                                    <div className="text-[10.5px] text-[var(--sabana-muted)] mt-0.5">Disiapkan</div>
+                                  </button>
+                                  <span className="text-xs text-[var(--sabana-muted)] opacity-60">&rarr;</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOrderFilter('Diambil');
+                                      setActiveTab('pesanan');
+                                    }}
+                                    className="flex-1 py-1 rounded-[10px] hover:bg-white/[0.06] transition-colors cursor-pointer"
+                                  >
+                                    <div className="text-[15px] font-bold leading-tight">{dailyRecap.totalUnitsOut}</div>
+                                    <div className="text-[10.5px] text-[var(--sabana-muted)] mt-0.5">Diambil</div>
+                                  </button>
+                                  <span className="text-xs text-[var(--sabana-muted)] opacity-60">&rarr;</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setBerandaTab('rekap')}
+                                    className="flex-1 py-1 rounded-[10px] hover:bg-white/[0.06] transition-colors cursor-pointer"
+                                  >
+                                    <div className="text-[15px] font-bold leading-tight">{dailyRecap.kembali.length}</div>
+                                    <div className="text-[10.5px] text-[var(--sabana-muted)] mt-0.5">Kembali</div>
+                                  </button>
+                                </div>
                               </div>
                             </div>
 
@@ -2810,8 +2859,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             aria-label="Tampilan Insight Bisnis"
                             className={`w-full p-1 rounded-full grid grid-cols-2 gap-1 border ${isAppleIos
                               ? isAppleIosDark
-                                ? 'bg-[#151515] border-white/[0.09]'
-                                : 'bg-[#ECECE8] border-black/[0.07]'
+                                ? 'bg-white/[0.06] border-[#B9F6DF]/14'
+                                : 'bg-[#0B3024]/[0.05] border-[#0B3024]/[0.08]'
                               : isMountainGlass
                                 ? isMountainGlassDark
                                   ? 'bg-[#0B191C]/70 border-[#CEE8E5]/16'
@@ -2836,7 +2885,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   className={`apple-pressable py-2 px-3 rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${active
                                     ? isAppleIos
                                       ? isAppleIosDark
-                                        ? 'bg-[#C8FF32] text-[#0A0A0A]'
+                                        ? 'bg-[#FFFFFF] text-[#071A14]'
                                         : 'bg-[#1F7A72] text-[#FFFFFF]'
                                       : isMountainGlass
                                         ? isMountainGlassDark
@@ -2845,8 +2894,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         : 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)]'
                                     : isAppleIos
                                       ? isAppleIosDark
-                                        ? 'text-[#8A8A8E] hover:text-white'
-                                        : 'text-[#737373] hover:text-[#141414]'
+                                        ? 'text-[#A6CABD] hover:text-[#F3FAF7]'
+                                        : 'text-[#4C7063] hover:text-[#092119]'
                                       : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
                                     }`}
                                 >
@@ -6439,8 +6488,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             }}
             className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(2.6rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-xs ${isAppleIos
               ? isAppleIosDark
-                ? 'from-[#0D0D0D]/55 via-[#0D0D0D]/20'
-                : 'from-[#F5F5F3]/55 via-[#F5F5F3]/20'
+                ? 'from-[#198761]/45 via-[#0B3024]/15'
+                : 'from-[#99E8CB]/40 via-[#D8F0E6]/15'
               : isMountainGlass
                 ? isMountainGlassDark
                   ? 'from-[#071113]/42 via-[#071113]/15'
@@ -6455,8 +6504,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   aria-label="Navigasi Utama Mobile"
                   className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 backdrop-blur-xl ${isAppleIos
                     ? isAppleIosDark
-                      ? 'bg-[#141414]/95 border border-white/[0.09] shadow-[0_14px_34px_rgba(0,0,0,0.75)]'
-                      : 'bg-[#FFFFFF]/95 border border-black/[0.09] shadow-[0_12px_30px_rgba(20,20,20,0.08)]'
+                      ? 'bg-white/[0.16] border border-white/25 shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
+                      : 'bg-white/85 border border-[#0B3024]/12 shadow-[0_12px_30px_rgba(11,48,36,0.10)]'
                     : isMountainGlass
                       ? `mg-preserve-pine border ${isMountainGlassDark ? 'border-[#CEE8E5]/18' : 'border-white/16'} shadow-[0_16px_36px_rgba(6,20,20,0.4)]`
                       : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
@@ -6473,7 +6522,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     const isActive = displayNavTab === id && !isQuickOrderOpen;
                     const activeTextColor = isAppleIos
                       ? isAppleIosDark
-                        ? 'text-[#0A0A0A]'
+                        ? 'text-[#071A14]'
                         : 'text-[#FFFFFF]'
                       : isMountainGlass
                         ? 'text-[#0A2221]'
@@ -6488,11 +6537,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         aria-label={label}
                         aria-current={isActive ? 'page' : undefined}
                         className={`apple-pressable relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${isActive
-                          ? 'flex-[1.95] px-2.5 text-[#0A0A0A] gap-1.5'
+                          ? 'flex-[1.95] px-2.5 text-[#071A14] gap-1.5'
                           : isAppleIos
                             ? isAppleIosDark
-                              ? 'flex-1 px-2 text-[#8E8E93] hover:text-[#FFFFFF]'
-                              : 'flex-1 px-2 text-[#6E6A63] hover:text-[#141414]'
+                              ? 'flex-1 px-2 text-[#E2F8EF]/80 hover:text-[#FFFFFF]'
+                              : 'flex-1 px-2 text-[#4C7063] hover:text-[#092119]'
                             : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
                           }`}
                       >
@@ -6503,7 +6552,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             transition={APPLE_SPRING_DEFAULT}
                             className={`absolute inset-0 will-change-transform ${isAppleIos
                               ? isAppleIosDark
-                                ? 'bg-[#C8FF32]'
+                                ? 'bg-[#FFFFFF]'
                                 : 'bg-[#1F7A72]'
                               : isMountainGlass
                                 ? 'mg-preserve-white'
@@ -6573,8 +6622,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         style={{ transformOrigin: 'bottom right' }}
                         className={`absolute bottom-[calc(100%+12px)] right-0 z-50 w-[238px] rounded-[22px] p-1.5 border backdrop-blur-2xl shadow-[0_18px_38px_rgba(0,0,0,0.28)] space-y-1 ${isAppleIos
                           ? isAppleIosDark
-                            ? 'bg-[#151515]/96 border-white/[0.10] text-[#FFFFFF]'
-                            : 'bg-[#FFFFFF]/96 border-black/8 text-[#141414]'
+                            ? 'bg-[#0B221A]/95 border-[#B9F6DF]/18 text-[#F3FAF7]'
+                            : 'bg-white/95 border-[#0B3024]/10 text-[#092119]'
                           : isMountainGlass
                             ? isMountainGlassDark
                               ? 'bg-[#0C1D20]/95 border-white/16 text-[#EEF6F5]'
@@ -6595,8 +6644,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <span
                             className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
                               ? isAppleIosDark
-                                ? 'bg-[#C8FF32]/16 text-[#C8FF32]'
-                                : 'bg-[#1F7A72]/12 text-[#1F7A72]'
+                                ? 'bg-[#34D399]/18 text-[#34D399]'
+                                : 'bg-[#1F7A72]/14 text-[#1F7A72]'
                               : 'bg-[#0D2B2A] text-[#F6F4F1]'
                               }`}
                           >
@@ -6654,8 +6703,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   title="Asisten AI & Tambah Pesanan"
                   className={`apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,background-color] cursor-pointer shrink-0 backdrop-blur-xl ${isAppleIos
                     ? isAppleIosDark
-                      ? 'bg-[#141414]/95 hover:bg-[#1D1D1D] border border-white/[0.09] text-[#C8FF32] shadow-[0_14px_30px_rgba(0,0,0,0.7)]'
-                      : 'bg-[#FFFFFF]/92 hover:bg-[#FFFFFF] border border-black/8 text-[#1F7A72] shadow-[0_12px_30px_rgba(20,20,20,0.10)]'
+                      ? 'bg-[#34D399] hover:bg-[#6EE7B7] border border-white/20 text-[#05130E] shadow-[0_14px_30px_rgba(0,0,0,0.45)]'
+                      : 'bg-[#1F7A72] hover:bg-[#175E58] border border-white/20 text-[#FFFFFF] shadow-[0_12px_30px_rgba(11,48,36,0.18)]'
                     : isMountainGlass
                       ? 'mg-preserve-pine border border-white/22 hover:brightness-110 shadow-[0_12px_28px_rgba(6,20,20,0.36)]'
                       : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
