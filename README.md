@@ -27,6 +27,7 @@ Antarmuka Sabana Adventure dirancang dengan pendekatan **Mobile-First Unified La
    - Menyediakan toggle **Tema Gelap** di menu Pengaturan dengan palet *obsidian frosted glass* agar tetap nyaman dan terbaca jelas saat operasional malam hari maupun siang hari, lengkap dengan dukungan `env(safe-area-inset-*)` untuk PWA iOS.
 4. **Fokus Visualisasi DS Sesuai Ruang Lingkup**:
    - Halaman **Overview** menampilkan ringkasan stok real-time dan kartu accordion **`PREDIKSI 4 MINGGU`** (DS), sementara tab **Insight Bisnis** menyajikan data murni dari tim Data Science (grafik 4 minggu, rekap historis, rekomendasi) dengan label **`Data Sintetis · Prediksi`** serta daftar keterbatasan data.
+   - Tab **Insight Bisnis** dibuka oleh **Dasbor Pemantauan** (`DsMonitoringDashboard`): jumlah pesanan, pendapatan, alat terlaris, persentase stok sedang disewa, tren pendapatan vs pengeluaran, dan rekap keuangan dengan filter tanggal dan kategori. Angka dihitung langsung dari basis data lewat `GET /api/v1/dashboard/summary` dan dimuat ulang tiap menit. Definisi angka: `sabana-data/docs/integrasi_dasbor.md`.
 
 ## Struktur
 
