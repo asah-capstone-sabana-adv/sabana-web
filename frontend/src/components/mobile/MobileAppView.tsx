@@ -79,9 +79,7 @@ import {
   isMountainGlassPreset,
   readStylePreset,
   saveStylePreset,
-  switchStyleFamily,
   toggleStyleDarkMode,
-  type StyleFamily,
   type StylePreset,
 } from '../../utils/theme';
 import {
@@ -628,13 +626,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     saveStylePreset(next);
     applyStylePreset(next);
     setStylePreset(next);
-  };
-
-  const handleSelectSeasonTheme = (family: StyleFamily) => {
-    handleSelectStyle(switchStyleFamily(stylePreset, family));
-    if (family === 'mountain-glass') {
-      updateAdminBg({ presetId: 'mountain', applyToAllPages: true });
-    }
   };
 
   const handleSaveProfileName = async (e: React.FormEvent) => {
@@ -5153,91 +5144,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       <Moon className="w-3.5 h-3.5" />
                                       <span>Gelap</span>
                                     </span>
-                                  </button>
-                                </div>
-                              </div>
-
-                              {/* Section 2: Gaya Tema (Sabana Clean vs Sabana Glass) */}
-                              <div
-                                className={`rounded-[22px] border p-4 space-y-3 ${isAppleIos
-                                  ? isAppleIosDark
-                                    ? 'bg-[#1C1C1E] border-white/10'
-                                    : 'bg-[#FFFFFF] border-black/7 shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
-                                  : 'bg-[#FFFFFF]/80 backdrop-blur-md border-white/70 shadow-[0_8px_24px_rgba(20,20,20,0.06)]'
-                                  }`}
-                              >
-                                <div>
-                                  <div className="text-[14px] font-bold text-[var(--sabana-ink)]">
-                                    Gaya Tema
-                                  </div>
-                                  <div className="text-[11.5px] text-[var(--sabana-muted)] mt-0.5">
-                                    Gabungan Apple &amp; Sabana, atau mode kaca pegunungan penuh
-                                  </div>
-                                </div>
-
-                                <div
-                                  role="group"
-                                  aria-label="Pilih gaya tema"
-                                  className="grid grid-cols-2 gap-3"
-                                >
-                                  {/* Sabana Clean (Tema Utama) */}
-                                  <button
-                                    type="button"
-                                    aria-pressed={isAppleIos}
-                                    onClick={() => handleSelectSeasonTheme('apple-ios')}
-                                    className={`apple-pressable rounded-[18px] p-3 text-left border transition-all cursor-pointer space-y-2 ${isAppleIos
-                                      ? 'border-[var(--sabana-primary)] bg-[var(--sabana-primary-light)]/50 ring-1 ring-[var(--sabana-primary)]'
-                                      : isAppleIosDark
-                                        ? 'border-white/10 bg-[#242426] hover:bg-[#2C2C2E]'
-                                        : 'border-black/8 bg-[#FAF8F5] hover:bg-[#EFEAE2]'
-                                      }`}
-                                  >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <div className="flex items-center gap-1.5 min-w-0">
-                                        <span className="text-[13px] font-bold text-[var(--sabana-ink)] truncate">
-                                          Sabana Clean
-                                        </span>
-                                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] shrink-0">
-                                          Utama
-                                        </span>
-                                      </div>
-                                      {isAppleIos && (
-                                        <CheckCircle2 className="w-4 h-4 text-[var(--sabana-primary)] shrink-0" />
-                                      )}
-                                    </div>
-                                    <div className="text-[11px] text-[var(--sabana-muted)] leading-snug">
-                                      Kartu solid bersih gaya Apple dengan latar foto Pegunungan Sabana.
-                                    </div>
-                                  </button>
-
-                                  {/* Mountain Glass (Tema Sekunder) */}
-                                  <button
-                                    type="button"
-                                    aria-pressed={isMountainGlass}
-                                    onClick={() => handleSelectSeasonTheme('mountain-glass')}
-                                    className={`apple-pressable rounded-[18px] p-3 text-left border transition-all cursor-pointer space-y-2 ${isMountainGlass
-                                      ? 'border-[var(--sabana-primary)] bg-[var(--sabana-primary-light)]/50 ring-1 ring-[var(--sabana-primary)]'
-                                      : isAppleIosDark
-                                        ? 'border-white/10 bg-[#242426] hover:bg-[#2C2C2E]'
-                                        : 'border-black/8 bg-[#FAF8F5] hover:bg-[#EFEAE2]'
-                                      }`}
-                                  >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <div className="flex items-center gap-1.5 min-w-0">
-                                        <span className="text-[13px] font-bold text-[var(--sabana-ink)] truncate">
-                                          Mountain Glass
-                                        </span>
-                                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-black/10 dark:bg-white/12 text-[var(--sabana-muted)] shrink-0">
-                                          Sekunder
-                                        </span>
-                                      </div>
-                                      {isMountainGlass && (
-                                        <CheckCircle2 className="w-4 h-4 text-[var(--sabana-primary)] shrink-0" />
-                                      )}
-                                    </div>
-                                    <div className="text-[11px] text-[var(--sabana-muted)] leading-snug">
-                                      Kaca pegunungan transparan penuh di seluruh halaman.
-                                    </div>
                                   </button>
                                 </div>
                               </div>

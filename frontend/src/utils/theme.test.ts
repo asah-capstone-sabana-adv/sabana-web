@@ -36,8 +36,8 @@ test('normalizeStylePreset defaults unknown values to apple-ios and migrates leg
   assert.equal(normalizeStylePreset('cardy-light'), 'apple-ios');
   assert.equal(normalizeStylePreset('cardy-dark'), 'apple-ios');
   assert.equal(normalizeStylePreset('forest-light'), 'apple-ios');
-  assert.equal(normalizeStylePreset('mountain-glass'), 'mountain-glass');
-  assert.equal(normalizeStylePreset('mountain-glass-dark'), 'mountain-glass-dark');
+  assert.equal(normalizeStylePreset('mountain-glass'), 'apple-ios');
+  assert.equal(normalizeStylePreset('mountain-glass-dark'), 'apple-ios-dark');
 });
 
 test('isAppleIosPreset detects light and dark apple-ios presets only', () => {

@@ -41,16 +41,11 @@ export function switchStyleFamily(
 }
 
 export function normalizeStylePreset(raw: string | null | undefined): StylePreset {
-  if (
-    raw === 'apple-ios' ||
-    raw === 'apple-ios-dark' ||
-    raw === 'mountain-glass' ||
-    raw === 'mountain-glass-dark'
-  ) {
+  if (raw === 'apple-ios' || raw === 'apple-ios-dark') {
     return raw;
   }
-  if (raw === 'cardy-light' || raw === 'forest-light') {
-    return 'apple-ios';
+  if (raw === 'mountain-glass-dark') {
+    return 'apple-ios-dark';
   }
   return 'apple-ios';
 }

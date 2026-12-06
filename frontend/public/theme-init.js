@@ -3,15 +3,13 @@
     var validStyles = [
       'apple-ios',
       'apple-ios-dark',
-      'mountain-glass',
-      'mountain-glass-dark',
     ];
     var rawStyle = localStorage.getItem('sabana_style_preset');
     var stylePreset = 'apple-ios';
     if (rawStyle && validStyles.indexOf(rawStyle) !== -1) {
       stylePreset = rawStyle;
-    } else if (rawStyle === 'cardy-light' || rawStyle === 'forest-light') {
-      stylePreset = 'apple-ios';
+    } else if (rawStyle === 'mountain-glass-dark') {
+      stylePreset = 'apple-ios-dark';
     }
     document.documentElement.dataset.style = stylePreset;
 
