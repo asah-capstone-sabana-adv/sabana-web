@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ArrowLeft,
   ArrowRight,
+  ChevronLeft,
   ChevronRight,
   ChevronDown,
   Eye,
@@ -218,6 +219,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     setOptimisticNavTab(id);
     setIsQuickOrderOpen(false);
     setIsThemeDetailOpen(false);
+    if (id === 'beranda') {
+      setBerandaTab('all');
+    }
     startTabTransition(() => {
       setActiveTab(id);
     });
@@ -994,185 +998,79 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         >
           {isCardyBeranda ? (
             isAppleIos ? (
-              <div className="w-full flex flex-col gap-3.5 pt-3.5 pb-2">
-                {/* Baris 1: Seimbang Kiri (Brand + Sapaan) & Kanan (Pintasan Asisten AI) */}
-                <div className="w-full flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <img
-                      src="/sabana-logo.svg"
-                      alt="Sabana Adventure"
-                      className={`w-9 h-9 rounded-full shrink-0 border shadow-xs ${isAppleIos && berandaTab !== 'all'
-                        ? isAppleIosDark
-                          ? 'border-white/15'
-                          : 'border-black/10'
-                        : 'border-white/25'
-                        }`}
-                    />
-                    <div className="min-w-0">
-                      <div
-                        className={`text-[10px] font-bold uppercase tracking-[0.08em] leading-none ${isAppleIos && berandaTab !== 'all'
-                          ? 'text-[var(--sabana-muted)]'
-                          : 'text-white/80'
-                          }`}
-                      >
-                        SABANA ADVENTURE
+              berandaTab === 'all' ? (
+                <div className="w-full flex flex-col pt-3.5 pb-2">
+                  {/* Baris 1: Seimbang Kiri (Brand + Sapaan) & Kanan (Pintasan Asisten AI) */}
+                  <div className="w-full flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <img
+                        src="/sabana-logo.svg"
+                        alt="Sabana Adventure"
+                        className="w-9 h-9 rounded-full shrink-0 border border-white/25 shadow-xs"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-bold uppercase tracking-[0.08em] leading-none text-white/80">
+                          SABANA ADVENTURE
+                        </div>
+                        <h1 className="font-display text-[18px] sm:text-[19.5px] font-bold tracking-[-0.02em] leading-tight truncate mt-0.5 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]">
+                          <span>Halo, {staffGreetingName}</span>
+                        </h1>
                       </div>
-                      <h1
-                        className={`font-display text-[18px] sm:text-[19.5px] font-bold tracking-[-0.02em] leading-tight truncate mt-0.5 ${isAppleIos && berandaTab !== 'all'
-                          ? 'text-[var(--sabana-ink)]'
-                          : 'text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]'
-                          }`}
-                      >
-                        <span>Halo, {staffGreetingName}</span>
-                      </h1>
                     </div>
-                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsSparkleMenuOpen(false);
-                      setIsAssistantOpen(true);
-                    }}
-                    className={`apple-pressable shrink-0 min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${isAppleIosDark
-                      ? 'bg-[#141917] border-white/15 text-[#F5F7F6] hover:bg-[#1C2320]'
-                      : 'bg-[#FFFFFF] border-black/10 text-[#141414] hover:bg-[#F4F5F2] shadow-sm'
-                      }`}
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-[var(--sabana-primary)]" />
-                    <span>Asisten AI</span>
-                  </button>
-                </div>
-
-                {/* Baris 2: Pill Ringan ala Apple iOS (tanpa kapsul pembungkus tebal) */}
-                {isAppleIos ? (
-                  <div
-                    role="tablist"
-                    aria-label="Sub-menu Beranda"
-                    className="w-full grid grid-cols-4 gap-1.5"
-                  >
-                    {(
-                      [
-                        { id: 'all', label: 'Overview' },
-                        { id: 'master', label: 'Master' },
-                        { id: 'insight', label: 'Insight' },
-                        {
-                          id: 'rekap',
-                          label: 'Rekap',
-                          count: dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length,
-                        },
-                      ] as const
-                    ).map((tab) => {
-                      const isActive = berandaTab === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={isActive}
-                          onClick={() => setBerandaTab(tab.id)}
-                          className={`apple-pressable py-1.5 px-1.5 rounded-full text-[11.5px] whitespace-nowrap flex items-center justify-center gap-1 transition-all cursor-pointer ${isActive
-                            ? isAppleIosDark
-                              ? 'bg-[#34D399] text-[#061A13] font-bold shadow-xs'
-                              : 'bg-[#1F7A72] text-[#FFFFFF] font-bold shadow-[0_2px_8px_rgba(31,122,114,0.28)]'
-                            : isAppleIosDark
-                              ? 'bg-[#141917]/85 hover:bg-[#1C2320] text-[#C5CEC9] font-medium border border-white/[0.08]'
-                              : berandaTab === 'all'
-                                ? 'bg-white/75 hover:bg-white/90 text-[#1C2420] font-medium shadow-[0_1px_4px_rgba(0,0,0,0.06)]'
-                                : 'bg-[#E7EAE5] hover:bg-[#DCE0DA] text-[#3C3C43] font-medium'
-                            }`}
-                        >
-                          <span className="truncate">{tab.label}</span>
-                          {'count' in tab && (tab.count ?? 0) > 0 && (
-                            <span
-                              className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold tabular-nums leading-none shrink-0 ${isActive
-                                ? isAppleIosDark
-                                  ? 'bg-[#061A13] text-[#34D399]'
-                                  : 'bg-[#FFFFFF] text-[#1F7A72]'
-                                : isAppleIosDark
-                                  ? 'bg-[#1C2320] text-[#D0D7D4]'
-                                  : 'bg-black/[0.08] text-[#3C3C43]'
-                                }`}
-                            >
-                              {tab.count}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <LayoutGroup id="beranda-subtabs">
-                    <div
-                      role="tablist"
-                      aria-label="Sub-menu Beranda"
-                      className={`w-full p-[3px] rounded-full grid grid-cols-4 gap-0.5 border ${isAppleIosDark
-                        ? 'bg-[#1C1C1E] border-white/10'
-                        : 'bg-[#EAE4DA]/80 border-black/5'
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsSparkleMenuOpen(false);
+                        setIsAssistantOpen(true);
+                      }}
+                      className={`apple-pressable shrink-0 min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${isAppleIosDark
+                        ? 'bg-[#141917] border-white/15 text-[#F5F7F6] hover:bg-[#1C2320]'
+                        : 'bg-[#FFFFFF] border-black/10 text-[#141414] hover:bg-[#F4F5F2] shadow-sm'
                         }`}
                     >
-                      {(
-                        [
-                          { id: 'all', label: 'Overview' },
-                          { id: 'master', label: 'Master' },
-                          { id: 'insight', label: 'Insight' },
-                          {
-                            id: 'rekap',
-                            label: 'Rekap',
-                            count: dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length,
-                          },
-                        ] as const
-                      ).map((tab) => {
-                        const isActive = berandaTab === tab.id;
-                        return (
-                          <button
-                            key={tab.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={isActive}
-                            onClick={() => setBerandaTab(tab.id)}
-                            className={`relative min-h-[32px] px-1.5 py-1 rounded-full text-[11.5px] whitespace-nowrap flex items-center justify-center gap-1 transition-colors cursor-pointer ${isActive
-                              ? isAppleIosDark
-                                ? 'text-[#000000] font-bold'
-                                : 'text-[#141414] font-bold'
-                              : isAppleIosDark
-                                ? 'text-[#EBEBF5]/75 hover:text-[#FFFFFF] font-medium'
-                                : 'text-[#6E6A63] hover:text-[#141414] font-medium'
-                              }`}
-                          >
-                            {isActive && (
-                              <motion.span
-                                layoutId="beranda-segmented-pill"
-                                transition={APPLE_SPRING_DEFAULT}
-                                style={{ borderRadius: 9999 }}
-                                className={`absolute inset-0 will-change-transform ${isAppleIosDark
-                                  ? 'bg-[#34D399] shadow-xs'
-                                  : 'bg-[#FFFFFF] shadow-[0_1px_4px_rgba(20,20,20,0.09)]'
-                                  }`}
-                              />
-                            )}
-                            <span className="relative z-10 truncate">{tab.label}</span>
-                            {'count' in tab && (tab.count ?? 0) > 0 && (
-                              <span
-                                className={`relative z-10 min-w-[16px] h-[16px] px-1 rounded-full text-[9.5px] font-bold tabular-nums leading-none flex items-center justify-center ${isActive
-                                  ? isAppleIosDark
-                                    ? 'bg-[#000000]/18 text-[#000000]'
-                                    : 'bg-[#1F7A72] text-[#FFFFFF]'
-                                  : isAppleIosDark
-                                    ? 'bg-white/14 text-[#FFFFFF]'
-                                    : 'bg-black/8 text-[#3C3C43]'
-                                  }`}
-                              >
-                                {tab.count}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </LayoutGroup>
-                )}
-              </div>
+                      <Sparkles className="w-3.5 h-3.5 text-[var(--sabana-primary)]" />
+                      <span>Asisten AI</span>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-2.5 pb-1.5">
+                  <div className="flex justify-start">
+                    <button
+                      type="button"
+                      onClick={() => setBerandaTab('all')}
+                      className="apple-pressable inline-flex items-center gap-0.5 text-[13.5px] font-semibold text-[var(--sabana-primary)] hover:opacity-75 transition-opacity cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4 -ml-1" />
+                      <span>Beranda</span>
+                    </button>
+                  </div>
+                  <div className="text-[14.5px] font-bold tracking-[-0.01em] text-[var(--sabana-ink)] text-center truncate">
+                    {berandaTab === 'master'
+                      ? 'Master Stok'
+                      : berandaTab === 'insight'
+                        ? 'Insight Bisnis'
+                        : 'Rekap Harian'}
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsSparkleMenuOpen(false);
+                        setIsAssistantOpen(true);
+                      }}
+                      aria-label="Buka Asisten AI"
+                      className={`apple-pressable inline-flex items-center justify-center w-8 h-8 rounded-full border transition-colors cursor-pointer ${isAppleIosDark
+                        ? 'bg-[#141917] border-white/15 text-[#F5F7F6] hover:bg-[#1C2320]'
+                        : 'bg-[#FFFFFF] border-black/10 text-[#141414] hover:bg-[#F4F5F2] shadow-xs'
+                        }`}
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-[var(--sabana-primary)]" />
+                    </button>
+                  </div>
+                </div>
+              )
             ) : (
               <div className="w-full flex flex-col">
                 {/* Baris 1: Logo Sabana Adventure di tengah atas */}
@@ -1223,84 +1121,29 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </button>
                 </div>
 
-                {/* Sub-menu Beranda berbentuk floating pill tabs (menyatu dengan header) */}
-                <div
-                  role="tablist"
-                  aria-label="Sub-menu Beranda"
-                  className={`w-full pt-0.5 flex items-center justify-between gap-1 overflow-x-auto scrollbar-none snap-x transition-[padding] duration-200 ${berandaTab === 'all' ? 'pb-6' : 'pb-3.5'}`}
-                >
-                  {(
-                    [
-                      { id: 'all', label: 'Overview' },
-                      { id: 'master', label: 'Master Stok' },
-                      { id: 'insight', label: 'Insight Bisnis' },
-                      {
-                        id: 'rekap',
-                        label: 'Rekap Harian',
-                        count: dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length,
-                      },
-                    ] as const
-                  ).map((tab) => {
-                    const isActive = berandaTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => setBerandaTab(tab.id)}
-                        className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-[11.5px] whitespace-nowrap shrink-0 snap-start flex items-center gap-1 transition-colors cursor-pointer ${isActive
-                          ? isAppleIos
-                            ? isAppleIosDark
-                              ? 'bg-[#34D399] text-[#000000] font-bold shadow-xs'
-                              : 'bg-[#1F7A72] text-[#FFFFFF] font-bold shadow-xs'
-                            : isMountainGlass
-                              ? 'mg-preserve-white font-bold shadow-[0_4px_14px_rgba(6,24,24,0.22)]'
-                              : isCardyDark
-                                ? 'cardy-dark-preserve-light font-bold shadow-[0_2px_10px_rgba(0,0,0,0.35)]'
-                                : 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_2px_10px_rgba(20,20,20,0.08)]'
-                          : isAppleIos
-                            ? isAppleIosDark
-                              ? 'bg-[#1C1C1E] hover:bg-[#2C2C2E] text-[#EBEBF5]/80 font-medium border border-white/10'
-                              : 'bg-[#EFEAE2] hover:bg-[#E4DED2] text-[#3C3C43] font-medium'
-                            : isMountainGlass
-                              ? isMountainGlassDark
-                                ? 'bg-white/10 hover:bg-white/16 backdrop-blur-md text-[#D8ECEA] font-medium border border-white/16'
-                                : 'bg-white/20 hover:bg-white/28 backdrop-blur-md text-[#F4FAF9] font-medium border border-white/34'
-                              : isCardyDark
-                                ? 'bg-white/10 hover:bg-white/16 backdrop-blur-md text-[#E7E4DC] font-medium border border-white/10'
-                                : 'bg-black/10 hover:bg-black/16 backdrop-blur-md text-[#141414]/80 font-medium'
-                          }`}
-                      >
-                        <span>{tab.label}</span>
-                        {'count' in tab && (tab.count ?? 0) > 0 && (
-                          <span
-                            className={`min-w-[16px] h-4 px-1 rounded-full text-[9.5px] font-bold tabular-nums leading-none flex items-center justify-center ${isActive
-                              ? isAppleIos
-                                ? isAppleIosDark
-                                  ? 'bg-[#000000]/20 text-[#000000]'
-                                  : 'bg-white/22 text-[#FFFFFF]'
-                                : isMountainGlass
-                                  ? 'bg-[#0A2221]/14 text-[#0A2221]'
-                                  : 'bg-[#141414] text-[#FFFFFF]'
-                              : isAppleIos
-                                ? isAppleIosDark
-                                  ? 'bg-white/14 text-[#FFFFFF]'
-                                  : 'bg-[#FFFFFF] text-[#141414]'
-                                : isMountainGlass
-                                  ? 'bg-white/22 text-[#F4FAF9]'
-                                  : isCardyDark
-                                    ? 'bg-white/18 text-[#F4F2EE]'
-                                    : 'bg-[#FFFFFF]/80 text-[#141414]'
-                              }`}
-                          >
-                            {tab.count}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                {/* Sub-menu Beranda: tanpa tab kapsul di Overview, pakai tombol kembali saat masuk detail */}
+                {berandaTab !== 'all' && (
+                  <div className="w-full pb-2 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setBerandaTab('all')}
+                      className={`inline-flex items-center gap-1 text-[13px] font-semibold cursor-pointer transition-opacity hover:opacity-75 ${isMountainGlass
+                        ? 'mg-on-backdrop'
+                        : 'text-[var(--sabana-primary)]'
+                        }`}
+                    >
+                      <ChevronLeft className="w-4 h-4 -ml-1" />
+                      <span>Beranda</span>
+                    </button>
+                    <span className={`text-[12.5px] font-bold ${isMountainGlass ? 'mg-on-backdrop' : 'text-[#141414]'}`}>
+                      {berandaTab === 'master'
+                        ? 'Master Stok'
+                        : berandaTab === 'insight'
+                          ? 'Insight Bisnis'
+                          : 'Rekap Harian'}
+                    </span>
+                  </div>
+                )}
               </div>
             )
           ) : isCardyProfil ? (
@@ -2141,6 +1984,38 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </span>
                               </button>
                             </div>
+
+                            {/* 1b. KARTU PINTASAN REKAP HARIAN */}
+                            <button
+                              type="button"
+                              onClick={() => setBerandaTab('rekap')}
+                              className={`apple-pressable w-full text-left rounded-[18px] border px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer transition-colors ${isAppleIosDark
+                                ? 'bg-[#141917] border-white/[0.10] hover:bg-[#1C2320] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
+                                : 'bg-[#FFFFFF] border-black/[0.08] hover:bg-[#FAFAFA] shadow-[0_2px_10px_rgba(20,20,20,0.06)]'
+                                }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="text-[10px] font-bold uppercase tracking-[0.07em] text-[var(--sabana-muted)]">
+                                  REKAP HARIAN
+                                </div>
+                                <div className="text-[13px] font-bold mt-0.5 tabular-nums truncate">
+                                  {dailyRecap.totalPreparedOrders} siap/ambil · {dailyRecap.totalUnitsOut} di luar
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span
+                                  className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums ${dailyRecap.terlambat.length > 0
+                                    ? 'bg-[var(--sabana-crimson-surface)] text-[var(--sabana-crimson)]'
+                                    : isAppleIosDark
+                                      ? 'bg-[#34D399]/16 text-[#34D399]'
+                                      : 'bg-[#1F7A72]/12 text-[#1F7A72]'
+                                    }`}
+                                >
+                                  {dailyRecap.terlambat.length > 0 ? `${dailyRecap.terlambat.length} Terlambat` : 'Semua aman'}
+                                </span>
+                                <ChevronRight className="w-4 h-4 text-[var(--sabana-muted)]" />
+                              </div>
+                            </button>
 
                             {/* 2. DASBOR PEMANTAUAN LENGKAP */}
                             <DsMonitoringDashboard
