@@ -279,7 +279,8 @@ const getOrders = async ({
       pel.no_whatsapp,
       pel.asal_wilayah,
       COALESCE(items_agg.total_quantity, 0) AS total_quantity,
-      COALESCE(items_agg.items_count, 0) AS items_count
+      COALESCE(items_agg.items_count, 0) AS items_count,
+      status_agg.last_changed_at
     FROM pesanan p
     JOIN pelanggan pel ON p.id_pelanggan = pel.id_pelanggan
     LEFT JOIN (
@@ -287,8 +288,13 @@ const getOrders = async ({
       FROM item_pesanan
       GROUP BY id_pesanan
     ) items_agg ON p.id_pesanan = items_agg.id_pesanan
+    LEFT JOIN (
+      SELECT id_pesanan, MAX(changed_at) AS last_changed_at
+      FROM riwayat_status
+      GROUP BY id_pesanan
+    ) status_agg ON p.id_pesanan = status_agg.id_pesanan
     ${whereClause}
-    ORDER BY p.tanggal_booking DESC
+    ORDER BY COALESCE(status_agg.last_changed_at, p.tanggal_booking) DESC, p.tanggal_booking DESC
     LIMIT ? OFFSET ?
   `;
   const [rows] = await pool.query(selectQuery, [...params, Number(limit), Number(offset)]);

@@ -53,6 +53,14 @@ test('orderService.getOrders performs case-insensitive search on id_pesanan and 
 
     assert.equal(result.pagination.total_items, 1);
     assert.equal(result.data[0].customer_name, 'Budi Santoso');
+
+    const listQuery = orderQueries.find((entry) => !entry.sql.includes('COUNT(*)'));
+    assert.ok(listQuery);
+    assert.match(listQuery.sql, /MAX\(changed_at\)\s+AS\s+last_changed_at/);
+    assert.match(
+      listQuery.sql,
+      /ORDER BY COALESCE\(status_agg\.last_changed_at,\s*p\.tanggal_booking\) DESC/
+    );
   } finally {
     pool.query = originalQuery;
   }
