@@ -52,18 +52,15 @@ export function normalizeStylePreset(raw: string | null | undefined): StylePrese
   if (raw === 'cardy-dark' || raw === 'hiking-dark') {
     return 'apple-ios-dark';
   }
-  if (raw === 'cardy-light' || raw === 'forest-light') {
-    return 'apple-ios';
-  }
-  return 'mountain-glass';
+  return 'apple-ios';
 }
 
 export function readStylePreset(): StylePreset {
-  if (typeof window === 'undefined') return 'mountain-glass';
+  if (typeof window === 'undefined') return 'apple-ios';
   try {
     return normalizeStylePreset(window.localStorage.getItem(STYLE_STORAGE_KEY));
   } catch {
-    return 'mountain-glass';
+    return 'apple-ios';
   }
 }
 
