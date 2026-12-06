@@ -328,191 +328,193 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
   }
 
   return (
-    <section aria-label="Dasbor Pemantauan Bisnis" className={`${c.shell} p-4 space-y-3.5`}>
-      {/* Kepala */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className={`text-[15px] font-bold ${c.primary}`}>Dasbor Pemantauan</h2>
-            <span
-              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                isDemo
-                  ? 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/30'
-                  : 'bg-[#CCFBF1] text-[#115E59] border-[#14B8A6]/30'
-              }`}
-            >
-              {isDemo ? 'Mode demo' : 'Langsung dari DB'}
-            </span>
-            {isSynthetic && !isDemo && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/30">
-                Data sintetis
+    <section aria-label="Dasbor Pemantauan Bisnis" className="space-y-4">
+      {/* Kartu 1: Kepala & Filter */}
+      <div className={`${c.shell} p-4 sm:p-5 space-y-4`}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className={`text-[15.5px] font-bold tracking-tight ${c.primary}`}>Dasbor Pemantauan</h2>
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                  isDemo
+                    ? 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/30'
+                    : 'bg-[#CCFBF1] text-[#115E59] border-[#14B8A6]/30'
+                }`}
+              >
+                {isDemo ? 'Mode demo' : 'Langsung dari DB'}
               </span>
-            )}
+              {isSynthetic && !isDemo && (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/30">
+                  Data sintetis
+                </span>
+              )}
+            </div>
+            <p className={`text-[11.5px] mt-1 ${c.muted}`}>
+              {updatedAt
+                ? `Diperbarui ${updatedAt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}${
+                    isDemo ? '' : ' · muat ulang otomatis tiap menit'
+                  }`
+                : 'Memuat…'}
+            </p>
           </div>
-          <p className={`text-[11px] mt-0.5 ${c.muted}`}>
-            {updatedAt
-              ? `Diperbarui ${updatedAt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}${
-                  isDemo ? '' : ' · muat ulang otomatis tiap menit'
-                }`
-              : 'Memuat…'}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void load()}
-          disabled={loading}
-          aria-label="Muat ulang dasbor"
-          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50 ${c.chip}`}
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-        </button>
-      </div>
-
-      {/* Filter: satu baris preset, lalu tanggal kustom dan kategori */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none -mx-1 px-1" role="group" aria-label="Rentang waktu">
-          {DASHBOARD_PRESETS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-pressed={preset === p.id}
-              onClick={() => applyPreset(p.id)}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                preset === p.id ? c.chipActive : c.chip
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-        <div className="grid grid-cols-[1fr_1fr] sm:grid-cols-[1fr_1fr_1.2fr] gap-2">
-          <label className={`text-[10px] font-semibold ${c.muted} space-y-0.5`}>
-            <span className="flex items-center gap-1">
-              <CalendarRange className="w-3 h-3" /> Dari
-            </span>
-            <input
-              type="date"
-              value={range.start}
-              max={range.end}
-              onChange={(e) => setCustom('start', e.target.value)}
-              className={`w-full rounded-[10px] px-2 py-1.5 text-[12px] font-medium ${c.input}`}
-            />
-          </label>
-          <label className={`text-[10px] font-semibold ${c.muted} space-y-0.5`}>
-            <span>Sampai</span>
-            <input
-              type="date"
-              value={range.end}
-              min={range.start}
-              onChange={(e) => setCustom('end', e.target.value)}
-              className={`w-full rounded-[10px] px-2 py-1.5 text-[12px] font-medium ${c.input}`}
-            />
-          </label>
-          <label className={`col-span-2 sm:col-span-1 text-[10px] font-semibold ${c.muted} space-y-0.5`}>
-            <span>Kategori alat</span>
-            <select
-              value={categoryId ?? ''}
-              onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
-              className={`w-full rounded-[10px] px-2 py-1.5 text-[12px] font-medium cursor-pointer ${c.input}`}
-            >
-              <option value="">Semua kategori</option>
-              {(data?.opsi_filter.kategori ?? []).map((kat) => (
-                <option key={kat.id} value={kat.id}>
-                  {kat.nama}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </div>
-
-      {isDemo && (
-        <div className={`${c.tile} p-2.5 flex gap-2 text-[11px] ${c.muted}`}>
-          <Info className="w-4 h-4 shrink-0 text-[#D97706]" />
-          <span>
-            Mode demo menampilkan cuplikan Oktober 2026 dari data sintetis. Filter tidak menghitung ulang angka;
-            jalankan dengan backend untuk data live.
-          </span>
-        </div>
-      )}
-
-      {error && (
-        <div role="alert" className="rounded-[14px] p-3 bg-[#FEE2E2] text-[#991B1B] flex items-center justify-between gap-3 text-xs">
-          <span className="flex items-center gap-2 min-w-0">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span className="font-medium">{error}</span>
-          </span>
           <button
             type="button"
             onClick={() => void load()}
-            className="px-3 py-1.5 rounded-full bg-[#991B1B] text-white text-[11px] font-semibold cursor-pointer shrink-0"
+            disabled={loading}
+            aria-label="Muat ulang dasbor"
+            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50 ${c.chip}`}
           >
-            Coba lagi
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
-      )}
 
-      {suggestion && data && (
-        <div className={`${c.tile} p-3 flex items-center justify-between gap-3 text-[11.5px]`}>
-          <span className={c.muted}>
-            Belum ada pesanan sah pada rentang ini. Pesanan terakhir diambil{' '}
-            <strong className={c.primary}>{formatTanggalPendek(suggestion.end, true)}</strong>
-            .
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setPreset('kustom');
-              setRange(suggestion);
-            }}
-            className={`px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer ${c.chipActive}`}
-          >
-            Lihat data terakhir
-          </button>
+        {/* Filter: satu baris preset, lalu tanggal kustom dan kategori */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none -mx-1 px-1 pb-0.5" role="group" aria-label="Rentang waktu">
+            {DASHBOARD_PRESETS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                aria-pressed={preset === p.id}
+                onClick={() => applyPreset(p.id)}
+                className={`px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                  preset === p.id ? c.chipActive : c.chip
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.2fr] gap-2.5">
+            <label className={`text-[10.5px] font-semibold ${c.muted} space-y-1`}>
+              <span className="flex items-center gap-1">
+                <CalendarRange className="w-3 h-3" /> Dari
+              </span>
+              <input
+                type="date"
+                value={range.start}
+                max={range.end}
+                onChange={(e) => setCustom('start', e.target.value)}
+                className={`w-full rounded-[12px] px-2.5 py-2 text-[12px] font-medium ${c.input}`}
+              />
+            </label>
+            <label className={`text-[10.5px] font-semibold ${c.muted} space-y-1`}>
+              <span>Sampai</span>
+              <input
+                type="date"
+                value={range.end}
+                min={range.start}
+                onChange={(e) => setCustom('end', e.target.value)}
+                className={`w-full rounded-[12px] px-2.5 py-2 text-[12px] font-medium ${c.input}`}
+              />
+            </label>
+            <label className={`col-span-2 sm:col-span-1 text-[10.5px] font-semibold ${c.muted} space-y-1`}>
+              <span>Kategori alat</span>
+              <select
+                value={categoryId ?? ''}
+                onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
+                className={`w-full rounded-[12px] px-2.5 py-2 text-[12px] font-medium cursor-pointer ${c.input}`}
+              >
+                <option value="">Semua kategori</option>
+                {(data?.opsi_filter.kategori ?? []).map((kat) => (
+                  <option key={kat.id} value={kat.id}>
+                    {kat.nama}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
-      )}
+
+        {isDemo && (
+          <div className={`${c.tile} p-3 flex gap-2.5 text-[11.5px] leading-relaxed ${c.muted}`}>
+            <Info className="w-4 h-4 shrink-0 text-[#D97706] mt-0.5" />
+            <span>
+              Mode demo menampilkan cuplikan Oktober 2026 dari data sintetis. Filter tidak menghitung ulang angka;
+              jalankan dengan backend untuk data live.
+            </span>
+          </div>
+        )}
+
+        {error && (
+          <div role="alert" className="rounded-[14px] p-3.5 bg-[#FEE2E2] text-[#991B1B] flex items-center justify-between gap-3 text-xs">
+            <span className="flex items-center gap-2 min-w-0">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span className="font-medium">{error}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="px-3.5 py-1.5 rounded-full bg-[#991B1B] text-white text-[11px] font-semibold cursor-pointer shrink-0"
+            >
+              Coba lagi
+            </button>
+          </div>
+        )}
+
+        {suggestion && data && (
+          <div className={`${c.tile} p-3.5 flex items-center justify-between gap-3 text-[11.5px]`}>
+            <span className={c.muted}>
+              Belum ada pesanan sah pada rentang ini. Pesanan terakhir diambil{' '}
+              <strong className={c.primary}>{formatTanggalPendek(suggestion.end, true)}</strong>
+              .
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setPreset('kustom');
+                setRange(suggestion);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer ${c.chipActive}`}
+            >
+              Lihat data terakhir
+            </button>
+          </div>
+        )}
+      </div>
 
       {loading && !data ? (
-        <div className="grid grid-cols-2 gap-2" aria-busy="true">
+        <div className="grid grid-cols-2 gap-3" aria-busy="true">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className={`${c.tile} h-[88px] animate-pulse`} />
+            <div key={i} className={`${c.shell} h-[98px] animate-pulse`} />
           ))}
         </div>
       ) : data && r && s && k ? (
-        <div className={`space-y-3.5 transition-opacity ${loading ? 'opacity-60' : ''}`}>
-          <p className={`text-[11px] ${c.muted}`}>
+        <div className={`space-y-4 transition-opacity ${loading ? 'opacity-60' : ''}`}>
+          <p className={`text-[11.5px] px-1 leading-relaxed ${c.muted}`}>
             {formatTanggalPendek(data.filter.start, true)} – {formatTanggalPendek(data.filter.end, true)} ·{' '}
             {data.filter.jumlah_hari} hari · {data.filter.kategori_nama ?? 'semua kategori'}. Pembanding:{' '}
             {formatTanggalPendek(data.pembanding.start)} – {formatTanggalPendek(data.pembanding.end)}.
           </p>
 
-          {/* Angka ringkasan */}
-          <div className="grid grid-cols-2 gap-2 tabular-nums">
-            <div className={`${c.tile} p-3 space-y-1`}>
-              <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${c.muted}`}>
+          {/* Angka ringkasan (Kartu KPI mandiri) */}
+          <div className="grid grid-cols-2 gap-3 tabular-nums">
+            <div className={`${c.shell} p-4 space-y-1.5`}>
+              <div className={`flex items-center gap-1.5 text-[11.5px] font-semibold ${c.muted}`}>
                 <ShoppingBag className="w-3.5 h-3.5" /> Jumlah pesanan
               </div>
-              <div className={`text-[22px] font-extrabold leading-none ${c.primary}`}>
+              <div className={`text-[23px] font-extrabold leading-none ${c.primary}`}>
                 {r.jumlah_pesanan.toLocaleString('id-ID')}
               </div>
               <Delta value={data.pembanding.perubahan_persen.jumlah_pesanan} muted={c.muted} />
             </div>
 
-            <div className={`${c.tile} p-3 space-y-1`}>
-              <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${c.muted}`}>
+            <div className={`${c.shell} p-4 space-y-1.5`}>
+              <div className={`flex items-center gap-1.5 text-[11.5px] font-semibold ${c.muted}`}>
                 <Wallet className="w-3.5 h-3.5" /> Pendapatan
               </div>
-              <div className={`text-[22px] font-extrabold leading-none ${c.primary}`} title={formatRupiah(r.pendapatan)}>
+              <div className={`text-[23px] font-extrabold leading-none ${c.primary}`} title={formatRupiah(r.pendapatan)}>
                 {formatRupiahRingkas(r.pendapatan)}
               </div>
               <Delta value={data.pembanding.perubahan_persen.pendapatan} muted={c.muted} />
             </div>
 
-            <div className={`${c.tile} p-3 space-y-1.5`}>
-              <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${c.muted}`}>
+            <div className={`${c.shell} p-4 space-y-2`}>
+              <div className={`flex items-center gap-1.5 text-[11.5px] font-semibold ${c.muted}`}>
                 <Package className="w-3.5 h-3.5" /> Stok sedang disewa
               </div>
-              <div className={`text-[22px] font-extrabold leading-none ${c.primary}`}>
+              <div className={`text-[23px] font-extrabold leading-none ${c.primary}`}>
                 {formatPersen(s.persen_sedang_disewa)}
               </div>
               <div
@@ -528,16 +530,16 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                   style={{ width: `${Math.min(100, s.persen_sedang_disewa ?? 0)}%`, background: COLOR_PENDAPATAN }}
                 />
               </div>
-              <div className={`text-[10.5px] ${c.muted}`}>
+              <div className={`text-[11px] ${c.muted}`}>
                 {s.sedang_disewa} dari {s.total_stok} unit · saat ini
               </div>
             </div>
 
-            <div className={`${c.tile} p-3 space-y-1`}>
-              <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${c.muted}`}>
+            <div className={`${c.shell} p-4 space-y-1.5`}>
+              <div className={`flex items-center gap-1.5 text-[11.5px] font-semibold ${c.muted}`}>
                 <Trophy className="w-3.5 h-3.5" /> Unit disewa
               </div>
-              <div className={`text-[22px] font-extrabold leading-none ${c.primary}`}>
+              <div className={`text-[23px] font-extrabold leading-none ${c.primary}`}>
                 {r.unit_disewa.toLocaleString('id-ID')}
               </div>
               <Delta value={data.pembanding.perubahan_persen.unit_disewa} muted={c.muted} />
@@ -545,57 +547,57 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
           </div>
 
           {/* Baris angka pendukung */}
-          <div className={`${c.tile} px-3 py-2.5 grid grid-cols-3 gap-2 text-center tabular-nums`}>
-            <div>
-              <div className={`text-[13px] font-bold ${c.primary}`}>{formatPersen(s.utilisasi_periode_persen)}</div>
-              <div className={`text-[10px] leading-tight ${c.muted}`}>rata-rata stok tersewa di periode</div>
+          <div className={`${c.shell} p-4 grid grid-cols-3 gap-3 text-center tabular-nums`}>
+            <div className="space-y-1">
+              <div className={`text-[14.5px] font-bold ${c.primary}`}>{formatPersen(s.utilisasi_periode_persen)}</div>
+              <div className={`text-[10.5px] leading-snug ${c.muted}`}>rata-rata stok tersewa di periode</div>
             </div>
-            <div>
-              <div className={`text-[13px] font-bold ${c.primary}`}>{formatRupiahRingkas(r.nilai_pesanan_berjalan)}</div>
-              <div className={`text-[10px] leading-tight ${c.muted}`}>
+            <div className="space-y-1">
+              <div className={`text-[14.5px] font-bold ${c.primary}`}>{formatRupiahRingkas(r.nilai_pesanan_berjalan)}</div>
+              <div className={`text-[10.5px] leading-snug ${c.muted}`}>
                 pesanan berjalan ({r.pesanan_per_status.DISIAPKAN + r.pesanan_per_status.DIAMBIL})
               </div>
             </div>
-            <div>
-              <div className={`text-[13px] font-bold ${c.primary}`}>{formatPersen(r.tingkat_batal_persen)}</div>
-              <div className={`text-[10px] leading-tight ${c.muted}`}>
+            <div className="space-y-1">
+              <div className={`text-[14.5px] font-bold ${c.primary}`}>{formatPersen(r.tingkat_batal_persen)}</div>
+              <div className={`text-[10.5px] leading-snug ${c.muted}`}>
                 batal ({r.pesanan_per_status.BATAL} pesanan)
               </div>
             </div>
           </div>
 
           {/* Tren pendapatan vs pengeluaran (satu sumbu Rupiah) */}
-          <div className={`${c.tile} p-3 space-y-2`}>
+          <div className={`${c.shell} p-4 sm:p-5 space-y-3`}>
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className={`text-[12.5px] font-bold ${c.primary}`}>
-                Pendapatan & pengeluaran {LABEL_GRANULARITAS[data.filter.granularitas_tren]}
+              <span className={`text-[13.5px] font-bold ${c.primary}`}>
+                Pendapatan &amp; pengeluaran {LABEL_GRANULARITAS[data.filter.granularitas_tren]}
               </span>
-              <span className={`flex items-center gap-3 text-[10.5px] font-semibold ${c.muted}`}>
-                <span className="flex items-center gap-1">
+              <span className={`flex items-center gap-3 text-[11px] font-semibold ${c.muted}`}>
+                <span className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-[3px]" style={{ background: COLOR_PENDAPATAN }} /> Pendapatan
                 </span>
-                <span className="flex items-center gap-1">
+                <span className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-[3px]" style={{ background: COLOR_PENGELUARAN }} /> Pengeluaran
                 </span>
               </span>
             </div>
-            <div className="w-full h-[190px]">
+            <div className="w-full h-[210px]">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartRows} margin={{ top: 6, right: 4, left: -6, bottom: 0 }} barGap={2} barCategoryGap="18%">
+                <BarChart data={chartRows} margin={{ top: 8, right: 6, left: -4, bottom: 0 }} barGap={3} barCategoryGap="18%">
                   <CartesianGrid vertical={false} stroke={c.grid} />
                   <XAxis
                     dataKey="label"
-                    tick={{ fontSize: 10, fill: c.tick }}
+                    tick={{ fontSize: 10.5, fill: c.tick }}
                     axisLine={false}
                     tickLine={false}
                     interval="preserveStartEnd"
                     minTickGap={14}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: c.tick }}
+                    tick={{ fontSize: 10.5, fill: c.tick }}
                     axisLine={false}
                     tickLine={false}
-                    width={44}
+                    width={46}
                     tickFormatter={(v: number) => formatSumbuRupiah(v)}
                   />
                   <Tooltip
@@ -618,23 +620,23 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <p className={`text-[10px] ${c.muted}`}>
+            <p className={`text-[10.5px] leading-relaxed ${c.muted}`}>
               Pendapatan menurut tanggal ambil pesanan yang sudah dikembalikan; pengeluaran menurut tanggal bayar.
             </p>
           </div>
 
           {/* Alat terlaris */}
-          <div className={`${c.tile} p-3 space-y-2`}>
-            <div className={`text-[12.5px] font-bold ${c.primary}`}>Alat terlaris</div>
+          <div className={`${c.shell} p-4 sm:p-5 space-y-3`}>
+            <div className={`text-[13.5px] font-bold ${c.primary}`}>Alat terlaris</div>
             {data.alat_terlaris.length === 0 ? (
-              <p className={`text-[11px] ${c.muted}`}>Belum ada alat disewa pada rentang ini.</p>
+              <p className={`text-[11.5px] ${c.muted}`}>Belum ada alat disewa pada rentang ini.</p>
             ) : (
-              <ol className="space-y-2">
+              <ol className="space-y-3">
                 {data.alat_terlaris.map((a, idx) => (
-                  <li key={a.id_alat} className="space-y-1">
-                    <div className="flex items-baseline justify-between gap-2 text-[11.5px]">
+                  <li key={a.id_alat} className="space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-2 text-[12px]">
                       <span className={`min-w-0 truncate ${c.primary}`}>
-                        <span className={`font-bold mr-1.5 ${c.muted}`}>{idx + 1}</span>
+                        <span className={`font-bold mr-2 ${c.muted}`}>{idx + 1}</span>
                         {a.nama_alat}
                       </span>
                       <span className={`shrink-0 tabular-nums font-semibold ${c.primary}`}>{a.unit_disewa} unit</span>
@@ -645,7 +647,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                         style={{ width: `${(a.unit_disewa / maxTopUnit) * 100}%`, background: COLOR_PENDAPATAN }}
                       />
                     </div>
-                    <div className={`text-[10px] ${c.muted}`}>
+                    <div className={`text-[10.5px] ${c.muted}`}>
                       {a.kategori} · {a.jumlah_pesanan} pesanan · {formatRupiahRingkas(a.pendapatan)}
                     </div>
                   </li>
@@ -655,14 +657,14 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
           </div>
 
           {/* Stok per kategori (real-time) */}
-          <div className={`${c.tile} p-3 space-y-2`}>
+          <div className={`${c.shell} p-4 sm:p-5 space-y-3`}>
             <div className="flex items-center justify-between gap-2">
-              <span className={`text-[12.5px] font-bold ${c.primary}`}>Stok sedang disewa per kategori</span>
-              <span className={`text-[10px] ${c.muted}`}>saat ini</span>
+              <span className={`text-[13.5px] font-bold ${c.primary}`}>Stok sedang disewa per kategori</span>
+              <span className={`text-[10.5px] ${c.muted}`}>saat ini</span>
             </div>
-            <ul className="space-y-1.5">
+            <ul className="space-y-2.5">
               {s.per_kategori.map((row) => (
-                <li key={row.id_kategori} className="grid grid-cols-[minmax(0,1fr)_88px_70px] items-center gap-2 text-[11px] tabular-nums">
+                <li key={row.id_kategori} className="grid grid-cols-[minmax(0,1fr)_96px_74px] items-center gap-2.5 text-[11.5px] tabular-nums">
                   <span className={`truncate ${c.primary}`}>{row.kategori}</span>
                   <span className={`h-1.5 rounded-full overflow-hidden ${c.track}`}>
                     <span
@@ -677,27 +679,27 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
               ))}
             </ul>
             {s.disiapkan_untuk_diambil > 0 && (
-              <p className={`text-[10px] ${c.muted}`}>
+              <p className={`text-[10.5px] leading-relaxed ${c.muted}`}>
                 {s.disiapkan_untuk_diambil} unit lagi sudah disiapkan dan menunggu diambil pelanggan.
               </p>
             )}
           </div>
 
           {/* Rekap keuangan: pendapatan, pengeluaran, laba */}
-          <div className={`${c.tile} p-3 space-y-2.5`}>
-            <div className={`text-[12.5px] font-bold ${c.primary}`}>Rekap keuangan periode ini</div>
-            <div className="grid grid-cols-3 gap-2 tabular-nums">
-              <div>
-                <div className={`text-[10px] ${c.muted}`}>Pendapatan</div>
-                <div className={`text-[13px] font-bold ${c.primary}`}>{formatRupiahRingkas(k.pendapatan)}</div>
+          <div className={`${c.shell} p-4 sm:p-5 space-y-3`}>
+            <div className={`text-[13.5px] font-bold ${c.primary}`}>Rekap keuangan periode ini</div>
+            <div className="grid grid-cols-3 gap-3 tabular-nums">
+              <div className="space-y-0.5">
+                <div className={`text-[10.5px] ${c.muted}`}>Pendapatan</div>
+                <div className={`text-[14px] font-bold ${c.primary}`}>{formatRupiahRingkas(k.pendapatan)}</div>
               </div>
-              <div>
-                <div className={`text-[10px] ${c.muted}`}>Pengeluaran</div>
-                <div className={`text-[13px] font-bold ${c.primary}`}>{formatRupiahRingkas(k.pengeluaran)}</div>
+              <div className="space-y-0.5">
+                <div className={`text-[10.5px] ${c.muted}`}>Pengeluaran</div>
+                <div className={`text-[14px] font-bold ${c.primary}`}>{formatRupiahRingkas(k.pengeluaran)}</div>
               </div>
-              <div>
-                <div className={`text-[10px] ${c.muted}`}>Laba operasional kotor</div>
-                <div className={`text-[13px] font-bold flex items-center gap-1 ${c.primary}`}>
+              <div className="space-y-0.5">
+                <div className={`text-[10.5px] ${c.muted}`}>Laba kotor</div>
+                <div className={`text-[14px] font-bold flex items-center gap-1 ${c.primary}`}>
                   {k.laba_operasional_kotor < 0 && (
                     <AlertCircle className="w-3.5 h-3.5 text-[#DC2626]" aria-label="Defisit" />
                   )}
@@ -705,17 +707,17 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                 </div>
               </div>
             </div>
-            <div className={`text-[10.5px] ${c.muted}`}>
+            <div className={`text-[11px] ${c.muted}`}>
               {k.rasio_biaya_persen === null
                 ? 'Rasio biaya belum bisa dihitung karena belum ada pendapatan'
                 : `Rasio biaya ${formatPersen(k.rasio_biaya_persen)} dari pendapatan`}{' '}
               · {k.jumlah_transaksi_pengeluaran} transaksi pengeluaran
             </div>
-            <ul className="space-y-1.5">
+            <ul className="space-y-2.5">
               {k.pengeluaran_per_jenis
                 .filter((j) => j.total > 0)
                 .map((j) => (
-                  <li key={j.jenis} className="grid grid-cols-[minmax(0,1fr)_88px_70px] items-center gap-2 text-[11px] tabular-nums">
+                  <li key={j.jenis} className="grid grid-cols-[minmax(0,1fr)_96px_74px] items-center gap-2.5 text-[11.5px] tabular-nums">
                     <span className={`truncate ${c.primary}`}>{LABEL_JENIS[j.jenis] ?? j.jenis}</span>
                     <span className={`h-1.5 rounded-full overflow-hidden ${c.track}`}>
                       <span
@@ -727,8 +729,8 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                   </li>
                 ))}
             </ul>
-            {k.pengeluaran === 0 && <p className={`text-[11px] ${c.muted}`}>Tidak ada pengeluaran tercatat.</p>}
-            <ul className={`list-disc pl-4 text-[10px] leading-relaxed space-y-0.5 ${c.muted}`}>
+            {k.pengeluaran === 0 && <p className={`text-[11.5px] ${c.muted}`}>Tidak ada pengeluaran tercatat.</p>}
+            <ul className={`list-disc pl-4 text-[10.5px] leading-relaxed space-y-1 ${c.muted}`}>
               {k.catatan.map((note) => (
                 <li key={note}>{note}</li>
               ))}
@@ -736,13 +738,13 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
           </div>
 
           {/* Rincian status pesanan */}
-          <div className={`flex flex-wrap gap-1.5 text-[10.5px] ${c.muted}`}>
+          <div className={`flex flex-wrap gap-2 text-[11px] px-0.5 ${c.muted}`}>
             {Object.entries(r.pesanan_per_status).map(([status, n]) => (
-              <span key={status} className={`px-2 py-0.5 rounded-full ${c.chip}`}>
+              <span key={status} className={`px-2.5 py-1 rounded-full ${c.chip}`}>
                 {LABEL_STATUS[status] ?? status}: <strong className="tabular-nums">{n}</strong>
               </span>
             ))}
-            <span className={`px-2 py-0.5 rounded-full ${c.chip}`}>
+            <span className={`px-2.5 py-1 rounded-full ${c.chip}`}>
               Pelanggan unik: <strong className="tabular-nums">{r.pelanggan_unik}</strong>
             </span>
           </div>

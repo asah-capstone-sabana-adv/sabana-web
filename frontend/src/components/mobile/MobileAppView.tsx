@@ -2804,7 +2804,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       {/* 1. BUSINESS INSIGHT (Opsi A: Toggle Pemantauan | Prediksi & Rekomendasi) */}
                       {berandaTab === 'insight' && (
-                        <section className="pt-2 space-y-3">
+                        <section className="pt-2.5 space-y-4">
                           <div
                             role="tablist"
                             aria-label="Tampilan Insight Bisnis"
