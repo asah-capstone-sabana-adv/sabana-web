@@ -6235,19 +6235,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             aria-hidden="true"
             style={{
               WebkitMaskImage:
-                'linear-gradient(to top, black 60%, rgba(0,0,0,0.85) 78%, transparent 100%)',
+                'linear-gradient(to top, black 25%, rgba(0,0,0,0.45) 65%, transparent 100%)',
               maskImage:
-                'linear-gradient(to top, black 60%, rgba(0,0,0,0.85) 78%, transparent 100%)',
+                'linear-gradient(to top, black 25%, rgba(0,0,0,0.45) 65%, transparent 100%)',
             }}
-            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-xl ${isAppleIos
+            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(2.6rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-xs ${isAppleIos
               ? isAppleIosDark
-                ? 'from-[#000000] via-[#000000]/92'
-                : 'from-[#F7F3EE] via-[#F7F3EE]/92'
+                ? 'from-[#000000]/45 via-[#000000]/15'
+                : 'from-[#F7F3EE]/45 via-[#F7F3EE]/15'
               : isMountainGlass
                 ? isMountainGlassDark
-                  ? 'from-[#071113]/96 via-[#071113]/75'
-                  : 'from-[#2A4345]/88 via-[#2A4345]/60'
-                : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/90'
+                  ? 'from-[#071113]/42 via-[#071113]/15'
+                  : 'from-[#2A4345]/28 via-[#2A4345]/10'
+                : 'from-[var(--sabana-bg)]/40 via-[var(--sabana-bg)]/12'
               }`}
           />
           {isCardy ? (
