@@ -846,8 +846,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               />
               <div
                 className={`absolute inset-0 bg-gradient-to-b ${isMountainGlassDark
-                  ? 'from-[#071113]/82 via-[#102327]/72 to-[#071113]/90'
-                  : 'from-[#2C4446]/62 via-[#5E7B7D]/44 to-[#22393A]/58'
+                  ? 'from-[#071113]/84 via-[#102327]/72 to-[#071113]/90'
+                  : 'from-[#1A3032]/74 via-[#5E7B7D]/44 to-[#22393A]/58'
                   }`}
               />
             </>
@@ -885,11 +885,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               {adminBg.applyToAllPages && (
                 <>
                   <div
-                    className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-[background-image] duration-300"
+                    className="absolute inset-0 bg-cover bg-center bg-no-repeat blur-xl scale-105 transition-[background-image] duration-300"
                     style={{ backgroundImage: `url("${activeSageBgUrl}")` }}
                   />
                   <div
-                    className={`absolute inset-0 ${isMountainGlassDark ? 'bg-[#071113]/82' : 'bg-[#355050]/48'
+                    className={`absolute inset-0 ${isMountainGlassDark ? 'bg-[#071113]/84' : 'bg-[#2C4446]/54'
                       }`}
                   />
                 </>
