@@ -72,12 +72,14 @@ import {
 } from '../../utils/swipeNavigation';
 import {
   applyStylePreset,
+  isAppleIosPreset,
   isDarkStylePreset,
   isMountainGlassPreset,
   readStylePreset,
   saveStylePreset,
   switchStyleFamily,
   toggleStyleDarkMode,
+  type StyleFamily,
   type StylePreset,
 } from '../../utils/theme';
 import {
@@ -484,15 +486,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [profileSaveFeedback, setProfileSaveFeedback] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [stylePreset, setStylePreset] = useState<StylePreset>(() => readStylePreset());
+  const isAppleIos = isAppleIosPreset(stylePreset);
+  const isAppleIosDark = stylePreset === 'apple-ios-dark';
   const isMountainGlass = isMountainGlassPreset(stylePreset);
   const isMountainGlassDark = stylePreset === 'mountain-glass-dark';
   const isCardy =
     stylePreset === 'cardy-light' ||
     stylePreset === 'cardy-dark' ||
-    isMountainGlass;
+    isMountainGlass ||
+    isAppleIos;
   const isCardyDark = stylePreset === 'cardy-dark';
   const isDarkPreset = isDarkStylePreset(stylePreset);
-  const isModernDark = isCardyDark || isMountainGlassDark;
+  const isModernDark = isCardyDark || isMountainGlassDark || isAppleIosDark;
   const chartVariant: 'default' | 'cardy' | 'mountain-glass' | 'mountain-glass-dark' =
     isMountainGlass
       ? isMountainGlassDark
@@ -586,11 +591,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     setStylePreset(next);
   };
 
-  const handleSelectSeasonTheme = (family: 'mountain-glass' | 'cardy') => {
+  const handleSelectSeasonTheme = (family: StyleFamily) => {
     handleSelectStyle(switchStyleFamily(stylePreset, family));
     if (family === 'mountain-glass') {
       updateAdminBg({ presetId: 'mountain', applyToAllPages: true });
-    } else {
+    } else if (family === 'cardy') {
       updateAdminBg({ presetId: 'savana', applyToAllPages: false });
     }
   };
@@ -773,42 +778,58 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   return (
     <div
-      className={`relative w-full flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isCardyDark
-        ? 'cardy-dark-scope '
-        : isMountainGlass
-          ? isMountainGlassDark
-            ? 'mountain-glass-scope mountain-glass-dark-scope '
-            : 'mountain-glass-scope '
-          : ''
-        }${isCardyBeranda
-          ? isMountainGlass
+      className={`relative w-full flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isAppleIos
+        ? isAppleIosDark
+          ? 'apple-ios-scope apple-ios-dark-scope '
+          : 'apple-ios-scope '
+        : isCardyDark
+          ? 'cardy-dark-scope '
+          : isMountainGlass
             ? isMountainGlassDark
-              ? 'h-dvh overflow-hidden bg-[#071113]'
-              : 'h-dvh overflow-hidden bg-[#466163]'
-            : isCardyDark
-              ? 'h-dvh overflow-hidden bg-[#0E110E]'
-              : 'h-dvh overflow-hidden bg-[#EAEFF3]'
-          : isCardySageScreen
-            ? isMountainGlass
+              ? 'mountain-glass-scope mountain-glass-dark-scope '
+              : 'mountain-glass-scope '
+            : ''
+        }${isCardyBeranda
+          ? isAppleIos
+            ? isAppleIosDark
+              ? 'h-dvh overflow-hidden bg-[#000000]'
+              : 'h-dvh overflow-hidden bg-[#F2F2F7]'
+            : isMountainGlass
               ? isMountainGlassDark
                 ? 'h-dvh overflow-hidden bg-[#071113]'
                 : 'h-dvh overflow-hidden bg-[#466163]'
               : isCardyDark
-                ? 'h-dvh overflow-hidden bg-[#101310]'
-                : 'h-dvh overflow-hidden bg-[#D6DEC9]'
-            : isCardyQuickOrder
-              ? isMountainGlass
+                ? 'h-dvh overflow-hidden bg-[#0E110E]'
+                : 'h-dvh overflow-hidden bg-[#EAEFF3]'
+          : isCardySageScreen
+            ? isAppleIos
+              ? isAppleIosDark
+                ? 'h-dvh overflow-hidden bg-[#000000]'
+                : 'h-dvh overflow-hidden bg-[#F2F2F7]'
+              : isMountainGlass
                 ? isMountainGlassDark
-                  ? 'h-dvh overflow-hidden mountain-glass-mesh-dark text-[#EEF6F5]'
-                  : 'h-dvh overflow-hidden mountain-glass-mesh-light text-[#0D2423]'
+                  ? 'h-dvh overflow-hidden bg-[#071113]'
+                  : 'h-dvh overflow-hidden bg-[#466163]'
                 : isCardyDark
-                  ? 'h-dvh overflow-hidden bg-[#101310] text-[#F4F2EE]'
-                  : 'h-dvh overflow-hidden bg-[#F5F3EE] text-[#141414]'
+                  ? 'h-dvh overflow-hidden bg-[#101310]'
+                  : 'h-dvh overflow-hidden bg-[#D6DEC9]'
+            : isCardyQuickOrder
+              ? isAppleIos
+                ? isAppleIosDark
+                  ? 'h-dvh overflow-hidden bg-[#000000] text-[#FFFFFF]'
+                  : 'h-dvh overflow-hidden bg-[#F2F2F7] text-[#000000]'
+                : isMountainGlass
+                  ? isMountainGlassDark
+                    ? 'h-dvh overflow-hidden mountain-glass-mesh-dark text-[#EEF6F5]'
+                    : 'h-dvh overflow-hidden mountain-glass-mesh-light text-[#0D2423]'
+                  : isCardyDark
+                    ? 'h-dvh overflow-hidden bg-[#101310] text-[#F4F2EE]'
+                    : 'h-dvh overflow-hidden bg-[#F5F3EE] text-[#141414]'
               : 'min-h-screen bg-[var(--sabana-bg)]'
         }`}
     >
-      {/* Full-screen fixed background on Beranda (Header to Bottom Nav — customizable) */}
-      {isCardyBeranda && (
+      {/* Full-screen fixed background on Beranda (for Mountain Glass & Cardy; Apple iOS uses clean grouped canvas) */}
+      {isCardyBeranda && !isAppleIos && (
         <div
           aria-hidden="true"
           className="fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] z-0 pointer-events-none"
@@ -4443,32 +4464,48 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <ChevronRight className="w-4 h-4 text-[#706F6C]" />
                           </button>
 
-                          {/* Tema Musim (Musim Dingin | Musim Kemarau) */}
+                          {/* Gaya Tampilan (Apple iOS | Dingin / Mountain Glass | Kemarau / Cardy) */}
                           <div className="flex items-center justify-between py-2.5 border-t border-black/6 gap-2">
                             <div className="flex items-center gap-3.5 min-w-0">
                               {renderSettingIcon(<Sparkles className="w-[18px] h-[18px] stroke-[1.75] text-[#141414] shrink-0" />)}
                               <div className="min-w-0">
                                 <div className="text-[15px] font-semibold text-[#141414]">
-                                  Tema Musim
+                                  Gaya Tampilan
                                 </div>
                                 <div className="text-[11px] text-[#706F6C] truncate">
-                                  {isMountainGlass
-                                    ? 'Musim Dingin · Kaca pegunungan'
-                                    : 'Musim Kemarau · Savana hangat'}
+                                  {isAppleIos
+                                    ? 'Apple iOS · Bersih & grouped'
+                                    : isMountainGlass
+                                      ? 'Musim Dingin · Kaca pegunungan'
+                                      : 'Musim Kemarau · Savana hangat'}
                                 </div>
                               </div>
                             </div>
                             <div
                               role="group"
-                              aria-label="Pilih tema musim"
+                              aria-label="Pilih gaya tampilan"
                               className="inline-flex rounded-full p-0.5 bg-[#E4DED2] border border-black/8 text-[11px] font-bold shrink-0"
                             >
                               <button
                                 type="button"
+                                aria-pressed={isAppleIos}
+                                title="Apple iOS Clean"
+                                onClick={() => handleSelectSeasonTheme('apple-ios')}
+                                className={`apple-pressable px-2.5 py-1 rounded-full transition-colors cursor-pointer ${isAppleIos
+                                  ? isModernDark
+                                    ? 'bg-[#34D399] text-[#000000] shadow-xs'
+                                    : 'bg-[#1F7A72] text-[#FFFFFF] shadow-xs'
+                                  : 'text-[#6E6A63] hover:text-[#141414]'
+                                  }`}
+                              >
+                                Apple
+                              </button>
+                              <button
+                                type="button"
                                 aria-pressed={isMountainGlass}
-                                title="Musim Dingin"
+                                title="Musim Dingin (UI Lama)"
                                 onClick={() => handleSelectSeasonTheme('mountain-glass')}
-                                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${isMountainGlass
+                                className={`apple-pressable px-2.5 py-1 rounded-full transition-colors cursor-pointer ${isMountainGlass
                                   ? isModernDark
                                     ? 'mg-preserve-white shadow-xs'
                                     : 'bg-[#141414] text-[#FFFFFF] shadow-xs'
@@ -4479,10 +4516,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </button>
                               <button
                                 type="button"
-                                aria-pressed={!isMountainGlass}
-                                title="Musim Kemarau"
+                                aria-pressed={!isAppleIos && !isMountainGlass}
+                                title="Musim Kemarau (UI Lama)"
                                 onClick={() => handleSelectSeasonTheme('cardy')}
-                                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${!isMountainGlass
+                                className={`apple-pressable px-2.5 py-1 rounded-full transition-colors cursor-pointer ${!isAppleIos && !isMountainGlass
                                   ? isModernDark
                                     ? 'cardy-dark-preserve-light shadow-xs'
                                     : 'bg-[#141414] text-[#FFFFFF] shadow-xs'

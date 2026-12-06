@@ -1,6 +1,8 @@
 (function () {
   try {
     var validStyles = [
+      'apple-ios',
+      'apple-ios-dark',
       'cardy-light',
       'cardy-dark',
       'mountain-glass',
@@ -10,10 +12,11 @@
     ];
     var rawStyle = localStorage.getItem('sabana_style_preset');
     var hasValidStyle = rawStyle && validStyles.indexOf(rawStyle) !== -1;
-    var stylePreset = hasValidStyle ? rawStyle : 'mountain-glass';
+    var stylePreset = hasValidStyle ? rawStyle : 'apple-ios';
     document.documentElement.dataset.style = stylePreset;
 
     var isDark =
+      stylePreset === 'apple-ios-dark' ||
       stylePreset === 'cardy-dark' ||
       stylePreset === 'mountain-glass-dark' ||
       stylePreset === 'hiking-dark';
