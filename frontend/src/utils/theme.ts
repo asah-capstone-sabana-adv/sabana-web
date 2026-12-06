@@ -3,13 +3,9 @@ export type ResolvedTheme = 'light' | 'dark';
 export type StylePreset =
   | 'apple-ios'
   | 'apple-ios-dark'
-  | 'hiking-dark'
-  | 'cardy-light'
-  | 'cardy-dark'
-  | 'forest-light'
   | 'mountain-glass'
   | 'mountain-glass-dark';
-export type StyleFamily = 'apple-ios' | 'cardy' | 'mountain-glass';
+export type StyleFamily = 'apple-ios' | 'mountain-glass';
 
 export const THEME_STORAGE_KEY = 'sabana_theme';
 export const STYLE_STORAGE_KEY = 'sabana_style_preset';
@@ -23,21 +19,14 @@ export function isMountainGlassPreset(preset: StylePreset): boolean {
 }
 
 export function isDarkStylePreset(preset: StylePreset): boolean {
-  return (
-    preset === 'apple-ios-dark' ||
-    preset === 'hiking-dark' ||
-    preset === 'cardy-dark' ||
-    preset === 'mountain-glass-dark'
-  );
+  return preset === 'apple-ios-dark' || preset === 'mountain-glass-dark';
 }
 
 export function toggleStyleDarkMode(preset: StylePreset): StylePreset {
   if (preset === 'apple-ios') return 'apple-ios-dark';
   if (preset === 'apple-ios-dark') return 'apple-ios';
   if (preset === 'mountain-glass') return 'mountain-glass-dark';
-  if (preset === 'mountain-glass-dark') return 'mountain-glass';
-  if (preset === 'cardy-dark' || preset === 'hiking-dark') return 'cardy-light';
-  return 'cardy-dark';
+  return 'mountain-glass';
 }
 
 export function switchStyleFamily(
@@ -45,27 +34,23 @@ export function switchStyleFamily(
   family: StyleFamily
 ): StylePreset {
   const dark = isDarkStylePreset(preset);
-  if (family === 'apple-ios') {
-    return dark ? 'apple-ios-dark' : 'apple-ios';
-  }
   if (family === 'mountain-glass') {
     return dark ? 'mountain-glass-dark' : 'mountain-glass';
   }
-  return dark ? 'cardy-dark' : 'cardy-light';
+  return dark ? 'apple-ios-dark' : 'apple-ios';
 }
 
 export function normalizeStylePreset(raw: string | null | undefined): StylePreset {
   if (
     raw === 'apple-ios' ||
     raw === 'apple-ios-dark' ||
-    raw === 'cardy-light' ||
-    raw === 'cardy-dark' ||
-    raw === 'forest-light' ||
-    raw === 'hiking-dark' ||
     raw === 'mountain-glass' ||
     raw === 'mountain-glass-dark'
   ) {
     return raw;
+  }
+  if (raw === 'cardy-dark' || raw === 'hiking-dark') {
+    return 'apple-ios-dark';
   }
   return 'apple-ios';
 }

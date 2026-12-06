@@ -224,7 +224,7 @@ export const PwaInstallPromptSheet: React.FC<PwaInstallPromptSheetProps> = ({
 
   const isMgLight = activeStyle === 'mountain-glass';
   const isMgDark = activeStyle === 'mountain-glass-dark';
-  const isCardyDark = activeStyle === 'cardy-dark' || activeStyle === 'hiking-dark';
+  const isCardyDark = activeStyle === 'apple-ios-dark';
 
   const sheetSurfaceClass = isMgDark
     ? 'bg-[#0C1B1F]/95 border-[#CEE8E5]/20 text-[#EEF6F5]'

@@ -3,23 +3,21 @@
     var validStyles = [
       'apple-ios',
       'apple-ios-dark',
-      'cardy-light',
-      'cardy-dark',
       'mountain-glass',
       'mountain-glass-dark',
-      'forest-light',
-      'hiking-dark',
     ];
     var rawStyle = localStorage.getItem('sabana_style_preset');
-    var hasValidStyle = rawStyle && validStyles.indexOf(rawStyle) !== -1;
-    var stylePreset = hasValidStyle ? rawStyle : 'apple-ios';
+    var stylePreset = 'apple-ios';
+    if (rawStyle && validStyles.indexOf(rawStyle) !== -1) {
+      stylePreset = rawStyle;
+    } else if (rawStyle === 'cardy-dark' || rawStyle === 'hiking-dark') {
+      stylePreset = 'apple-ios-dark';
+    }
     document.documentElement.dataset.style = stylePreset;
 
     var isDark =
       stylePreset === 'apple-ios-dark' ||
-      stylePreset === 'cardy-dark' ||
-      stylePreset === 'mountain-glass-dark' ||
-      stylePreset === 'hiking-dark';
+      stylePreset === 'mountain-glass-dark';
 
     var resolved = isDark ? 'dark' : 'light';
     document.documentElement.dataset.theme = resolved;
