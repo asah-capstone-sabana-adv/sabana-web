@@ -811,7 +811,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   return (
     <div
-      className={`relative w-full flex flex-col text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isAppleIos
+      className={`min-h-dvh w-full flex justify-center ${isDarkPreset ? 'bg-[#060908]' : 'bg-[#E3E6E2]'}`}
+    >
+      <div
+        className={`relative w-full max-w-[430px] flex flex-col sm:shadow-[0_0_50px_rgba(0,0,0,0.22)] text-[var(--sabana-ink)] text-[14px] leading-[1.45] ${isAppleIos
         ? isAppleIosDark
           ? 'apple-ios-scope apple-ios-dark-scope '
           : 'apple-ios-scope '
@@ -861,7 +864,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {isCardyBeranda && (!isAppleIos || berandaTab === 'all') && (
         <div
           aria-hidden="true"
-          className="fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] z-0 pointer-events-none"
+          className="fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] -top-6 -bottom-24 min-h-[calc(100lvh+120px)] z-0 pointer-events-none"
         >
           {isAppleIos ? (
             <>
@@ -916,7 +919,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {isCardySageScreen && !isAppleIos && (
         <div
           aria-hidden="true"
-          className="fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] z-0 pointer-events-none"
+          className="fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] -top-6 -bottom-24 min-h-[calc(100lvh+120px)] z-0 pointer-events-none"
         >
           {isAppleIos ? (
             <>
@@ -972,7 +975,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {!isManagingStockDetail && (
         <header
-          className={`pt-[max(0px,calc(env(safe-area-inset-top)-6px))] pb-1 min-h-[calc(42px+env(safe-area-inset-top))] px-4 w-full max-w-[560px] mx-auto flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda
+          className={`pt-[max(0px,calc(env(safe-area-inset-top)-6px))] pb-1 min-h-[calc(42px+env(safe-area-inset-top))] px-4 w-full max-w-[430px] mx-auto flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda
             ? 'bg-transparent'
             : isCardySageScreen
               ? isMountainGlass
@@ -1473,7 +1476,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* Floating Alert Toast Notification */}
       {toast && (
         <div
-          className={`fixed left-4 right-4 max-w-[520px] mx-auto z-[70] pointer-events-none ${isCardyBeranda
+          className={`fixed inset-x-0 max-w-[406px] mx-auto z-[70] pointer-events-none ${isCardyBeranda
             ? 'top-[calc(10.5rem+env(safe-area-inset-top))]'
             : isManagingStockDetail
               ? 'top-[calc(1rem+env(safe-area-inset-top))]'
@@ -1536,7 +1539,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             }
             : undefined
         }
-        className={`relative z-10 flex-1 w-full max-w-[560px] mx-auto px-4 ${isQuickOrderOpen
+        className={`relative z-10 flex-1 w-full max-w-[430px] mx-auto px-4 ${isQuickOrderOpen
           ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]'
           : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
           } ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden' : ''
@@ -5393,7 +5396,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       )}
                                     </div>
                                     <div className="text-[11px] text-[var(--sabana-muted)] leading-snug">
-                                      Kartu solid bersih gaya Apple dengan latar foto Sabana HD.
+                                      Kartu solid bersih gaya Apple dengan latar foto Pegunungan Sabana.
                                     </div>
                                   </button>
 
@@ -6222,7 +6225,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               }`}
           />
           {isCardy ? (
-            <div className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)*0.5+0.25rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[436px] flex items-center gap-2.5">
+            <div className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)*0.5+0.25rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[406px] flex items-center gap-2.5">
               <LayoutGroup id="cardy-bottom-nav">
                 <nav
                   aria-label="Navigasi Utama Mobile"
@@ -6452,7 +6455,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           ) : (
             <nav
               aria-label="Navigasi Utama Mobile"
-              className="fixed bottom-[max(0.625rem,calc(env(safe-area-inset-bottom)*0.34))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.25rem)] max-w-[440px] rounded-full bg-[var(--sabana-surface)]/80 dark:bg-[#1E2720]/75 backdrop-blur-md border border-black/10 dark:border-white/14 shadow-[0_8px_24px_rgba(0,0,0,0.18)] ring-1 ring-inset ring-white/15"
+              className="fixed bottom-[max(0.625rem,calc(env(safe-area-inset-bottom)*0.34))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.25rem)] max-w-[406px] rounded-full bg-[var(--sabana-surface)]/80 dark:bg-[#1E2720]/75 backdrop-blur-md border border-black/10 dark:border-white/14 shadow-[0_8px_24px_rgba(0,0,0,0.18)] ring-1 ring-inset ring-white/15"
             >
               <div className="grid grid-cols-5 h-[58px] px-2 items-center">
                 {[
@@ -6563,7 +6566,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               onPointerUp={filterSheetDrag.handlePointerUp}
               onPointerCancel={filterSheetDrag.handlePointerCancel}
               onClick={(e) => e.stopPropagation()}
-              className={`w-full max-w-[560px] rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
+              className={`w-full max-w-[430px] rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
                 ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
                 : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
                 }`}
@@ -6771,7 +6774,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               transition={APPLE_SPRING_DEFAULT}
               style={{ y: guideSheetDrag.y }}
               onClick={(e) => e.stopPropagation()}
-              className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
+              className={`w-full max-w-[430px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
                 ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
                 : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
                 }`}
@@ -6899,7 +6902,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               transition={APPLE_SPRING_DEFAULT}
               style={{ y: bgSheetDrag.y }}
               onClick={(e) => e.stopPropagation()}
-              className={`w-full max-w-[560px] max-h-[86dvh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.25)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
+              className={`w-full max-w-[430px] max-h-[86dvh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.25)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
                 ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
                 : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
                 }`}
@@ -7206,7 +7209,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[560px] max-h-[85vh] bg-[var(--sabana-surface-elevated)] rounded-t-[24px] border-t border-[var(--sabana-border-strong)] flex flex-col overflow-hidden"
+            className="w-full max-w-[430px] max-h-[85vh] bg-[var(--sabana-surface-elevated)] rounded-t-[24px] border-t border-[var(--sabana-border-strong)] flex flex-col overflow-hidden"
           >
             <div className="pt-2.5 pb-1 flex justify-center">
               <span className="w-10 h-1 rounded-full bg-[var(--sabana-border-strong)]" />
@@ -7347,6 +7350,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           />
         </React.Suspense>
       )}
+      </div>
     </div>
   );
 };

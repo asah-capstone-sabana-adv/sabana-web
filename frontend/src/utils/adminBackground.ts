@@ -24,7 +24,7 @@ export interface AdminBackgroundConfig {
 }
 
 export const DEFAULT_ADMIN_BG: AdminBackgroundConfig = {
-  presetId: 'savana',
+  presetId: 'mountain',
   applyToAllPages: true,
 };
 
@@ -45,12 +45,12 @@ export function readAdminBackground(): AdminBackgroundConfig {
     if (!raw) return DEFAULT_ADMIN_BG;
     const parsed = JSON.parse(raw) as Partial<AdminBackgroundConfig>;
     if (!parsed || typeof parsed !== 'object') return DEFAULT_ADMIN_BG;
-    const presetId = typeof parsed.presetId === 'string' && parsed.presetId ? parsed.presetId : 'savana';
+    const presetId = typeof parsed.presetId === 'string' && parsed.presetId ? parsed.presetId : 'mountain';
     const customUrl = isValidBackgroundUrl(parsed.customUrl) ? parsed.customUrl!.trim() : undefined;
     const applyToAllPages = typeof parsed.applyToAllPages === 'boolean' ? parsed.applyToAllPages : true;
 
     if ((presetId === 'custom-upload' || presetId === 'custom-url') && !customUrl) {
-      return { presetId: 'savana', applyToAllPages };
+      return { presetId: 'mountain', applyToAllPages };
     }
     return { presetId, ...(customUrl ? { customUrl } : {}), applyToAllPages };
   } catch {
