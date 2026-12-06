@@ -828,6 +828,63 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               : 'min-h-screen bg-[var(--sabana-bg)]'
         }`}
     >
+      {/* Subtle Topographic Contour Lines on Apple theme (Sabana outdoor identity) */}
+      {isAppleIos && (
+        <div
+          aria-hidden="true"
+          style={{
+            WebkitMaskImage:
+              'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.6) 55%, transparent 100%)',
+            maskImage:
+              'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.6) 55%, transparent 100%)',
+          }}
+          className="fixed inset-x-0 top-0 h-[340px] z-0 pointer-events-none overflow-hidden"
+        >
+          <svg
+            viewBox="0 0 440 340"
+            fill="none"
+            preserveAspectRatio="xMidYMin slice"
+            className={`w-full h-full ${isAppleIosDark ? 'text-[#34D399]/[0.09]' : 'text-[#1F7A72]/[0.07]'}`}
+          >
+            <path
+              d="M-30 62C42 28 118 92 198 54C276 17 348 76 470 38"
+              stroke="currentColor"
+              strokeWidth="1.25"
+            />
+            <path
+              d="M-30 96C58 58 124 128 214 86C296 48 364 110 470 72"
+              stroke="currentColor"
+              strokeWidth="1.25"
+            />
+            <path
+              d="M-30 134C68 92 138 164 230 118C314 76 380 144 470 108"
+              stroke="currentColor"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M-30 174C76 130 156 198 248 152C332 110 396 178 470 144"
+              stroke="currentColor"
+              strokeWidth="1.15"
+            />
+            <path
+              d="M-30 216C84 172 174 234 268 188C350 148 410 212 470 182"
+              stroke="currentColor"
+              strokeWidth="1.1"
+            />
+            <path
+              d="M28 22C82 4 124 44 166 22C206 1 248 32 294 14"
+              stroke="currentColor"
+              strokeWidth="1.1"
+            />
+            <path
+              d="M268 250C318 222 362 272 456 238"
+              stroke="currentColor"
+              strokeWidth="1.1"
+            />
+          </svg>
+        </div>
+      )}
+
       {/* Full-screen fixed background on Beranda (for Mountain Glass & Cardy; Apple iOS uses clean grouped canvas) */}
       {isCardyBeranda && !isAppleIos && (
         <div
