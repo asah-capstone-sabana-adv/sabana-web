@@ -84,7 +84,6 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [metric, setMetric] = useState<'pendapatan' | 'unit'>('pendapatan');
   const [expanded, setExpanded] = useState(false);
-  const [heroTab, setHeroTab] = useState<'aktual' | 'prediksi'>('aktual');
 
   const fetchInsights = useCallback(async () => {
     setLoading(true);
@@ -425,7 +424,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
   };
 
   // =========================================================================
-  // MODE 0: HERO MERGED (Omzet Aktual 7 Hari + Prediksi 4 Minggu Terpadu)
+  // MODE 0: HERO MERGED (Omzet Aktual 7 Hari + Ringkasan Prediksi 4 Minggu)
   // =========================================================================
   if (mode === 'hero-merged') {
     const topInsightTitle =
@@ -436,186 +435,83 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
         aria-label="Omzet dan Prediksi Sewa"
         className={`${shellClass} p-4 space-y-3.5`}
       >
-        {/* Header Terpadu + Segmented Pill Aktual | Prediksi */}
+        {/* Header Omzet Sewa */}
         <div className="flex items-start justify-between gap-2.5">
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className={`text-[10.5px] font-bold uppercase tracking-[0.07em] ${mutedText}`}>
-                {heroTab === 'aktual'
-                  ? `OMZET SEWA · ${actualDaysCount} HARI`
-                  : 'PREDIKSI · 4 MINGGU'}
-              </span>
-              {heroTab === 'prediksi' && isSynthetic && (
-                <span className={syntheticBadgeClass}>Sintetis</span>
-              )}
+            <div className={`text-[10.5px] font-bold uppercase tracking-[0.07em] ${mutedText}`}>
+              OMZET SEWA &middot; {actualDaysCount} HARI
             </div>
-
-            {heroTab === 'aktual' ? (
-              <div className="flex items-baseline gap-2 flex-wrap mt-0.5 tabular-nums">
-                <span className={`font-display text-[26px] font-extrabold tracking-[-0.03em] leading-tight ${primaryText}`}>
-                  {formatRupiah(actualRevenue)}
-                </span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${isAppleIosDark
-                    ? 'bg-[#34D399]/16 text-[#34D399]'
-                    : 'bg-[#1F7A72]/12 text-[#1F7A72]'
-                    }`}
-                >
-                  Lunas {formatRupiah(recordedRevenue)}
-                </span>
-              </div>
-            ) : loading && !data ? (
-              <div className="h-7 w-32 rounded-lg bg-black/10 dark:bg-white/10 animate-pulse mt-1" />
-            ) : (
-              <div className="flex items-baseline gap-2 flex-wrap mt-0.5 tabular-nums">
-                <span className={`font-display text-[26px] font-extrabold tracking-[-0.03em] leading-tight ${primaryText}`}>
-                  {formatCompactRupiah(total4wRevenue)}
-                </span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${isAppleIosDark
-                    ? 'bg-[#34D399]/16 text-[#34D399]'
-                    : 'bg-[#1F7A72]/12 text-[#1F7A72]'
-                    }`}
-                >
-                  Est. {total4wUnits} unit
-                </span>
-              </div>
-            )}
+            <div className={`font-display text-[26px] font-extrabold tracking-[-0.03em] leading-tight tabular-nums mt-0.5 truncate ${primaryText}`}>
+              {formatRupiah(actualRevenue)}
+            </div>
           </div>
 
-          {/* Segmented Pill: Aktual | Prediksi */}
-          <div
-            role="tablist"
-            aria-label="Mode Omzet dan Prediksi"
-            className={`inline-flex rounded-full p-0.5 text-[11px] font-semibold shrink-0 ${isAppleIosDark ? 'bg-[#2C2C2E]' : 'bg-[#EFEAE2]'
+          <button
+            type="button"
+            onClick={onOpenDetail}
+            className={`apple-pressable shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums cursor-pointer transition-colors ${isAppleIosDark
+              ? 'bg-[#34D399]/16 text-[#34D399]'
+              : 'bg-[#1F7A72]/12 text-[#1F7A72]'
               }`}
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={heroTab === 'aktual'}
-              onClick={() => setHeroTab('aktual')}
-              className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${heroTab === 'aktual'
-                ? isAppleIosDark
-                  ? 'bg-[#34D399] text-[#000000] font-bold'
-                  : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
-                : `${mutedText} hover:opacity-80`
-                }`}
-            >
-              Aktual
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={heroTab === 'prediksi'}
-              onClick={() => setHeroTab('prediksi')}
-              className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${heroTab === 'prediksi'
-                ? isAppleIosDark
-                  ? 'bg-[#34D399] text-[#000000] font-bold'
-                  : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
-                : `${mutedText} hover:opacity-80`
-                }`}
-            >
-              Prediksi
-            </button>
-          </div>
+            Lunas {formatRupiah(recordedRevenue)}
+          </button>
         </div>
 
-        {/* Body: Unit-Block Aktual ATAU Grafik Prediksi 4 Minggu */}
-        {heroTab === 'aktual' ? (
-          <div>{actualChartNode}</div>
-        ) : error ? (
-          <div
-            role="alert"
-            className="rounded-[14px] p-3 bg-[#FEE2E2] dark:bg-red-950/60 text-[#991B1B] dark:text-red-200 flex items-center justify-between gap-2 text-xs"
-          >
-            <span className="truncate font-medium">{error}</span>
-            <button
-              type="button"
-              onClick={() => void fetchInsights()}
-              className="px-2.5 py-1 rounded-full bg-[#991B1B] text-[#FFFFFF] text-[10.5px] font-semibold cursor-pointer shrink-0"
-            >
-              Coba Lagi
-            </button>
-          </div>
-        ) : (
-          renderForecastChartBlock(false)
-        )}
+        {/* Diagram Unit-Block 7 Hari */}
+        <div>{actualChartNode}</div>
 
-        {/* Footer Strip Terpadu */}
+        {/* Footer Strip Proyeksi 4 Minggu + Sparkline */}
         <div
-          className={`pt-2.5 border-t flex items-center justify-between gap-2.5 ${isAppleIosDark ? 'border-white/8' : 'border-black/6'
+          className={`pt-2.5 border-t ${isAppleIosDark ? 'border-white/8' : 'border-black/6'
             }`}
         >
-          {heroTab === 'aktual' ? (
-            <button
-              type="button"
-              onClick={() => setHeroTab('prediksi')}
-              className="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
-            >
-              <div className="min-w-0">
-                <div className={`text-[10.5px] font-semibold ${mutedText}`}>
+          <button
+            type="button"
+            onClick={onOpenDetail}
+            className="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
+          >
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className={`text-[10.5px] font-semibold ${mutedText}`}>
                   Proyeksi 4 Minggu
-                </div>
-                <div className={`text-[12.5px] font-bold tabular-nums truncate ${primaryText}`}>
-                  {loading && !data
-                    ? 'Memuat prediksi...'
-                    : forecastWeeks.length > 0
-                      ? `${formatCompactRupiah(total4wRevenue)} · ${total4wUnits} unit`
-                      : topInsightTitle}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                {sparkPoints && (
-                  <svg
-                    viewBox="0 0 76 34"
-                    className="w-[52px] h-[22px] overflow-visible"
-                    aria-hidden="true"
-                  >
-                    <polyline
-                      points={sparkPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
-                      fill="none"
-                      stroke={chartLineStroke}
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                </span>
+                {isSynthetic && (
+                  <span className={syntheticBadgeClass}>Sintetis</span>
                 )}
-                <span className="text-[11.5px] font-semibold text-[var(--sabana-primary)] inline-flex items-center gap-1 group-hover:underline">
-                  <span>Prediksi</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </span>
               </div>
-            </button>
-          ) : (
-            <div className="w-full flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <span
-                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isAppleIosDark
-                    ? 'bg-[#34D399]/16 text-[#34D399]'
-                    : 'bg-[#1F7A72]/12 text-[#1F7A72]'
-                    }`}
-                >
-                  <Sparkles className="w-3 h-3" />
-                </span>
-                <span className={`text-[11.5px] font-medium truncate ${primaryText}`}>
-                  {topInsightTitle}
-                </span>
+              <div className={`text-[12.5px] font-bold tabular-nums truncate ${primaryText}`}>
+                {loading && !data
+                  ? 'Memuat prediksi...'
+                  : forecastWeeks.length > 0
+                    ? `${formatCompactRupiah(total4wRevenue)} · ${total4wUnits} unit`
+                    : topInsightTitle}
               </div>
-              {onOpenDetail && (
-                <button
-                  type="button"
-                  onClick={onOpenDetail}
-                  className="shrink-0 text-[11.5px] font-semibold text-[var(--sabana-primary)] hover:underline inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <span>Detail</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              )}
             </div>
-          )}
+
+            <div className="flex items-center gap-2 shrink-0">
+              {sparkPoints && (
+                <svg
+                  viewBox="0 0 76 34"
+                  className="w-[52px] h-[22px] overflow-visible"
+                  aria-hidden="true"
+                >
+                  <polyline
+                    points={sparkPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
+                    fill="none"
+                    stroke={chartLineStroke}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
+              <span className="text-[11.5px] font-semibold text-[var(--sabana-primary)] inline-flex items-center gap-1 group-hover:underline">
+                <span>Insight</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </div>
+          </button>
         </div>
       </section>
     );
