@@ -400,33 +400,42 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
           </div>
 
           {(showCustomFilters || preset === 'kustom' || categoryId !== null) && (
-            <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.2fr] gap-2.5 items-end pt-1">
-              <label className={`block text-[10.5px] font-semibold ${c.muted} space-y-1`}>
-                <span className="block leading-none">Dari</span>
+            <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.2fr] gap-2.5 items-start pt-1">
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <label htmlFor="ds-filter-start" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                  Dari
+                </label>
                 <input
+                  id="ds-filter-start"
                   type="date"
                   value={range.start}
                   max={range.end}
                   onChange={(e) => setCustom('start', e.target.value)}
-                  className={`block w-full rounded-[12px] px-2.5 py-2 text-[12px] font-medium ${c.input}`}
+                  className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
                 />
-              </label>
-              <label className={`block text-[10.5px] font-semibold ${c.muted} space-y-1`}>
-                <span className="block leading-none">Sampai</span>
+              </div>
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <label htmlFor="ds-filter-end" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                  Sampai
+                </label>
                 <input
+                  id="ds-filter-end"
                   type="date"
                   value={range.end}
                   min={range.start}
                   onChange={(e) => setCustom('end', e.target.value)}
-                  className={`block w-full rounded-[12px] px-2.5 py-2 text-[12px] font-medium ${c.input}`}
+                  className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
                 />
-              </label>
-              <label className={`block col-span-2 sm:col-span-1 text-[10.5px] font-semibold ${c.muted} space-y-1`}>
-                <span className="block leading-none">Kategori alat</span>
+              </div>
+              <div className="col-span-2 sm:col-span-1 flex flex-col gap-1.5 min-w-0">
+                <label htmlFor="ds-filter-category" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                  Kategori alat
+                </label>
                 <select
+                  id="ds-filter-category"
                   value={categoryId ?? ''}
                   onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
-                  className={`block w-full rounded-[12px] px-2.5 py-2 text-[12px] font-medium cursor-pointer ${c.input}`}
+                  className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium cursor-pointer ${c.input}`}
                 >
                   <option value="">Semua kategori</option>
                   {(data?.opsi_filter.kategori ?? []).map((kat) => (
@@ -435,7 +444,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                     </option>
                   ))}
                 </select>
-              </label>
+              </div>
             </div>
           )}
 
