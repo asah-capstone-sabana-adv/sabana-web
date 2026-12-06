@@ -6234,40 +6234,34 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           <div
             aria-hidden="true"
             style={{
-              WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
-              maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
+              WebkitMaskImage:
+                'linear-gradient(to top, black 36%, rgba(0,0,0,0.72) 68%, transparent 100%)',
+              maskImage:
+                'linear-gradient(to top, black 36%, rgba(0,0,0,0.72) 68%, transparent 100%)',
             }}
-            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(4.5rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isAppleIos
+            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.75rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-xl ${isAppleIos
               ? isAppleIosDark
-                ? 'from-[#000000]/92 via-[#000000]/50'
-                : 'from-[#F7F3EE]/92 via-[#F7F3EE]/45'
+                ? 'from-[#000000]/94 via-[#000000]/55'
+                : 'from-[#F7F3EE]/94 via-[#F7F3EE]/55'
               : isMountainGlass
                 ? isMountainGlassDark
-                  ? 'from-[#071113]/92 via-[#071113]/50'
-                  : 'from-[#2A4345]/78 via-[#2A4345]/35'
-                : isCardyDark
-                  ? 'from-[#0B0E0C]/90 via-[#0B0E0C]/45'
-                  : isCardyBeranda
-                    ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
-                    : isCardySageScreen
-                      ? 'from-[#A5B8A1]/70 via-[#A5B8A1]/30'
-                      : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
+                  ? 'from-[#071113]/92 via-[#071113]/52'
+                  : 'from-[#2A4345]/78 via-[#2A4345]/38'
+                : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
               }`}
           />
           {isCardy ? (
-            <div className="fixed bottom-[max(0.625rem,calc(env(safe-area-inset-bottom)*0.34))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.25rem)] max-w-[440px] flex items-center gap-2.5">
+            <div className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)*0.5+0.25rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[436px] flex items-center gap-2.5">
               <LayoutGroup id="cardy-bottom-nav">
                 <nav
                   aria-label="Navigasi Utama Mobile"
-                  className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 ${isAppleIos
+                  className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 backdrop-blur-xl ${isAppleIos
                     ? isAppleIosDark
-                      ? 'bg-[#1C1C1E]/95 border border-white/14 shadow-[0_14px_34px_rgba(0,0,0,0.65)]'
-                      : 'bg-[#141414] border border-white/10 shadow-[0_14px_32px_rgba(20,20,20,0.22)]'
+                      ? 'bg-[#1C1C1E]/90 border border-white/14 shadow-[0_16px_38px_rgba(0,0,0,0.7)]'
+                      : 'bg-[#141414]/92 border border-white/10 shadow-[0_16px_36px_rgba(20,20,20,0.24)]'
                     : isMountainGlass
-                      ? `mg-preserve-pine border ${isMountainGlassDark ? 'border-[#CEE8E5]/18' : 'border-white/14'} shadow-[0_14px_34px_rgba(6,20,20,0.38)]`
-                      : isCardyDark
-                        ? 'bg-[#161916]/95 border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
-                        : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
+                      ? `mg-preserve-pine border ${isMountainGlassDark ? 'border-[#CEE8E5]/18' : 'border-white/16'} shadow-[0_16px_36px_rgba(6,20,20,0.4)]`
+                      : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
                     }`}
                 >
                   {(
@@ -6373,13 +6367,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 6 }}
                       transition={APPLE_SPRING_DEFAULT}
                       style={{ transformOrigin: 'bottom right' }}
-                      className={`absolute bottom-[calc(100%+12px)] right-0 z-50 w-[238px] rounded-[22px] p-1.5 border backdrop-blur-2xl shadow-[0_18px_38px_rgba(0,0,0,0.28)] space-y-1 ${isMountainGlass
+                      className={`absolute bottom-[calc(100%+12px)] right-0 z-50 w-[238px] rounded-[22px] p-1.5 border backdrop-blur-2xl shadow-[0_18px_38px_rgba(0,0,0,0.28)] space-y-1 ${isAppleIos
+                        ? isAppleIosDark
+                          ? 'bg-[#1C1C1E]/95 border-white/14 text-[#FFFFFF]'
+                          : 'bg-[#FFFFFF]/96 border-black/8 text-[#141414]'
+                        : isMountainGlass
                           ? isMountainGlassDark
                             ? 'bg-[#0C1D20]/95 border-white/16 text-[#EEF6F5]'
                             : 'bg-[#F5FAFA]/94 border-white/75 text-[#0D2423]'
-                          : isCardyDark
-                            ? 'bg-[#181B18]/95 border-white/14 text-[#F4F2EE]'
-                            : 'bg-[#FFFFFF]/95 border-black/10 text-[#141414]'
+                          : 'bg-[#FFFFFF]/95 border-black/10 text-[#141414]'
                         }`}
                     >
                       <button
@@ -6392,7 +6388,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         className={`apple-pressable w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
                           }`}
                       >
-                        <span className="w-8 h-8 rounded-full bg-[#0D2B2A] text-[#F6F4F1] flex items-center justify-center shrink-0">
+                        <span
+                          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
+                            ? isAppleIosDark
+                              ? 'bg-[#34D399]/16 text-[#34D399]'
+                              : 'bg-[#1F7A72]/12 text-[#1F7A72]'
+                            : 'bg-[#0D2B2A] text-[#F6F4F1]'
+                            }`}
+                        >
                           <Sparkles className="w-4 h-4" />
                         </span>
                         <span className="min-w-0">
@@ -6415,7 +6418,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         className={`apple-pressable w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
                           }`}
                       >
-                        <span className="w-8 h-8 rounded-full bg-[#E63C3A] text-[#FFFFFF] flex items-center justify-center shrink-0">
+                        <span
+                          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
+                            ? isAppleIosDark
+                              ? 'bg-[#E88A5A]/18 text-[#E88A5A]'
+                              : 'bg-[#D97745]/14 text-[#C25D2B]'
+                            : 'bg-[#E63C3A] text-[#FFFFFF]'
+                            }`}
+                        >
                           <MessageSquarePlus className="w-4 h-4" />
                         </span>
                         <span className="min-w-0">
@@ -6438,10 +6448,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   aria-expanded={isSparkleMenuOpen}
                   aria-label="Menu Cepat Asisten AI & Tambah Pesanan"
                   title="Asisten AI & Tambah Pesanan"
-                  className={`apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,background-color] cursor-pointer shrink-0 ${isMountainGlass
-                    ? 'mg-preserve-pine border border-white/22 hover:brightness-110 shadow-[0_10px_26px_rgba(6,20,20,0.34)]'
-                    : isCardyDark
-                      ? 'bg-[#161916]/95 hover:bg-[#232723] border border-white/12 text-[#F4F2EE] shadow-[0_10px_24px_rgba(0,0,0,0.45)]'
+                  className={`apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,background-color] cursor-pointer shrink-0 backdrop-blur-xl ${isAppleIos
+                    ? isAppleIosDark
+                      ? 'bg-[#1C1C1E]/92 hover:bg-[#2C2C2E] border border-white/14 text-[#34D399] shadow-[0_14px_30px_rgba(0,0,0,0.65)]'
+                      : 'bg-[#1F7A72] hover:bg-[#175E58] border border-white/15 text-[#FFFFFF] shadow-[0_14px_30px_rgba(31,122,114,0.34)]'
+                    : isMountainGlass
+                      ? 'mg-preserve-pine border border-white/22 hover:brightness-110 shadow-[0_12px_28px_rgba(6,20,20,0.36)]'
                       : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
                     }`}
                 >
