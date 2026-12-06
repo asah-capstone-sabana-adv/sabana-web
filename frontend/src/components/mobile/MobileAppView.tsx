@@ -827,7 +827,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         }`}
     >
       {/* Full-screen fixed background on Beranda (Real mountain photo for Sabana + Apple Solid, Mountain Glass, & Cardy) */}
-      {isCardyBeranda && (
+      {isCardyBeranda && (!isAppleIos || berandaTab === 'all') && (
         <div
           aria-hidden="true"
           className="fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] z-0 pointer-events-none"
@@ -882,7 +882,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       )}
 
       {/* Full-screen fixed background on Stok, Pesanan, and Pengaturan */}
-      {isCardySageScreen && (
+      {isCardySageScreen && !isAppleIos && (
         <div
           aria-hidden="true"
           className="fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] z-0 pointer-events-none"
@@ -967,13 +967,28 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     <img
                       src="/sabana-logo.svg"
                       alt="Sabana Adventure"
-                      className="w-9 h-9 rounded-full shrink-0 border border-white/25 shadow-xs"
+                      className={`w-9 h-9 rounded-full shrink-0 border shadow-xs ${isAppleIos && berandaTab !== 'all'
+                        ? isAppleIosDark
+                          ? 'border-white/15'
+                          : 'border-black/10'
+                        : 'border-white/25'
+                        }`}
                     />
                     <div className="min-w-0">
-                      <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-white/80 leading-none">
+                      <div
+                        className={`text-[10px] font-bold uppercase tracking-[0.08em] leading-none ${isAppleIos && berandaTab !== 'all'
+                          ? 'text-[var(--sabana-muted)]'
+                          : 'text-white/80'
+                          }`}
+                      >
                         SABANA ADVENTURE
                       </div>
-                      <h1 className="font-display text-[18px] sm:text-[19.5px] font-bold tracking-[-0.02em] leading-tight truncate mt-0.5 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]">
+                      <h1
+                        className={`font-display text-[18px] sm:text-[19.5px] font-bold tracking-[-0.02em] leading-tight truncate mt-0.5 ${isAppleIos && berandaTab !== 'all'
+                          ? 'text-[var(--sabana-ink)]'
+                          : 'text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]'
+                          }`}
+                      >
                         <span>Halo, {staffGreetingName}</span>
                       </h1>
                     </div>
