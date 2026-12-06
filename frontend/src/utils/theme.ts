@@ -49,18 +49,18 @@ export function normalizeStylePreset(raw: string | null | undefined): StylePrese
   ) {
     return raw;
   }
-  if (raw === 'cardy-dark' || raw === 'hiking-dark') {
-    return 'apple-ios-dark';
+  if (raw === 'cardy-light' || raw === 'forest-light') {
+    return 'apple-ios';
   }
-  return 'apple-ios';
+  return 'apple-ios-dark';
 }
 
 export function readStylePreset(): StylePreset {
-  if (typeof window === 'undefined') return 'apple-ios';
+  if (typeof window === 'undefined') return 'apple-ios-dark';
   try {
     return normalizeStylePreset(window.localStorage.getItem(STYLE_STORAGE_KEY));
   } catch {
-    return 'apple-ios';
+    return 'apple-ios-dark';
   }
 }
 

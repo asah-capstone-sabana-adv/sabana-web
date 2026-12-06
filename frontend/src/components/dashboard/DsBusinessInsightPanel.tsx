@@ -108,7 +108,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
 
   const shellClass = isAppleIos
     ? isAppleIosDark
-      ? 'rounded-[22px] bg-[#1C1C1E] border border-white/10 text-[#FFFFFF]'
+      ? 'rounded-[18px] bg-[#151515] border border-white/9 text-[#FFFFFF]'
       : 'rounded-[22px] bg-[#FFFFFF] border border-black/7 shadow-[0_2px_10px_rgba(20,20,20,0.03)] text-[#141414]'
     : isMountainGlass
       ? isMgDark
@@ -120,7 +120,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
 
   const innerSurfaceClass = isAppleIos
     ? isAppleIosDark
-      ? 'rounded-[18px] bg-[#2C2C2E] border border-white/8'
+      ? 'rounded-[14px] bg-[#1B1B1B] border border-white/7'
       : 'rounded-[18px] bg-[#FAF8F5] border border-black/6'
     : isMountainGlass
       ? isMgDark
@@ -166,7 +166,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
         : 'text-[var(--sabana-ink)]';
   const chartLineStroke = isAppleIos
     ? isAppleIosDark
-      ? '#34D399'
+      ? '#C8FF32'
       : '#1F7A72'
     : isMountainGlass
       ? isMgDark
@@ -175,7 +175,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
       : '#E63C3A';
   const chartUpperFill = isAppleIos
     ? isAppleIosDark
-      ? '#34D399'
+      ? '#C8FF32'
       : '#1F7A72'
     : isMountainGlass
       ? isMgDark
@@ -282,7 +282,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                 metric === 'pendapatan'
                   ? isAppleIos
                     ? isAppleIosDark
-                      ? 'bg-[#34D399] text-[#000000] font-bold'
+                      ? 'bg-[#C8FF32] text-[#0A0A0A] font-bold'
                       : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
                     : isMountainGlass
                       ? isMgDark
@@ -301,7 +301,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                 metric === 'unit'
                   ? isAppleIos
                     ? isAppleIosDark
-                      ? 'bg-[#34D399] text-[#000000] font-bold'
+                      ? 'bg-[#C8FF32] text-[#0A0A0A] font-bold'
                       : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
                     : isMountainGlass
                       ? isMgDark
@@ -450,7 +450,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
             type="button"
             onClick={onOpenDetail}
             className={`apple-pressable shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums cursor-pointer transition-colors ${isAppleIosDark
-              ? 'bg-[#34D399]/16 text-[#34D399]'
+              ? 'bg-[#C8FF32]/14 text-[#C8FF32]'
               : 'bg-[#1F7A72]/12 text-[#1F7A72]'
               }`}
           >
@@ -536,7 +536,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
               <div className="flex items-center gap-2">
                 <span
                   className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isAppleIosDark
-                    ? 'bg-[#34D399]/16 text-[#34D399]'
+                    ? 'bg-[#C8FF32]/14 text-[#C8FF32]'
                     : 'bg-[#1F7A72]/12 text-[#1F7A72]'
                     }`}
                 >
@@ -573,7 +573,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                   <div className="flex items-start gap-2.5">
                     <span
                       className={`w-5 h-5 rounded-full text-[10px] font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5 ${isAppleIosDark
-                        ? 'bg-[#34D399] text-[#000000]'
+                        ? 'bg-[#C8FF32] text-[#0A0A0A]'
                         : 'bg-[#1F7A72] text-[#FFFFFF]'
                         }`}
                     >
