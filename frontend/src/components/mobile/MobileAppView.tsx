@@ -793,7 +793,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           ? isAppleIos
             ? isAppleIosDark
               ? 'h-dvh overflow-hidden bg-[#000000]'
-              : 'h-dvh overflow-hidden bg-[#F2F2F7]'
+              : 'h-dvh overflow-hidden bg-[#F7F3EE]'
             : isMountainGlass
               ? isMountainGlassDark
                 ? 'h-dvh overflow-hidden bg-[#071113]'
@@ -805,7 +805,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             ? isAppleIos
               ? isAppleIosDark
                 ? 'h-dvh overflow-hidden bg-[#000000]'
-                : 'h-dvh overflow-hidden bg-[#F2F2F7]'
+                : 'h-dvh overflow-hidden bg-[#F7F3EE]'
               : isMountainGlass
                 ? isMountainGlassDark
                   ? 'h-dvh overflow-hidden bg-[#071113]'
@@ -817,7 +817,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               ? isAppleIos
                 ? isAppleIosDark
                   ? 'h-dvh overflow-hidden bg-[#000000] text-[#FFFFFF]'
-                  : 'h-dvh overflow-hidden bg-[#F2F2F7] text-[#000000]'
+                  : 'h-dvh overflow-hidden bg-[#F7F3EE] text-[#141414]'
                 : isMountainGlass
                   ? isMountainGlassDark
                     ? 'h-dvh overflow-hidden mountain-glass-mesh-dark text-[#EEF6F5]'
@@ -870,8 +870,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         </div>
       )}
 
-      {/* Full-screen fixed background on Stok, Pesanan, and Pengaturan */}
-      {isCardySageScreen && (
+      {/* Full-screen fixed background on Stok, Pesanan, and Pengaturan (Mountain Glass & Cardy; Apple iOS uses clean Warm Stone / OLED canvas) */}
+      {isCardySageScreen && !isAppleIos && (
         <div
           aria-hidden="true"
           className="fixed inset-x-0 -top-6 -bottom-24 min-h-[calc(100lvh+120px)] z-0 pointer-events-none"
@@ -1771,6 +1771,324 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           .map((o) => ({ order: o, urgent: false })),
                       ];
                       const urgentRecapOrders = runningOrdersAll.slice(0, 5);
+
+                      if (isAppleIos) {
+                        const chartCols =
+                          trendEntries.length > 0
+                            ? trendEntries.map(([dateKey, amount]) => ({
+                              label: dateKey.length >= 10 ? dateKey.slice(8, 10) + '/' + dateKey.slice(5, 7) : dateKey.slice(0, 5),
+                              amount,
+                            }))
+                            : [
+                              { label: 'H-6', amount: 0 },
+                              { label: 'H-5', amount: 0 },
+                              { label: 'H-4', amount: 0 },
+                              { label: 'H-3', amount: 0 },
+                              { label: 'H-2', amount: 0 },
+                              { label: 'H-1', amount: 0 },
+                              { label: 'Hari ini', amount: 0 },
+                            ];
+                        const maxColAmount = Math.max(...chartCols.map((c) => c.amount), 100_000);
+                        const blockStep = Math.max(50_000, Math.ceil(maxColAmount / 7 / 25_000) * 25_000);
+
+                        return (
+                          <div className="pt-2 space-y-3.5">
+                            {/* 1. HERO CARD — OMZET & UNIT-BLOCK CHART */}
+                            <div
+                              className={`rounded-[22px] border p-4 space-y-3.5 ${isAppleIosDark
+                                ? 'bg-[#1C1C1E] border-white/10 text-[#FFFFFF]'
+                                : 'bg-[#FFFFFF] border-black/7 text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                                }`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="text-[10.5px] font-bold uppercase tracking-[0.07em] text-[var(--sabana-muted)]">
+                                    OMZET SEWA &middot; {chartCols.length} HARI
+                                  </div>
+                                  <div className="font-display text-[28px] font-extrabold tracking-[-0.03em] leading-tight tabular-nums mt-0.5 truncate">
+                                    {formatRupiah(overview.totalActiveRevenue)}
+                                  </div>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setBerandaTab('insight')}
+                                  className={`apple-pressable shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums cursor-pointer transition-colors ${isAppleIosDark
+                                    ? 'bg-[#34D399]/16 text-[#34D399]'
+                                    : 'bg-[#1F7A72]/12 text-[#1F7A72]'
+                                    }`}
+                                >
+                                  Lunas {formatRupiah(overview.recordedRevenue)}
+                                </button>
+                              </div>
+
+                              {/* Stacked Unit-Block Bars */}
+                              <div className="pt-1">
+                                <div className="grid grid-cols-7 gap-2 items-end h-[88px]">
+                                  {chartCols.map((col, idx) => {
+                                    const blocksCount =
+                                      col.amount <= 0
+                                        ? 1
+                                        : Math.min(7, Math.max(1, Math.round(col.amount / blockStep)));
+                                    return (
+                                      <div key={`${col.label}-${idx}`} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                                        <div className="w-full flex flex-col-reverse gap-[3px]">
+                                          {Array.from({ length: blocksCount }).map((_, bIdx) => {
+                                            const blockTone =
+                                              col.amount <= 0
+                                                ? isAppleIosDark
+                                                  ? 'bg-white/10'
+                                                  : 'bg-[#EFEAE2]'
+                                                : bIdx < 3
+                                                  ? isAppleIosDark
+                                                    ? 'bg-[#E88A5A]'
+                                                    : 'bg-[#D97745]'
+                                                  : bIdx < 5
+                                                    ? isAppleIosDark
+                                                      ? 'bg-[#34D399]'
+                                                      : 'bg-[#1F7A72]'
+                                                    : isAppleIosDark
+                                                      ? 'bg-[#F3C16B]'
+                                                      : 'bg-[#E0A94F]';
+                                            return (
+                                              <span
+                                                key={bIdx}
+                                                className={`block w-full h-[8px] rounded-[3px] transition-all ${blockTone}`}
+                                              />
+                                            );
+                                          })}
+                                        </div>
+                                        <span className="text-[10px] font-medium text-[var(--sabana-muted)] tabular-nums truncate max-w-full">
+                                          {col.label}
+                                        </span>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                                <div className="mt-3 pt-2.5 border-t border-[var(--sabana-border-subtle)] flex items-center justify-between gap-2 text-[10.5px] text-[var(--sabana-muted)] tabular-nums">
+                                  <div className="flex items-center gap-3">
+                                    <span className="inline-flex items-center gap-1">
+                                      <span className={`w-2 h-2 rounded-[2px] ${isAppleIosDark ? 'bg-[#E88A5A]' : 'bg-[#D97745]'}`} />
+                                      Dasar
+                                    </span>
+                                    <span className="inline-flex items-center gap-1">
+                                      <span className={`w-2 h-2 rounded-[2px] ${isAppleIosDark ? 'bg-[#34D399]' : 'bg-[#1F7A72]'}`} />
+                                      Ramai
+                                    </span>
+                                    <span className="inline-flex items-center gap-1">
+                                      <span className={`w-2 h-2 rounded-[2px] ${isAppleIosDark ? 'bg-[#F3C16B]' : 'bg-[#E0A94F]'}`} />
+                                      Puncak
+                                    </span>
+                                  </div>
+                                  <span>1 BLOK &approx; {formatRupiah(blockStep)}</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* 2. KPI BENTO 2x2 (Warm Stone Clean Tiles) */}
+                            <div className="grid grid-cols-2 gap-2.5">
+                              <button
+                                type="button"
+                                onClick={() => setBerandaTab('master')}
+                                className={`apple-pressable text-left rounded-[18px] border p-3.5 space-y-2 cursor-pointer transition-colors ${isAppleIosDark
+                                  ? 'bg-[#1C1C1E] border-white/10 hover:bg-[#242426]'
+                                  : 'bg-[#FFFFFF] border-black/7 hover:bg-[#FAF8F5] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                                  }`}
+                              >
+                                <div className="text-[10px] font-bold uppercase tracking-[0.07em] text-[var(--sabana-muted)]">
+                                  STOK SIAP
+                                </div>
+                                <div className="font-display text-[24px] font-extrabold tracking-[-0.02em] leading-none tabular-nums">
+                                  {overview.availabilityRate}%
+                                </div>
+                                <span
+                                  className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums ${isAppleIosDark
+                                    ? 'bg-[#34D399]/16 text-[#34D399]'
+                                    : 'bg-[#1F7A72]/12 text-[#1F7A72]'
+                                    }`}
+                                >
+                                  {overview.totalReady}/{overview.totalAsset} unit
+                                </span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab('pesanan')}
+                                className={`apple-pressable text-left rounded-[18px] border p-3.5 space-y-2 cursor-pointer transition-colors ${isAppleIosDark
+                                  ? 'bg-[#1C1C1E] border-white/10 hover:bg-[#242426]'
+                                  : 'bg-[#FFFFFF] border-black/7 hover:bg-[#FAF8F5] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                                  }`}
+                              >
+                                <div className="text-[10px] font-bold uppercase tracking-[0.07em] text-[var(--sabana-muted)]">
+                                  SEDANG DISEWA
+                                </div>
+                                <div className="font-display text-[24px] font-extrabold tracking-[-0.02em] leading-none tabular-nums">
+                                  {stokDisewa}
+                                </div>
+                                <span
+                                  className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums ${isAppleIosDark
+                                    ? 'bg-white/10 text-[#EBEBF5]'
+                                    : 'bg-[#EFEAE2] text-[#3C3C43]'
+                                    }`}
+                                >
+                                  {dailyRecap.totalUnitsOut} keluar
+                                </span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab('stok')}
+                                className={`apple-pressable text-left rounded-[18px] border p-3.5 space-y-2 cursor-pointer transition-colors ${isAppleIosDark
+                                  ? 'bg-[#1C1C1E] border-white/10 hover:bg-[#242426]'
+                                  : 'bg-[#FFFFFF] border-black/7 hover:bg-[#FAF8F5] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                                  }`}
+                              >
+                                <div className="text-[10px] font-bold uppercase tracking-[0.07em] text-[var(--sabana-muted)]">
+                                  PERLU RAWAT
+                                </div>
+                                <div className="font-display text-[24px] font-extrabold tracking-[-0.02em] leading-none tabular-nums">
+                                  {maintenanceCount}
+                                </div>
+                                <span
+                                  className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums ${stokRusak > 0
+                                    ? 'bg-[var(--sabana-crimson-surface)] text-[var(--sabana-crimson)]'
+                                    : 'bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)]'
+                                    }`}
+                                >
+                                  {stokRusak > 0 ? `${stokRusak} rusak` : `${overview.totalDirty + overview.totalWashing} cuci`}
+                                </span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => setBerandaTab('rekap')}
+                                className={`apple-pressable text-left rounded-[18px] border p-3.5 space-y-2 cursor-pointer transition-colors ${isAppleIosDark
+                                  ? 'bg-[#1C1C1E] border-white/10 hover:bg-[#242426]'
+                                  : 'bg-[#FFFFFF] border-black/7 hover:bg-[#FAF8F5] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                                  }`}
+                              >
+                                <div className="text-[10px] font-bold uppercase tracking-[0.07em] text-[var(--sabana-muted)]">
+                                  REKAP HARIAN
+                                </div>
+                                <div className="font-display text-[24px] font-extrabold tracking-[-0.02em] leading-none tabular-nums">
+                                  {dailyRecap.totalPreparedOrders}
+                                </div>
+                                <span
+                                  className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums ${dailyRecap.terlambat.length > 0
+                                    ? 'bg-[var(--sabana-crimson-surface)] text-[var(--sabana-crimson)]'
+                                    : isAppleIosDark
+                                      ? 'bg-[#34D399]/16 text-[#34D399]'
+                                      : 'bg-[#1F7A72]/12 text-[#1F7A72]'
+                                    }`}
+                                >
+                                  {dailyRecap.terlambat.length > 0 ? `${dailyRecap.terlambat.length} telat` : 'Semua aman'}
+                                </span>
+                              </button>
+                            </div>
+
+                            {/* 3. PERLU PERHATIAN (Needs Attention — Clean Grouped List) */}
+                            <div className="space-y-2">
+                              <div className="flex items-center justify-between px-0.5">
+                                <div className="flex items-center gap-2">
+                                  <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--sabana-ink)]">
+                                    Perlu Perhatian
+                                  </h3>
+                                  {runningOrdersAll.length > 0 && (
+                                    <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)]">
+                                      {runningOrdersAll.length} aktif
+                                    </span>
+                                  )}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab('pesanan')}
+                                  className="text-[12px] font-semibold text-[var(--sabana-primary)] hover:underline cursor-pointer"
+                                >
+                                  Lihat semua &rarr;
+                                </button>
+                              </div>
+
+                              <div
+                                className={`rounded-[20px] border divide-y ${isAppleIosDark
+                                  ? 'bg-[#1C1C1E] border-white/10 divide-white/8'
+                                  : 'bg-[#FFFFFF] border-black/7 divide-black/6 shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                                  }`}
+                              >
+                                {urgentRecapOrders.length === 0 ? (
+                                  <div className="p-4 flex items-center justify-between gap-2 text-[12.5px] text-[var(--sabana-muted)]">
+                                    <span>Semua pesanan terpantau aman.</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => openQuickOrder('ai-extract')}
+                                      className="apple-pressable px-3 py-1.5 rounded-full bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] text-[11.5px] font-bold cursor-pointer"
+                                    >
+                                      + Pesanan
+                                    </button>
+                                  </div>
+                                ) : (
+                                  urgentRecapOrders.map(({ order, urgent }) => (
+                                    <button
+                                      key={order.id}
+                                      type="button"
+                                      onClick={() => {
+                                        setOrderSearchQuery(order.receiptCode);
+                                        setOrderFilter('Semua');
+                                        setActiveTab('pesanan');
+                                      }}
+                                      className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left cursor-pointer hover:opacity-85 transition-opacity"
+                                    >
+                                      <div className="flex items-center gap-3 min-w-0">
+                                        <span
+                                          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${urgent
+                                            ? 'bg-[var(--sabana-crimson-surface)] text-[var(--sabana-crimson)]'
+                                            : isAppleIosDark
+                                              ? 'bg-[#2C2C2E] text-[#EBEBF5]'
+                                              : 'bg-[#EFEAE2] text-[#141414]'
+                                            }`}
+                                        >
+                                          {urgent ? (
+                                            <AlertTriangle className="w-4 h-4 stroke-[1.85]" />
+                                          ) : (
+                                            <Package className="w-4 h-4 stroke-[1.85]" />
+                                          )}
+                                        </span>
+                                        <div className="min-w-0">
+                                          <div className="text-[13.5px] font-semibold text-[var(--sabana-ink)] truncate">
+                                            {order.customerName}
+                                          </div>
+                                          <div className="text-[11px] text-[var(--sabana-muted)] tabular-nums truncate">
+                                            {order.receiptCode} &middot; {order.items.length} item
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <div className="flex items-center gap-2 shrink-0">
+                                        <span
+                                          className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${urgent
+                                            ? 'bg-[var(--sabana-crimson-surface)] text-[var(--sabana-crimson)]'
+                                            : order.status === 'Diajukan'
+                                              ? 'bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)]'
+                                              : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-primary)]'
+                                            }`}
+                                        >
+                                          {urgent ? 'Terlambat' : order.status}
+                                        </span>
+                                        <ChevronRight className="w-4 h-4 text-[var(--sabana-muted)]" />
+                                      </div>
+                                    </button>
+                                  ))
+                                )}
+                              </div>
+                            </div>
+
+                            <DsBusinessInsightPanel
+                              compact
+                              cardy
+                              variant={chartVariant}
+                              mode="compact-accordion"
+                              onOpenDetail={() => setBerandaTab('insight')}
+                            />
+                          </div>
+                        );
+                      }
 
                       if (isCardy) {
                         return (
@@ -2753,23 +3071,38 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 <div className="space-y-3.5">
                   {/* 2-Layer Combined Summary Card */}
                   <div
-                    className={`rounded-[22px] overflow-hidden border ${isMountainGlass
-                      ? 'border-white/50 bg-[#FFFFFF]/44 backdrop-blur-xl'
-                      : isCardy
-                        ? 'border-black/5 bg-[#E4DED2]'
-                        : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
+                    className={`rounded-[22px] overflow-hidden border ${isAppleIos
+                      ? isAppleIosDark
+                        ? 'border-white/10 bg-[#1C1C1E]'
+                        : 'border-black/7 bg-[#FFFFFF] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                      : isMountainGlass
+                        ? 'border-white/50 bg-[#FFFFFF]/44 backdrop-blur-xl'
+                        : isCardy
+                          ? 'border-black/5 bg-[#E4DED2]'
+                          : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
                       }`}
                   >
                     <div
-                      className={`px-4 py-3 flex items-center justify-between gap-3 ${isMountainGlass
-                        ? 'mg-preserve-pine mg-preserve-white-text'
-                        : isCardy
-                          ? 'bg-[#000000] text-[#F6F4F1]'
-                          : 'bg-[#3D6F52] text-[#F4F6F3]'
+                      className={`px-4 py-3 flex items-center justify-between gap-3 ${isAppleIos
+                        ? isAppleIosDark
+                          ? 'bg-[#242426] text-[#FFFFFF] border-b border-white/8'
+                          : 'bg-[#FAF8F5] text-[#141414] border-b border-black/6'
+                        : isMountainGlass
+                          ? 'mg-preserve-pine mg-preserve-white-text'
+                          : isCardy
+                            ? 'bg-[#000000] text-[#F6F4F1]'
+                            : 'bg-[#3D6F52] text-[#F4F6F3]'
                         }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        {!isCardy && <ShoppingBag className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />}
+                        {(!isCardy || isAppleIos) && (
+                          <ShoppingBag
+                            className={`w-4 h-4 shrink-0 ${isAppleIos
+                              ? 'text-[var(--sabana-primary)]'
+                              : 'text-[#F4F6F3]/90'
+                              }`}
+                          />
+                        )}
                         <span className="text-[13px] font-semibold tracking-[-0.01em] truncate tabular-nums">
                           {activeOrderCount > 0 ? `${activeOrderCount} / ${orders.length} Pesanan Aktif` : 'Semua Terkendali'}
                         </span>
@@ -2783,21 +3116,35 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             key={idx}
                             style={{ height: `${h}px` }}
                             className={`w-[3.5px] rounded-full transition-colors ${idx < orderLoadBars
-                              ? isMountainGlass
-                                ? 'bg-[#2DD4BF]'
+                              ? isAppleIos
+                                ? isAppleIosDark
+                                  ? 'bg-[#34D399]'
+                                  : 'bg-[#1F7A72]'
+                                : isMountainGlass
+                                  ? 'bg-[#2DD4BF]'
+                                  : isCardy
+                                    ? 'bg-[#F95C4B]'
+                                    : 'bg-[#F4F6F3]'
+                              : isAppleIos
+                                ? isAppleIosDark
+                                  ? 'bg-white/15'
+                                  : 'bg-black/10'
                                 : isCardy
-                                  ? 'bg-[#F95C4B]'
-                                  : 'bg-[#F4F6F3]'
-                              : isCardy
-                                ? 'bg-white/20'
-                                : 'bg-[#F4F6F3]/25'
+                                  ? 'bg-white/20'
+                                  : 'bg-[#F4F6F3]/25'
                               }`}
                           />
                         ))}
                       </div>
                     </div>
                     <div
-                      className={`grid grid-cols-3 divide-x py-3.5 text-center tabular-nums ${isCardy ? 'divide-black/8' : 'divide-[var(--sabana-border)]'
+                      className={`grid grid-cols-3 divide-x py-3.5 text-center tabular-nums ${isAppleIos
+                        ? isAppleIosDark
+                          ? 'divide-white/8'
+                          : 'divide-black/6'
+                        : isCardy
+                          ? 'divide-black/8'
+                          : 'divide-[var(--sabana-border)]'
                         }`}
                     >
                       <div className="px-2">
@@ -3352,23 +3699,38 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     <>
                       {/* 2-Layer Combined Summary Card */}
                       <div
-                        className={`rounded-[22px] overflow-hidden border ${isMountainGlass
-                          ? 'border-white/50 bg-[#FFFFFF]/44 backdrop-blur-xl'
-                          : isCardy
-                            ? 'border-black/5 bg-[#E4DED2]'
-                            : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
+                        className={`rounded-[22px] overflow-hidden border ${isAppleIos
+                          ? isAppleIosDark
+                            ? 'border-white/10 bg-[#1C1C1E]'
+                            : 'border-black/7 bg-[#FFFFFF] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                          : isMountainGlass
+                            ? 'border-white/50 bg-[#FFFFFF]/44 backdrop-blur-xl'
+                            : isCardy
+                              ? 'border-black/5 bg-[#E4DED2]'
+                              : 'border-[var(--sabana-border)] bg-[var(--sabana-surface)]'
                           }`}
                       >
                         <div
-                          className={`px-4 py-3 flex items-center justify-between gap-3 ${isMountainGlass
-                            ? 'mg-preserve-pine mg-preserve-white-text'
-                            : isCardy
-                              ? 'bg-[#000000] text-[#F6F4F1]'
-                              : 'bg-[#3D6F52] text-[#F4F6F3]'
+                          className={`px-4 py-3 flex items-center justify-between gap-3 ${isAppleIos
+                            ? isAppleIosDark
+                              ? 'bg-[#242426] text-[#FFFFFF] border-b border-white/8'
+                              : 'bg-[#FAF8F5] text-[#141414] border-b border-black/6'
+                            : isMountainGlass
+                              ? 'mg-preserve-pine mg-preserve-white-text'
+                              : isCardy
+                                ? 'bg-[#000000] text-[#F6F4F1]'
+                                : 'bg-[#3D6F52] text-[#F4F6F3]'
                             }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            {!isCardy && <Layers className="w-4 h-4 text-[#F4F6F3]/90 shrink-0" />}
+                            {(!isCardy || isAppleIos) && (
+                              <Layers
+                                className={`w-4 h-4 shrink-0 ${isAppleIos
+                                  ? 'text-[var(--sabana-primary)]'
+                                  : 'text-[#F4F6F3]/90'
+                                  }`}
+                              />
+                            )}
                             <span className="text-[13px] font-semibold tracking-[-0.01em] truncate tabular-nums">
                               Kesiapan Stok {readyPct}%
                             </span>
@@ -3382,21 +3744,35 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 key={idx}
                                 style={{ height: `${h}px` }}
                                 className={`w-[3.5px] rounded-full transition-colors ${idx < readyBars
-                                  ? isMountainGlass
-                                    ? 'bg-[#2DD4BF]'
+                                  ? isAppleIos
+                                    ? isAppleIosDark
+                                      ? 'bg-[#34D399]'
+                                      : 'bg-[#1F7A72]'
+                                    : isMountainGlass
+                                      ? 'bg-[#2DD4BF]'
+                                      : isCardy
+                                        ? 'bg-[#F95C4B]'
+                                        : 'bg-[#F4F6F3]'
+                                  : isAppleIos
+                                    ? isAppleIosDark
+                                      ? 'bg-white/15'
+                                      : 'bg-black/10'
                                     : isCardy
-                                      ? 'bg-[#F95C4B]'
-                                      : 'bg-[#F4F6F3]'
-                                  : isCardy
-                                    ? 'bg-white/20'
-                                    : 'bg-[#F4F6F3]/25'
+                                      ? 'bg-white/20'
+                                      : 'bg-[#F4F6F3]/25'
                                   }`}
                               />
                             ))}
                           </div>
                         </div>
                         <div
-                          className={`grid grid-cols-3 divide-x py-3.5 text-center tabular-nums ${isCardy ? 'divide-black/8' : 'divide-[var(--sabana-border)]'
+                          className={`grid grid-cols-3 divide-x py-3.5 text-center tabular-nums ${isAppleIos
+                            ? isAppleIosDark
+                              ? 'divide-white/8'
+                              : 'divide-black/6'
+                            : isCardy
+                              ? 'divide-black/8'
+                              : 'divide-[var(--sabana-border)]'
                             }`}
                         >
                           <div className="px-2">
@@ -4464,69 +4840,117 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <ChevronRight className="w-4 h-4 text-[#706F6C]" />
                           </button>
 
-                          {/* Gaya Tampilan (Apple iOS | Dingin / Mountain Glass | Kemarau / Cardy) */}
-                          <div className="flex items-center justify-between py-2.5 border-t border-black/6 gap-2">
-                            <div className="flex items-center gap-3.5 min-w-0">
-                              {renderSettingIcon(<Sparkles className="w-[18px] h-[18px] stroke-[1.75] text-[#141414] shrink-0" />)}
-                              <div className="min-w-0">
-                                <div className="text-[15px] font-semibold text-[#141414]">
-                                  Gaya Tampilan
-                                </div>
-                                <div className="text-[11px] text-[#706F6C] truncate">
-                                  {isAppleIos
-                                    ? 'Apple iOS · Bersih & grouped'
-                                    : isMountainGlass
-                                      ? 'Musim Dingin · Kaca pegunungan'
-                                      : 'Musim Kemarau · Savana hangat'}
+                          {/* Gaya Tampilan — Visual Thumbnail Picker (ala iOS Appearance) */}
+                          <div className="py-3 border-t border-black/6 space-y-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-3.5 min-w-0">
+                                {renderSettingIcon(<Sparkles className="w-[18px] h-[18px] stroke-[1.75] text-[#141414] shrink-0" />)}
+                                <div className="min-w-0">
+                                  <div className="text-[15px] font-semibold text-[#141414]">
+                                    Gaya Tampilan
+                                  </div>
+                                  <div className="text-[11px] text-[#706F6C] truncate">
+                                    {isAppleIos
+                                      ? 'Apple · Warm Stone & bersih'
+                                      : isMountainGlass
+                                        ? 'Musim Dingin · Kaca pegunungan'
+                                        : 'Musim Kemarau · Savana hangat'}
+                                  </div>
                                 </div>
                               </div>
                             </div>
+
                             <div
                               role="group"
                               aria-label="Pilih gaya tampilan"
-                              className="inline-flex rounded-full p-0.5 bg-[#E4DED2] border border-black/8 text-[11px] font-bold shrink-0"
+                              className="grid grid-cols-3 gap-2.5"
                             >
+                              {/* Thumbnail 1: Apple Clean */}
                               <button
                                 type="button"
                                 aria-pressed={isAppleIos}
-                                title="Apple iOS Clean"
                                 onClick={() => handleSelectSeasonTheme('apple-ios')}
-                                className={`apple-pressable px-2.5 py-1 rounded-full transition-colors cursor-pointer ${isAppleIos
-                                  ? isModernDark
-                                    ? 'bg-[#34D399] text-[#000000] shadow-xs'
-                                    : 'bg-[#1F7A72] text-[#FFFFFF] shadow-xs'
-                                  : 'text-[#6E6A63] hover:text-[#141414]'
-                                  }`}
+                                className={`apple-pressable group flex flex-col items-center gap-1.5 cursor-pointer text-center`}
                               >
-                                Apple
+                                <div
+                                  className={`w-full aspect-[4/3] rounded-[14px] p-1.5 flex flex-col justify-between border transition-all ${isDarkPreset ? 'bg-[#09090B]' : 'bg-[#F7F3EE]'
+                                    } ${isAppleIos
+                                      ? 'ring-2 ring-[var(--sabana-primary)] border-transparent shadow-sm'
+                                      : 'border-black/10 opacity-80 group-hover:opacity-100'
+                                    }`}
+                                >
+                                  <div className={`w-full rounded-[8px] p-1.5 space-y-1 ${isDarkPreset ? 'bg-[#1C1C1E]' : 'bg-[#FFFFFF]'}`}>
+                                    <div className="flex items-end gap-[2px] h-3.5">
+                                      <span className="flex-1 h-2 rounded-[2px] bg-[#D97745]" />
+                                      <span className="flex-1 h-3 rounded-[2px] bg-[#1F7A72]" />
+                                      <span className="flex-1 h-2.5 rounded-[2px] bg-[#E0A94F]" />
+                                      <span className="flex-1 h-3.5 rounded-[2px] bg-[#1F7A72]" />
+                                    </div>
+                                    <div className={`h-1 w-2/3 rounded-full ${isDarkPreset ? 'bg-white/20' : 'bg-black/12'}`} />
+                                  </div>
+                                  <div className="mx-auto w-3/4 h-2 rounded-full bg-[#141414] flex items-center px-0.5">
+                                    <span className={`w-3 h-1 rounded-full ${isDarkPreset ? 'bg-[#34D399]' : 'bg-[#1F7A72]'}`} />
+                                  </div>
+                                </div>
+                                <span className={`text-[11.5px] font-bold ${isAppleIos ? 'text-[var(--sabana-primary)]' : 'text-[#706F6C]'}`}>
+                                  Apple
+                                </span>
                               </button>
+
+                              {/* Thumbnail 2: Dingin (Mountain Glass) */}
                               <button
                                 type="button"
                                 aria-pressed={isMountainGlass}
-                                title="Musim Dingin (UI Lama)"
                                 onClick={() => handleSelectSeasonTheme('mountain-glass')}
-                                className={`apple-pressable px-2.5 py-1 rounded-full transition-colors cursor-pointer ${isMountainGlass
-                                  ? isModernDark
-                                    ? 'mg-preserve-white shadow-xs'
-                                    : 'bg-[#141414] text-[#FFFFFF] shadow-xs'
-                                  : 'text-[#6E6A63] hover:text-[#141414]'
-                                  }`}
+                                className={`apple-pressable group flex flex-col items-center gap-1.5 cursor-pointer text-center`}
                               >
-                                Dingin
+                                <div
+                                  className={`w-full aspect-[4/3] rounded-[14px] p-1.5 flex flex-col justify-between border transition-all ${isDarkPreset
+                                    ? 'bg-gradient-to-br from-[#071113] to-[#132A2D]'
+                                    : 'bg-gradient-to-br from-[#355050] to-[#5E7B7D]'
+                                    } ${isMountainGlass
+                                      ? 'ring-2 ring-[var(--sabana-primary)] border-transparent shadow-sm'
+                                      : 'border-black/10 opacity-80 group-hover:opacity-100'
+                                    }`}
+                                >
+                                  <div className="w-full rounded-[8px] p-1.5 space-y-1 bg-white/20 backdrop-blur-xs border border-white/25">
+                                    <div className="h-1.5 w-1/2 rounded-full bg-white/80" />
+                                    <div className="h-1 w-3/4 rounded-full bg-white/45" />
+                                  </div>
+                                  <div className="mx-auto w-3/4 h-2 rounded-full bg-[#0D2B2A] flex items-center px-0.5">
+                                    <span className="w-3 h-1 rounded-full bg-white" />
+                                  </div>
+                                </div>
+                                <span className={`text-[11.5px] font-bold ${isMountainGlass ? 'text-[var(--sabana-primary)]' : 'text-[#706F6C]'}`}>
+                                  Dingin
+                                </span>
                               </button>
+
+                              {/* Thumbnail 3: Kemarau (Cardy) */}
                               <button
                                 type="button"
                                 aria-pressed={!isAppleIos && !isMountainGlass}
-                                title="Musim Kemarau (UI Lama)"
                                 onClick={() => handleSelectSeasonTheme('cardy')}
-                                className={`apple-pressable px-2.5 py-1 rounded-full transition-colors cursor-pointer ${!isAppleIos && !isMountainGlass
-                                  ? isModernDark
-                                    ? 'cardy-dark-preserve-light shadow-xs'
-                                    : 'bg-[#141414] text-[#FFFFFF] shadow-xs'
-                                  : 'text-[#6E6A63] hover:text-[#141414]'
-                                  }`}
+                                className={`apple-pressable group flex flex-col items-center gap-1.5 cursor-pointer text-center`}
                               >
-                                Kemarau
+                                <div
+                                  className={`w-full aspect-[4/3] rounded-[14px] p-1.5 flex flex-col justify-between border transition-all ${isDarkPreset ? 'bg-[#101310]' : 'bg-[#EAE4D8]'
+                                    } ${!isAppleIos && !isMountainGlass
+                                      ? 'ring-2 ring-[var(--sabana-primary)] border-transparent shadow-sm'
+                                      : 'border-black/10 opacity-80 group-hover:opacity-100'
+                                    }`}
+                                >
+                                  <div className={`w-full rounded-[8px] p-1.5 space-y-1 ${isDarkPreset ? 'bg-[#1D221D]' : 'bg-[#252420]'}`}>
+                                    <div className="h-1.5 w-1/2 rounded-full bg-[#F6F4F1]" />
+                                    <div className="h-1 w-2/3 rounded-full bg-[#E63C3A]" />
+                                  </div>
+                                  <div className="mx-auto w-3/4 h-2 rounded-full bg-[#000000] flex items-center px-0.5">
+                                    <span className="w-3 h-1 rounded-full bg-[#E4DED2]" />
+                                  </div>
+                                </div>
+                                <span className={`text-[11.5px] font-bold ${!isAppleIos && !isMountainGlass ? 'text-[var(--sabana-primary)]' : 'text-[#706F6C]'}`}>
+                                  Kemarau
+                                </span>
                               </button>
                             </div>
                           </div>
@@ -4547,9 +4971,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </div>
                                 <div className="text-[11px] text-[#706F6C]">
                                   {isDarkPreset
-                                    ? isMountainGlass
-                                      ? 'Aktif · Musim Dingin Gelap'
-                                      : 'Aktif · Musim Kemarau Gelap'
+                                    ? isAppleIos
+                                      ? 'Aktif · Apple OLED Gelap'
+                                      : isMountainGlass
+                                        ? 'Aktif · Musim Dingin Gelap'
+                                        : 'Aktif · Musim Kemarau Gelap'
                                     : 'Mode nyaman untuk malam hari'}
                                 </div>
                               </div>
@@ -5287,17 +5713,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               WebkitMaskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
               maskImage: 'linear-gradient(to top, black 55%, transparent 100%)',
             }}
-            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(4.5rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isMountainGlass
-              ? isMountainGlassDark
-                ? 'from-[#071113]/92 via-[#071113]/50'
-                : 'from-[#2A4345]/78 via-[#2A4345]/35'
-              : isCardyDark
-                ? 'from-[#0B0E0C]/90 via-[#0B0E0C]/45'
-                : isCardyBeranda
-                  ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
-                  : isCardySageScreen
-                    ? 'from-[#A5B8A1]/70 via-[#A5B8A1]/30'
-                    : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
+            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(4.5rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${isAppleIos
+              ? isAppleIosDark
+                ? 'from-[#000000]/92 via-[#000000]/50'
+                : 'from-[#F7F3EE]/92 via-[#F7F3EE]/45'
+              : isMountainGlass
+                ? isMountainGlassDark
+                  ? 'from-[#071113]/92 via-[#071113]/50'
+                  : 'from-[#2A4345]/78 via-[#2A4345]/35'
+                : isCardyDark
+                  ? 'from-[#0B0E0C]/90 via-[#0B0E0C]/45'
+                  : isCardyBeranda
+                    ? 'from-[#CBB98E]/70 via-[#CBB98E]/30'
+                    : isCardySageScreen
+                      ? 'from-[#A5B8A1]/70 via-[#A5B8A1]/30'
+                      : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
               }`}
           />
           {isCardy ? (
@@ -5305,11 +5735,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <LayoutGroup id="cardy-bottom-nav">
                 <nav
                   aria-label="Navigasi Utama Mobile"
-                  className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 ${isMountainGlass
-                    ? `mg-preserve-pine border ${isMountainGlassDark ? 'border-[#CEE8E5]/18' : 'border-white/14'} shadow-[0_14px_34px_rgba(6,20,20,0.38)]`
-                    : isCardyDark
-                      ? 'bg-[#161916]/95 border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
-                      : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
+                  className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 ${isAppleIos
+                    ? isAppleIosDark
+                      ? 'bg-[#1C1C1E]/95 border border-white/14 shadow-[0_14px_34px_rgba(0,0,0,0.65)]'
+                      : 'bg-[#141414] border border-white/10 shadow-[0_14px_32px_rgba(20,20,20,0.22)]'
+                    : isMountainGlass
+                      ? `mg-preserve-pine border ${isMountainGlassDark ? 'border-[#CEE8E5]/18' : 'border-white/14'} shadow-[0_14px_34px_rgba(6,20,20,0.38)]`
+                      : isCardyDark
+                        ? 'bg-[#161916]/95 border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
+                        : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
                     }`}
                 >
                   {(
@@ -5321,11 +5755,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     ] as const
                   ).map(({ id, label, icon: Icon, badge }: { id: 'beranda' | 'pesanan' | 'stok' | 'profil'; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }) => {
                     const isActive = displayNavTab === id && !isQuickOrderOpen;
-                    const activeTextColor = isMountainGlass
-                      ? 'text-[#0A2221]'
-                      : isCardyDark
-                        ? 'text-[#111111]'
-                        : '';
+                    const activeTextColor = isAppleIos
+                      ? isAppleIosDark
+                        ? 'text-[#000000]'
+                        : 'text-[#FFFFFF]'
+                      : isMountainGlass
+                        ? 'text-[#0A2221]'
+                        : isCardyDark
+                          ? 'text-[#111111]'
+                          : '';
                     return (
                       <button
                         key={id}
@@ -5343,11 +5781,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             layoutId="cardy-bottom-nav-pill"
                             style={{ borderRadius: 9999 }}
                             transition={APPLE_SPRING_DEFAULT}
-                            className={`absolute inset-0 will-change-transform ${isMountainGlass
-                              ? 'mg-preserve-white'
-                              : isCardyDark
-                                ? 'cardy-dark-preserve-light'
-                                : 'bg-[#E4DED2]'
+                            className={`absolute inset-0 will-change-transform ${isAppleIos
+                              ? isAppleIosDark
+                                ? 'bg-[#34D399]'
+                                : 'bg-[#1F7A72]'
+                              : isMountainGlass
+                                ? 'mg-preserve-white'
+                                : isCardyDark
+                                  ? 'cardy-dark-preserve-light'
+                                  : 'bg-[#E4DED2]'
                               }`}
                           />
                         )}
@@ -5634,10 +6076,60 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </button>
             </div>
 
-            {/* Rentang Waktu — 4-Column Balanced Row */}
+            {/* Ringkasan Aktivitas Histogram (ala Filter Sheet iOS) */}
+            <div
+              className={`rounded-[20px] border p-3.5 space-y-2.5 ${isModernDark
+                ? 'bg-white/5 border-white/10'
+                : 'bg-[#FAF8F5] border-black/7'
+                }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-[12.5px] font-bold">
+                  <span
+                    className={`w-7 h-7 rounded-full flex items-center justify-center ${isModernDark
+                      ? 'bg-white/10 text-[#EBEBF5]'
+                      : 'bg-[#EFEAE2] text-[#141414]'
+                      }`}
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.85]" />
+                  </span>
+                  Hasil Terfilter
+                </span>
+                <span className="text-[12.5px] font-bold tabular-nums text-[var(--sabana-primary)]">
+                  {filteredOrders.length} / {orders.length} pesanan
+                </span>
+              </div>
+              <div className="flex items-end gap-[4px] h-[28px] px-0.5" aria-hidden="true">
+                {Array.from({ length: 18 }).map((_, idx) => {
+                  const ratio = orders.length > 0 ? filteredOrders.length / orders.length : 1;
+                  const activeCutoff = Math.max(2, Math.round(ratio * 18));
+                  const barHeights = [10, 14, 18, 12, 22, 16, 26, 20, 24, 15, 21, 28, 18, 13, 19, 14, 11, 16];
+                  const isFilled = idx < activeCutoff;
+                  return (
+                    <span
+                      key={idx}
+                      style={{ height: `${barHeights[idx % barHeights.length]}px` }}
+                      className={`flex-1 rounded-full transition-colors ${isFilled
+                        ? isAppleIos
+                          ? 'bg-[var(--sabana-primary)]'
+                          : isModernDark
+                            ? 'bg-[#EBEBF5]'
+                            : 'bg-[#141414]'
+                        : isModernDark
+                          ? 'bg-white/12'
+                          : 'bg-black/10'
+                        }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Rentang Waktu — Grouped Row */}
             <div className="space-y-2">
-              <div className={`text-[11px] font-bold uppercase tracking-[0.08em] ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
-                Rentang Waktu
+              <div className={`flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                <Calendar className="w-3.5 h-3.5 stroke-[1.9]" />
+                <span>Rentang Waktu</span>
               </div>
               <div className="grid grid-cols-4 gap-2">
                 {(
@@ -5656,9 +6148,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       aria-pressed={active}
                       onClick={() => setOrderDateRange(opt.id)}
                       className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${active
-                        ? isModernDark
-                          ? 'cardy-dark-preserve-light'
-                          : 'bg-[#141414] text-[#FFFFFF]'
+                        ? isAppleIos
+                          ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)]'
+                          : isModernDark
+                            ? 'cardy-dark-preserve-light'
+                            : 'bg-[#141414] text-[#FFFFFF]'
                         : isModernDark
                           ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
                           : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
@@ -5671,10 +6165,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </div>
             </div>
 
-            {/* Sumber Pesanan — 4-Column Balanced Row */}
+            {/* Sumber Pesanan — Grouped Row */}
             <div className="space-y-2">
-              <div className={`text-[11px] font-bold uppercase tracking-[0.08em] ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
-                Sumber Pesanan
+              <div className={`flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                <Compass className="w-3.5 h-3.5 stroke-[1.9]" />
+                <span>Sumber Pesanan</span>
               </div>
               <div className="grid grid-cols-4 gap-2">
                 {(
@@ -5693,9 +6188,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       aria-pressed={active}
                       onClick={() => setOrderSourceFilter(opt.id)}
                       className={`min-h-[38px] px-2 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer truncate ${active
-                        ? isModernDark
-                          ? 'cardy-dark-preserve-light'
-                          : 'bg-[#141414] text-[#FFFFFF]'
+                        ? isAppleIos
+                          ? 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)]'
+                          : isModernDark
+                            ? 'cardy-dark-preserve-light'
+                            : 'bg-[#141414] text-[#FFFFFF]'
                         : isModernDark
                           ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
                           : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
@@ -5708,30 +6205,29 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </div>
             </div>
 
-            {/* Bottom Action Bar */}
-            <div className="flex items-center gap-2.5 pt-1">
+            {/* Bottom Action Bar (Primary Pill + Reset Link ala Image 6) */}
+            <div className="space-y-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setIsOrderFilterOpen(false)}
+                className={`apple-pressable w-full min-h-[46px] px-5 rounded-full text-[13.5px] font-bold cursor-pointer transition-colors tabular-nums ${isAppleIos
+                  ? 'bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] shadow-sm'
+                  : isModernDark
+                    ? 'cardy-dark-preserve-light hover:opacity-90'
+                    : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                  }`}
+              >
+                Lihat Hasil ({filteredOrders.length} pesanan)
+              </button>
               <button
                 type="button"
                 onClick={() => {
                   setOrderDateRange('all');
                   setOrderSourceFilter('all');
                 }}
-                className={`min-h-[44px] px-5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${isModernDark
-                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                  : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]'
-                  }`}
+                className="w-full py-1.5 text-center text-[12.5px] font-semibold text-[var(--sabana-primary)] hover:underline cursor-pointer"
               >
-                Reset
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsOrderFilterOpen(false)}
-                className={`apple-pressable flex-1 min-h-[44px] px-5 rounded-full text-[13px] font-bold cursor-pointer transition-colors tabular-nums ${isModernDark
-                  ? 'cardy-dark-preserve-light hover:opacity-90'
-                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
-                  }`}
-              >
-                Terapkan ({filteredOrders.length} pesanan)
+                Reset Filter{(orderDateRange !== 'all' || orderSourceFilter !== 'all') ? ' (aktif)' : ''}
               </button>
             </div>
           </motion.div>
