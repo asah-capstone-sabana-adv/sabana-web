@@ -1817,6 +1817,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                         return (
                           <div className="pt-2 space-y-3.5">
+                            <DsBusinessInsightPanel
+                              compact
+                              cardy
+                              variant={chartVariant}
+                              mode="compact-accordion"
+                              onOpenDetail={() => setBerandaTab('insight')}
+                            />
+
                             {/* 1. HERO CARD — OMZET & UNIT-BLOCK CHART */}
                             <div
                               className={`rounded-[22px] border p-4 space-y-3.5 ${isAppleIosDark
@@ -2102,14 +2110,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 )}
                               </div>
                             </div>
-
-                            <DsBusinessInsightPanel
-                              compact
-                              cardy
-                              variant={chartVariant}
-                              mode="compact-accordion"
-                              onOpenDetail={() => setBerandaTab('insight')}
-                            />
                           </div>
                         );
                       }
@@ -2318,14 +2318,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </button>
                               </div>
                             </div>
-
-                            <DsBusinessInsightPanel
-                              compact
-                              cardy
-                              variant={chartVariant}
-                              mode="compact-accordion"
-                              onOpenDetail={() => setBerandaTab('insight')}
-                            />
                           </div>
                         );
                       }
