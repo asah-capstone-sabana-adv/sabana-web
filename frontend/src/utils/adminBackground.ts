@@ -8,7 +8,7 @@ export interface AdminBackgroundPreset {
 
 export const ADMIN_BG_PRESETS: AdminBackgroundPreset[] = [
   { id: 'mountain', label: 'Pegunungan', url: '/assets/overview-mountain-bg.jpg' },
-  { id: 'savana', label: 'Savana', url: '/assets/beranda-savana-bg.jpg' },
+  { id: 'savana', label: 'Savana', url: '/assets/beranda-savana-bg.jpg?v=3' },
   { id: 'meadow', label: 'Padang Rumput', url: '/assets/beranda-meadow-bg.jpg' },
   { id: 'hiker', label: 'Jalur Pendaki', url: '/assets/splash-bg.jpg?v=2' },
   { id: 'welcome-scene', label: 'Lari Puncak', url: '/assets/welcome-bg.jpg' },
