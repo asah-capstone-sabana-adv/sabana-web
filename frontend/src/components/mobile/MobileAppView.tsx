@@ -5383,7 +5383,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
                             </div>
 
-                            {/* Section 2: Gaya Tema (Apple vs Dingin) */}
+                            {/* Section 2: Gaya Tema (Sabana vs Apple) */}
                             <div
                               className={`rounded-[22px] border p-4 space-y-3 ${isAppleIos
                                 ? isAppleIosDark
@@ -5397,7 +5397,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   Gaya Tema
                                 </div>
                                 <div className="text-[11.5px] text-[var(--sabana-muted)] mt-0.5">
-                                  Apple untuk kerja cepat, atau Dingin untuk nuansa pegunungan
+                                  Sabana untuk nuansa alam khas toko, atau Apple untuk tampilan polos
                                 </div>
                               </div>
 
@@ -5406,6 +5406,31 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 aria-label="Pilih gaya tema"
                                 className="grid grid-cols-2 gap-3"
                               >
+                                {/* Sabana (Default) */}
+                                <button
+                                  type="button"
+                                  aria-pressed={isMountainGlass}
+                                  onClick={() => handleSelectSeasonTheme('mountain-glass')}
+                                  className={`apple-pressable rounded-[18px] p-3 text-left border transition-all cursor-pointer space-y-2 ${isMountainGlass
+                                    ? 'border-[var(--sabana-primary)] bg-[var(--sabana-primary-light)]/50 ring-1 ring-[var(--sabana-primary)]'
+                                    : isAppleIosDark
+                                      ? 'border-white/10 bg-[#242426] hover:bg-[#2C2C2E]'
+                                      : 'border-black/8 bg-[#FAF8F5] hover:bg-[#EFEAE2]'
+                                    }`}
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
+                                      Sabana
+                                    </span>
+                                    {isMountainGlass && (
+                                      <CheckCircle2 className="w-4 h-4 text-[var(--sabana-primary)] shrink-0" />
+                                    )}
+                                  </div>
+                                  <div className="text-[11px] text-[var(--sabana-muted)] leading-snug">
+                                    Kaca pegunungan &amp; latar alam khas Sabana Adventure.
+                                  </div>
+                                </button>
+
                                 {/* Apple */}
                                 <button
                                   type="button"
@@ -5430,35 +5455,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     Warm Stone &amp; OLED bersih, kontras tinggi &amp; fokus kerja.
                                   </div>
                                 </button>
-
-                                {/* Dingin */}
-                                <button
-                                  type="button"
-                                  aria-pressed={isMountainGlass}
-                                  onClick={() => handleSelectSeasonTheme('mountain-glass')}
-                                  className={`apple-pressable rounded-[18px] p-3 text-left border transition-all cursor-pointer space-y-2 ${isMountainGlass
-                                    ? 'border-[var(--sabana-primary)] bg-[var(--sabana-primary-light)]/50 ring-1 ring-[var(--sabana-primary)]'
-                                    : isAppleIosDark
-                                      ? 'border-white/10 bg-[#242426] hover:bg-[#2C2C2E]'
-                                      : 'border-black/8 bg-[#FAF8F5] hover:bg-[#EFEAE2]'
-                                    }`}
-                                >
-                                  <div className="flex items-center justify-between gap-2">
-                                    <span className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
-                                      Dingin
-                                    </span>
-                                    {isMountainGlass && (
-                                      <CheckCircle2 className="w-4 h-4 text-[var(--sabana-primary)] shrink-0" />
-                                    )}
-                                  </div>
-                                  <div className="text-[11px] text-[var(--sabana-muted)] leading-snug">
-                                    Kaca pegunungan *frosted* dengan foto latar alam Sabana.
-                                  </div>
-                                </button>
                               </div>
                             </div>
 
-                            {/* Section 3: Gambar Latar (khusus mode Dingin) */}
+                            {/* Section 3: Gambar Latar (khusus mode Sabana) */}
                             <div
                               className={`rounded-[22px] border px-4 py-1 ${isAppleIos
                                 ? isAppleIosDark
@@ -5476,7 +5476,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   {renderSettingIcon(<ImageIcon className="w-[18px] h-[18px] stroke-[1.75] shrink-0" />)}
                                   <div className="min-w-0">
                                     <div className="text-[14.5px] font-semibold text-[var(--sabana-ink)]">
-                                      Gambar Latar (Mode Dingin)
+                                      Gambar Latar (Mode Sabana)
                                     </div>
                                     <div className="text-[11px] text-[var(--sabana-muted)] truncate">
                                       {getAdminBackgroundLabel(adminBg)}
@@ -5536,7 +5536,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   Tampilan &amp; Tema
                                 </div>
                                 <div className="text-[11px] text-[var(--sabana-muted)] truncate">
-                                  {isAppleIos ? 'Apple' : 'Dingin'} &middot; {isDarkPreset ? 'Gelap' : 'Terang'}
+                                  {isAppleIos ? 'Apple' : 'Sabana'} &middot; {isDarkPreset ? 'Gelap' : 'Terang'}
                                 </div>
                               </div>
                             </div>
@@ -5563,7 +5563,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 setOrderFilter('Semua');
                                 setStockSearchQuery('');
                                 setSelectedCategory(null);
-                                handleSelectStyle('apple-ios');
+                                handleSelectStyle('mountain-glass');
                                 setAdminBg(resetAdminBackground());
                                 resetPwaInstallPromptPreference();
                                 onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
