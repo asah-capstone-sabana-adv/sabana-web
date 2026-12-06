@@ -223,7 +223,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     });
   };
   const [berandaTab, setBerandaTab] = useState<'all' | 'master' | 'insight' | 'rekap'>('all');
-  const [insightSubTab, setInsightSubTab] = useState<'monitoring' | 'prediction'>('monitoring');
 
   const MOBILE_PRIMARY_TABS = ['beranda', 'pesanan', 'stok', 'profil'] as const;
   const BERANDA_SUB_TABS = ['all', 'master', 'insight', 'rekap'] as const;
@@ -2042,164 +2041,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         const urgentRecapOrders = runningOrdersAll.slice(0, 5);
 
                         if (isAppleIos) {
-                          const chartCols =
-                            trendEntries.length > 0
-                              ? trendEntries.map(([dateKey, bucket]) => ({
-                                label: dateKey.length >= 10 ? dateKey.slice(8, 10) + '/' + dateKey.slice(5, 7) : dateKey.slice(0, 5),
-                                amount: bucket.total,
-                                catalog: bucket.catalog,
-                                chatAi: bucket.chatAi,
-                                walkin: bucket.walkin,
-                              }))
-                              : [
-                                { label: 'H-6', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
-                                { label: 'H-5', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
-                                { label: 'H-4', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
-                                { label: 'H-3', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
-                                { label: 'H-2', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
-                                { label: 'H-1', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
-                                { label: 'Hari ini', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
-                              ];
-                          const maxColAmount = Math.max(...chartCols.map((c) => c.amount), 100_000);
-                          const blockStep = Math.max(50_000, Math.ceil(maxColAmount / 7 / 25_000) * 25_000);
-
-                        const unitBlockChartNode = isAppleIos ? (
-                          <div className="pt-2">
-                            <div className="grid grid-cols-7 gap-2.5 items-end h-[96px] px-1">
-                              {chartCols.map((col, idx) => {
-                                const heightPct =
-                                  col.amount <= 0
-                                    ? 10
-                                    : Math.min(100, Math.max(16, Math.round((col.amount / maxColAmount) * 100)));
-                                return (
-                                  <div
-                                    key={`${col.label}-${idx}`}
-                                    title={`${col.label}: ${formatRupiah(col.amount)} (Katalog ${formatRupiah(col.catalog)}, AI ${formatRupiah(col.chatAi)}, Walk-in ${formatRupiah(col.walkin)})`}
-                                    className="flex flex-col items-center gap-1.5 h-full justify-end"
-                                  >
-                                    <div className="w-full flex-1 flex items-end justify-center">
-                                      <div
-                                        style={{ height: `${heightPct}%` }}
-                                        className="w-full max-w-[24px] flex flex-col justify-start overflow-hidden rounded-t-[2px]"
-                                      >
-                                        <span
-                                          className={`block w-full h-[3px] shrink-0 ${col.amount > 0
-                                            ? isAppleIosDark
-                                              ? 'bg-[#6EE7B7]'
-                                              : 'bg-[#1F7A72]'
-                                            : isAppleIosDark
-                                              ? 'bg-white/25'
-                                              : 'bg-black/15'
-                                            }`}
-                                        />
-                                        <span
-                                          className={`block w-full flex-1 ${col.amount > 0
-                                            ? isAppleIosDark
-                                              ? 'bg-gradient-to-b from-[#34D399]/55 via-[#34D399]/18 to-transparent'
-                                              : 'bg-gradient-to-b from-[#1F7A72]/42 via-[#1F7A72]/12 to-transparent'
-                                            : isAppleIosDark
-                                              ? 'bg-gradient-to-b from-white/10 to-transparent'
-                                              : 'bg-gradient-to-b from-black/[0.06] to-transparent'
-                                            }`}
-                                        />
-                                      </div>
-                                    </div>
-                                    <span className={`text-[10px] font-medium tabular-nums truncate max-w-full ${isAppleIosDark ? 'text-[#8AB5A5]' : 'text-[#4C7063]'}`}>
-                                      {col.label}
-                                    </span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="pt-1">
-                            <div className="grid grid-cols-7 gap-2 items-end h-[88px]">
-                              {chartCols.map((col, idx) => {
-                                const totalBlocks =
-                                  col.amount <= 0
-                                    ? 1
-                                    : Math.min(7, Math.max(1, Math.round(col.amount / blockStep)));
-
-                                const blockColors: string[] = [];
-                                if (col.amount <= 0) {
-                                  blockColors.push('bg-[#EFEAE2]');
-                                } else {
-                                  let catBlocks = Math.round((col.catalog / col.amount) * totalBlocks);
-                                  let aiBlocks = Math.round((col.chatAi / col.amount) * totalBlocks);
-                                  let walkBlocks = Math.max(0, totalBlocks - catBlocks - aiBlocks);
-
-                                  if (col.catalog > 0 && catBlocks === 0 && totalBlocks >= 2) {
-                                    catBlocks = 1;
-                                    if (walkBlocks > 1) walkBlocks -= 1;
-                                    else if (aiBlocks > 1) aiBlocks -= 1;
-                                  }
-                                  if (col.chatAi > 0 && aiBlocks === 0 && totalBlocks >= 2) {
-                                    aiBlocks = 1;
-                                    if (walkBlocks > 1) walkBlocks -= 1;
-                                    else if (catBlocks > 1) catBlocks -= 1;
-                                  }
-                                  walkBlocks = Math.max(0, totalBlocks - catBlocks - aiBlocks);
-
-                                  for (let i = 0; i < catBlocks; i += 1) {
-                                    blockColors.push('bg-[#D97745]');
-                                  }
-                                  for (let i = 0; i < aiBlocks; i += 1) {
-                                    blockColors.push('bg-[#1F7A72]');
-                                  }
-                                  for (let i = 0; i < walkBlocks; i += 1) {
-                                    blockColors.push('bg-[#E0A94F]');
-                                  }
-                                }
-
-                                return (
-                                  <div
-                                    key={`${col.label}-${idx}`}
-                                    title={
-                                      col.amount > 0
-                                        ? `${col.label}: ${formatRupiah(col.amount)} (Katalog ${formatRupiah(col.catalog)}, AI ${formatRupiah(col.chatAi)}, Walk-in ${formatRupiah(col.walkin)})`
-                                        : `${col.label}: Rp0`
-                                    }
-                                    className="flex flex-col items-center gap-1.5 h-full justify-end"
-                                  >
-                                    <div className="w-full flex flex-col-reverse gap-[3px]">
-                                      {blockColors.map((blockTone, bIdx) => (
-                                        <span
-                                          key={bIdx}
-                                          className={`block w-full h-[8px] rounded-[3px] transition-all ${blockTone}`}
-                                        />
-                                      ))}
-                                    </div>
-                                    <span className="text-[10px] font-medium text-[var(--sabana-muted)] tabular-nums truncate max-w-full">
-                                      {col.label}
-                                    </span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                            <div className="mt-3 pt-2.5 border-t border-[var(--sabana-border-subtle)] flex items-center justify-between gap-2 text-[10.5px] text-[var(--sabana-muted)] tabular-nums">
-                              <div className="flex items-center gap-3">
-                                <span className="inline-flex items-center gap-1">
-                                  <span className="w-2 h-2 rounded-[2px] bg-[#D97745]" />
-                                  Katalog
-                                </span>
-                                <span className="inline-flex items-center gap-1">
-                                  <span className="w-2 h-2 rounded-[2px] bg-[#1F7A72]" />
-                                  Chat AI
-                                </span>
-                                <span className="inline-flex items-center gap-1">
-                                  <span className="w-2 h-2 rounded-[2px] bg-[#E0A94F]" />
-                                  Walk-in
-                                </span>
-                              </div>
-                              <span>{`1 BLOK ≈ ${formatRupiah(blockStep)}`}</span>
-                            </div>
-                          </div>
-                        );
-
                         return (
                           <div className="pt-1.5 space-y-3.5">
-                            {/* 1. KPI BENTO 2x2 SOLID APPLE (Tanpa Glass/Blur) */}
+                            {/* 1. 2 KARTU PINTASAN OPERASIONAL SOLID APPLE (Tanpa Glass/Blur) */}
                             <div className="grid grid-cols-2 gap-2.5">
                               <button
                                 type="button"
@@ -2246,110 +2090,36 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   {runningOrdersAll.length}
                                 </div>
                                 <span
-                                  className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums ${pendingCount > 0
-                                    ? 'bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)]'
-                                    : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-primary)]'
-                                    }`}
-                                >
-                                  {pendingCount > 0 ? `${pendingCount} Diajukan` : 'Antrean aman'}
-                                </span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => setActiveTab('stok')}
-                                className={`apple-pressable text-left rounded-[18px] border p-3.5 space-y-2 cursor-pointer transition-colors ${isAppleIosDark
-                                  ? 'bg-[#141917] border-white/[0.10] hover:bg-[#1C2320] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
-                                  : 'bg-[#FFFFFF] border-black/[0.08] hover:bg-[#FAFAFA] shadow-[0_2px_10px_rgba(20,20,20,0.06)]'
-                                  }`}
-                              >
-                                <div className="flex items-center justify-between gap-1">
-                                  <span className="text-[10px] font-bold uppercase tracking-[0.07em] text-[var(--sabana-muted)]">
-                                    SEDANG DISEWA
-                                  </span>
-                                  <ChevronRight className="w-3.5 h-3.5 text-[var(--sabana-muted)] shrink-0" />
-                                </div>
-                                <div className="font-display text-[24px] font-extrabold tracking-[-0.02em] leading-none tabular-nums">
-                                  {stokDisewa}
-                                </div>
-                                <span
-                                  className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums ${maintenanceCount > 0
-                                    ? 'bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)]'
-                                    : isAppleIosDark
-                                      ? 'bg-[#1C2320] text-[#D0D7D4]'
-                                      : 'bg-[#EFEFEF] text-[#3C3C43]'
-                                    }`}
-                                >
-                                  {maintenanceCount} rawat/cuci
-                                </span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => setBerandaTab('rekap')}
-                                className={`apple-pressable text-left rounded-[18px] border p-3.5 space-y-2 cursor-pointer transition-colors ${isAppleIosDark
-                                  ? 'bg-[#141917] border-white/[0.10] hover:bg-[#1C2320] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
-                                  : 'bg-[#FFFFFF] border-black/[0.08] hover:bg-[#FAFAFA] shadow-[0_2px_10px_rgba(20,20,20,0.06)]'
-                                  }`}
-                              >
-                                <div className="flex items-center justify-between gap-1">
-                                  <span className="text-[10px] font-bold uppercase tracking-[0.07em] text-[var(--sabana-muted)]">
-                                    REKAP HARIAN
-                                  </span>
-                                  <ChevronRight className="w-3.5 h-3.5 text-[var(--sabana-muted)] shrink-0" />
-                                </div>
-                                <div className="font-display text-[24px] font-extrabold tracking-[-0.02em] leading-none tabular-nums">
-                                  {dailyRecap.totalPreparedOrders}
-                                </div>
-                                <span
                                   className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums ${dailyRecap.terlambat.length > 0
                                     ? 'bg-[var(--sabana-crimson-surface)] text-[var(--sabana-crimson)]'
-                                    : isAppleIosDark
-                                      ? 'bg-[#34D399]/16 text-[#34D399]'
-                                      : 'bg-[#1F7A72]/12 text-[#1F7A72]'
+                                    : pendingCount > 0
+                                      ? 'bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)]'
+                                      : isAppleIosDark
+                                        ? 'bg-[#34D399]/16 text-[#34D399]'
+                                        : 'bg-[#1F7A72]/12 text-[#1F7A72]'
                                     }`}
                                 >
-                                  {dailyRecap.terlambat.length > 0 ? `${dailyRecap.terlambat.length} Terlambat` : 'Semua aman'}
+                                  {dailyRecap.terlambat.length > 0
+                                    ? `${dailyRecap.terlambat.length} Terlambat`
+                                    : pendingCount > 0
+                                      ? `${pendingCount} Diajukan`
+                                      : 'Semua aman'}
                                 </span>
                               </button>
                             </div>
 
-                            {/* 2. HERO CARD TERPADU — UNIT-BLOCK & PROYEKSI 4 MINGGU */}
-                            <DsBusinessInsightPanel
-                              compact
-                              cardy
-                              variant={chartVariant}
-                              mode="hero-merged"
-                              actualRevenue={overview.totalActiveRevenue}
-                              recordedRevenue={overview.recordedRevenue}
-                              actualDaysCount={chartCols.length}
-                              actualChartNode={unitBlockChartNode}
-                              onOpenDetail={() => {
-                                setInsightSubTab('prediction');
-                                setBerandaTab('insight');
-                              }}
-                            />
-
-                            {/* 3. RINGKASAN PEMANTAUAN BISNIS (Opsi B: 1 kartu ringkas di Overview -> detail di Insight) */}
+                            {/* 2. DASBOR PEMANTAUAN LENGKAP */}
                             <DsMonitoringDashboard
-                              mode="overview-summary"
                               variant={chartVariant === 'default' ? 'cardy' : chartVariant}
-                              onOpenDetail={() => {
-                                setInsightSubTab('monitoring');
-                                setBerandaTab('insight');
-                              }}
                             />
 
-                            {/* 4. REKOMENDASI OPERASIONAL (Dari Insight Bisnis) */}
+                            {/* 3. REKOMENDASI OPERASIONAL (Dari Insight Bisnis) */}
                             <DsBusinessInsightPanel
                               compact
                               cardy
                               variant={chartVariant}
                               mode="overview-recap"
-                              onOpenDetail={() => {
-                                setInsightSubTab('prediction');
-                                setBerandaTab('insight');
-                              }}
+                              onOpenDetail={() => setBerandaTab('insight')}
                             />
                           </div>
                         );
@@ -2749,65 +2519,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         );
                       })()}
 
-                      {/* 1. BUSINESS INSIGHT (Opsi A: Toggle Pemantauan | Prediksi & Rekomendasi) */}
+                      {/* 1. BUSINESS INSIGHT (Prediksi & Rekomendasi) */}
                       {berandaTab === 'insight' && (
                         <section className="pt-2.5 space-y-4">
-                          <div
-                            role="tablist"
-                            aria-label="Tampilan Insight Bisnis"
-                            className={`w-full p-1 rounded-full grid grid-cols-2 gap-1 border shadow-sm ${isAppleIos
-                              ? isAppleIosDark
-                                ? 'bg-[#141917] border-white/[0.10]'
-                                : 'bg-[#FFFFFF] border-black/[0.08]'
-                              : isMountainGlass
-                                ? isMountainGlassDark
-                                  ? 'bg-[#0B191C]/70 border-[#CEE8E5]/16'
-                                  : 'bg-white/45 border-white/55'
-                                : 'bg-[var(--sabana-surface-muted)] border-[var(--sabana-border)]'
-                              }`}
-                          >
-                            {(
-                              [
-                                { id: 'monitoring' as const, label: 'Pemantauan' },
-                                { id: 'prediction' as const, label: 'Prediksi & Insight' },
-                              ] as const
-                            ).map((sub) => {
-                              const active = insightSubTab === sub.id;
-                              return (
-                                <button
-                                  key={sub.id}
-                                  type="button"
-                                  role="tab"
-                                  aria-selected={active}
-                                  onClick={() => setInsightSubTab(sub.id)}
-                                  className={`apple-pressable py-2 px-3 rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${active
-                                    ? isAppleIos
-                                      ? isAppleIosDark
-                                        ? 'bg-[#34D399] text-[#061A13]'
-                                        : 'bg-[#1F7A72] text-[#FFFFFF]'
-                                      : isMountainGlass
-                                        ? isMountainGlassDark
-                                          ? 'bg-[#EEF6F5] text-[#0D2423]'
-                                          : 'bg-[#0D2B2A] text-[#F4FAF9]'
-                                        : 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)]'
-                                    : isAppleIos
-                                      ? isAppleIosDark
-                                        ? 'text-[#8E9893] hover:text-[#F5F7F6]'
-                                        : 'text-[#6E6E73] hover:text-[#141414]'
-                                      : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
-                                    }`}
-                                >
-                                  {sub.label}
-                                </button>
-                              );
-                            })}
-                          </div>
-
-                          {insightSubTab === 'monitoring' ? (
-                            <DsMonitoringDashboard variant={chartVariant === 'default' ? 'cardy' : chartVariant} />
-                          ) : (
-                            <DsBusinessInsightPanel compact cardy={isCardy} variant={chartVariant} />
-                          )}
+                          <DsBusinessInsightPanel compact cardy={isCardy} variant={chartVariant} />
                         </section>
                       )}
 
