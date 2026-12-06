@@ -1510,17 +1510,31 @@ a {
 @media (prefers-reduced-transparency: reduce) {
   :root[data-style="mountain-glass"] .mountain-glass-scope .backdrop-blur-md,
   :root[data-style="mountain-glass"] .mountain-glass-scope .backdrop-blur-xl,
+  :root[data-style="mountain-glass"] .mountain-glass-scope .mg-data-card,
   :root[data-style="mountain-glass"] .mountain-glass-scope .mg-sheet-surface {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+
+  :root[data-style="mountain-glass"] .mountain-glass-scope .mg-data-card,
+  :root[data-style="mountain-glass"] .mountain-glass-scope .mg-sheet-surface {
     background-color: rgba(244, 249, 248, 0.96) !important;
+  }
+
+  :root[data-style="mountain-glass"] .mountain-glass-scope .mg-preserve-white-text:not([aria-hidden="true"]) {
+    background-color: rgba(13, 38, 37, 0.92) !important;
   }
 
   :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .backdrop-blur-md,
   :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .backdrop-blur-xl,
+  :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-data-card,
   :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-sheet-surface {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+
+  :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-data-card,
+  :root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .mg-sheet-surface {
     background-color: rgba(17, 36, 40, 0.96) !important;
   }
 }
