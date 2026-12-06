@@ -1815,106 +1815,83 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         const maxColAmount = Math.max(...chartCols.map((c) => c.amount), 100_000);
                         const blockStep = Math.max(50_000, Math.ceil(maxColAmount / 7 / 25_000) * 25_000);
 
+                        const unitBlockChartNode = (
+                          <div className="pt-1">
+                            <div className="grid grid-cols-7 gap-2 items-end h-[88px]">
+                              {chartCols.map((col, idx) => {
+                                const blocksCount =
+                                  col.amount <= 0
+                                    ? 1
+                                    : Math.min(7, Math.max(1, Math.round(col.amount / blockStep)));
+                                return (
+                                  <div key={`${col.label}-${idx}`} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                                    <div className="w-full flex flex-col-reverse gap-[3px]">
+                                      {Array.from({ length: blocksCount }).map((_, bIdx) => {
+                                        const blockTone =
+                                          col.amount <= 0
+                                            ? isAppleIosDark
+                                              ? 'bg-white/10'
+                                              : 'bg-[#EFEAE2]'
+                                            : bIdx < 3
+                                              ? isAppleIosDark
+                                                ? 'bg-[#E88A5A]'
+                                                : 'bg-[#D97745]'
+                                              : bIdx < 5
+                                                ? isAppleIosDark
+                                                  ? 'bg-[#34D399]'
+                                                  : 'bg-[#1F7A72]'
+                                                : isAppleIosDark
+                                                  ? 'bg-[#F3C16B]'
+                                                  : 'bg-[#E0A94F]';
+                                        return (
+                                          <span
+                                            key={bIdx}
+                                            className={`block w-full h-[8px] rounded-[3px] transition-all ${blockTone}`}
+                                          />
+                                        );
+                                      })}
+                                    </div>
+                                    <span className="text-[10px] font-medium text-[var(--sabana-muted)] tabular-nums truncate max-w-full">
+                                      {col.label}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                            <div className="mt-3 pt-2.5 border-t border-[var(--sabana-border-subtle)] flex items-center justify-between gap-2 text-[10.5px] text-[var(--sabana-muted)] tabular-nums">
+                              <div className="flex items-center gap-3">
+                                <span className="inline-flex items-center gap-1">
+                                  <span className={`w-2 h-2 rounded-[2px] ${isAppleIosDark ? 'bg-[#E88A5A]' : 'bg-[#D97745]'}`} />
+                                  Dasar
+                                </span>
+                                <span className="inline-flex items-center gap-1">
+                                  <span className={`w-2 h-2 rounded-[2px] ${isAppleIosDark ? 'bg-[#34D399]' : 'bg-[#1F7A72]'}`} />
+                                  Ramai
+                                </span>
+                                <span className="inline-flex items-center gap-1">
+                                  <span className={`w-2 h-2 rounded-[2px] ${isAppleIosDark ? 'bg-[#F3C16B]' : 'bg-[#E0A94F]'}`} />
+                                  Puncak
+                                </span>
+                              </div>
+                              <span>1 BLOK &approx; {formatRupiah(blockStep)}</span>
+                            </div>
+                          </div>
+                        );
+
                         return (
                           <div className="pt-2 space-y-3.5">
+                            {/* 1. HERO CARD TERPADU — OMZET AKTUAL & PREDIKSI 4 MINGGU */}
                             <DsBusinessInsightPanel
                               compact
                               cardy
                               variant={chartVariant}
-                              mode="compact-accordion"
+                              mode="hero-merged"
+                              actualRevenue={overview.totalActiveRevenue}
+                              recordedRevenue={overview.recordedRevenue}
+                              actualDaysCount={chartCols.length}
+                              actualChartNode={unitBlockChartNode}
                               onOpenDetail={() => setBerandaTab('insight')}
                             />
-
-                            {/* 1. HERO CARD — OMZET & UNIT-BLOCK CHART */}
-                            <div
-                              className={`rounded-[22px] border p-4 space-y-3.5 ${isAppleIosDark
-                                ? 'bg-[#1C1C1E] border-white/10 text-[#FFFFFF]'
-                                : 'bg-[#FFFFFF] border-black/7 text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
-                                }`}
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="min-w-0">
-                                  <div className="text-[10.5px] font-bold uppercase tracking-[0.07em] text-[var(--sabana-muted)]">
-                                    OMZET SEWA &middot; {chartCols.length} HARI
-                                  </div>
-                                  <div className="font-display text-[28px] font-extrabold tracking-[-0.03em] leading-tight tabular-nums mt-0.5 truncate">
-                                    {formatRupiah(overview.totalActiveRevenue)}
-                                  </div>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => setBerandaTab('insight')}
-                                  className={`apple-pressable shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums cursor-pointer transition-colors ${isAppleIosDark
-                                    ? 'bg-[#34D399]/16 text-[#34D399]'
-                                    : 'bg-[#1F7A72]/12 text-[#1F7A72]'
-                                    }`}
-                                >
-                                  Lunas {formatRupiah(overview.recordedRevenue)}
-                                </button>
-                              </div>
-
-                              {/* Stacked Unit-Block Bars */}
-                              <div className="pt-1">
-                                <div className="grid grid-cols-7 gap-2 items-end h-[88px]">
-                                  {chartCols.map((col, idx) => {
-                                    const blocksCount =
-                                      col.amount <= 0
-                                        ? 1
-                                        : Math.min(7, Math.max(1, Math.round(col.amount / blockStep)));
-                                    return (
-                                      <div key={`${col.label}-${idx}`} className="flex flex-col items-center gap-1.5 h-full justify-end">
-                                        <div className="w-full flex flex-col-reverse gap-[3px]">
-                                          {Array.from({ length: blocksCount }).map((_, bIdx) => {
-                                            const blockTone =
-                                              col.amount <= 0
-                                                ? isAppleIosDark
-                                                  ? 'bg-white/10'
-                                                  : 'bg-[#EFEAE2]'
-                                                : bIdx < 3
-                                                  ? isAppleIosDark
-                                                    ? 'bg-[#E88A5A]'
-                                                    : 'bg-[#D97745]'
-                                                  : bIdx < 5
-                                                    ? isAppleIosDark
-                                                      ? 'bg-[#34D399]'
-                                                      : 'bg-[#1F7A72]'
-                                                    : isAppleIosDark
-                                                      ? 'bg-[#F3C16B]'
-                                                      : 'bg-[#E0A94F]';
-                                            return (
-                                              <span
-                                                key={bIdx}
-                                                className={`block w-full h-[8px] rounded-[3px] transition-all ${blockTone}`}
-                                              />
-                                            );
-                                          })}
-                                        </div>
-                                        <span className="text-[10px] font-medium text-[var(--sabana-muted)] tabular-nums truncate max-w-full">
-                                          {col.label}
-                                        </span>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                                <div className="mt-3 pt-2.5 border-t border-[var(--sabana-border-subtle)] flex items-center justify-between gap-2 text-[10.5px] text-[var(--sabana-muted)] tabular-nums">
-                                  <div className="flex items-center gap-3">
-                                    <span className="inline-flex items-center gap-1">
-                                      <span className={`w-2 h-2 rounded-[2px] ${isAppleIosDark ? 'bg-[#E88A5A]' : 'bg-[#D97745]'}`} />
-                                      Dasar
-                                    </span>
-                                    <span className="inline-flex items-center gap-1">
-                                      <span className={`w-2 h-2 rounded-[2px] ${isAppleIosDark ? 'bg-[#34D399]' : 'bg-[#1F7A72]'}`} />
-                                      Ramai
-                                    </span>
-                                    <span className="inline-flex items-center gap-1">
-                                      <span className={`w-2 h-2 rounded-[2px] ${isAppleIosDark ? 'bg-[#F3C16B]' : 'bg-[#E0A94F]'}`} />
-                                      Puncak
-                                    </span>
-                                  </div>
-                                  <span>1 BLOK &approx; {formatRupiah(blockStep)}</span>
-                                </div>
-                              </div>
-                            </div>
 
                             {/* 2. KPI BENTO 2x2 (Warm Stone Clean Tiles) */}
                             <div className="grid grid-cols-2 gap-2.5">
