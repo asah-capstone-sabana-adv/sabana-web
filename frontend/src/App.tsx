@@ -133,8 +133,8 @@ export default function App() {
   }, []);
 
   const resetToDefaultWinterTheme = () => {
-    saveStylePreset('mountain-glass');
-    applyStylePreset('mountain-glass');
+    saveStylePreset('apple-ios');
+    applyStylePreset('apple-ios');
     resetAdminBackground();
   };
 

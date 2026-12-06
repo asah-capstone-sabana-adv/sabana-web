@@ -5080,19 +5080,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <button
                                     type="button"
                                     aria-pressed={!isDarkPreset}
-                                    onClick={() => handleSelectStyle(isMountainGlass ? 'mountain-glass' : 'apple-ios')}
+                                    onClick={() => handleSelectStyle('apple-ios')}
                                     className="apple-pressable flex flex-col items-center gap-2 cursor-pointer group"
                                   >
                                     <div
-                                      className={`w-full aspect-[4/3] rounded-[16px] p-2.5 flex flex-col justify-between border transition-all ${isMountainGlass
-                                        ? 'bg-gradient-to-br from-[#355050] to-[#5E7B7D]'
-                                        : 'bg-[#F7F3EE]'
-                                        } ${!isDarkPreset
+                                      className={`w-full aspect-[4/3] rounded-[16px] p-2.5 flex flex-col justify-between border transition-all bg-[#F7F3EE] ${!isDarkPreset
                                           ? 'ring-2 ring-[var(--sabana-primary)] border-transparent shadow-sm'
                                           : 'border-black/10 opacity-75 group-hover:opacity-100'
                                         }`}
                                     >
-                                      <div className={`w-full rounded-[10px] p-2 space-y-1.5 ${isMountainGlass ? 'bg-white/25 border border-white/30' : 'bg-[#FFFFFF] shadow-2xs'}`}>
+                                      <div className="w-full rounded-[10px] p-2 space-y-1.5 bg-[#FFFFFF] shadow-2xs">
                                         <div className="flex items-end gap-1 h-4">
                                           <span className="flex-1 h-2.5 rounded-[2px] bg-[#D97745]" />
                                           <span className="flex-1 h-3.5 rounded-[2px] bg-[#1F7A72]" />
@@ -5115,19 +5112,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <button
                                     type="button"
                                     aria-pressed={isDarkPreset}
-                                    onClick={() => handleSelectStyle(isMountainGlass ? 'mountain-glass-dark' : 'apple-ios-dark')}
+                                    onClick={() => handleSelectStyle('apple-ios-dark')}
                                     className="apple-pressable flex flex-col items-center gap-2 cursor-pointer group"
                                   >
                                     <div
-                                      className={`w-full aspect-[4/3] rounded-[16px] p-2.5 flex flex-col justify-between border transition-all ${isMountainGlass
-                                        ? 'bg-gradient-to-br from-[#071113] to-[#132A2D]'
-                                        : 'bg-[#000000]'
-                                        } ${isDarkPreset
+                                      className={`w-full aspect-[4/3] rounded-[16px] p-2.5 flex flex-col justify-between border transition-all bg-[#000000] ${isDarkPreset
                                           ? 'ring-2 ring-[var(--sabana-primary)] border-transparent shadow-sm'
                                           : 'border-black/10 opacity-75 group-hover:opacity-100'
                                         }`}
                                     >
-                                      <div className={`w-full rounded-[10px] p-2 space-y-1.5 ${isMountainGlass ? 'bg-white/10 border border-white/15' : 'bg-[#1C1C1E]'}`}>
+                                      <div className="w-full rounded-[10px] p-2 space-y-1.5 bg-[#1C1C1E]">
                                         <div className="flex items-end gap-1 h-4">
                                           <span className="flex-1 h-2.5 rounded-[2px] bg-[#E88A5A]" />
                                           <span className="flex-1 h-3.5 rounded-[2px] bg-[#34D399]" />
@@ -5146,43 +5140,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     </span>
                                   </button>
                                 </div>
-                              </div>
-
-                              {/* Section 3: Gambar Latar */}
-                              <div
-                                className={`rounded-[22px] border px-4 py-1 ${isAppleIos
-                                  ? isAppleIosDark
-                                    ? 'bg-[#1C1C1E] border-white/10'
-                                    : 'bg-[#FFFFFF] border-black/7 shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
-                                  : 'bg-[#FFFFFF]/80 backdrop-blur-md border-white/70 shadow-[0_8px_24px_rgba(20,20,20,0.06)]'
-                                  }`}
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => setIsBgSheetOpen(true)}
-                                  className="w-full flex items-center justify-between py-3 text-left cursor-pointer"
-                                >
-                                  <div className="flex items-center gap-3.5 min-w-0">
-                                    {renderSettingIcon(<ImageIcon className="w-[18px] h-[18px] stroke-[1.75] shrink-0" />)}
-                                    <div className="min-w-0">
-                                      <div className="text-[14.5px] font-semibold text-[var(--sabana-ink)]">
-                                        Gambar Latar
-                                      </div>
-                                      <div className="text-[11px] text-[var(--sabana-muted)] truncate">
-                                        {getAdminBackgroundLabel(adminBg)}
-                                        {adminBg.applyToAllPages ? ' · Semua halaman' : ' · Beranda'}
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className="flex items-center gap-2 shrink-0">
-                                    <span
-                                      aria-hidden="true"
-                                      className="w-7 h-7 rounded-[8px] bg-cover bg-center border border-black/15 shrink-0"
-                                      style={{ backgroundImage: `url("${activeBerandaBgUrl}")` }}
-                                    />
-                                    <ChevronRight className="w-4 h-4 text-[var(--sabana-muted)]" />
-                                  </div>
-                                </button>
                               </div>
                             </div>
                           ) : (
