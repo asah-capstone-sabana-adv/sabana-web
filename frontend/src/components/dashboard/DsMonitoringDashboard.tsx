@@ -13,6 +13,7 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   CalendarRange,
+  ChevronRight,
   Info,
   Minus,
   Package,
@@ -47,6 +48,7 @@ interface DsMonitoringDashboardProps {
   variant?: Variant;
   mode?: 'full' | 'overview-summary';
   onOpenDetail?: () => void;
+  onOpenStockMaster?: () => void;
 }
 
 // Palet tervalidasi (CVD + kontras) untuk permukaan terang dan gelap panel.
@@ -60,14 +62,6 @@ const LABEL_JENIS: Record<string, string> = {
   PEMBELIAN_ALAT: 'Pembelian alat',
   OPERASIONAL: 'Operasional toko',
   LAINNYA: 'Lainnya',
-};
-
-const LABEL_STATUS: Record<string, string> = {
-  DIAJUKAN: 'Diajukan',
-  DISIAPKAN: 'Disiapkan',
-  DIAMBIL: 'Diambil',
-  DIKEMBALIKAN: 'Dikembalikan',
-  BATAL: 'Batal',
 };
 
 const LABEL_GRANULARITAS: Record<string, string> = { hari: 'per hari', pekan: 'per pekan', bulan: 'per bulan' };
@@ -152,6 +146,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
   variant = 'cardy',
   mode = 'full',
   onOpenDetail,
+  onOpenStockMaster,
 }) => {
   const c = useVariantClasses(variant);
   const today = jakartaToday();
@@ -520,9 +515,17 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
               <Delta value={data.pembanding.perubahan_persen.pendapatan} muted={c.muted} />
             </div>
 
-            <div className={`${c.shell} p-4 space-y-2`}>
-              <div className={`flex items-center gap-1.5 text-[11.5px] font-semibold ${c.muted}`}>
-                <Package className="w-3.5 h-3.5" /> Stok sedang disewa
+            <button
+              type="button"
+              onClick={onOpenStockMaster}
+              disabled={!onOpenStockMaster}
+              className={`${c.shell} p-4 space-y-2 text-left transition-transform ${onOpenStockMaster ? 'cursor-pointer active:scale-[0.985]' : 'cursor-default'}`}
+            >
+              <div className={`flex items-center justify-between gap-1.5 text-[11.5px] font-semibold ${c.muted}`}>
+                <span className="inline-flex items-center gap-1.5">
+                  <Package className="w-3.5 h-3.5" /> Stok sedang disewa
+                </span>
+                {onOpenStockMaster && <ChevronRight className="w-3.5 h-3.5 shrink-0" />}
               </div>
               <div className={`text-[23px] font-extrabold leading-none ${c.primary}`}>
                 {formatPersen(s.persen_sedang_disewa)}
@@ -543,7 +546,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
               <div className={`text-[11px] ${c.muted}`}>
                 {s.sedang_disewa} dari {s.total_stok} unit · saat ini
               </div>
-            </div>
+            </button>
 
             <div className={`${c.shell} p-4 space-y-1.5`}>
               <div className={`flex items-center gap-1.5 text-[11.5px] font-semibold ${c.muted}`}>
@@ -745,18 +748,6 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                 <li key={note}>{note}</li>
               ))}
             </ul>
-          </div>
-
-          {/* Rincian status pesanan */}
-          <div className={`flex flex-wrap gap-2 text-[11px] px-0.5 ${c.muted}`}>
-            {Object.entries(r.pesanan_per_status).map(([status, n]) => (
-              <span key={status} className={`px-2.5 py-1 rounded-full ${c.chip}`}>
-                {LABEL_STATUS[status] ?? status}: <strong className="tabular-nums">{n}</strong>
-              </span>
-            ))}
-            <span className={`px-2.5 py-1 rounded-full ${c.chip}`}>
-              Pelanggan unik: <strong className="tabular-nums">{r.pelanggan_unik}</strong>
-            </span>
           </div>
         </div>
       ) : null}

@@ -1920,72 +1920,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         if (isAppleIos) {
                         return (
                           <div className="pt-1.5 space-y-3.5">
-                            {/* 1. 2 KARTU PINTASAN OPERASIONAL SOLID APPLE (Tanpa Glass/Blur) */}
-                            <div className="grid grid-cols-2 gap-2.5">
-                              <button
-                                type="button"
-                                onClick={() => setBerandaTab('master')}
-                                className={`apple-pressable text-left rounded-[18px] border p-3.5 space-y-2 cursor-pointer transition-colors ${isAppleIosDark
-                                  ? 'bg-[#141917] border-white/[0.10] hover:bg-[#1C2320] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
-                                  : 'bg-[#FFFFFF] border-black/[0.08] hover:bg-[#FAFAFA] shadow-[0_2px_10px_rgba(20,20,20,0.06)]'
-                                  }`}
-                              >
-                                <div className="flex items-center justify-between gap-1">
-                                  <span className="text-[10px] font-bold uppercase tracking-[0.07em] text-[var(--sabana-muted)]">
-                                    STOK SIAP
-                                  </span>
-                                  <ChevronRight className="w-3.5 h-3.5 text-[var(--sabana-muted)] shrink-0" />
-                                </div>
-                                <div className="font-display text-[24px] font-extrabold tracking-[-0.02em] leading-none tabular-nums">
-                                  {overview.availabilityRate}%
-                                </div>
-                                <span
-                                  className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums ${isAppleIosDark
-                                    ? 'bg-[#34D399]/16 text-[#34D399]'
-                                    : 'bg-[#1F7A72]/12 text-[#1F7A72]'
-                                    }`}
-                                >
-                                  {overview.totalReady}/{overview.totalAsset} unit
-                                </span>
-                              </button>
+                            {/* 1. DASBOR PEMANTAUAN LENGKAP (langsung di atas seperti screenshot) */}
+                            <DsMonitoringDashboard
+                              variant={chartVariant === 'default' ? 'cardy' : chartVariant}
+                              onOpenStockMaster={() => setBerandaTab('master')}
+                            />
 
-                              <button
-                                type="button"
-                                onClick={() => setActiveTab('pesanan')}
-                                className={`apple-pressable text-left rounded-[18px] border p-3.5 space-y-2 cursor-pointer transition-colors ${isAppleIosDark
-                                  ? 'bg-[#141917] border-white/[0.10] hover:bg-[#1C2320] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
-                                  : 'bg-[#FFFFFF] border-black/[0.08] hover:bg-[#FAFAFA] shadow-[0_2px_10px_rgba(20,20,20,0.06)]'
-                                  }`}
-                              >
-                                <div className="flex items-center justify-between gap-1">
-                                  <span className="text-[10px] font-bold uppercase tracking-[0.07em] text-[var(--sabana-muted)]">
-                                    PESANAN AKTIF
-                                  </span>
-                                  <ChevronRight className="w-3.5 h-3.5 text-[var(--sabana-muted)] shrink-0" />
-                                </div>
-                                <div className="font-display text-[24px] font-extrabold tracking-[-0.02em] leading-none tabular-nums">
-                                  {runningOrdersAll.length}
-                                </div>
-                                <span
-                                  className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums ${dailyRecap.terlambat.length > 0
-                                    ? 'bg-[var(--sabana-crimson-surface)] text-[var(--sabana-crimson)]'
-                                    : pendingCount > 0
-                                      ? 'bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)]'
-                                      : isAppleIosDark
-                                        ? 'bg-[#34D399]/16 text-[#34D399]'
-                                        : 'bg-[#1F7A72]/12 text-[#1F7A72]'
-                                    }`}
-                                >
-                                  {dailyRecap.terlambat.length > 0
-                                    ? `${dailyRecap.terlambat.length} Terlambat`
-                                    : pendingCount > 0
-                                      ? `${pendingCount} Diajukan`
-                                      : 'Semua aman'}
-                                </span>
-                              </button>
-                            </div>
-
-                            {/* 1b. KARTU PINTASAN REKAP HARIAN */}
+                            {/* 2. KARTU PINTASAN REKAP HARIAN */}
                             <button
                               type="button"
                               onClick={() => setBerandaTab('rekap')}
@@ -2016,11 +1957,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <ChevronRight className="w-4 h-4 text-[var(--sabana-muted)]" />
                               </div>
                             </button>
-
-                            {/* 2. DASBOR PEMANTAUAN LENGKAP */}
-                            <DsMonitoringDashboard
-                              variant={chartVariant === 'default' ? 'cardy' : chartVariant}
-                            />
 
                             {/* 3. REKOMENDASI OPERASIONAL (Dari Insight Bisnis) */}
                             <DsBusinessInsightPanel
