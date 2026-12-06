@@ -1,4 +1,4 @@
-export const ADMIN_BG_STORAGE_KEY = 'sabana_admin_bg_v1';
+export const ADMIN_BG_STORAGE_KEY = 'sabana_admin_bg_v2';
 
 export interface AdminBackgroundPreset {
   id: string;

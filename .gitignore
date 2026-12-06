@@ -16,3 +16,6 @@ coverage/
 # Dokumen referensi lokal (tidak di-commit)
 docs/Project Plan.pdf
 docs/Workflow Guide.pdf
+
+# Arsip lokal tema glass (tidak di-commit/push)
+local-archive/
