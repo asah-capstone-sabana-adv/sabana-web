@@ -1044,15 +1044,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </button>
                 </div>
 
-                {/* Baris 2: Solid Apple Segmented Sub-tabs */}
+                {/* Baris 2: Pill Ringan ala Apple iOS (tanpa kapsul pembungkus tebal) */}
                 {isAppleIos ? (
                   <div
                     role="tablist"
                     aria-label="Sub-menu Beranda"
-                    className={`w-full p-1 rounded-full grid grid-cols-4 gap-1 border shadow-sm ${isAppleIosDark
-                      ? 'bg-[#141917] border-white/10'
-                      : 'bg-[#FFFFFF] border-black/10'
-                      }`}
+                    className="w-full grid grid-cols-4 gap-1.5"
                   >
                     {(
                       [
@@ -1074,25 +1071,27 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           role="tab"
                           aria-selected={isActive}
                           onClick={() => setBerandaTab(tab.id)}
-                          className={`apple-pressable py-1.5 rounded-full text-[11.5px] whitespace-nowrap flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${isActive
+                          className={`apple-pressable py-1.5 px-1.5 rounded-full text-[11.5px] whitespace-nowrap flex items-center justify-center gap-1 transition-all cursor-pointer ${isActive
                             ? isAppleIosDark
-                              ? 'bg-[#34D399] text-[#061A13] font-bold'
-                              : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
+                              ? 'bg-[#34D399] text-[#061A13] font-bold shadow-xs'
+                              : 'bg-[#1F7A72] text-[#FFFFFF] font-bold shadow-[0_2px_8px_rgba(31,122,114,0.28)]'
                             : isAppleIosDark
-                              ? 'text-[#8E9893] hover:text-[#F5F7F6] font-medium'
-                              : 'text-[#6E6E73] hover:text-[#141414] font-medium'
+                              ? 'bg-[#141917]/85 hover:bg-[#1C2320] text-[#C5CEC9] font-medium border border-white/[0.08]'
+                              : berandaTab === 'all'
+                                ? 'bg-white/75 hover:bg-white/90 text-[#1C2420] font-medium shadow-[0_1px_4px_rgba(0,0,0,0.06)]'
+                                : 'bg-[#E7EAE5] hover:bg-[#DCE0DA] text-[#3C3C43] font-medium'
                             }`}
                         >
-                          <span>{tab.label}</span>
+                          <span className="truncate">{tab.label}</span>
                           {'count' in tab && (tab.count ?? 0) > 0 && (
                             <span
-                              className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold tabular-nums leading-none ${isActive
+                              className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold tabular-nums leading-none shrink-0 ${isActive
                                 ? isAppleIosDark
                                   ? 'bg-[#061A13] text-[#34D399]'
                                   : 'bg-[#FFFFFF] text-[#1F7A72]'
                                 : isAppleIosDark
                                   ? 'bg-[#1C2320] text-[#D0D7D4]'
-                                  : 'bg-[#EFEFEF] text-[#3C3C43]'
+                                  : 'bg-black/[0.08] text-[#3C3C43]'
                                 }`}
                             >
                               {tab.count}
