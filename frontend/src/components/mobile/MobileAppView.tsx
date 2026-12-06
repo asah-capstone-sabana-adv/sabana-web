@@ -66,6 +66,7 @@ import { sortOrdersByLatestActivity } from '../../utils/dashboardLogic';
 import { APPLE_SPRING_DEFAULT, useDraggableSheet } from '../../utils/appleMotion';
 import { authApi } from '../../api';
 import { DsBusinessInsightPanel } from '../dashboard/DsBusinessInsightPanel';
+import { DsMonitoringDashboard } from '../dashboard/DsMonitoringDashboard';
 import {
   stepOrderedTab,
   useHorizontalSwipe,
@@ -2647,7 +2648,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                     {/* 1. BUSINESS INSIGHT (Pure Data Tim DS) */}
                     {berandaTab === 'insight' && (
-                      <section className="pt-2">
+                      <section className="pt-2 space-y-4">
+                        {/* Dasbor Pemantauan (DS 4): angka ringkasan + filter, live dari DB */}
+                        <DsMonitoringDashboard variant={chartVariant === 'default' ? 'cardy' : chartVariant} />
                         <DsBusinessInsightPanel compact cardy={isCardy} variant={chartVariant} />
                       </section>
                     )}

@@ -1,0 +1,664 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
+  AlertCircle,
+  ArrowDownRight,
+  ArrowUpRight,
+  CalendarRange,
+  Info,
+  Minus,
+  Package,
+  RefreshCw,
+  ShoppingBag,
+  Trophy,
+  Wallet,
+} from 'lucide-react';
+import { dashboardApi, type DashboardSummaryDTO } from '../../api';
+import { formatRupiah } from '../../utils/rentalAuth';
+import {
+  DASHBOARD_PRESETS,
+  type DashboardPreset,
+  formatPersen,
+  formatRupiahRingkas,
+  formatSumbuRupiah,
+  formatTanggalPendek,
+  jakartaToday,
+  presetRange,
+  suggestRangeWithData,
+} from '../../utils/dashboardFilters';
+
+/**
+ * Dasbor Pemantauan Bisnis (Fitur DS 4.1 angka ringkasan + filter, 4.2 sematan panel admin).
+ * Membaca GET /dashboard/summary yang menghitung langsung dari basis data, lalu memuat ulang
+ * otomatis setiap 60 detik selama halaman terlihat.
+ */
+
+type Variant = 'default' | 'cardy' | 'mountain-glass' | 'mountain-glass-dark' | 'apple-ios' | 'apple-ios-dark';
+
+interface DsMonitoringDashboardProps {
+  variant?: Variant;
+}
+
+// Palet tervalidasi (CVD + kontras) untuk permukaan terang dan gelap panel.
+const COLOR_PENDAPATAN = '#0D9488';
+const COLOR_PENGELUARAN = '#D97706';
+const AUTO_REFRESH_MS = 60_000;
+
+const LABEL_JENIS: Record<string, string> = {
+  LAUNDRY: 'Laundry',
+  PERBAIKAN: 'Perbaikan',
+  PEMBELIAN_ALAT: 'Pembelian alat',
+  OPERASIONAL: 'Operasional toko',
+  LAINNYA: 'Lainnya',
+};
+
+const LABEL_STATUS: Record<string, string> = {
+  DIAJUKAN: 'Diajukan',
+  DISIAPKAN: 'Disiapkan',
+  DIAMBIL: 'Diambil',
+  DIKEMBALIKAN: 'Dikembalikan',
+  BATAL: 'Batal',
+};
+
+const LABEL_GRANULARITAS: Record<string, string> = { hari: 'per hari', pekan: 'per pekan', bulan: 'per bulan' };
+
+function useVariantClasses(variant: Variant) {
+  // Token Apple iOS mengikuti DsBusinessInsightPanel supaya kedua panel di tab Insight serasi.
+  if (variant === 'apple-ios' || variant === 'apple-ios-dark') {
+    const dark = variant === 'apple-ios-dark';
+    return {
+      isDark: dark,
+      shell: dark
+        ? 'rounded-[22px] bg-[#1C1C1E] border border-white/10 text-[#FFFFFF]'
+        : 'rounded-[22px] bg-[#FFFFFF] border border-black/7 shadow-[0_2px_10px_rgba(20,20,20,0.03)] text-[#141414]',
+      tile: dark
+        ? 'rounded-[14px] bg-[#2C2C2E] border border-white/8'
+        : 'rounded-[14px] bg-[#FAF8F5] border border-black/6',
+      muted: dark ? 'text-[#8E8E93]' : 'text-[#6E6A63]',
+      primary: dark ? 'text-[#FFFFFF]' : 'text-[#141414]',
+      chip: dark
+        ? 'bg-[#2C2C2E] border border-white/8 text-[#D1D1D6]'
+        : 'bg-[#EFEAE2] border border-black/6 text-[#4A4740]',
+      // Warna aksen sama dengan sub-menu Beranda (Overview / Insight) tema Apple.
+      chipActive: dark
+        ? 'bg-[#34D399] text-[#000000] border border-transparent'
+        : 'bg-[#1F7A72] text-[#FFFFFF] border border-transparent',
+      track: dark ? 'bg-white/10' : 'bg-black/8',
+      tick: dark ? '#8E8E93' : '#6E6A63',
+      grid: dark ? 'rgba(255,255,255,0.10)' : 'rgba(20,20,20,0.10)',
+      input: dark
+        ? 'bg-[#2C2C2E] border border-white/10 text-[#FFFFFF] [color-scheme:dark]'
+        : 'bg-[#FFFFFF] border border-black/10 text-[#141414]',
+    };
+  }
+  const isMg = variant === 'mountain-glass' || variant === 'mountain-glass-dark';
+  const isDark = variant === 'mountain-glass-dark';
+  return {
+    isDark,
+    shell: isMg
+      ? isDark
+        ? 'rounded-[26px] bg-[#112428]/66 backdrop-blur-xl border border-[#CEE8E5]/18 shadow-[0_14px_34px_rgba(0,0,0,0.42)] text-[#EEF6F5]'
+        : 'rounded-[26px] bg-[#F0F8F7]/44 backdrop-blur-xl border border-white/54 shadow-[0_12px_28px_rgba(10,30,29,0.14)] text-[#0D2423]'
+      : 'rounded-[26px] bg-[#F6F4F1]/88 dark:bg-[#1A1D1A]/90 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_10px_28px_rgba(20,20,20,0.08)] text-[#141414] dark:text-[#F4F2EE]',
+    tile: isMg
+      ? isDark
+        ? 'rounded-[16px] bg-[#0B191C]/65 border border-[#CEE8E5]/14'
+        : 'rounded-[16px] bg-white/46 border border-white/55'
+      : 'rounded-[16px] bg-white/85 dark:bg-[#232723]/92 border border-black/6 dark:border-white/10',
+    muted: isMg ? (isDark ? 'text-[#9AB7B5]' : 'text-[#294644]') : 'text-[#57534E] dark:text-[#A8A49B]',
+    primary: isMg ? (isDark ? 'text-[#EEF6F5]' : 'text-[#0D2423]') : 'text-[#141414] dark:text-[#F4F2EE]',
+    chip: isMg
+      ? isDark
+        ? 'bg-white/8 border border-[#CEE8E5]/16 text-[#CFE3E1]'
+        : 'bg-white/40 border border-white/55 text-[#294644]'
+      : 'bg-black/5 dark:bg-white/8 border border-black/6 dark:border-white/10 text-[#57534E] dark:text-[#C9C5BC]',
+    chipActive: isDark
+      ? 'bg-[#EEF6F5] text-[#0D2423] border border-transparent'
+      : 'bg-[#0D2B2A] text-[#F4FAF9] border border-transparent dark:bg-[#F4F2EE] dark:text-[#111111]',
+    track: isDark ? 'bg-white/10' : 'bg-black/8 dark:bg-white/10',
+    tick: isDark ? '#9AB7B5' : '#6B7280',
+    grid: isDark ? 'rgba(206,232,229,0.12)' : 'rgba(100,116,139,0.18)',
+    input: isDark
+      ? 'bg-[#0B191C]/70 border border-[#CEE8E5]/18 text-[#EEF6F5] [color-scheme:dark]'
+      : 'bg-white/80 dark:bg-[#232723] border border-black/10 dark:border-white/12 text-[#141414] dark:text-[#F4F2EE] dark:[color-scheme:dark]',
+  };
+}
+
+function Delta({ value, muted }: { value: number | null; muted: string }) {
+  if (value === null) {
+    return <span className={`text-[10.5px] ${muted}`}>belum ada pembanding</span>;
+  }
+  const Icon = value > 0 ? ArrowUpRight : value < 0 ? ArrowDownRight : Minus;
+  const word = value > 0 ? 'naik' : value < 0 ? 'turun' : 'tetap';
+  return (
+    <span className={`inline-flex items-center gap-0.5 text-[10.5px] font-semibold ${muted}`}>
+      <Icon className="w-3 h-3" aria-hidden="true" />
+      {word} {formatPersen(Math.abs(value))}
+    </span>
+  );
+}
+
+export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({ variant = 'cardy' }) => {
+  const c = useVariantClasses(variant);
+  const today = jakartaToday();
+
+  const [preset, setPreset] = useState<DashboardPreset>('30h');
+  const [range, setRange] = useState(() => presetRange('30h', today));
+  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [data, setData] = useState<DashboardSummaryDTO | null>(null);
+  const [isDemo, setIsDemo] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const requestId = useRef(0);
+
+  const load = useCallback(
+    async (silent = false) => {
+      const id = ++requestId.current;
+      if (!silent) setLoading(true);
+      setError(null);
+      try {
+        const res = await dashboardApi.getSummary({ start: range.start, end: range.end, categoryId });
+        if (id !== requestId.current) return; // abaikan respons lama bila filter sudah berganti
+        setData(res.data);
+        setIsDemo(res.isDemo);
+        setUpdatedAt(new Date());
+      } catch (err) {
+        if (id !== requestId.current) return;
+        setError(err instanceof Error && err.message ? err.message : 'Gagal memuat dasbor.');
+      } finally {
+        if (id === requestId.current) setLoading(false);
+      }
+    },
+    [range.start, range.end, categoryId]
+  );
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // Muat ulang diam-diam selama tab terlihat, supaya angka mengikuti pesanan terbaru.
+  useEffect(() => {
+    if (isDemo) return undefined;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load(true);
+    }, AUTO_REFRESH_MS);
+    return () => window.clearInterval(timer);
+  }, [load, isDemo]);
+
+  const applyPreset = (p: Exclude<DashboardPreset, 'kustom'>) => {
+    setPreset(p);
+    setRange(presetRange(p, today));
+  };
+
+  const setCustom = (field: 'start' | 'end', value: string) => {
+    if (!value) return;
+    setPreset('kustom');
+    setRange((prev) => {
+      const next = { ...prev, [field]: value };
+      // tanggal yang baru dipilih menang; ujung lain ikut digeser bila urutannya terbalik
+      return next.start > next.end ? { start: value, end: value } : next;
+    });
+  };
+
+  const suggestion = useMemo(
+    () =>
+      data && data.ringkasan.jumlah_pesanan === 0
+        ? suggestRangeWithData(
+            range,
+            data.opsi_filter.rentang_data.pesanan_sah_akhir ?? data.opsi_filter.rentang_data.pesanan_akhir
+          )
+        : null,
+    [data, range]
+  );
+
+  const chartRows = useMemo(
+    () =>
+      (data?.tren ?? []).map((t) => ({
+        ...t,
+        label: formatTanggalPendek(t.periode),
+      })),
+    [data]
+  );
+
+  const isSynthetic = isDemo || (data?.sumber_data || '').includes('sintetis');
+  const r = data?.ringkasan;
+  const s = data?.stok;
+  const k = data?.keuangan;
+  const maxTopUnit = Math.max(1, ...(data?.alat_terlaris ?? []).map((a) => a.unit_disewa));
+  const maxJenis = Math.max(1, ...(k?.pengeluaran_per_jenis ?? []).map((j) => j.total));
+
+  return (
+    <section aria-label="Dasbor Pemantauan Bisnis" className={`${c.shell} p-4 space-y-3.5`}>
+      {/* Kepala */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h2 className={`text-[15px] font-bold ${c.primary}`}>Dasbor Pemantauan</h2>
+            <span
+              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                isDemo
+                  ? 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/30'
+                  : 'bg-[#CCFBF1] text-[#115E59] border-[#14B8A6]/30'
+              }`}
+            >
+              {isDemo ? 'Mode demo' : 'Langsung dari DB'}
+            </span>
+            {isSynthetic && !isDemo && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/30">
+                Data sintetis
+              </span>
+            )}
+          </div>
+          <p className={`text-[11px] mt-0.5 ${c.muted}`}>
+            {updatedAt
+              ? `Diperbarui ${updatedAt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}${
+                  isDemo ? '' : ' · muat ulang otomatis tiap menit'
+                }`
+              : 'Memuat…'}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void load()}
+          disabled={loading}
+          aria-label="Muat ulang dasbor"
+          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50 ${c.chip}`}
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+        </button>
+      </div>
+
+      {/* Filter: satu baris preset, lalu tanggal kustom dan kategori */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none -mx-1 px-1" role="group" aria-label="Rentang waktu">
+          {DASHBOARD_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={preset === p.id}
+              onClick={() => applyPreset(p.id)}
+              className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                preset === p.id ? c.chipActive : c.chip
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-[1fr_1fr] sm:grid-cols-[1fr_1fr_1.2fr] gap-2">
+          <label className={`text-[10px] font-semibold ${c.muted} space-y-0.5`}>
+            <span className="flex items-center gap-1">
+              <CalendarRange className="w-3 h-3" /> Dari
+            </span>
+            <input
+              type="date"
+              value={range.start}
+              max={range.end}
+              onChange={(e) => setCustom('start', e.target.value)}
+              className={`w-full rounded-[10px] px-2 py-1.5 text-[12px] font-medium ${c.input}`}
+            />
+          </label>
+          <label className={`text-[10px] font-semibold ${c.muted} space-y-0.5`}>
+            <span>Sampai</span>
+            <input
+              type="date"
+              value={range.end}
+              min={range.start}
+              onChange={(e) => setCustom('end', e.target.value)}
+              className={`w-full rounded-[10px] px-2 py-1.5 text-[12px] font-medium ${c.input}`}
+            />
+          </label>
+          <label className={`col-span-2 sm:col-span-1 text-[10px] font-semibold ${c.muted} space-y-0.5`}>
+            <span>Kategori alat</span>
+            <select
+              value={categoryId ?? ''}
+              onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
+              className={`w-full rounded-[10px] px-2 py-1.5 text-[12px] font-medium cursor-pointer ${c.input}`}
+            >
+              <option value="">Semua kategori</option>
+              {(data?.opsi_filter.kategori ?? []).map((kat) => (
+                <option key={kat.id} value={kat.id}>
+                  {kat.nama}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </div>
+
+      {isDemo && (
+        <div className={`${c.tile} p-2.5 flex gap-2 text-[11px] ${c.muted}`}>
+          <Info className="w-4 h-4 shrink-0 text-[#D97706]" />
+          <span>
+            Mode demo menampilkan cuplikan Oktober 2026 dari data sintetis. Filter tidak menghitung ulang angka;
+            jalankan dengan backend untuk data live.
+          </span>
+        </div>
+      )}
+
+      {error && (
+        <div role="alert" className="rounded-[14px] p-3 bg-[#FEE2E2] text-[#991B1B] flex items-center justify-between gap-3 text-xs">
+          <span className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span className="font-medium">{error}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="px-3 py-1.5 rounded-full bg-[#991B1B] text-white text-[11px] font-semibold cursor-pointer shrink-0"
+          >
+            Coba lagi
+          </button>
+        </div>
+      )}
+
+      {suggestion && data && (
+        <div className={`${c.tile} p-3 flex items-center justify-between gap-3 text-[11.5px]`}>
+          <span className={c.muted}>
+            Belum ada pesanan sah pada rentang ini. Pesanan terakhir diambil{' '}
+            <strong className={c.primary}>{formatTanggalPendek(suggestion.end, true)}</strong>
+            .
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setPreset('kustom');
+              setRange(suggestion);
+            }}
+            className={`px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer ${c.chipActive}`}
+          >
+            Lihat data terakhir
+          </button>
+        </div>
+      )}
+
+      {loading && !data ? (
+        <div className="grid grid-cols-2 gap-2" aria-busy="true">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className={`${c.tile} h-[88px] animate-pulse`} />
+          ))}
+        </div>
+      ) : data && r && s && k ? (
+        <div className={`space-y-3.5 transition-opacity ${loading ? 'opacity-60' : ''}`}>
+          <p className={`text-[11px] ${c.muted}`}>
+            {formatTanggalPendek(data.filter.start, true)} – {formatTanggalPendek(data.filter.end, true)} ·{' '}
+            {data.filter.jumlah_hari} hari · {data.filter.kategori_nama ?? 'semua kategori'}. Pembanding:{' '}
+            {formatTanggalPendek(data.pembanding.start)} – {formatTanggalPendek(data.pembanding.end)}.
+          </p>
+
+          {/* Angka ringkasan */}
+          <div className="grid grid-cols-2 gap-2 tabular-nums">
+            <div className={`${c.tile} p-3 space-y-1`}>
+              <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${c.muted}`}>
+                <ShoppingBag className="w-3.5 h-3.5" /> Jumlah pesanan
+              </div>
+              <div className={`text-[22px] font-extrabold leading-none ${c.primary}`}>
+                {r.jumlah_pesanan.toLocaleString('id-ID')}
+              </div>
+              <Delta value={data.pembanding.perubahan_persen.jumlah_pesanan} muted={c.muted} />
+            </div>
+
+            <div className={`${c.tile} p-3 space-y-1`}>
+              <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${c.muted}`}>
+                <Wallet className="w-3.5 h-3.5" /> Pendapatan
+              </div>
+              <div className={`text-[22px] font-extrabold leading-none ${c.primary}`} title={formatRupiah(r.pendapatan)}>
+                {formatRupiahRingkas(r.pendapatan)}
+              </div>
+              <Delta value={data.pembanding.perubahan_persen.pendapatan} muted={c.muted} />
+            </div>
+
+            <div className={`${c.tile} p-3 space-y-1.5`}>
+              <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${c.muted}`}>
+                <Package className="w-3.5 h-3.5" /> Stok sedang disewa
+              </div>
+              <div className={`text-[22px] font-extrabold leading-none ${c.primary}`}>
+                {formatPersen(s.persen_sedang_disewa)}
+              </div>
+              <div
+                className={`h-1.5 rounded-full overflow-hidden ${c.track}`}
+                role="meter"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={s.persen_sedang_disewa ?? 0}
+                aria-label="Persentase stok sedang disewa"
+              >
+                <div
+                  className="h-full rounded-full"
+                  style={{ width: `${Math.min(100, s.persen_sedang_disewa ?? 0)}%`, background: COLOR_PENDAPATAN }}
+                />
+              </div>
+              <div className={`text-[10.5px] ${c.muted}`}>
+                {s.sedang_disewa} dari {s.total_stok} unit · saat ini
+              </div>
+            </div>
+
+            <div className={`${c.tile} p-3 space-y-1`}>
+              <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${c.muted}`}>
+                <Trophy className="w-3.5 h-3.5" /> Unit disewa
+              </div>
+              <div className={`text-[22px] font-extrabold leading-none ${c.primary}`}>
+                {r.unit_disewa.toLocaleString('id-ID')}
+              </div>
+              <Delta value={data.pembanding.perubahan_persen.unit_disewa} muted={c.muted} />
+            </div>
+          </div>
+
+          {/* Baris angka pendukung */}
+          <div className={`${c.tile} px-3 py-2.5 grid grid-cols-3 gap-2 text-center tabular-nums`}>
+            <div>
+              <div className={`text-[13px] font-bold ${c.primary}`}>{formatPersen(s.utilisasi_periode_persen)}</div>
+              <div className={`text-[10px] leading-tight ${c.muted}`}>rata-rata stok tersewa di periode</div>
+            </div>
+            <div>
+              <div className={`text-[13px] font-bold ${c.primary}`}>{formatRupiahRingkas(r.nilai_pesanan_berjalan)}</div>
+              <div className={`text-[10px] leading-tight ${c.muted}`}>
+                pesanan berjalan ({r.pesanan_per_status.DISIAPKAN + r.pesanan_per_status.DIAMBIL})
+              </div>
+            </div>
+            <div>
+              <div className={`text-[13px] font-bold ${c.primary}`}>{formatPersen(r.tingkat_batal_persen)}</div>
+              <div className={`text-[10px] leading-tight ${c.muted}`}>
+                batal ({r.pesanan_per_status.BATAL} pesanan)
+              </div>
+            </div>
+          </div>
+
+          {/* Tren pendapatan vs pengeluaran (satu sumbu Rupiah) */}
+          <div className={`${c.tile} p-3 space-y-2`}>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className={`text-[12.5px] font-bold ${c.primary}`}>
+                Pendapatan & pengeluaran {LABEL_GRANULARITAS[data.filter.granularitas_tren]}
+              </span>
+              <span className={`flex items-center gap-3 text-[10.5px] font-semibold ${c.muted}`}>
+                <span className="flex items-center gap-1">
+                  <span className="w-2.5 h-2.5 rounded-[3px]" style={{ background: COLOR_PENDAPATAN }} /> Pendapatan
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2.5 h-2.5 rounded-[3px]" style={{ background: COLOR_PENGELUARAN }} /> Pengeluaran
+                </span>
+              </span>
+            </div>
+            <div className="w-full h-[190px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartRows} margin={{ top: 6, right: 4, left: -6, bottom: 0 }} barGap={2} barCategoryGap="18%">
+                  <CartesianGrid vertical={false} stroke={c.grid} />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 10, fill: c.tick }}
+                    axisLine={false}
+                    tickLine={false}
+                    interval="preserveStartEnd"
+                    minTickGap={14}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 10, fill: c.tick }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={44}
+                    tickFormatter={(v: number) => formatSumbuRupiah(v)}
+                  />
+                  <Tooltip
+                    cursor={{ fill: c.isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' }}
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const row = payload[0].payload as (typeof chartRows)[number];
+                      return (
+                        <div className="rounded-[12px] bg-[#0D2B2A] text-white border border-white/15 px-3 py-2 text-[11px] shadow-xl space-y-0.5 tabular-nums">
+                          <div className="font-bold text-[#99F6E4]">{formatTanggalPendek(row.periode, true)}</div>
+                          <div>Pendapatan: <strong>{formatRupiah(row.pendapatan)}</strong></div>
+                          <div>Pengeluaran: <strong>{formatRupiah(row.pengeluaran)}</strong></div>
+                          <div className="text-white/75">{row.jumlah_pesanan} pesanan</div>
+                        </div>
+                      );
+                    }}
+                  />
+                  <Bar dataKey="pendapatan" name="Pendapatan" fill={COLOR_PENDAPATAN} radius={[4, 4, 0, 0]} maxBarSize={18} />
+                  <Bar dataKey="pengeluaran" name="Pengeluaran" fill={COLOR_PENGELUARAN} radius={[4, 4, 0, 0]} maxBarSize={18} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <p className={`text-[10px] ${c.muted}`}>
+              Pendapatan menurut tanggal ambil pesanan yang sudah dikembalikan; pengeluaran menurut tanggal bayar.
+            </p>
+          </div>
+
+          {/* Alat terlaris */}
+          <div className={`${c.tile} p-3 space-y-2`}>
+            <div className={`text-[12.5px] font-bold ${c.primary}`}>Alat terlaris</div>
+            {data.alat_terlaris.length === 0 ? (
+              <p className={`text-[11px] ${c.muted}`}>Belum ada alat disewa pada rentang ini.</p>
+            ) : (
+              <ol className="space-y-2">
+                {data.alat_terlaris.map((a, idx) => (
+                  <li key={a.id_alat} className="space-y-1">
+                    <div className="flex items-baseline justify-between gap-2 text-[11.5px]">
+                      <span className={`min-w-0 truncate ${c.primary}`}>
+                        <span className={`font-bold mr-1.5 ${c.muted}`}>{idx + 1}</span>
+                        {a.nama_alat}
+                      </span>
+                      <span className={`shrink-0 tabular-nums font-semibold ${c.primary}`}>{a.unit_disewa} unit</span>
+                    </div>
+                    <div className={`h-1.5 rounded-full overflow-hidden ${c.track}`}>
+                      <div
+                        className="h-full rounded-full"
+                        style={{ width: `${(a.unit_disewa / maxTopUnit) * 100}%`, background: COLOR_PENDAPATAN }}
+                      />
+                    </div>
+                    <div className={`text-[10px] ${c.muted}`}>
+                      {a.kategori} · {a.jumlah_pesanan} pesanan · {formatRupiahRingkas(a.pendapatan)}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+
+          {/* Stok per kategori (real-time) */}
+          <div className={`${c.tile} p-3 space-y-2`}>
+            <div className="flex items-center justify-between gap-2">
+              <span className={`text-[12.5px] font-bold ${c.primary}`}>Stok sedang disewa per kategori</span>
+              <span className={`text-[10px] ${c.muted}`}>saat ini</span>
+            </div>
+            <ul className="space-y-1.5">
+              {s.per_kategori.map((row) => (
+                <li key={row.id_kategori} className="grid grid-cols-[minmax(0,1fr)_88px_70px] items-center gap-2 text-[11px] tabular-nums">
+                  <span className={`truncate ${c.primary}`}>{row.kategori}</span>
+                  <span className={`h-1.5 rounded-full overflow-hidden ${c.track}`}>
+                    <span
+                      className="block h-full rounded-full"
+                      style={{ width: `${Math.min(100, row.persen_sedang_disewa ?? 0)}%`, background: COLOR_PENDAPATAN }}
+                    />
+                  </span>
+                  <span className={`text-right ${c.muted}`}>
+                    {formatPersen(row.persen_sedang_disewa, 0)} · {row.sedang_disewa}/{row.total_stok}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {s.disiapkan_untuk_diambil > 0 && (
+              <p className={`text-[10px] ${c.muted}`}>
+                {s.disiapkan_untuk_diambil} unit lagi sudah disiapkan dan menunggu diambil pelanggan.
+              </p>
+            )}
+          </div>
+
+          {/* Rekap keuangan: pendapatan, pengeluaran, laba */}
+          <div className={`${c.tile} p-3 space-y-2.5`}>
+            <div className={`text-[12.5px] font-bold ${c.primary}`}>Rekap keuangan periode ini</div>
+            <div className="grid grid-cols-3 gap-2 tabular-nums">
+              <div>
+                <div className={`text-[10px] ${c.muted}`}>Pendapatan</div>
+                <div className={`text-[13px] font-bold ${c.primary}`}>{formatRupiahRingkas(k.pendapatan)}</div>
+              </div>
+              <div>
+                <div className={`text-[10px] ${c.muted}`}>Pengeluaran</div>
+                <div className={`text-[13px] font-bold ${c.primary}`}>{formatRupiahRingkas(k.pengeluaran)}</div>
+              </div>
+              <div>
+                <div className={`text-[10px] ${c.muted}`}>Laba operasional kotor</div>
+                <div className={`text-[13px] font-bold flex items-center gap-1 ${c.primary}`}>
+                  {k.laba_operasional_kotor < 0 && (
+                    <AlertCircle className="w-3.5 h-3.5 text-[#DC2626]" aria-label="Defisit" />
+                  )}
+                  {formatRupiahRingkas(k.laba_operasional_kotor)}
+                </div>
+              </div>
+            </div>
+            <div className={`text-[10.5px] ${c.muted}`}>
+              {k.rasio_biaya_persen === null
+                ? 'Rasio biaya belum bisa dihitung karena belum ada pendapatan'
+                : `Rasio biaya ${formatPersen(k.rasio_biaya_persen)} dari pendapatan`}{' '}
+              · {k.jumlah_transaksi_pengeluaran} transaksi pengeluaran
+            </div>
+            <ul className="space-y-1.5">
+              {k.pengeluaran_per_jenis
+                .filter((j) => j.total > 0)
+                .map((j) => (
+                  <li key={j.jenis} className="grid grid-cols-[minmax(0,1fr)_88px_70px] items-center gap-2 text-[11px] tabular-nums">
+                    <span className={`truncate ${c.primary}`}>{LABEL_JENIS[j.jenis] ?? j.jenis}</span>
+                    <span className={`h-1.5 rounded-full overflow-hidden ${c.track}`}>
+                      <span
+                        className="block h-full rounded-full"
+                        style={{ width: `${(j.total / maxJenis) * 100}%`, background: COLOR_PENGELUARAN }}
+                      />
+                    </span>
+                    <span className={`text-right ${c.muted}`}>{formatRupiahRingkas(j.total)}</span>
+                  </li>
+                ))}
+            </ul>
+            {k.pengeluaran === 0 && <p className={`text-[11px] ${c.muted}`}>Tidak ada pengeluaran tercatat.</p>}
+            <ul className={`list-disc pl-4 text-[10px] leading-relaxed space-y-0.5 ${c.muted}`}>
+              {k.catatan.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Rincian status pesanan */}
+          <div className={`flex flex-wrap gap-1.5 text-[10.5px] ${c.muted}`}>
+            {Object.entries(r.pesanan_per_status).map(([status, n]) => (
+              <span key={status} className={`px-2 py-0.5 rounded-full ${c.chip}`}>
+                {LABEL_STATUS[status] ?? status}: <strong className="tabular-nums">{n}</strong>
+              </span>
+            ))}
+            <span className={`px-2 py-0.5 rounded-full ${c.chip}`}>
+              Pelanggan unik: <strong className="tabular-nums">{r.pelanggan_unik}</strong>
+            </span>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+};
+
+export default DsMonitoringDashboard;

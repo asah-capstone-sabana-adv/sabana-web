@@ -10,3 +10,4 @@ export * from './chat';
 export * from './assistant';
 export * from './public';
 export * from './insights';
+export * from './dashboard';
