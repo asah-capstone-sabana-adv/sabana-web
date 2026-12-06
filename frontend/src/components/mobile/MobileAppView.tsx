@@ -2195,11 +2195,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </div>
                               </div>
 
-                              {/* Kanan: 2 Kartu Stacked Bersih (Omzet + Rekap Harian) */}
+                              {/* Kanan: 2 Kartu Stacked Bersih (Pesanan Aktif + Rekap Harian) */}
                               <div className="flex flex-col gap-3 h-full">
                                 <button
                                   type="button"
-                                  onClick={() => setBerandaTab('insight')}
+                                  onClick={() => setActiveTab('pesanan')}
                                   className={`apple-pressable flex-1 rounded-[22px] border p-3.5 flex flex-col justify-between text-left cursor-pointer transition-colors ${isAppleIosDark
                                     ? 'bg-[#1C1C1E] border-white/10 hover:bg-[#242426]'
                                     : 'bg-[#FFFFFF] border-black/7 hover:bg-[#FAF8F5] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
@@ -2207,17 +2207,23 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 >
                                   <div className="flex items-center justify-between gap-1">
                                     <span className="text-[10.5px] font-bold uppercase tracking-[0.06em] text-[var(--sabana-muted)]">
-                                      OMZET AKTIF
+                                      PESANAN AKTIF
                                     </span>
                                     <ChevronRight className="w-3.5 h-3.5 text-[var(--sabana-muted)] shrink-0" />
                                   </div>
-                                  <div className="min-w-0 tabular-nums">
-                                    <div className="font-display text-[17px] font-extrabold text-[var(--sabana-ink)] leading-tight truncate">
-                                      {formatRupiah(overview.totalActiveRevenue)}
+                                  <div className="min-w-0 tabular-nums space-y-1">
+                                    <div className="text-[18px] font-extrabold text-[var(--sabana-ink)] leading-tight">
+                                      {runningOrdersAll.length}{' '}
+                                      <span className="text-[11px] font-medium text-[var(--sabana-muted)]">berjalan</span>
                                     </div>
-                                    <div className="text-[10.5px] font-semibold text-[var(--sabana-primary)] truncate mt-0.5">
-                                      Lunas {formatRupiah(overview.recordedRevenue)}
-                                    </div>
+                                    <span
+                                      className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${pendingCount > 0
+                                        ? 'bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)]'
+                                        : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-primary)]'
+                                        }`}
+                                    >
+                                      {pendingCount > 0 ? `${pendingCount} Diajukan` : 'Antrean aman'}
+                                    </span>
                                   </div>
                                 </button>
 

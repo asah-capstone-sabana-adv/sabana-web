@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'sabana-static-v56';
+const CACHE_VERSION = 'sabana-static-v57';
 const APP_SHELL_URLS = [
   '/',
   '/index.html',
