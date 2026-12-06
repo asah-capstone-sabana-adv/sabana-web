@@ -159,6 +159,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
   const [preset, setPreset] = useState<DashboardPreset>('30h');
   const [range, setRange] = useState(() => presetRange('30h', today));
   const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [showCustomFilters, setShowCustomFilters] = useState(false);
   const [data, setData] = useState<DashboardSummaryDTO | null>(null);
   const [isDemo, setIsDemo] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -369,62 +370,82 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
           </button>
         </div>
 
-        {/* Filter: satu baris preset, lalu tanggal kustom dan kategori */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none -mx-1 px-1 pb-0.5" role="group" aria-label="Rentang waktu">
+        {/* Filter: satu baris preset + tombol toggle tanggal kustom & kategori */}
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none -mx-1 px-1 pb-0.5" role="group" aria-label="Rentang waktu">
             {DASHBOARD_PRESETS.map((p) => (
               <button
                 key={p.id}
                 type="button"
                 aria-pressed={preset === p.id}
                 onClick={() => applyPreset(p.id)}
-                className={`px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                   preset === p.id ? c.chipActive : c.chip
                 }`}
               >
                 {p.label}
               </button>
             ))}
+            <button
+              type="button"
+              aria-expanded={showCustomFilters || preset === 'kustom' || categoryId !== null}
+              onClick={() => setShowCustomFilters((prev) => !prev)}
+              className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors inline-flex items-center gap-1 ${
+                showCustomFilters || preset === 'kustom' || categoryId !== null ? c.chipActive : c.chip
+              }`}
+            >
+              <CalendarRange className="w-3 h-3" />
+              <span>Filter</span>
+            </button>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.2fr] gap-2.5">
-            <label className={`text-[10.5px] font-semibold ${c.muted} space-y-1`}>
-              <span className="flex items-center gap-1">
-                <CalendarRange className="w-3 h-3" /> Dari
-              </span>
-              <input
-                type="date"
-                value={range.start}
-                max={range.end}
-                onChange={(e) => setCustom('start', e.target.value)}
-                className={`w-full rounded-[12px] px-2.5 py-2 text-[12px] font-medium ${c.input}`}
-              />
-            </label>
-            <label className={`text-[10.5px] font-semibold ${c.muted} space-y-1`}>
-              <span>Sampai</span>
-              <input
-                type="date"
-                value={range.end}
-                min={range.start}
-                onChange={(e) => setCustom('end', e.target.value)}
-                className={`w-full rounded-[12px] px-2.5 py-2 text-[12px] font-medium ${c.input}`}
-              />
-            </label>
-            <label className={`col-span-2 sm:col-span-1 text-[10.5px] font-semibold ${c.muted} space-y-1`}>
-              <span>Kategori alat</span>
-              <select
-                value={categoryId ?? ''}
-                onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
-                className={`w-full rounded-[12px] px-2.5 py-2 text-[12px] font-medium cursor-pointer ${c.input}`}
-              >
-                <option value="">Semua kategori</option>
-                {(data?.opsi_filter.kategori ?? []).map((kat) => (
-                  <option key={kat.id} value={kat.id}>
-                    {kat.nama}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+
+          {(showCustomFilters || preset === 'kustom' || categoryId !== null) && (
+            <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.2fr] gap-2.5 items-end pt-1">
+              <label className={`block text-[10.5px] font-semibold ${c.muted} space-y-1`}>
+                <span className="block leading-none">Dari</span>
+                <input
+                  type="date"
+                  value={range.start}
+                  max={range.end}
+                  onChange={(e) => setCustom('start', e.target.value)}
+                  className={`block w-full rounded-[12px] px-2.5 py-2 text-[12px] font-medium ${c.input}`}
+                />
+              </label>
+              <label className={`block text-[10.5px] font-semibold ${c.muted} space-y-1`}>
+                <span className="block leading-none">Sampai</span>
+                <input
+                  type="date"
+                  value={range.end}
+                  min={range.start}
+                  onChange={(e) => setCustom('end', e.target.value)}
+                  className={`block w-full rounded-[12px] px-2.5 py-2 text-[12px] font-medium ${c.input}`}
+                />
+              </label>
+              <label className={`block col-span-2 sm:col-span-1 text-[10.5px] font-semibold ${c.muted} space-y-1`}>
+                <span className="block leading-none">Kategori alat</span>
+                <select
+                  value={categoryId ?? ''}
+                  onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
+                  className={`block w-full rounded-[12px] px-2.5 py-2 text-[12px] font-medium cursor-pointer ${c.input}`}
+                >
+                  <option value="">Semua kategori</option>
+                  {(data?.opsi_filter.kategori ?? []).map((kat) => (
+                    <option key={kat.id} value={kat.id}>
+                      {kat.nama}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
+
+          {data && (
+            <p className={`text-[11px] leading-relaxed pt-1 ${c.muted}`}>
+              {formatTanggalPendek(data.filter.start, true)} – {formatTanggalPendek(data.filter.end, true)} ·{' '}
+              {data.filter.jumlah_hari} hari · {data.filter.kategori_nama ?? 'semua kategori'}. Pembanding:{' '}
+              {formatTanggalPendek(data.pembanding.start)} – {formatTanggalPendek(data.pembanding.end)}.
+            </p>
+          )}
         </div>
 
         {isDemo && (
@@ -482,12 +503,6 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
         </div>
       ) : data && r && s && k ? (
         <div className={`space-y-4 transition-opacity ${loading ? 'opacity-60' : ''}`}>
-          <p className={`text-[11.5px] px-1 leading-relaxed ${c.muted}`}>
-            {formatTanggalPendek(data.filter.start, true)} – {formatTanggalPendek(data.filter.end, true)} ·{' '}
-            {data.filter.jumlah_hari} hari · {data.filter.kategori_nama ?? 'semua kategori'}. Pembanding:{' '}
-            {formatTanggalPendek(data.pembanding.start)} – {formatTanggalPendek(data.pembanding.end)}.
-          </p>
-
           {/* Angka ringkasan (Kartu KPI mandiri) */}
           <div className="grid grid-cols-2 gap-3 tabular-nums">
             <div className={`${c.shell} p-4 space-y-1.5`}>
