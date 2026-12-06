@@ -7,7 +7,7 @@
       'mountain-glass-dark',
     ];
     var rawStyle = localStorage.getItem('sabana_style_preset');
-    var stylePreset = 'apple-ios-dark';
+    var stylePreset = 'apple-ios';
     if (rawStyle && validStyles.indexOf(rawStyle) !== -1) {
       stylePreset = rawStyle;
     } else if (rawStyle === 'cardy-light' || rawStyle === 'forest-light') {

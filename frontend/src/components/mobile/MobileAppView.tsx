@@ -871,8 +871,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               />
               <div
                 className={`absolute inset-0 bg-gradient-to-b ${isAppleIosDark
-                  ? 'from-[#090E0C]/78 via-[#0B120F]/58 to-[#070B09]/85'
-                  : 'from-[#0E1F1A]/58 via-[#F4F5F2]/25 to-[#F4F5F2]/45'
+                  ? 'from-[#090E0C]/72 via-[#0B120F]/50 to-[#070B09]/80'
+                  : 'from-[#0E1F1A]/42 via-transparent to-[#F4F5F2]/18'
                   }`}
               />
             </>
@@ -5367,7 +5367,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   aria-label="Pilih gaya tema"
                                   className="grid grid-cols-2 gap-3"
                                 >
-                                  {/* Sabana Clean (Opsi C Default) */}
+                                  {/* Sabana Clean (Tema Utama) */}
                                   <button
                                     type="button"
                                     aria-pressed={isAppleIos}
@@ -5380,19 +5380,24 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       }`}
                                   >
                                     <div className="flex items-center justify-between gap-2">
-                                      <span className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
-                                        Apple
-                                      </span>
+                                      <div className="flex items-center gap-1.5 min-w-0">
+                                        <span className="text-[13px] font-bold text-[var(--sabana-ink)] truncate">
+                                          Sabana Clean
+                                        </span>
+                                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] shrink-0">
+                                          Utama
+                                        </span>
+                                      </div>
                                       {isAppleIos && (
                                         <CheckCircle2 className="w-4 h-4 text-[var(--sabana-primary)] shrink-0" />
                                       )}
                                     </div>
                                     <div className="text-[11px] text-[var(--sabana-muted)] leading-snug">
-                                      Warm Stone &amp; OLED bersih dengan garis kontur topografi.
+                                      Kartu solid bersih gaya Apple dengan latar foto Sabana HD.
                                     </div>
                                   </button>
 
-                                  {/* Sabana (Full Mountain Glass) */}
+                                  {/* Mountain Glass (Tema Sekunder) */}
                                   <button
                                     type="button"
                                     aria-pressed={isMountainGlass}
@@ -5405,9 +5410,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       }`}
                                   >
                                     <div className="flex items-center justify-between gap-2">
-                                      <span className="text-[13.5px] font-bold text-[var(--sabana-ink)]">
-                                        Sabana
-                                      </span>
+                                      <div className="flex items-center gap-1.5 min-w-0">
+                                        <span className="text-[13px] font-bold text-[var(--sabana-ink)] truncate">
+                                          Mountain Glass
+                                        </span>
+                                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-black/10 dark:bg-white/12 text-[var(--sabana-muted)] shrink-0">
+                                          Sekunder
+                                        </span>
+                                      </div>
                                       {isMountainGlass && (
                                         <CheckCircle2 className="w-4 h-4 text-[var(--sabana-primary)] shrink-0" />
                                       )}
