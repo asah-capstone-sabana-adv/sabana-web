@@ -707,27 +707,27 @@
   --sabana-primary: #1F7A72;
   --sabana-primary-hover: #175E58;
   --sabana-on-primary: #FFFFFF;
-  --sabana-primary-light: rgba(31, 122, 114, 0.14);
-  --sabana-bg: #F2F8F5;
-  --sabana-surface: rgba(255, 255, 255, 0.84);
+  --sabana-primary-light: rgba(31, 122, 114, 0.12);
+  --sabana-bg: #F4F5F2;
+  --sabana-surface: #FFFFFF;
   --sabana-surface-elevated: #FFFFFF;
-  --sabana-surface-muted: #E3EFEA;
-  --sabana-surface-accent: rgba(31, 122, 114, 0.12);
-  --sabana-surface-segmented: rgba(11, 48, 36, 0.06);
-  --sabana-control-muted: #E3EFEA;
-  --sabana-ink: #092119;
-  --sabana-ink-secondary: #264A3E;
-  --sabana-muted: #4C7063;
-  --sabana-border: rgba(11, 48, 36, 0.10);
-  --sabana-border-subtle: rgba(11, 48, 36, 0.06);
-  --sabana-border-strong: rgba(11, 48, 36, 0.18);
+  --sabana-surface-muted: #EFEFEF;
+  --sabana-surface-accent: rgba(31, 122, 114, 0.10);
+  --sabana-surface-segmented: #EAECE8;
+  --sabana-control-muted: #EFEFEF;
+  --sabana-ink: #141414;
+  --sabana-ink-secondary: #3C3C43;
+  --sabana-muted: #6E6E73;
+  --sabana-border: rgba(20, 20, 20, 0.08);
+  --sabana-border-subtle: rgba(20, 20, 20, 0.05);
+  --sabana-border-strong: rgba(20, 20, 20, 0.16);
   --sabana-growth: #1F7A72;
-  --sabana-earth: #198761;
+  --sabana-earth: #2E8B57;
   --sabana-amber: #C97A16;
   --sabana-amber-surface: rgba(201, 122, 22, 0.13);
   --sabana-crimson: #D9382E;
   --sabana-crimson-surface: rgba(217, 56, 46, 0.11);
-  --sabana-gray: #4C7063;
+  --sabana-gray: #6E6E73;
 }
 
 .font-michroma {
@@ -739,45 +739,37 @@
   --sabana-primary-hover: #6EE7B7;
   --sabana-on-primary: #061A13;
   --sabana-primary-light: rgba(52, 211, 153, 0.16);
-  --sabana-bg: #05110C;
-  --sabana-surface: rgba(16, 42, 33, 0.58);
-  --sabana-surface-elevated: rgba(20, 52, 40, 0.72);
-  --sabana-surface-muted: rgba(255, 255, 255, 0.07);
+  --sabana-bg: #0B0F0D;
+  --sabana-surface: #141917;
+  --sabana-surface-elevated: #1C2320;
+  --sabana-surface-muted: #1C2320;
   --sabana-surface-accent: rgba(52, 211, 153, 0.16);
-  --sabana-surface-segmented: rgba(255, 255, 255, 0.08);
-  --sabana-control-muted: rgba(16, 42, 33, 0.75);
-  --sabana-ink: #F3FAF7;
-  --sabana-ink-secondary: #CBE6DB;
-  --sabana-muted: #8AB5A5;
-  --sabana-border: rgba(185, 246, 223, 0.14);
-  --sabana-border-subtle: rgba(185, 246, 223, 0.08);
-  --sabana-border-strong: rgba(185, 246, 223, 0.24);
+  --sabana-surface-segmented: #1C2320;
+  --sabana-control-muted: #1C2320;
+  --sabana-ink: #F5F7F6;
+  --sabana-ink-secondary: #D0D7D4;
+  --sabana-muted: #8E9893;
+  --sabana-border: rgba(255, 255, 255, 0.10);
+  --sabana-border-subtle: rgba(255, 255, 255, 0.06);
+  --sabana-border-strong: rgba(255, 255, 255, 0.18);
   --sabana-growth: #34D399;
   --sabana-earth: #6EE7B7;
   --sabana-amber: #FBBF24;
   --sabana-amber-surface: rgba(251, 191, 36, 0.18);
   --sabana-crimson: #F87171;
   --sabana-crimson-surface: rgba(248, 113, 113, 0.18);
-  --sabana-gray: #8AB5A5;
+  --sabana-gray: #8E9893;
 }
 
 :root[data-style="apple-ios"] .apple-ios-scope {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #F6FAF8;
-  background-image:
-    radial-gradient(ellipse 110% 32% at 50% 100%, rgba(153, 232, 203, 0.72) 0%, rgba(199, 245, 228, 0.45) 35%, transparent 75%),
-    linear-gradient(180deg, #F6FAF8 0%, #EDF6F2 58%, #D8F0E6 100%);
-  background-repeat: no-repeat;
+  background-color: #F4F5F2;
 }
 
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope {
   color-scheme: dark;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #030705;
-  background-image:
-    radial-gradient(ellipse 110% 34% at 50% 100%, rgba(207, 247, 232, 0.72) 0%, rgba(94, 234, 212, 0.35) 24%, rgba(25, 135, 97, 0.25) 48%, transparent 78%),
-    linear-gradient(180deg, #030705 0%, #05110C 32%, #08291E 62%, #11573F 88%, #2AA076 100%);
-  background-repeat: no-repeat;
+  background-color: #0B0F0D;
 }
 
 :root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#FFFFFF\],
@@ -812,16 +804,15 @@
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#F6F4F1\]\/88,
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#F5F3EE\],
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#FAF8F5\] {
-  background-color: rgba(16, 42, 33, 0.58) !important;
-  border-color: rgba(185, 246, 223, 0.14) !important;
-  backdrop-filter: blur(14px);
+  background-color: #141917 !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
 }
 
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#E4DED2\],
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#EAE4D8\],
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#ECE7DD\],
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#E6EFE8\] {
-  background-color: rgba(20, 52, 40, 0.72) !important;
+  background-color: #1C2320 !important;
   border-color: transparent !important;
 }
 

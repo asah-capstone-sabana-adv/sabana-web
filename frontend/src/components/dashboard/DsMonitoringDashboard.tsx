@@ -79,26 +79,26 @@ function useVariantClasses(variant: Variant) {
     return {
       isDark: dark,
       shell: dark
-        ? 'rounded-[20px] bg-[#102A21]/60 backdrop-blur-md border border-[#B9F6DF]/14 text-[#F3FAF7]'
-        : 'rounded-[20px] bg-white/82 backdrop-blur-md border border-[#0B3024]/10 text-[#092119]',
+        ? 'rounded-[20px] bg-[#141917] border border-white/[0.10] shadow-[0_4px_16px_rgba(0,0,0,0.35)] text-[#F5F7F6]'
+        : 'rounded-[20px] bg-[#FFFFFF] border border-black/[0.08] shadow-[0_2px_10px_rgba(20,20,20,0.06)] text-[#141414]',
       tile: dark
-        ? 'rounded-[14px] bg-[#143428]/65 border border-[#B9F6DF]/12'
-        : 'rounded-[14px] bg-[#EFF6F3] border border-[#0B3024]/[0.07]',
-      muted: dark ? 'text-[#8AB5A5]' : 'text-[#4C7063]',
-      primary: dark ? 'text-[#F3FAF7]' : 'text-[#092119]',
+        ? 'rounded-[14px] bg-[#1C2320] border border-white/[0.08]'
+        : 'rounded-[14px] bg-[#F4F5F2] border border-black/[0.06]',
+      muted: dark ? 'text-[#8E9893]' : 'text-[#6E6E73]',
+      primary: dark ? 'text-[#F5F7F6]' : 'text-[#141414]',
       chip: dark
-        ? 'bg-white/[0.08] border border-[#B9F6DF]/14 text-[#CBE6DB]'
-        : 'bg-[#E3EFEA] border border-[#0B3024]/[0.08] text-[#264A3E]',
-      // Warna aksen sama dengan sub-menu Beranda (Overview / Insight) tema Cubee Emerald.
+        ? 'bg-[#1C2320] border border-white/[0.08] text-[#D0D7D4]'
+        : 'bg-[#EFEFEF] border border-black/[0.06] text-[#3C3C43]',
+      // Warna aksen solid Apple x Sabana.
       chipActive: dark
-        ? 'bg-[#FFFFFF] text-[#071A14] border border-transparent'
+        ? 'bg-[#34D399] text-[#061A13] border border-transparent'
         : 'bg-[#1F7A72] text-[#FFFFFF] border border-transparent',
-      track: dark ? 'bg-white/12' : 'bg-[#0B3024]/10',
-      tick: dark ? '#8AB5A5' : '#4C7063',
-      grid: dark ? 'rgba(185,246,223,0.12)' : 'rgba(11,48,36,0.10)',
+      track: dark ? 'bg-white/12' : 'bg-black/8',
+      tick: dark ? '#8E9893' : '#6E6E73',
+      grid: dark ? 'rgba(255,255,255,0.10)' : 'rgba(20,20,20,0.08)',
       input: dark
-        ? 'bg-[#0B221A]/80 border border-[#B9F6DF]/16 text-[#F3FAF7] [color-scheme:dark]'
-        : 'bg-white/90 border border-[#0B3024]/12 text-[#092119]',
+        ? 'bg-[#1C2320] border border-white/10 text-[#F5F7F6] [color-scheme:dark]'
+        : 'bg-[#FFFFFF] border border-black/10 text-[#141414]',
     };
   }
   const isMg = variant === 'mountain-glass' || variant === 'mountain-glass-dark';
