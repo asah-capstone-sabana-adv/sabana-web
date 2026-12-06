@@ -159,7 +159,6 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
   const [preset, setPreset] = useState<DashboardPreset>('30h');
   const [range, setRange] = useState(() => presetRange('30h', today));
   const [categoryId, setCategoryId] = useState<number | null>(null);
-  const [showCustomFilters, setShowCustomFilters] = useState(false);
   const [data, setData] = useState<DashboardSummaryDTO | null>(null);
   const [isDemo, setIsDemo] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -370,7 +369,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
           </button>
         </div>
 
-        {/* Filter: satu baris preset + tombol toggle tanggal kustom & kategori */}
+        {/* Filter: satu baris preset, lalu tanggal kustom dan kategori */}
         <div className="space-y-2.5">
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none -mx-1 px-1 pb-0.5" role="group" aria-label="Rentang waktu">
             {DASHBOARD_PRESETS.map((p) => (
@@ -386,67 +385,54 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                 {p.label}
               </button>
             ))}
-            <button
-              type="button"
-              aria-expanded={showCustomFilters || preset === 'kustom' || categoryId !== null}
-              onClick={() => setShowCustomFilters((prev) => !prev)}
-              className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors inline-flex items-center gap-1 ${
-                showCustomFilters || preset === 'kustom' || categoryId !== null ? c.chipActive : c.chip
-              }`}
-            >
-              <CalendarRange className="w-3 h-3" />
-              <span>Filter</span>
-            </button>
           </div>
 
-          {(showCustomFilters || preset === 'kustom' || categoryId !== null) && (
-            <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.2fr] gap-2.5 items-start pt-1">
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <label htmlFor="ds-filter-start" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
-                  Dari
-                </label>
-                <input
-                  id="ds-filter-start"
-                  type="date"
-                  value={range.start}
-                  max={range.end}
-                  onChange={(e) => setCustom('start', e.target.value)}
-                  className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <label htmlFor="ds-filter-end" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
-                  Sampai
-                </label>
-                <input
-                  id="ds-filter-end"
-                  type="date"
-                  value={range.end}
-                  min={range.start}
-                  onChange={(e) => setCustom('end', e.target.value)}
-                  className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
-                />
-              </div>
-              <div className="col-span-2 sm:col-span-1 flex flex-col gap-1.5 min-w-0">
-                <label htmlFor="ds-filter-category" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
-                  Kategori alat
-                </label>
-                <select
-                  id="ds-filter-category"
-                  value={categoryId ?? ''}
-                  onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
-                  className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium cursor-pointer ${c.input}`}
-                >
-                  <option value="">Semua kategori</option>
-                  {(data?.opsi_filter.kategori ?? []).map((kat) => (
-                    <option key={kat.id} value={kat.id}>
-                      {kat.nama}
-                    </option>
-                  ))}
-                </select>
-              </div>
+          <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.2fr] gap-2.5 items-start pt-0.5">
+            <div className="flex flex-col gap-1.5 min-w-0">
+              <label htmlFor="ds-filter-start" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                Dari
+              </label>
+              <input
+                id="ds-filter-start"
+                type="date"
+                value={range.start}
+                max={range.end}
+                onChange={(e) => setCustom('start', e.target.value)}
+                className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
+              />
             </div>
-          )}
+            <div className="flex flex-col gap-1.5 min-w-0">
+              <label htmlFor="ds-filter-end" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                Sampai
+              </label>
+              <input
+                id="ds-filter-end"
+                type="date"
+                value={range.end}
+                min={range.start}
+                onChange={(e) => setCustom('end', e.target.value)}
+                className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
+              />
+            </div>
+            <div className="col-span-2 sm:col-span-1 flex flex-col gap-1.5 min-w-0">
+              <label htmlFor="ds-filter-category" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                Kategori alat
+              </label>
+              <select
+                id="ds-filter-category"
+                value={categoryId ?? ''}
+                onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
+                className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium cursor-pointer ${c.input}`}
+              >
+                <option value="">Semua kategori</option>
+                {(data?.opsi_filter.kategori ?? []).map((kat) => (
+                  <option key={kat.id} value={kat.id}>
+                    {kat.nama}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
 
           {data && (
             <p className={`text-[11px] leading-relaxed pt-1 ${c.muted}`}>
