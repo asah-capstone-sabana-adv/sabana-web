@@ -109,7 +109,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
   const shellClass = isAppleIos
     ? isAppleIosDark
       ? 'rounded-[18px] bg-[#151515] border border-white/9 text-[#FFFFFF]'
-      : 'rounded-[22px] bg-[#FFFFFF] border border-black/7 shadow-[0_2px_10px_rgba(20,20,20,0.03)] text-[#141414]'
+      : 'rounded-[18px] bg-[#FFFFFF] border border-black/[0.09] text-[#141414]'
     : isMountainGlass
       ? isMgDark
         ? 'rounded-[26px] bg-[#112428]/66 backdrop-blur-xl border border-[#CEE8E5]/18 shadow-[0_14px_34px_rgba(0,0,0,0.42)] text-[#EEF6F5]'
@@ -121,7 +121,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
   const innerSurfaceClass = isAppleIos
     ? isAppleIosDark
       ? 'rounded-[14px] bg-[#1B1B1B] border border-white/7'
-      : 'rounded-[18px] bg-[#FAF8F5] border border-black/6'
+      : 'rounded-[14px] bg-[#F7F7F5] border border-black/[0.07]'
     : isMountainGlass
       ? isMgDark
         ? 'rounded-[18px] bg-white/8 border border-[#CEE8E5]/14'
@@ -133,7 +133,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
   const tileClass = isAppleIos
     ? isAppleIosDark
       ? 'rounded-[14px] bg-[#242426] border border-white/8'
-      : 'rounded-[14px] bg-[#FFFFFF] border border-black/6'
+      : 'rounded-[14px] bg-[#F5F5F3] border border-black/[0.07]'
     : isMountainGlass
       ? isMgDark
         ? 'rounded-[14px] bg-[#0B191C]/65 border border-[#CEE8E5]/14'

@@ -794,7 +794,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           ? isAppleIos
             ? isAppleIosDark
               ? 'h-dvh overflow-hidden bg-[#0D0D0D]'
-              : 'h-dvh overflow-hidden bg-[#F7F3EE]'
+              : 'h-dvh overflow-hidden bg-[#F5F5F3]'
             : isMountainGlass
               ? isMountainGlassDark
                 ? 'h-dvh overflow-hidden bg-[#071113]'
@@ -806,7 +806,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             ? isAppleIos
               ? isAppleIosDark
                 ? 'h-dvh overflow-hidden bg-[#0D0D0D]'
-                : 'h-dvh overflow-hidden bg-[#F7F3EE]'
+                : 'h-dvh overflow-hidden bg-[#F5F5F3]'
               : isMountainGlass
                 ? isMountainGlassDark
                   ? 'h-dvh overflow-hidden bg-[#071113]'
@@ -818,7 +818,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               ? isAppleIos
                 ? isAppleIosDark
                   ? 'h-dvh overflow-hidden bg-[#0D0D0D] text-[#FFFFFF]'
-                  : 'h-dvh overflow-hidden bg-[#F7F3EE] text-[#141414]'
+                  : 'h-dvh overflow-hidden bg-[#F5F5F3] text-[#141414]'
                 : isMountainGlass
                   ? isMountainGlassDark
                     ? 'h-dvh overflow-hidden mountain-glass-mesh-dark text-[#EEF6F5]'
@@ -839,13 +839,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             maskImage:
               'linear-gradient(to bottom, black 0%, rgba(0,0,0,0.6) 55%, transparent 100%)',
           }}
-          className={`fixed inset-x-0 top-0 z-0 pointer-events-none overflow-hidden ${isAppleIosDark ? 'h-[440px]' : 'h-[340px]'}`}
+          className="fixed inset-x-0 top-0 z-0 pointer-events-none overflow-hidden h-[440px]"
         >
           <svg
             viewBox="0 0 440 340"
             fill="none"
             preserveAspectRatio="xMidYMin slice"
-            className={`w-full h-full ${isAppleIosDark ? 'text-white/[0.055]' : 'text-[#1F7A72]/[0.07]'}`}
+            className={`w-full h-full ${isAppleIosDark ? 'text-white/[0.055]' : 'text-black/[0.055]'}`}
           >
             <path
               d="M-30 62C42 28 118 92 198 54C276 17 348 76 470 38"
@@ -1003,26 +1003,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     <img
                       src="/sabana-logo.svg"
                       alt="Sabana Adventure"
-                      className={`w-9 h-9 rounded-full shrink-0 border ${isAppleIosDark ? 'border-white/14' : 'border-black/8'}`}
+                      className={`w-9 h-9 rounded-full shrink-0 border ${isAppleIosDark ? 'border-white/14' : 'border-black/[0.09]'}`}
                     />
                     <div className="min-w-0">
                       <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--sabana-muted)] leading-none">
                         SABANA ADVENTURE
                       </div>
                       <h1
-                        className={`leading-tight truncate mt-0.5 ${isAppleIosDark
-                          ? 'font-michroma text-[16px] sm:text-[17.5px] tracking-[-0.01em] text-[#FFFFFF]'
-                          : 'font-display text-[18.5px] sm:text-[20px] tracking-[-0.02em]'
+                        className={`font-michroma text-[16px] sm:text-[17.5px] tracking-[-0.01em] leading-tight truncate mt-0.5 ${isAppleIosDark
+                          ? 'text-[#FFFFFF]'
+                          : 'text-[#141414]'
                           }`}
                       >
-                        {isAppleIosDark ? (
-                          <span>Halo, {staffGreetingName}</span>
-                        ) : (
-                          <>
-                            <span className="font-medium text-[var(--sabana-ink-secondary)]">Halo, </span>
-                            <span className="font-bold text-[var(--sabana-ink)]">{staffGreetingName}</span>
-                          </>
-                        )}
+                        <span>Halo, {staffGreetingName}</span>
                       </h1>
                     </div>
                   </div>
@@ -1035,7 +1028,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     }}
                     className={`apple-pressable shrink-0 min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${isAppleIosDark
                       ? 'bg-[#151515] border-white/12 text-[#FFFFFF] hover:bg-[#1E1E1E]'
-                      : 'bg-[#FFFFFF] border-black/8 text-[#141414] hover:bg-[#FAF8F5] shadow-[0_2px_8px_rgba(20,20,20,0.04)]'
+                      : 'bg-[#FFFFFF] border-black/[0.09] text-[#141414] hover:bg-[#F5F5F3]'
                       }`}
                   >
                     <Sparkles className="w-3.5 h-3.5 text-[var(--sabana-primary)]" />
@@ -1043,12 +1036,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </button>
                 </div>
 
-                {/* Baris 2: Underline Tabs (Dark Tactical UI Kit) atau Spring Pill (Light) */}
-                {isAppleIosDark ? (
+                {/* Baris 2: Underline Tabs (Tactical UI Kit - Dark & Light) */}
+                {isAppleIos ? (
                   <div
                     role="tablist"
                     aria-label="Sub-menu Beranda"
-                    className="w-full grid grid-cols-4 border-b border-white/10"
+                    className={`w-full grid grid-cols-4 border-b ${isAppleIosDark ? 'border-white/10' : 'border-black/[0.09]'}`}
                   >
                     {(
                       [
@@ -1071,8 +1064,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           aria-selected={isActive}
                           onClick={() => setBerandaTab(tab.id)}
                           className={`relative py-2 text-[12px] whitespace-nowrap flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer ${isActive
-                            ? 'border-[#C8FF32] text-[#FFFFFF] font-semibold'
-                            : 'border-transparent text-[#8A8A8E] hover:text-[#FFFFFF] font-normal'
+                            ? isAppleIosDark
+                              ? 'border-[#C8FF32] text-[#FFFFFF] font-semibold'
+                              : 'border-[#141414] text-[#141414] font-semibold'
+                            : isAppleIosDark
+                              ? 'border-transparent text-[#8A8A8E] hover:text-[#FFFFFF] font-normal'
+                              : 'border-transparent text-[#737373] hover:text-[#141414] font-normal'
                             }`}
                         >
                           <span>{tab.label}</span>
@@ -1080,7 +1077,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <span
                               className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold tabular-nums leading-none ${isActive
                                 ? 'bg-[#C8FF32] text-[#0A0A0A]'
-                                : 'bg-white/10 text-[#D4D4D4]'
+                                : isAppleIosDark
+                                  ? 'bg-white/10 text-[#D4D4D4]'
+                                  : 'bg-black/[0.07] text-[#404040]'
                                 }`}
                             >
                               {tab.count}
@@ -2085,7 +2084,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         const maxColAmount = Math.max(...chartCols.map((c) => c.amount), 100_000);
                         const blockStep = Math.max(50_000, Math.ceil(maxColAmount / 7 / 25_000) * 25_000);
 
-                        const unitBlockChartNode = isAppleIosDark ? (
+                        const unitBlockChartNode = isAppleIos ? (
                           <div className="pt-2">
                             <div className="grid grid-cols-7 gap-2.5 items-end h-[96px] px-1">
                               {chartCols.map((col, idx) => {
@@ -2105,18 +2104,28 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         className="w-full max-w-[24px] flex flex-col justify-start overflow-hidden rounded-t-[2px]"
                                       >
                                         <span
-                                          className={`block w-full h-[3px] shrink-0 ${col.amount > 0 ? 'bg-[#C8FF32]' : 'bg-white/25'
+                                          className={`block w-full h-[3px] shrink-0 ${col.amount > 0
+                                            ? isAppleIosDark
+                                              ? 'bg-[#C8FF32]'
+                                              : 'bg-[#1F7A72]'
+                                            : isAppleIosDark
+                                              ? 'bg-white/25'
+                                              : 'bg-black/15'
                                             }`}
                                         />
                                         <span
                                           className={`block w-full flex-1 ${col.amount > 0
-                                            ? 'bg-gradient-to-b from-[#C8FF32]/45 via-[#C8FF32]/15 to-transparent'
-                                            : 'bg-gradient-to-b from-white/10 to-transparent'
+                                            ? isAppleIosDark
+                                              ? 'bg-gradient-to-b from-[#C8FF32]/45 via-[#C8FF32]/15 to-transparent'
+                                              : 'bg-gradient-to-b from-[#1F7A72]/38 via-[#1F7A72]/12 to-transparent'
+                                            : isAppleIosDark
+                                              ? 'bg-gradient-to-b from-white/10 to-transparent'
+                                              : 'bg-gradient-to-b from-black/[0.06] to-transparent'
                                             }`}
                                         />
                                       </div>
                                     </div>
-                                    <span className="text-[10px] font-medium text-[#8A8A8E] tabular-nums truncate max-w-full">
+                                    <span className={`text-[10px] font-medium tabular-nums truncate max-w-full ${isAppleIosDark ? 'text-[#8A8A8E]' : 'text-[#737373]'}`}>
                                       {col.label}
                                     </span>
                                   </div>
@@ -2211,24 +2220,27 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         return (
                           <div className="pt-1.5 space-y-3.5">
                             {/* 1. KPI TOP CARDS & RINGKASAN AKTIVITAS */}
-                            {isAppleIosDark ? (
+                            {isAppleIos ? (
                               <div className="space-y-3">
                                 <div className="grid grid-cols-2 gap-2.5">
                                   <button
                                     type="button"
                                     onClick={() => setBerandaTab('master')}
-                                    className="apple-pressable text-left rounded-[14px] border border-white/[0.09] bg-[#151515] hover:bg-[#1B1B1B] p-3.5 space-y-2 cursor-pointer transition-colors"
+                                    className={`apple-pressable text-left rounded-[14px] border p-3.5 space-y-2 cursor-pointer transition-colors ${isAppleIosDark
+                                      ? 'border-white/[0.09] bg-[#151515] hover:bg-[#1B1B1B]'
+                                      : 'border-black/[0.09] bg-[#FFFFFF] hover:bg-[#FAFAFA]'
+                                      }`}
                                   >
                                     <div className="flex items-center justify-between gap-1">
-                                      <span className="text-[11px] font-medium text-[#A3A3A3]">
+                                      <span className={`text-[11px] font-medium ${isAppleIosDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>
                                         Stok Siap
                                       </span>
-                                      <ChevronRight className="w-3.5 h-3.5 text-[#737373] shrink-0" />
+                                      <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${isAppleIosDark ? 'text-[#737373]' : 'text-[#A3A3A3]'}`} />
                                     </div>
-                                    <div className="font-michroma text-[22px] text-white leading-none tabular-nums tracking-tight">
+                                    <div className={`font-michroma text-[22px] leading-none tabular-nums tracking-tight ${isAppleIosDark ? 'text-white' : 'text-[#141414]'}`}>
                                       {overview.availabilityRate}%
                                     </div>
-                                    <div className="text-[11px] font-medium text-[#C8FF32] tabular-nums">
+                                    <div className={`text-[11px] font-semibold tabular-nums ${isAppleIosDark ? 'text-[#C8FF32]' : 'text-[#1F7A72]'}`}>
                                       {overview.totalReady}/{overview.totalAsset} unit
                                     </div>
                                   </button>
@@ -2236,78 +2248,103 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setActiveTab('pesanan')}
-                                    className="apple-pressable text-left rounded-[14px] border border-white/[0.09] bg-[#151515] hover:bg-[#1B1B1B] p-3.5 space-y-2 cursor-pointer transition-colors"
+                                    className={`apple-pressable text-left rounded-[14px] border p-3.5 space-y-2 cursor-pointer transition-colors ${isAppleIosDark
+                                      ? 'border-white/[0.09] bg-[#151515] hover:bg-[#1B1B1B]'
+                                      : 'border-black/[0.09] bg-[#FFFFFF] hover:bg-[#FAFAFA]'
+                                      }`}
                                   >
                                     <div className="flex items-center justify-between gap-1">
-                                      <span className="text-[11px] font-medium text-[#A3A3A3]">
+                                      <span className={`text-[11px] font-medium ${isAppleIosDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>
                                         Pesanan Aktif
                                       </span>
-                                      <ChevronRight className="w-3.5 h-3.5 text-[#737373] shrink-0" />
+                                      <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${isAppleIosDark ? 'text-[#737373]' : 'text-[#A3A3A3]'}`} />
                                     </div>
-                                    <div className="font-michroma text-[22px] text-white leading-none tabular-nums tracking-tight">
+                                    <div className={`font-michroma text-[22px] leading-none tabular-nums tracking-tight ${isAppleIosDark ? 'text-white' : 'text-[#141414]'}`}>
                                       {runningOrdersAll.length}
                                     </div>
                                     <div
-                                      className={`text-[11px] font-medium tabular-nums ${pendingCount > 0 ? 'text-[#FBBF24]' : 'text-[#C8FF32]'}`}
+                                      className={`text-[11px] font-semibold tabular-nums ${pendingCount > 0
+                                        ? isAppleIosDark
+                                          ? 'text-[#FBBF24]'
+                                          : 'text-[#C97A16]'
+                                        : isAppleIosDark
+                                          ? 'text-[#C8FF32]'
+                                          : 'text-[#1F7A72]'
+                                        }`}
                                     >
                                       {pendingCount > 0 ? `${pendingCount} Diajukan` : 'Antrean aman'}
                                     </div>
                                   </button>
                                 </div>
 
-                                <div className="rounded-[14px] border border-white/[0.09] bg-[#151515] p-4 space-y-3">
+                                <div
+                                  className={`rounded-[14px] border p-4 space-y-3 ${isAppleIosDark
+                                    ? 'border-white/[0.09] bg-[#151515]'
+                                    : 'border-black/[0.09] bg-[#FFFFFF]'
+                                    }`}
+                                >
                                   <div className="flex items-center justify-between gap-2">
-                                    <h3 className="font-michroma text-[16px] text-white tracking-tight">
+                                    <h3 className={`font-michroma text-[16px] tracking-tight ${isAppleIosDark ? 'text-white' : 'text-[#141414]'}`}>
                                       Ringkasan Aktivitas
                                     </h3>
                                     <button
                                       type="button"
                                       onClick={() => setBerandaTab('rekap')}
-                                      className="text-[11px] font-medium text-[#A3A3A3] hover:text-white transition-colors cursor-pointer"
+                                      className={`text-[11px] font-medium transition-colors cursor-pointer ${isAppleIosDark
+                                        ? 'text-[#A3A3A3] hover:text-white'
+                                        : 'text-[#737373] hover:text-[#141414]'
+                                        }`}
                                     >
                                       [ Lihat Rekap ]
                                     </button>
                                   </div>
 
-                                  <div className="divide-y divide-white/[0.08]">
+                                  <div className={`divide-y ${isAppleIosDark ? 'divide-white/[0.08]' : 'divide-black/[0.08]'}`}>
                                     <button
                                       type="button"
                                       onClick={() => setActiveTab('stok')}
-                                      className="w-full py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors cursor-pointer"
+                                      className={`w-full py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${isAppleIosDark ? 'hover:bg-white/[0.02]' : 'hover:bg-black/[0.02]'}`}
                                     >
-                                      <span className="text-[12.5px] text-[#A3A3A3]">Sedang Disewa</span>
-                                      <span className="text-[13px] font-semibold text-white tabular-nums">
+                                      <span className={`text-[12.5px] ${isAppleIosDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>Sedang Disewa</span>
+                                      <span className={`text-[13px] font-semibold tabular-nums ${isAppleIosDark ? 'text-white' : 'text-[#141414]'}`}>
                                         {stokDisewa} unit
                                       </span>
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setActiveTab('stok')}
-                                      className="w-full py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors cursor-pointer"
+                                      className={`w-full py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${isAppleIosDark ? 'hover:bg-white/[0.02]' : 'hover:bg-black/[0.02]'}`}
                                     >
-                                      <span className="text-[12.5px] text-[#A3A3A3]">Rawat / Cuci</span>
-                                      <span className="text-[13px] font-semibold text-white tabular-nums">
+                                      <span className={`text-[12.5px] ${isAppleIosDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>Rawat / Cuci</span>
+                                      <span className={`text-[13px] font-semibold tabular-nums ${isAppleIosDark ? 'text-white' : 'text-[#141414]'}`}>
                                         {maintenanceCount} unit
                                       </span>
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setBerandaTab('rekap')}
-                                      className="w-full py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors cursor-pointer"
+                                      className={`w-full py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${isAppleIosDark ? 'hover:bg-white/[0.02]' : 'hover:bg-black/[0.02]'}`}
                                     >
-                                      <span className="text-[12.5px] text-[#A3A3A3]">Siap / Ambil Hari Ini</span>
-                                      <span className="text-[13px] font-semibold text-white tabular-nums">
+                                      <span className={`text-[12.5px] ${isAppleIosDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>Siap / Ambil Hari Ini</span>
+                                      <span className={`text-[13px] font-semibold tabular-nums ${isAppleIosDark ? 'text-white' : 'text-[#141414]'}`}>
                                         {dailyRecap.totalPreparedOrders} pesanan
                                       </span>
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setBerandaTab('rekap')}
-                                      className="w-full py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors cursor-pointer"
+                                      className={`w-full py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${isAppleIosDark ? 'hover:bg-white/[0.02]' : 'hover:bg-black/[0.02]'}`}
                                     >
-                                      <span className="text-[12.5px] text-[#A3A3A3]">Status Terlambat</span>
+                                      <span className={`text-[12.5px] ${isAppleIosDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>Status Terlambat</span>
                                       <span
-                                        className={`text-[13px] font-semibold tabular-nums ${dailyRecap.terlambat.length > 0 ? 'text-[#FF6B6B]' : 'text-[#C8FF32]'}`}
+                                        className={`text-[13px] font-semibold tabular-nums ${dailyRecap.terlambat.length > 0
+                                          ? isAppleIosDark
+                                            ? 'text-[#FF6B6B]'
+                                            : 'text-[#D9382E]'
+                                          : isAppleIosDark
+                                            ? 'text-[#C8FF32]'
+                                            : 'text-[#1F7A72]'
+                                          }`}
                                       >
                                         {dailyRecap.terlambat.length > 0
                                           ? `${dailyRecap.terlambat.length} pesanan`
@@ -2319,7 +2356,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setActiveTab('pesanan')}
-                                    className="apple-pressable w-full py-2.5 rounded-[10px] border border-white/[0.14] text-[12px] font-medium text-[#D4D4D4] hover:bg-white/[0.04] hover:text-white transition-colors cursor-pointer"
+                                    className={`apple-pressable w-full py-2.5 rounded-[10px] border text-[12px] font-medium transition-colors cursor-pointer ${isAppleIosDark
+                                      ? 'border-white/[0.14] text-[#D4D4D4] hover:bg-white/[0.04] hover:text-white'
+                                      : 'border-black/[0.14] text-[#404040] hover:bg-black/[0.03] hover:text-[#141414]'
+                                      }`}
                                   >
                                     Kelola Pesanan &amp; Stok
                                   </button>
@@ -6424,7 +6464,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(2.6rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-xs ${isAppleIos
               ? isAppleIosDark
                 ? 'from-[#0D0D0D]/55 via-[#0D0D0D]/20'
-                : 'from-[#F7F3EE]/45 via-[#F7F3EE]/15'
+                : 'from-[#F5F5F3]/55 via-[#F5F5F3]/20'
               : isMountainGlass
                 ? isMountainGlassDark
                   ? 'from-[#071113]/42 via-[#071113]/15'
@@ -6440,7 +6480,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 backdrop-blur-xl ${isAppleIos
                     ? isAppleIosDark
                       ? 'bg-[#141414]/95 border border-white/[0.09] shadow-[0_14px_34px_rgba(0,0,0,0.75)]'
-                      : 'bg-[#FFFFFF]/92 border border-black/8 shadow-[0_12px_30px_rgba(20,20,20,0.10)]'
+                      : 'bg-[#FFFFFF]/95 border border-black/[0.09] shadow-[0_12px_30px_rgba(20,20,20,0.08)]'
                     : isMountainGlass
                       ? `mg-preserve-pine border ${isMountainGlassDark ? 'border-[#CEE8E5]/18' : 'border-white/16'} shadow-[0_16px_36px_rgba(6,20,20,0.4)]`
                       : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'

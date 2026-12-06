@@ -708,18 +708,18 @@
   --sabana-primary-hover: #175E58;
   --sabana-on-primary: #FFFFFF;
   --sabana-primary-light: rgba(31, 122, 114, 0.12);
-  --sabana-bg: #F7F3EE;
+  --sabana-bg: #F5F5F3;
   --sabana-surface: #FFFFFF;
   --sabana-surface-elevated: #FFFFFF;
-  --sabana-surface-muted: #EFEAE2;
+  --sabana-surface-muted: #ECECE8;
   --sabana-surface-accent: rgba(31, 122, 114, 0.10);
-  --sabana-surface-segmented: #EAE4DA;
-  --sabana-control-muted: #EFEAE2;
+  --sabana-surface-segmented: #EAEAE5;
+  --sabana-control-muted: #ECECE8;
   --sabana-ink: #141414;
-  --sabana-ink-secondary: #3C3C43;
-  --sabana-muted: #6E6A63;
-  --sabana-border: rgba(20, 20, 20, 0.08);
-  --sabana-border-subtle: rgba(20, 20, 20, 0.05);
+  --sabana-ink-secondary: #404040;
+  --sabana-muted: #737373;
+  --sabana-border: rgba(20, 20, 20, 0.09);
+  --sabana-border-subtle: rgba(20, 20, 20, 0.06);
   --sabana-border-strong: rgba(20, 20, 20, 0.16);
   --sabana-growth: #1F7A72;
   --sabana-earth: #2E8B57;
@@ -727,7 +727,7 @@
   --sabana-amber-surface: rgba(201, 122, 22, 0.13);
   --sabana-crimson: #D9382E;
   --sabana-crimson-surface: rgba(217, 56, 46, 0.11);
-  --sabana-gray: #6E6A63;
+  --sabana-gray: #737373;
 }
 
 .font-michroma {
@@ -762,12 +762,12 @@
 }
 
 :root[data-style="apple-ios"] .apple-ios-scope {
-  background-color: #F7F3EE;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #F5F5F3;
   background-image: radial-gradient(
-    ellipse 90% 38% at 50% -6%,
-    rgba(31, 122, 114, 0.10) 0%,
-    rgba(201, 122, 22, 0.05) 55%,
-    transparent 100%
+    ellipse 85% 32% at 50% -8%,
+    rgba(31, 122, 114, 0.07) 0%,
+    transparent 75%
   );
   background-repeat: no-repeat;
 }
@@ -795,8 +795,7 @@
 :root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#F5F3EE\],
 :root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#FAF8F5\] {
   background-color: #FFFFFF !important;
-  border-color: rgba(20, 20, 20, 0.07) !important;
-  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.03) !important;
+  border-color: rgba(20, 20, 20, 0.09) !important;
 }
 
 :root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#E4DED2\],
