@@ -2266,99 +2266,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               onOpenDetail={() => setBerandaTab('insight')}
                             />
 
-                            {/* 3. PERLU PERHATIAN (Needs Attention — Clean Grouped List) */}
-                            <div className="space-y-2">
-                              <div className="flex items-center justify-between px-0.5">
-                                <div className="flex items-center gap-2">
-                                  <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--sabana-ink)]">
-                                    Perlu Perhatian
-                                  </h3>
-                                  {runningOrdersAll.length > 0 && (
-                                    <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)]">
-                                      {runningOrdersAll.length} aktif
-                                    </span>
-                                  )}
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveTab('pesanan')}
-                                  className="text-[12px] font-semibold text-[var(--sabana-primary)] hover:underline cursor-pointer"
-                                >
-                                  Lihat semua &rarr;
-                                </button>
-                              </div>
-
-                              <div
-                                className={`rounded-[20px] border divide-y ${isAppleIosDark
-                                  ? 'bg-[#1C1C1E] border-white/10 divide-white/8'
-                                  : 'bg-[#FFFFFF] border-black/7 divide-black/6 shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
-                                  }`}
-                              >
-                                {urgentRecapOrders.length === 0 ? (
-                                  <div className="p-4 flex items-center justify-between gap-2 text-[12.5px] text-[var(--sabana-muted)]">
-                                    <span>Semua pesanan terpantau aman.</span>
-                                    <button
-                                      type="button"
-                                      onClick={() => openQuickOrder('ai-extract')}
-                                      className="apple-pressable px-3 py-1.5 rounded-full bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] text-[11.5px] font-bold cursor-pointer"
-                                    >
-                                      + Pesanan
-                                    </button>
-                                  </div>
-                                ) : (
-                                  urgentRecapOrders.map(({ order, urgent }) => (
-                                    <button
-                                      key={order.id}
-                                      type="button"
-                                      onClick={() => {
-                                        setOrderSearchQuery(order.receiptCode);
-                                        setOrderFilter('Semua');
-                                        setActiveTab('pesanan');
-                                      }}
-                                      className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left cursor-pointer hover:opacity-85 transition-opacity"
-                                    >
-                                      <div className="flex items-center gap-3 min-w-0">
-                                        <span
-                                          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${urgent
-                                            ? 'bg-[var(--sabana-crimson-surface)] text-[var(--sabana-crimson)]'
-                                            : isAppleIosDark
-                                              ? 'bg-[#2C2C2E] text-[#EBEBF5]'
-                                              : 'bg-[#EFEAE2] text-[#141414]'
-                                            }`}
-                                        >
-                                          {urgent ? (
-                                            <AlertTriangle className="w-4 h-4 stroke-[1.85]" />
-                                          ) : (
-                                            <Package className="w-4 h-4 stroke-[1.85]" />
-                                          )}
-                                        </span>
-                                        <div className="min-w-0">
-                                          <div className="text-[13.5px] font-semibold text-[var(--sabana-ink)] truncate">
-                                            {order.customerName}
-                                          </div>
-                                          <div className="text-[11px] text-[var(--sabana-muted)] tabular-nums truncate">
-                                            {order.receiptCode} &middot; {order.items.length} item
-                                          </div>
-                                        </div>
-                                      </div>
-                                      <div className="flex items-center gap-2 shrink-0">
-                                        <span
-                                          className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${urgent
-                                            ? 'bg-[var(--sabana-crimson-surface)] text-[var(--sabana-crimson)]'
-                                            : order.status === 'Diajukan'
-                                              ? 'bg-[var(--sabana-amber-surface)] text-[var(--sabana-amber)]'
-                                              : 'bg-[var(--sabana-primary-light)] text-[var(--sabana-primary)]'
-                                            }`}
-                                        >
-                                          {urgent ? 'Terlambat' : order.status}
-                                        </span>
-                                        <ChevronRight className="w-4 h-4 text-[var(--sabana-muted)]" />
-                                      </div>
-                                    </button>
-                                  ))
-                                )}
-                              </div>
-                            </div>
+                            {/* 3. RINGKASAN REKAP HISTORIS & REKOMENDASI OPERASIONAL (Dari Insight Bisnis) */}
+                            <DsBusinessInsightPanel
+                              compact
+                              cardy
+                              variant={chartVariant}
+                              mode="overview-recap"
+                              onOpenDetail={() => setBerandaTab('insight')}
+                            />
                           </div>
                         );
                       }
