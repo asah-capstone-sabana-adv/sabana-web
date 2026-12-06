@@ -64,7 +64,7 @@ import {
 import { updateSessionUserName } from '../../utils/authSession';
 import { sortOrdersByLatestActivity } from '../../utils/dashboardLogic';
 import { APPLE_SPRING_DEFAULT, useDraggableSheet } from '../../utils/appleMotion';
-import { authApi } from '../../api';
+import { authApi, exportsApi } from '../../api';
 import { DsBusinessInsightPanel } from '../dashboard/DsBusinessInsightPanel';
 import { DsMonitoringDashboard } from '../dashboard/DsMonitoringDashboard';
 import {
@@ -223,6 +223,38 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     });
   };
   const [berandaTab, setBerandaTab] = useState<'all' | 'master' | 'insight' | 'rekap'>('all');
+  const [isExportingDs, setIsExportingDs] = useState(false);
+  const [dsExportFeedback, setDsExportFeedback] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
+
+  const handleDownloadDsExport = async () => {
+    if (isExportingDs) return;
+    setIsExportingDs(true);
+    setDsExportFeedback(null);
+    try {
+      const res = await exportsApi.exportOrders();
+      const blob = new Blob([JSON.stringify(res, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sabana-orders-export-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setDsExportFeedback({
+        kind: 'success',
+        message: `${res.meta.total_records} pesanan anonim berhasil diunduh dari server.`,
+      });
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Gagal mengekspor data pesanan dari server.';
+      setDsExportFeedback({ kind: 'error', message: msg });
+    } finally {
+      setIsExportingDs(false);
+    }
+  };
 
   const MOBILE_PRIMARY_TABS = ['beranda', 'pesanan', 'stok', 'profil'] as const;
   const BERANDA_SUB_TABS = ['all', 'master', 'insight', 'rekap'] as const;
@@ -2329,6 +2361,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   </button>
                                 </div>
                               </div>
+
+                              <DsMonitoringDashboard
+                                variant={chartVariant === 'default' ? 'cardy' : chartVariant}
+                              />
+
+                              <DsBusinessInsightPanel
+                                compact
+                                cardy
+                                variant={chartVariant}
+                                mode="overview-recap"
+                                onOpenDetail={() => setBerandaTab('insight')}
+                              />
                             </div>
                           );
                         }
@@ -2449,9 +2493,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </button>
                             </div>
 
+                            <DsMonitoringDashboard
+                              variant={chartVariant === 'default' ? 'cardy' : chartVariant}
+                            />
+
                             <DsBusinessInsightPanel
                               compact
-                              mode="compact-accordion"
+                              variant={chartVariant}
+                              mode="overview-recap"
                               onOpenDetail={() => setBerandaTab('insight')}
                             />
 
@@ -2523,6 +2572,58 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       {berandaTab === 'insight' && (
                         <section className="pt-2.5 space-y-4">
                           <DsBusinessInsightPanel compact cardy={isCardy} variant={chartVariant} />
+
+                          <div
+                            className={`rounded-[22px] border p-4 space-y-2.5 ${isAppleIos
+                              ? isAppleIosDark
+                                ? 'bg-[#141917] border-white/[0.10] text-[#F5F7F6] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
+                                : 'bg-[#FFFFFF] border-black/[0.08] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.06)]'
+                              : isMountainGlass
+                                ? isMountainGlassDark
+                                  ? 'bg-[#0A1C1F]/78 border-[#2DD4BF]/25 text-[#EEF6F5] backdrop-blur-xl'
+                                  : 'bg-white/65 border-white/65 text-[#0F2423] backdrop-blur-xl'
+                                : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-ink)]'
+                              }`}
+                          >
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="text-[13px] font-bold">
+                                  Ekspor Dataset Pesanan Anonim (DS)
+                                </div>
+                                <p className="text-[11px] text-[var(--sabana-muted)] mt-0.5">
+                                  Mengambil data pesanan tanpa nama/WhatsApp langsung dari Backend (`GET /api/v1/exports/orders`).
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={handleDownloadDsExport}
+                                disabled={isExportingDs}
+                                className={`apple-pressable shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11.5px] font-bold cursor-pointer transition-colors disabled:opacity-60 ${isAppleIos
+                                  ? isAppleIosDark
+                                    ? 'bg-[#34D399] text-[#061A13] hover:bg-[#4ADE80]'
+                                    : 'bg-[#1F7A72] text-[#FFFFFF] hover:bg-[#19645E]'
+                                  : 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] hover:opacity-90'
+                                  }`}
+                              >
+                                {isExportingDs ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <Download className="w-3.5 h-3.5" />
+                                )}
+                                <span>{isExportingDs ? 'Mengunduh...' : 'Unduh JSON'}</span>
+                              </button>
+                            </div>
+                            {dsExportFeedback && (
+                              <div
+                                className={`text-[11px] font-medium px-3 py-2 rounded-xl ${dsExportFeedback.kind === 'success'
+                                  ? 'bg-[var(--sabana-primary-light)] text-[var(--sabana-primary)]'
+                                  : 'bg-[var(--sabana-crimson-surface)] text-[var(--sabana-crimson)]'
+                                  }`}
+                              >
+                                {dsExportFeedback.message}
+                              </div>
+                            )}
+                          </div>
                         </section>
                       )}
 

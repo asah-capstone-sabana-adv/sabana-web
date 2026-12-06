@@ -11,3 +11,4 @@ export * from './assistant';
 export * from './public';
 export * from './insights';
 export * from './dashboard';
+export * from './exports';
