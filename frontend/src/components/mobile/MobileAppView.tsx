@@ -938,7 +938,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         >
           {isCardyBeranda ? (
             isAppleIos ? (
-              <div className="w-full flex flex-col gap-3 pt-2 pb-2.5">
+              <div className="w-full flex flex-col gap-3.5 pt-3.5 pb-2">
                 {/* Baris 1: Seimbang Kiri (Brand + Sapaan) & Kanan (Pintasan Asisten AI) */}
                 <div className="w-full flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -951,8 +951,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--sabana-muted)] leading-none">
                         SABANA ADVENTURE
                       </div>
-                      <h1 className="font-display text-[19px] sm:text-[21px] leading-tight font-bold tracking-[-0.025em] text-[var(--sabana-ink)] truncate mt-0.5">
-                        Halo, {staffGreetingName}
+                      <h1 className="font-display text-[18.5px] sm:text-[20px] leading-tight tracking-[-0.02em] truncate mt-0.5">
+                        <span className="font-medium text-[var(--sabana-ink-secondary)]">Halo, </span>
+                        <span className="font-bold text-[var(--sabana-ink)]">{staffGreetingName}</span>
                       </h1>
                     </div>
                   </div>
@@ -963,7 +964,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       setIsSparkleMenuOpen(false);
                       setIsAssistantOpen(true);
                     }}
-                    className={`apple-pressable shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${isAppleIosDark
+                    className={`apple-pressable shrink-0 min-h-[36px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${isAppleIosDark
                       ? 'bg-[#1C1C1E] border-white/12 text-[#FFFFFF] hover:bg-[#2C2C2E]'
                       : 'bg-[#FFFFFF] border-black/8 text-[#141414] hover:bg-[#FAF8F5] shadow-[0_2px_8px_rgba(20,20,20,0.04)]'
                       }`}
@@ -973,63 +974,76 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </button>
                 </div>
 
-                {/* Baris 2: Segmented Control Beranda yang Rata & Proporsional */}
-                <div
-                  role="tablist"
-                  aria-label="Sub-menu Beranda"
-                  className={`w-full p-1 rounded-full grid grid-cols-4 gap-1 ${isAppleIosDark
-                    ? 'bg-[#1C1C1E] border border-white/10'
-                    : 'bg-[#EFEAE2]'
-                    }`}
-                >
-                  {(
-                    [
-                      { id: 'all', label: 'Overview' },
-                      { id: 'master', label: 'Master' },
-                      { id: 'insight', label: 'Insight' },
-                      {
-                        id: 'rekap',
-                        label: 'Rekap',
-                        count: dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length,
-                      },
-                    ] as const
-                  ).map((tab) => {
-                    const isActive = berandaTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => setBerandaTab(tab.id)}
-                        className={`min-h-[32px] px-1.5 py-1 rounded-full text-[11.5px] whitespace-nowrap flex items-center justify-center gap-1 transition-all cursor-pointer ${isActive
-                          ? isAppleIosDark
-                            ? 'bg-[#34D399] text-[#000000] font-bold shadow-xs'
-                            : 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_1px_4px_rgba(20,20,20,0.08)]'
-                          : isAppleIosDark
-                            ? 'text-[#EBEBF5]/75 hover:text-[#FFFFFF] font-medium'
-                            : 'text-[#6E6A63] hover:text-[#141414] font-medium'
-                          }`}
-                      >
-                        <span className="truncate">{tab.label}</span>
-                        {'count' in tab && (tab.count ?? 0) > 0 && (
-                          <span
-                            className={`min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-bold tabular-nums leading-none flex items-center justify-center ${isActive
-                              ? isAppleIosDark
-                                ? 'bg-[#000000]/18 text-[#000000]'
-                                : 'bg-[#1F7A72] text-[#FFFFFF]'
-                              : isAppleIosDark
-                                ? 'bg-white/14 text-[#FFFFFF]'
-                                : 'bg-[#FFFFFF] text-[#141414]'
-                              }`}
-                          >
-                            {tab.count}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                {/* Baris 2: Segmented Control Beranda dengan Spring Pill iOS */}
+                <LayoutGroup id="beranda-subtabs">
+                  <div
+                    role="tablist"
+                    aria-label="Sub-menu Beranda"
+                    className={`w-full p-[3px] rounded-full grid grid-cols-4 gap-0.5 border ${isAppleIosDark
+                      ? 'bg-[#1C1C1E] border-white/10'
+                      : 'bg-[#EAE4DA]/80 border-black/5'
+                      }`}
+                  >
+                    {(
+                      [
+                        { id: 'all', label: 'Overview' },
+                        { id: 'master', label: 'Master' },
+                        { id: 'insight', label: 'Insight' },
+                        {
+                          id: 'rekap',
+                          label: 'Rekap',
+                          count: dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length,
+                        },
+                      ] as const
+                    ).map((tab) => {
+                      const isActive = berandaTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          onClick={() => setBerandaTab(tab.id)}
+                          className={`relative min-h-[32px] px-1.5 py-1 rounded-full text-[11.5px] whitespace-nowrap flex items-center justify-center gap-1 transition-colors cursor-pointer ${isActive
+                            ? isAppleIosDark
+                              ? 'text-[#000000] font-bold'
+                              : 'text-[#141414] font-bold'
+                            : isAppleIosDark
+                              ? 'text-[#EBEBF5]/75 hover:text-[#FFFFFF] font-medium'
+                              : 'text-[#6E6A63] hover:text-[#141414] font-medium'
+                            }`}
+                        >
+                          {isActive && (
+                            <motion.span
+                              layoutId="beranda-segmented-pill"
+                              transition={APPLE_SPRING_DEFAULT}
+                              style={{ borderRadius: 9999 }}
+                              className={`absolute inset-0 will-change-transform ${isAppleIosDark
+                                ? 'bg-[#34D399] shadow-xs'
+                                : 'bg-[#FFFFFF] shadow-[0_1px_4px_rgba(20,20,20,0.09)]'
+                                }`}
+                            />
+                          )}
+                          <span className="relative z-10 truncate">{tab.label}</span>
+                          {'count' in tab && (tab.count ?? 0) > 0 && (
+                            <span
+                              className={`relative z-10 min-w-[16px] h-[16px] px-1 rounded-full text-[9.5px] font-bold tabular-nums leading-none flex items-center justify-center ${isActive
+                                ? isAppleIosDark
+                                  ? 'bg-[#000000]/18 text-[#000000]'
+                                  : 'bg-[#1F7A72] text-[#FFFFFF]'
+                                : isAppleIosDark
+                                  ? 'bg-white/14 text-[#FFFFFF]'
+                                  : 'bg-black/8 text-[#3C3C43]'
+                                }`}
+                            >
+                              {tab.count}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </LayoutGroup>
               </div>
             ) : (
             <div className="w-full flex flex-col">
