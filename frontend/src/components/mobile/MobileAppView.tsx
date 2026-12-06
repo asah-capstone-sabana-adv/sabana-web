@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useTransition } from 'react';
-import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import {
   Tent,
   Compass,
@@ -63,6 +63,7 @@ import {
 } from '../../utils/pwa';
 import { updateSessionUserName } from '../../utils/authSession';
 import { sortOrdersByLatestActivity } from '../../utils/dashboardLogic';
+import { APPLE_SPRING_DEFAULT, useDraggableSheet } from '../../utils/appleMotion';
 import { authApi } from '../../api';
 import { DsBusinessInsightPanel } from '../dashboard/DsBusinessInsightPanel';
 import {
@@ -205,6 +206,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   onLogout,
 }) => {
   const [activeTab, setActiveTab] = useState<'beranda' | 'pesanan' | 'stok' | 'profil'>('beranda');
+  const prevTabRef = useRef<'beranda' | 'pesanan' | 'stok' | 'profil'>('beranda');
   const [isTabTransitioning, startTabTransition] = useTransition();
   const [optimisticNavTab, setOptimisticNavTab] = useState<'beranda' | 'pesanan' | 'stok' | 'profil' | null>(null);
   const displayNavTab = isTabTransitioning && optimisticNavTab ? optimisticNavTab : activeTab;
@@ -324,7 +326,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     'all' | 'customer-catalog' | 'chat-ai' | 'offline-walkin'
   >('all');
   const [isOrderFilterOpen, setIsOrderFilterOpen] = useState(false);
+  const filterSheetDrag = useDraggableSheet({
+    isOpen: isOrderFilterOpen,
+    onClose: () => setIsOrderFilterOpen(false),
+  });
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const guideSheetDrag = useDraggableSheet({
+    isOpen: isGuideOpen,
+    onClose: () => setIsGuideOpen(false),
+  });
   const [pendingConfirmAction, setPendingConfirmAction] = useState<{
     title: string;
     description: string;
@@ -437,6 +447,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const [isSparkleMenuOpen, setIsSparkleMenuOpen] = useState(false);
   const [isBgSheetOpen, setIsBgSheetOpen] = useState(false);
+  const bgSheetDrag = useDraggableSheet({
+    isOpen: isBgSheetOpen,
+    onClose: () => setIsBgSheetOpen(false),
+  });
   const [quickOrderResetSignal, setQuickOrderResetSignal] = useState(0);
   const [quickOrderInitialTab, setQuickOrderInitialTab] = useState<'ai-extract' | 'manual-walkin'>('ai-extract');
 
@@ -884,7 +898,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {!isManagingStockDetail && (
         <header
-          className={`pt-[env(safe-area-inset-top)] min-h-[calc(58px+env(safe-area-inset-top))] px-4 w-full max-w-[560px] mx-auto flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda
+          className={`pt-[max(0px,calc(env(safe-area-inset-top)-6px))] pb-1 min-h-[calc(42px+env(safe-area-inset-top))] px-4 w-full max-w-[560px] mx-auto flex items-center justify-between gap-2 shrink-0 relative z-30 ${isCardyBeranda
             ? 'bg-transparent'
             : isCardySageScreen
               ? isMountainGlass
@@ -904,7 +918,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           {isCardyBeranda ? (
             <div className="w-full flex flex-col">
               {/* Baris 1: Logo Sabana Adventure di tengah atas */}
-              <div className={`w-full flex justify-center transition-[padding] duration-200 ${berandaTab === 'all' ? 'pt-14 pb-2' : 'pt-2.5 pb-1.5'}`}>
+              <div className={`w-full flex justify-center transition-[padding] duration-200 ${berandaTab === 'all' ? 'pt-4 pb-1.5' : 'pt-1.5 pb-1'}`}>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <img
                     src="/sabana-logo.svg"
@@ -1196,27 +1210,53 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {/* 2. MAIN WORKSPACE CONTENT                                         */}
       {/* ================================================================= */}
-      <main
+      <motion.main
         {...mainSwipeHandlers}
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : isOrderFilterOpen || isGuideOpen || isBgSheetOpen || Boolean(pendingConfirmAction)
+              ? { scale: 0.965, opacity: 0.88 }
+              : { scale: 1, opacity: 1 }
+        }
+        transition={APPLE_SPRING_DEFAULT}
         style={
           isCardyBeranda || isCardySageScreen || isCardyQuickOrder
             ? {
-              WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
-              maskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+              WebkitMaskImage: !isQuickOrderOpen
+                ? 'linear-gradient(to bottom, transparent 0px, black 10px, black calc(100% - 76px), transparent 100%)'
+                : 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+              maskImage: !isQuickOrderOpen
+                ? 'linear-gradient(to bottom, transparent 0px, black 10px, black calc(100% - 76px), transparent 100%)'
+                : 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
             }
             : undefined
         }
-        className={`relative z-10 flex-1 w-full max-w-[560px] mx-auto px-4 space-y-4 ${isQuickOrderOpen
+        className={`relative z-10 flex-1 w-full max-w-[560px] mx-auto px-4 ${isQuickOrderOpen
           ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]'
           : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
           } ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden' : ''
           } ${isCardyBeranda
-            ? 'pt-1.5'
+            ? 'pt-1'
             : isManagingStockDetail
-              ? 'pt-[calc(0.75rem+env(safe-area-inset-top))]'
-              : 'pt-3.5'
+              ? 'pt-[calc(0.5rem+env(safe-area-inset-top))]'
+              : 'pt-2'
           }`}
       >
+        <motion.div
+          key={isQuickOrderOpen ? 'quick-order' : activeTab}
+          initial={
+            prefersReducedMotion
+              ? { opacity: 0 }
+              : { opacity: 0, x: (MOBILE_PRIMARY_TABS.indexOf(activeTab) >= MOBILE_PRIMARY_TABS.indexOf(prevTabRef.current) ? 1 : -1) * 20 }
+          }
+          animate={{ opacity: 1, x: 0 }}
+          transition={APPLE_SPRING_DEFAULT}
+          onAnimationComplete={() => {
+            prevTabRef.current = activeTab;
+          }}
+          className="space-y-4"
+        >
         {isQuickOrderOpen ? (
           <React.Suspense
             fallback={
@@ -5196,7 +5236,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             )}
           </>
         )}
-      </main>
+        </motion.div>
+      </motion.main>
 
       {/* ================================================================= */}
       {/* 3. FLOATING BOTTOM NAVIGATION BAR + BOTTOM BLUR SCRIM             */}
@@ -5255,7 +5296,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         onClick={() => handleSelectBottomTab(id)}
                         aria-label={label}
                         aria-current={isActive ? 'page' : undefined}
-                        className={`relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${isActive
+                        className={`apple-pressable relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${isActive
                           ? 'flex-[1.95] px-2.5 text-[#000000] gap-1.5'
                           : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
                           }`}
@@ -5264,7 +5305,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <motion.span
                             layoutId="cardy-bottom-nav-pill"
                             style={{ borderRadius: 9999 }}
-                            transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
+                            transition={APPLE_SPRING_DEFAULT}
                             className={`absolute inset-0 will-change-transform ${isMountainGlass
                               ? 'mg-preserve-white'
                               : isCardyDark
@@ -5313,6 +5354,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </LayoutGroup>
 
               <div className="relative shrink-0">
+                <AnimatePresence>
                 {isSparkleMenuOpen && (
                   <>
                     <div
@@ -5320,10 +5362,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       onClick={() => setIsSparkleMenuOpen(false)}
                       className="fixed inset-0 z-30"
                     />
-                    <div
+                    <motion.div
                       role="menu"
                       aria-label="Menu Cepat AI & Pesanan"
-                      className={`absolute bottom-[calc(100%+12px)] right-0 z-50 w-[238px] rounded-[22px] p-1.5 border backdrop-blur-xl shadow-[0_18px_38px_rgba(0,0,0,0.28)] space-y-1 ${isMountainGlass
+                      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: 10 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 6 }}
+                      transition={APPLE_SPRING_DEFAULT}
+                      style={{ transformOrigin: 'bottom right' }}
+                      className={`absolute bottom-[calc(100%+12px)] right-0 z-50 w-[238px] rounded-[22px] p-1.5 border backdrop-blur-2xl shadow-[0_18px_38px_rgba(0,0,0,0.28)] space-y-1 ${isMountainGlass
                           ? isMountainGlassDark
                             ? 'bg-[#0C1D20]/95 border-white/16 text-[#EEF6F5]'
                             : 'bg-[#F5FAFA]/94 border-white/75 text-[#0D2423]'
@@ -5339,7 +5386,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           setIsSparkleMenuOpen(false);
                           setIsAssistantOpen(true);
                         }}
-                        className={`w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                        className={`apple-pressable w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
                           }`}
                       >
                         <span className="w-8 h-8 rounded-full bg-[#0D2B2A] text-[#F6F4F1] flex items-center justify-center shrink-0">
@@ -5362,7 +5409,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           setIsSparkleMenuOpen(false);
                           openQuickOrder('ai-extract');
                         }}
-                        className={`w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                        className={`apple-pressable w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
                           }`}
                       >
                         <span className="w-8 h-8 rounded-full bg-[#E63C3A] text-[#FFFFFF] flex items-center justify-center shrink-0">
@@ -5377,9 +5424,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </span>
                         </span>
                       </button>
-                    </div>
+                    </motion.div>
                   </>
                 )}
+                </AnimatePresence>
 
                 <button
                   type="button"
@@ -5387,7 +5435,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   aria-expanded={isSparkleMenuOpen}
                   aria-label="Menu Cepat Asisten AI & Tambah Pesanan"
                   title="Asisten AI & Tambah Pesanan"
-                  className={`w-[58px] h-[58px] rounded-full flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer shrink-0 ${isMountainGlass
+                  className={`apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,background-color] cursor-pointer shrink-0 ${isMountainGlass
                     ? 'mg-preserve-pine border border-white/22 hover:brightness-110 shadow-[0_10px_26px_rgba(6,20,20,0.34)]'
                     : isCardyDark
                       ? 'bg-[#161916]/95 hover:bg-[#232723] border border-white/12 text-[#F4F2EE] shadow-[0_10px_24px_rgba(0,0,0,0.45)]'
@@ -5499,24 +5547,38 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       {/* ================================================================= */}
       {/* 4B. FILTER PESANAN BOTTOM SHEET                                   */}
       {/* ================================================================= */}
-      {isOrderFilterOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Filter Pesanan"
-          onClick={() => setIsOrderFilterOpen(false)}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-xs"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-[560px] rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
-              ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
-              : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
-              }`}
+      <AnimatePresence>
+        {isOrderFilterOpen && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter Pesanan"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setIsOrderFilterOpen(false)}
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-xs"
           >
-            <div className="flex justify-center">
-              <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
-            </div>
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={APPLE_SPRING_DEFAULT}
+              style={{ y: filterSheetDrag.y, touchAction: 'none' }}
+              onPointerDown={filterSheetDrag.handlePointerDown}
+              onPointerMove={filterSheetDrag.handlePointerMove}
+              onPointerUp={filterSheetDrag.handlePointerUp}
+              onPointerCancel={filterSheetDrag.handlePointerCancel}
+              onClick={(e) => e.stopPropagation()}
+              className={`w-full max-w-[560px] rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
+                ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
+                : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+                }`}
+            >
+              <div className="flex justify-center py-1 cursor-grab active:cursor-grabbing">
+                <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
+              </div>
 
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-display text-[17px] font-extrabold tracking-[-0.02em]">
@@ -5627,7 +5689,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsOrderFilterOpen(false)}
-                className={`flex-1 min-h-[44px] px-5 rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] tabular-nums ${isModernDark
+                className={`apple-pressable flex-1 min-h-[44px] px-5 rounded-full text-[13px] font-bold cursor-pointer transition-colors tabular-nums ${isModernDark
                   ? 'cardy-dark-preserve-light hover:opacity-90'
                   : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
                   }`}
@@ -5635,33 +5697,52 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 Terapkan ({filteredOrders.length} pesanan)
               </button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* ================================================================= */}
       {/* 4C. PANDUAN PEGAWAI BOTTOM SHEET (IN-APP GUIDE)                   */}
       {/* ================================================================= */}
+      <AnimatePresence>
       {isGuideOpen && (
-        <div
+        <motion.div
           role="dialog"
           aria-modal="true"
           aria-label="Panduan Pegawai Sabana Adventure"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
           onClick={() => setIsGuideOpen(false)}
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-xs"
         >
-          <div
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={APPLE_SPRING_DEFAULT}
+            style={{ y: guideSheetDrag.y }}
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
               ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
               : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
               }`}
           >
-            <div className="flex justify-center">
-              <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
-            </div>
+            <div
+              style={{ touchAction: 'none' }}
+              onPointerDown={guideSheetDrag.handlePointerDown}
+              onPointerMove={guideSheetDrag.handlePointerMove}
+              onPointerUp={guideSheetDrag.handlePointerUp}
+              onPointerCancel={guideSheetDrag.handlePointerCancel}
+              className="space-y-3 cursor-grab active:cursor-grabbing"
+            >
+              <div className="flex justify-center py-1">
+                <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
+              </div>
 
-            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2">
               <div>
                 <h3 className="font-display text-[17px] font-extrabold tracking-[-0.02em]">
                   Panduan Cepat Pegawai
@@ -5681,6 +5762,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               >
                 <X className="w-4 h-4" />
               </button>
+              </div>
             </div>
 
             <div className="space-y-2.5">
@@ -5736,59 +5818,79 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             <button
               type="button"
               onClick={() => setIsGuideOpen(false)}
-              className={`w-full min-h-[44px] rounded-full text-[13px] font-bold cursor-pointer transition-all active:scale-[0.99] ${isModernDark
+              className={`apple-pressable w-full min-h-[44px] rounded-full text-[13px] font-bold cursor-pointer transition-colors ${isModernDark
                 ? 'cardy-dark-preserve-light hover:opacity-90'
                 : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
                 }`}
             >
               Mengerti
             </button>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* ================================================================= */}
       {/* 4C2. GAMBAR LATAR ADMIN PICKER BOTTOM SHEET                       */}
       {/* ================================================================= */}
+      <AnimatePresence>
       {isBgSheetOpen && (
-        <div
+        <motion.div
           role="dialog"
           aria-modal="true"
           aria-label="Pilih Gambar Latar Admin"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
           onClick={() => setIsBgSheetOpen(false)}
           className="fixed inset-0 z-[75] flex items-end justify-center bg-black/50 backdrop-blur-[2px]"
         >
-          <div
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={APPLE_SPRING_DEFAULT}
+            style={{ y: bgSheetDrag.y }}
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-[560px] max-h-[86dvh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.25)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
               ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
               : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
               }`}
           >
-            <div className="flex justify-center">
-              <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
-            </div>
-
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h3 className="font-display text-[17px] font-extrabold tracking-[-0.02em]">
-                  Gambar Latar Admin
-                </h3>
-                <p className={`text-[11.5px] mt-0.5 ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
-                  Pilih preset atau unggah foto sendiri
-                </p>
+            <div
+              style={{ touchAction: 'none' }}
+              onPointerDown={bgSheetDrag.handlePointerDown}
+              onPointerMove={bgSheetDrag.handlePointerMove}
+              onPointerUp={bgSheetDrag.handlePointerUp}
+              onPointerCancel={bgSheetDrag.handlePointerCancel}
+              className="space-y-3 cursor-grab active:cursor-grabbing"
+            >
+              <div className="flex justify-center py-1">
+                <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
               </div>
-              <button
-                type="button"
-                onClick={() => setIsBgSheetOpen(false)}
-                aria-label="Tutup pengaturan gambar latar"
-                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${isModernDark
-                  ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-                  : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
-                  }`}
-              >
-                <X className="w-4 h-4" />
-              </button>
+
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-[17px] font-extrabold tracking-[-0.02em]">
+                    Gambar Latar Admin
+                  </h3>
+                  <p className={`text-[11.5px] mt-0.5 ${isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                    Pilih preset atau unggah foto sendiri
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsBgSheetOpen(false)}
+                  aria-label="Tutup pengaturan gambar latar"
+                  className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${isModernDark
+                    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                    : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                    }`}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {/* Built-In Preset Grid */}
@@ -5955,7 +6057,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsBgSheetOpen(false)}
-                className={`min-h-[44px] px-4 rounded-full text-[13px] font-bold cursor-pointer transition-colors ${isModernDark
+                className={`apple-pressable min-h-[44px] px-4 rounded-full text-[13px] font-bold cursor-pointer transition-colors ${isModernDark
                   ? 'cardy-dark-preserve-light hover:opacity-90'
                   : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
                   }`}
@@ -5963,23 +6065,33 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 Selesai
               </button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* ================================================================= */}
       {/* 4D. MODAL KONFIRMASI AKSI SENSITIF (BATAL / HAPUS / KELUAR)       */}
       {/* ================================================================= */}
+      <AnimatePresence>
       {pendingConfirmAction && (
-        <div
+        <motion.div
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="confirm-action-title"
           aria-describedby="confirm-action-desc"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
           onClick={() => setPendingConfirmAction(null)}
           className="fixed inset-0 z-[60] flex items-center justify-center p-5 bg-black/60 backdrop-blur-xs"
         >
-          <div
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            transition={APPLE_SPRING_DEFAULT}
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-[360px] rounded-[26px] border p-5 space-y-4 shadow-[0_20px_48px_rgba(0,0,0,0.32)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isModernDark
               ? 'bg-[#1A1D1A] border-white/12 text-[#F4F2EE]'
@@ -6025,14 +6137,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   setPendingConfirmAction(null);
                   action();
                 }}
-                className="min-h-[42px] px-4 rounded-full bg-[#E63C3A] hover:bg-[#D12E2C] text-[#FFFFFF] text-[13px] font-bold cursor-pointer transition-all active:scale-[0.98]"
+                className="apple-pressable min-h-[42px] px-4 rounded-full bg-[#E63C3A] hover:bg-[#D12E2C] text-[#FFFFFF] text-[13px] font-bold cursor-pointer transition-colors"
               >
                 {pendingConfirmAction.confirmLabel}
               </button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* ================================================================= */}
       {/* 5. CEK RESI CEPAT BOTTOM SHEET                                    */}
@@ -6168,6 +6281,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             mode="mobile-sheet"
             stocks={detailedStocks}
             orders={orders}
+            staffName={staffGreetingName}
             isMountainGlass={isMountainGlass}
             isDark={isModernDark}
             onNavigateTab={(target) => {

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { motion } from 'motion/react';
 import {
   MessageSquarePlus,
   Trash2,
@@ -44,6 +45,7 @@ import {
   stepOrderedTab,
   useHorizontalSwipe,
 } from '../../utils/swipeNavigation';
+import { APPLE_SPRING_DEFAULT } from '../../utils/appleMotion';
 
 const QUICK_ORDER_TABS = ['ai-extract', 'manual-walkin'] as const;
 
@@ -235,8 +237,8 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
             : isQtyMissing
               ? 'Jumlah sewa belum terbaca — isi jumlah terlebih dahulu.'
               : item.needsReview ||
-                  parsed.confidence === 'low' ||
-                  (item.confidence !== undefined && item.confidence < 0.5)
+                parsed.confidence === 'low' ||
+                (item.confidence !== undefined && item.confidence < 0.5)
                 ? `Perlu dicek: ${item.rawName}`
                 : undefined,
         };
@@ -490,16 +492,23 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
             setSheetTab('ai-extract');
             setIsPickerOpen(false);
           }}
-          className={`min-h-[38px] px-3 rounded-full text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${sheetTab === 'ai-extract'
-            ? 'bg-[#141414] text-[#FFFFFF] font-semibold shadow-xs'
+          className={`apple-pressable relative min-h-[38px] px-3 rounded-full text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${sheetTab === 'ai-extract'
+            ? 'text-[#FFFFFF] font-semibold'
             : 'text-[#5C5B58] dark:text-[var(--sabana-ink-secondary)] hover:text-[#141414]'
             }`}
         >
+          {sheetTab === 'ai-extract' && (
+            <motion.span
+              layoutId="quick-order-tab-pill"
+              transition={APPLE_SPRING_DEFAULT}
+              className="absolute inset-0 rounded-full bg-[#141414] shadow-xs"
+            />
+          )}
           <MessageSquarePlus
-            className={`w-3.5 h-3.5 shrink-0 ${sheetTab === 'ai-extract' ? 'text-[#FF6B68]' : 'text-[#5C5B58]'
+            className={`relative z-10 w-3.5 h-3.5 shrink-0 ${sheetTab === 'ai-extract' ? 'text-[#FF6B68]' : 'text-[#5C5B58]'
               }`}
           />
-          <span>Sabana AI</span>
+          <span className="relative z-10">Sabana AI</span>
         </button>
 
         <button
@@ -507,16 +516,23 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
           role="tab"
           aria-selected={sheetTab === 'manual-walkin'}
           onClick={() => setSheetTab('manual-walkin')}
-          className={`min-h-[38px] px-3 rounded-full text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${sheetTab === 'manual-walkin'
-            ? 'bg-[#141414] text-[#FFFFFF] font-semibold shadow-xs'
+          className={`apple-pressable relative min-h-[38px] px-3 rounded-full text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${sheetTab === 'manual-walkin'
+            ? 'text-[#FFFFFF] font-semibold'
             : 'text-[#5C5B58] dark:text-[var(--sabana-ink-secondary)] hover:text-[#141414]'
             }`}
         >
-          <PenLine className="w-3.5 h-3.5 shrink-0" />
-          <span>Kasir Walk-in</span>
+          {sheetTab === 'manual-walkin' && (
+            <motion.span
+              layoutId="quick-order-tab-pill"
+              transition={APPLE_SPRING_DEFAULT}
+              className="absolute inset-0 rounded-full bg-[#141414] shadow-xs"
+            />
+          )}
+          <PenLine className="relative z-10 w-3.5 h-3.5 shrink-0" />
+          <span className="relative z-10">Kasir Walk-in</span>
           {walkInDraft.items.length > 0 && (
             <span
-              className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums leading-none ${sheetTab === 'manual-walkin'
+              className={`relative z-10 px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums leading-none ${sheetTab === 'manual-walkin'
                 ? 'bg-[#E63C3A] text-[#FFFFFF]'
                 : 'bg-[#141414] text-[#FFFFFF]'
                 }`}
@@ -766,11 +782,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                           setAiDraft({ ...aiDraft, customerPhone: e.target.value })
                         }
                         placeholder="08xx (wajib diisi)"
-                        className={`w-full min-w-0 max-w-full h-10 px-2.5 py-2 rounded-[10px] border focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] placeholder-[#78716C] tabular-nums ${
-                          !aiDraft.customerPhone.trim()
-                            ? 'bg-[#FEF3C7]/60 border-[#F59E0B]/55'
-                            : 'bg-[#F4F1EB] border-black/8'
-                        }`}
+                        className={`w-full min-w-0 max-w-full h-10 px-2.5 py-2 rounded-[10px] border focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] placeholder-[#78716C] tabular-nums ${!aiDraft.customerPhone.trim()
+                          ? 'bg-[#FEF3C7]/60 border-[#F59E0B]/55'
+                          : 'bg-[#F4F1EB] border-black/8'
+                          }`}
                       />
                       {!aiDraft.customerPhone.trim() && (
                         <p className="text-[10px] text-[#B45309] mt-0.5 leading-tight">
@@ -964,11 +979,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                                   value={it.qtyMissing ? '' : String(it.qty)}
                                   placeholder="Isi"
                                   onChange={(e) => handleSetQtyDirect(it.id, e.target.value)}
-                                  className={`w-9 h-7 rounded-[8px] border text-center text-[12px] font-semibold tabular-nums focus:outline-none ${
-                                    it.qtyMissing
-                                      ? 'bg-[#FEF3C7] border-[#D97706] text-[#92400E] placeholder-[#B45309]'
-                                      : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
-                                  }`}
+                                  className={`w-9 h-7 rounded-[8px] border text-center text-[12px] font-semibold tabular-nums focus:outline-none ${it.qtyMissing
+                                    ? 'bg-[#FEF3C7] border-[#D97706] text-[#92400E] placeholder-[#B45309]'
+                                    : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+                                    }`}
                                 />
                                 <button
                                   type="button"
@@ -1028,13 +1042,11 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                                         key={cand.itemId}
                                         type="button"
                                         onClick={() => handleSelectCandidate(it.id, cand)}
-                                        className={`px-2.5 py-1 rounded-full border text-[10.5px] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
-                                          isSelected
-                                            ? 'bg-[#141414] border-[#141414] text-[#FFFFFF]'
-                                            : `bg-[#FFFFFF] hover:bg-[#F4F1EB] border-black/12 text-[#141414] ${
-                                                isLowScore ? 'opacity-65' : ''
-                                              }`
-                                        }`}
+                                        className={`px-2.5 py-1 rounded-full border text-[10.5px] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${isSelected
+                                          ? 'bg-[#141414] border-[#141414] text-[#FFFFFF]'
+                                          : `bg-[#FFFFFF] hover:bg-[#F4F1EB] border-black/12 text-[#141414] ${isLowScore ? 'opacity-65' : ''
+                                          }`
+                                          }`}
                                       >
                                         <span className="truncate max-w-[140px]">{cand.name}</span>
                                         <span className="font-mono text-[9.5px] opacity-75 tabular-nums">
