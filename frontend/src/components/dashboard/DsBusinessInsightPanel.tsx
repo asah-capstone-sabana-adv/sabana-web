@@ -29,7 +29,7 @@ import { formatRupiah } from '../../utils/rentalAuth';
 interface DsBusinessInsightPanelProps {
   compact?: boolean;
   cardy?: boolean;
-  variant?: 'default' | 'cardy' | 'mountain-glass' | 'mountain-glass-dark';
+  variant?: 'default' | 'cardy' | 'mountain-glass' | 'mountain-glass-dark' | 'apple-ios' | 'apple-ios-dark';
   mode?: 'compact-accordion' | 'full';
   onOpenDetail?: () => void;
 }
@@ -62,10 +62,13 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
   onOpenDetail,
 }) => {
   const resolvedVariant = variant ?? (cardy ? 'cardy' : 'default');
+  const isAppleIos =
+    resolvedVariant === 'apple-ios' || resolvedVariant === 'apple-ios-dark';
+  const isAppleIosDark = resolvedVariant === 'apple-ios-dark';
   const isMountainGlass =
     resolvedVariant === 'mountain-glass' || resolvedVariant === 'mountain-glass-dark';
   const isMgDark = resolvedVariant === 'mountain-glass-dark';
-  const useCardyShell = cardy || resolvedVariant === 'cardy' || isMountainGlass;
+  const useCardyShell = cardy || resolvedVariant === 'cardy' || isMountainGlass || isAppleIos;
 
   const [data, setData] = useState<BusinessInsightData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -94,55 +97,89 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
     void fetchInsights();
   }, [fetchInsights]);
 
-  const shellClass = isMountainGlass
-    ? isMgDark
-      ? 'rounded-[26px] bg-[#112428]/66 backdrop-blur-xl border border-[#CEE8E5]/18 shadow-[0_14px_34px_rgba(0,0,0,0.42)] text-[#EEF6F5]'
-      : 'rounded-[26px] bg-[#F0F8F7]/44 backdrop-blur-xl border border-white/54 shadow-[0_12px_28px_rgba(10,30,29,0.14)] text-[#0D2423]'
-    : useCardyShell
-      ? 'rounded-[26px] bg-[#F6F4F1]/88 dark:bg-[#1A1D1A]/90 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_10px_28px_rgba(20,20,20,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4)] text-[#141414] dark:text-[#F4F2EE]'
-      : 'rounded-[20px] glass-card text-[var(--sabana-ink)]';
+  const shellClass = isAppleIos
+    ? isAppleIosDark
+      ? 'rounded-[22px] bg-[#1C1C1E] border border-white/10 text-[#FFFFFF]'
+      : 'rounded-[22px] bg-[#FFFFFF] border border-black/7 shadow-[0_2px_10px_rgba(20,20,20,0.03)] text-[#141414]'
+    : isMountainGlass
+      ? isMgDark
+        ? 'rounded-[26px] bg-[#112428]/66 backdrop-blur-xl border border-[#CEE8E5]/18 shadow-[0_14px_34px_rgba(0,0,0,0.42)] text-[#EEF6F5]'
+        : 'rounded-[26px] bg-[#F0F8F7]/44 backdrop-blur-xl border border-white/54 shadow-[0_12px_28px_rgba(10,30,29,0.14)] text-[#0D2423]'
+      : useCardyShell
+        ? 'rounded-[26px] bg-[#F6F4F1]/88 dark:bg-[#1A1D1A]/90 backdrop-blur-xl border border-white/75 dark:border-white/10 shadow-[0_10px_28px_rgba(20,20,20,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.4)] text-[#141414] dark:text-[#F4F2EE]'
+        : 'rounded-[20px] glass-card text-[var(--sabana-ink)]';
 
-  const innerSurfaceClass = isMountainGlass
-    ? isMgDark
-      ? 'rounded-[18px] bg-white/8 border border-[#CEE8E5]/14'
-      : 'rounded-[18px] bg-white/36 border border-white/48'
-    : useCardyShell
-      ? 'rounded-[18px] bg-white/85 dark:bg-[#232723]/92 border border-black/6 dark:border-white/10'
-      : 'rounded-[14px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)]';
+  const innerSurfaceClass = isAppleIos
+    ? isAppleIosDark
+      ? 'rounded-[18px] bg-[#2C2C2E] border border-white/8'
+      : 'rounded-[18px] bg-[#FAF8F5] border border-black/6'
+    : isMountainGlass
+      ? isMgDark
+        ? 'rounded-[18px] bg-white/8 border border-[#CEE8E5]/14'
+        : 'rounded-[18px] bg-white/36 border border-white/48'
+      : useCardyShell
+        ? 'rounded-[18px] bg-white/85 dark:bg-[#232723]/92 border border-black/6 dark:border-white/10'
+        : 'rounded-[14px] bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)]';
 
-  const tileClass = isMountainGlass
-    ? isMgDark
-      ? 'rounded-[14px] bg-[#0B191C]/65 border border-[#CEE8E5]/14'
-      : 'rounded-[14px] bg-white/40 border border-white/50'
-    : useCardyShell
-      ? 'rounded-[14px] bg-[#F6F4F1]/90 dark:bg-[#1B1F1B] border border-black/6 dark:border-white/8'
-      : 'rounded-[12px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)]';
+  const tileClass = isAppleIos
+    ? isAppleIosDark
+      ? 'rounded-[14px] bg-[#242426] border border-white/8'
+      : 'rounded-[14px] bg-[#FFFFFF] border border-black/6'
+    : isMountainGlass
+      ? isMgDark
+        ? 'rounded-[14px] bg-[#0B191C]/65 border border-[#CEE8E5]/14'
+        : 'rounded-[14px] bg-white/40 border border-white/50'
+      : useCardyShell
+        ? 'rounded-[14px] bg-[#F6F4F1]/90 dark:bg-[#1B1F1B] border border-black/6 dark:border-white/8'
+        : 'rounded-[12px] bg-[var(--sabana-surface)] border border-[var(--sabana-border)]';
 
-  const mutedText = isMountainGlass
-    ? isMgDark
-      ? 'text-[#9AB7B5]'
-      : 'text-[#294644]'
-    : useCardyShell
-      ? 'text-[#57534E] dark:text-[#A8A49B]'
-      : 'text-[var(--sabana-muted)]';
-  const primaryText = isMountainGlass
-    ? isMgDark
-      ? 'text-[#EEF6F5]'
-      : 'text-[#0D2423]'
-    : useCardyShell
-      ? 'text-[#141414] dark:text-[#F4F2EE]'
-      : 'text-[var(--sabana-ink)]';
-  const chartLineStroke = isMountainGlass
-    ? isMgDark
-      ? '#5EEAD4'
-      : '#0D2B2A'
-    : '#E63C3A';
-  const chartUpperFill = isMountainGlass
-    ? isMgDark
-      ? '#2DD4BF'
-      : '#2A7B76'
-    : '#E63C3A';
-  const chartLowerFill = isMountainGlass ? '#D97736' : '#14B8A6';
+  const mutedText = isAppleIos
+    ? isAppleIosDark
+      ? 'text-[#8E8E93]'
+      : 'text-[#6E6A63]'
+    : isMountainGlass
+      ? isMgDark
+        ? 'text-[#9AB7B5]'
+        : 'text-[#294644]'
+      : useCardyShell
+        ? 'text-[#57534E] dark:text-[#A8A49B]'
+        : 'text-[var(--sabana-muted)]';
+  const primaryText = isAppleIos
+    ? isAppleIosDark
+      ? 'text-[#FFFFFF]'
+      : 'text-[#141414]'
+    : isMountainGlass
+      ? isMgDark
+        ? 'text-[#EEF6F5]'
+        : 'text-[#0D2423]'
+      : useCardyShell
+        ? 'text-[#141414] dark:text-[#F4F2EE]'
+        : 'text-[var(--sabana-ink)]';
+  const chartLineStroke = isAppleIos
+    ? isAppleIosDark
+      ? '#34D399'
+      : '#1F7A72'
+    : isMountainGlass
+      ? isMgDark
+        ? '#5EEAD4'
+        : '#0D2B2A'
+      : '#E63C3A';
+  const chartUpperFill = isAppleIos
+    ? isAppleIosDark
+      ? '#34D399'
+      : '#1F7A72'
+    : isMountainGlass
+      ? isMgDark
+        ? '#2DD4BF'
+        : '#2A7B76'
+      : '#E63C3A';
+  const chartLowerFill = isAppleIos
+    ? isAppleIosDark
+      ? '#E88A5A'
+      : '#D97745'
+    : isMountainGlass
+      ? '#D97736'
+      : '#14B8A6';
   const chartTickColor = isMountainGlass
     ? isMgDark
       ? '#9AB7B5'
@@ -197,7 +234,14 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
         <div className="flex items-center justify-between gap-2">
           {showTitle ? (
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-7 h-7 rounded-full bg-[#E63C3A]/12 text-[#E63C3A] flex items-center justify-center shrink-0">
+              <span
+                className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
+                  ? isAppleIosDark
+                    ? 'bg-[#34D399]/16 text-[#34D399]'
+                    : 'bg-[#1F7A72]/12 text-[#1F7A72]'
+                  : 'bg-[#E63C3A]/12 text-[#E63C3A]'
+                  }`}
+              >
                 <TrendingUp className="w-3.5 h-3.5" />
               </span>
               <span className={`text-[13px] font-bold truncate ${primaryText}`}>
@@ -210,17 +254,32 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
             </span>
           )}
 
-          <div className={`inline-flex rounded-full p-0.5 text-[11px] font-semibold shrink-0 ${isMountainGlass ? (isMgDark ? 'bg-white/10' : 'bg-white/36 border border-white/45') : 'bg-black/8 dark:bg-white/10'}`}>
+          <div
+            className={`inline-flex rounded-full p-0.5 text-[11px] font-semibold shrink-0 ${isAppleIos
+              ? isAppleIosDark
+                ? 'bg-[#1C1C1E]'
+                : 'bg-[#EFEAE2]'
+              : isMountainGlass
+                ? isMgDark
+                  ? 'bg-white/10'
+                  : 'bg-white/36 border border-white/45'
+                : 'bg-black/8 dark:bg-white/10'
+              }`}
+          >
             <button
               type="button"
               onClick={() => setMetric('pendapatan')}
               className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
                 metric === 'pendapatan'
-                  ? isMountainGlass
-                    ? isMgDark
-                      ? 'mg-preserve-white font-bold'
-                      : 'bg-[#0D2B2A] text-[#F4FAF9]'
-                    : 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
+                  ? isAppleIos
+                    ? isAppleIosDark
+                      ? 'bg-[#34D399] text-[#000000] font-bold'
+                      : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
+                    : isMountainGlass
+                      ? isMgDark
+                        ? 'mg-preserve-white font-bold'
+                        : 'bg-[#0D2B2A] text-[#F4FAF9]'
+                      : 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
                   : `${mutedText} hover:opacity-80`
               }`}
             >
@@ -231,11 +290,15 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
               onClick={() => setMetric('unit')}
               className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
                 metric === 'unit'
-                  ? isMountainGlass
-                    ? isMgDark
-                      ? 'mg-preserve-white font-bold'
-                      : 'bg-[#0D2B2A] text-[#F4FAF9]'
-                    : 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
+                  ? isAppleIos
+                    ? isAppleIosDark
+                      ? 'bg-[#34D399] text-[#000000] font-bold'
+                      : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
+                    : isMountainGlass
+                      ? isMgDark
+                        ? 'mg-preserve-white font-bold'
+                        : 'bg-[#0D2B2A] text-[#F4FAF9]'
+                      : 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
                   : `${mutedText} hover:opacity-80`
               }`}
             >

@@ -25,7 +25,7 @@ export interface StockDistributionPieProps {
   totalAsset: number;
   availabilityRate: number;
   compact?: boolean;
-  variant?: 'default' | 'cardy' | 'mountain-glass' | 'mountain-glass-dark';
+  variant?: 'default' | 'cardy' | 'mountain-glass' | 'mountain-glass-dark' | 'apple-ios' | 'apple-ios-dark';
   onDetailClick?: () => void;
 }
 
@@ -145,17 +145,19 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
   variant = 'default',
   onDetailClick,
 }) => {
+  const isAppleIos = variant === 'apple-ios' || variant === 'apple-ios-dark';
+  const isAppleIosDark = variant === 'apple-ios-dark';
   const isCardy = variant === 'cardy';
   const isMountainGlass =
     variant === 'mountain-glass' || variant === 'mountain-glass-dark';
   const isMgDark = variant === 'mountain-glass-dark';
-  const useModernDonut = isCardy || isMountainGlass;
+  const useModernDonut = isCardy || isMountainGlass || isAppleIos;
 
   const activeConfig = isMountainGlass
     ? isMgDark
       ? mountainGlassDarkChartConfig
       : mountainGlassChartConfig
-    : isCardy
+    : isCardy || isAppleIos
       ? cardyChartConfig
       : defaultChartConfig;
 
@@ -176,13 +178,21 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
             { status: 'washing', units: washing, fill: '#5B7E7C' },
             { status: 'damaged', units: damaged, fill: '#E63C3A' },
           ]
-      : [
-          { status: 'ready', units: ready, fill: isCardy ? 'var(--sabana-primary)' : 'var(--color-ready)' },
-          { status: 'inUse', units: inUse, fill: isCardy ? '#F95C4B' : 'var(--color-inUse)' },
-          { status: 'dirty', units: dirty, fill: isCardy ? '#C8BFA8' : 'var(--color-dirty)' },
-          { status: 'washing', units: washing, fill: isCardy ? '#8C877E' : 'var(--color-washing)' },
-          { status: 'damaged', units: damaged, fill: isCardy ? '#D93829' : 'var(--color-damaged)' },
-        ];
+      : isAppleIos
+        ? [
+            { status: 'ready', units: ready, fill: isAppleIosDark ? '#34D399' : '#1F7A72' },
+            { status: 'inUse', units: inUse, fill: isAppleIosDark ? '#E88A5A' : '#D97745' },
+            { status: 'dirty', units: dirty, fill: isAppleIosDark ? '#78756E' : '#D6CFC4' },
+            { status: 'washing', units: washing, fill: isAppleIosDark ? '#4F4D48' : '#9E998E' },
+            { status: 'damaged', units: damaged, fill: isAppleIosDark ? '#FF453A' : '#D9382E' },
+          ]
+        : [
+            { status: 'ready', units: ready, fill: isCardy ? 'var(--sabana-primary)' : 'var(--color-ready)' },
+            { status: 'inUse', units: inUse, fill: isCardy ? '#F95C4B' : 'var(--color-inUse)' },
+            { status: 'dirty', units: dirty, fill: isCardy ? '#C8BFA8' : 'var(--color-dirty)' },
+            { status: 'washing', units: washing, fill: isCardy ? '#8C877E' : 'var(--color-washing)' },
+            { status: 'damaged', units: damaged, fill: isCardy ? '#D93829' : 'var(--color-damaged)' },
+          ];
     const nonZero = raw.filter((item) => item.units > 0);
     return nonZero.length > 0
       ? nonZero
@@ -194,22 +204,30 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
               ? isMgDark
                 ? '#2DD4BF'
                 : '#0D2B2A'
-              : isCardy
-                ? 'var(--sabana-primary)'
-                : 'var(--color-ready)',
+              : isAppleIos
+                ? isAppleIosDark
+                  ? '#34D399'
+                  : '#1F7A72'
+                : isCardy
+                  ? 'var(--sabana-primary)'
+                  : 'var(--color-ready)',
           },
         ];
-  }, [ready, inUse, dirty, washing, damaged, isCardy, isMountainGlass, isMgDark]);
+  }, [ready, inUse, dirty, washing, damaged, isCardy, isMountainGlass, isMgDark, isAppleIos, isAppleIosDark]);
 
   return (
     <Card
-      className={`flex flex-col shadow-xs ${isMountainGlass
-        ? isMgDark
-          ? 'rounded-[24px] bg-[#112428]/66 backdrop-blur-xl border-[#CEE8E5]/18 text-[#EEF6F5] shadow-[0_12px_28px_rgba(0,0,0,0.38)]'
-          : 'rounded-[24px] bg-[#F0F8F7]/44 backdrop-blur-xl border-white/54 text-[#0D2423] shadow-[0_12px_28px_rgba(10,30,29,0.12)]'
-        : isCardy
-          ? 'border-black/8 bg-[#FFFFFF] text-[#000000] rounded-[24px]'
-          : 'border-border bg-card text-card-foreground'
+      className={`flex flex-col shadow-xs ${isAppleIos
+        ? isAppleIosDark
+          ? 'rounded-[22px] bg-[#1C1C1E] border-white/10 text-[#FFFFFF]'
+          : 'rounded-[22px] bg-[#FFFFFF] border-black/7 text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+        : isMountainGlass
+          ? isMgDark
+            ? 'rounded-[24px] bg-[#112428]/66 backdrop-blur-xl border-[#CEE8E5]/18 text-[#EEF6F5] shadow-[0_12px_28px_rgba(0,0,0,0.38)]'
+            : 'rounded-[24px] bg-[#F0F8F7]/44 backdrop-blur-xl border-white/54 text-[#0D2423] shadow-[0_12px_28px_rgba(10,30,29,0.12)]'
+          : isCardy
+            ? 'border-black/8 bg-[#FFFFFF] text-[#000000] rounded-[24px]'
+            : 'border-border bg-card text-card-foreground'
         }`}
     >
       <CardHeader className={compact ? 'items-center pb-0 pt-4 px-4' : 'items-center pb-0'}>
@@ -219,13 +237,17 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
               Distribusi Kondisi Stok
             </CardTitle>
             <CardDescription
-              className={`text-xs mt-0.5 ${isMountainGlass
-                ? isMgDark
-                  ? 'text-[#9AB7B5]'
-                  : 'text-[#294644]'
-                : isCardy
-                  ? 'text-[#6E6A63]'
-                  : ''
+              className={`text-xs mt-0.5 ${isAppleIos
+                ? isAppleIosDark
+                  ? 'text-[#8E8E93]'
+                  : 'text-[#6E6A63]'
+                : isMountainGlass
+                  ? isMgDark
+                    ? 'text-[#9AB7B5]'
+                    : 'text-[#294644]'
+                  : isCardy
+                    ? 'text-[#6E6A63]'
+                    : ''
                 }`}
             >
               Master Data · {totalAsset} Total Unit Aset
@@ -235,13 +257,17 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
             <button
               type="button"
               onClick={onDetailClick}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${isMountainGlass
-                ? isMgDark
-                  ? 'bg-white/10 hover:bg-white/16 text-[#EEF6F5] border border-[#CEE8E5]/18'
-                  : 'bg-white/36 hover:bg-white/52 text-[#0D2423] border border-white/54'
-                : isCardy
-                  ? 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#000000]'
-                  : 'bg-muted hover:bg-accent text-foreground'
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${isAppleIos
+                ? isAppleIosDark
+                  ? 'bg-[#2C2C2E] hover:bg-[#3A3A3C] text-[#FFFFFF]'
+                  : 'bg-[#EFEAE2] hover:bg-[#E4DED2] text-[#141414]'
+                : isMountainGlass
+                  ? isMgDark
+                    ? 'bg-white/10 hover:bg-white/16 text-[#EEF6F5] border border-[#CEE8E5]/18'
+                    : 'bg-white/36 hover:bg-white/52 text-[#0D2423] border border-white/54'
+                  : isCardy
+                    ? 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#000000]'
+                    : 'bg-muted hover:bg-accent text-foreground'
                 }`}
             >
               Kelola &rsaquo;
