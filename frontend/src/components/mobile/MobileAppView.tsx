@@ -6235,19 +6235,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             aria-hidden="true"
             style={{
               WebkitMaskImage:
-                'linear-gradient(to top, black 36%, rgba(0,0,0,0.72) 68%, transparent 100%)',
+                'linear-gradient(to top, black 60%, rgba(0,0,0,0.85) 78%, transparent 100%)',
               maskImage:
-                'linear-gradient(to top, black 36%, rgba(0,0,0,0.72) 68%, transparent 100%)',
+                'linear-gradient(to top, black 60%, rgba(0,0,0,0.85) 78%, transparent 100%)',
             }}
-            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.75rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-xl ${isAppleIos
+            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-xl ${isAppleIos
               ? isAppleIosDark
-                ? 'from-[#000000]/94 via-[#000000]/55'
-                : 'from-[#F7F3EE]/94 via-[#F7F3EE]/55'
+                ? 'from-[#000000] via-[#000000]/92'
+                : 'from-[#F7F3EE] via-[#F7F3EE]/92'
               : isMountainGlass
                 ? isMountainGlassDark
-                  ? 'from-[#071113]/92 via-[#071113]/52'
-                  : 'from-[#2A4345]/78 via-[#2A4345]/38'
-                : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/80'
+                  ? 'from-[#071113]/96 via-[#071113]/75'
+                  : 'from-[#2A4345]/88 via-[#2A4345]/60'
+                : 'from-[var(--sabana-bg)] via-[var(--sabana-bg)]/90'
               }`}
           />
           {isCardy ? (
@@ -6257,8 +6257,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   aria-label="Navigasi Utama Mobile"
                   className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 backdrop-blur-xl ${isAppleIos
                     ? isAppleIosDark
-                      ? 'bg-[#1C1C1E]/90 border border-white/14 shadow-[0_16px_38px_rgba(0,0,0,0.7)]'
-                      : 'bg-[#141414]/92 border border-white/10 shadow-[0_16px_36px_rgba(20,20,20,0.24)]'
+                      ? 'bg-[#1C1C1E]/92 border border-white/14 shadow-[0_14px_34px_rgba(0,0,0,0.7)]'
+                      : 'bg-[#FFFFFF]/92 border border-black/8 shadow-[0_12px_30px_rgba(20,20,20,0.10)]'
                     : isMountainGlass
                       ? `mg-preserve-pine border ${isMountainGlassDark ? 'border-[#CEE8E5]/18' : 'border-white/16'} shadow-[0_16px_36px_rgba(6,20,20,0.4)]`
                       : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
@@ -6291,7 +6291,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         aria-current={isActive ? 'page' : undefined}
                         className={`apple-pressable relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${isActive
                           ? 'flex-[1.95] px-2.5 text-[#000000] gap-1.5'
-                          : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
+                          : isAppleIos
+                            ? isAppleIosDark
+                              ? 'flex-1 px-2 text-[#8E8E93] hover:text-[#FFFFFF]'
+                              : 'flex-1 px-2 text-[#6E6A63] hover:text-[#141414]'
+                            : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
                           }`}
                       >
                         {isActive && (
@@ -6318,10 +6322,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <Icon className={`w-[18px] h-[18px] transition-transform duration-200 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
                           {!isActive && badge && badge > 0 ? (
                             <span
-                              className={`cardy-dark-preserve-badge mg-preserve-badge absolute -top-2 -right-2.5 min-w-[16px] h-[16px] px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9px] leading-none font-bold rounded-full flex items-center justify-center tabular-nums ring-[1.5px] transition-colors duration-200 ${isMountainGlass
-                                ? 'ring-[#0A2221]'
-                                : isCardyDark
-                                  ? 'ring-[#161916]'
+                              className={`cardy-dark-preserve-badge mg-preserve-badge absolute -top-2 -right-2.5 min-w-[16px] h-[16px] px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9px] leading-none font-bold rounded-full flex items-center justify-center tabular-nums ring-[1.5px] transition-colors duration-200 ${isAppleIos
+                                ? isAppleIosDark
+                                  ? 'ring-[#1C1C1E]'
+                                  : 'ring-[#FFFFFF]'
+                                : isMountainGlass
+                                  ? 'ring-[#0A2221]'
                                   : 'ring-[#000000]'
                                 }`}
                             >
@@ -6451,7 +6457,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   className={`apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,background-color] cursor-pointer shrink-0 backdrop-blur-xl ${isAppleIos
                     ? isAppleIosDark
                       ? 'bg-[#1C1C1E]/92 hover:bg-[#2C2C2E] border border-white/14 text-[#34D399] shadow-[0_14px_30px_rgba(0,0,0,0.65)]'
-                      : 'bg-[#1F7A72] hover:bg-[#175E58] border border-white/15 text-[#FFFFFF] shadow-[0_14px_30px_rgba(31,122,114,0.34)]'
+                      : 'bg-[#FFFFFF]/92 hover:bg-[#FFFFFF] border border-black/8 text-[#1F7A72] shadow-[0_12px_30px_rgba(20,20,20,0.10)]'
                     : isMountainGlass
                       ? 'mg-preserve-pine border border-white/22 hover:brightness-110 shadow-[0_12px_28px_rgba(6,20,20,0.36)]'
                       : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
