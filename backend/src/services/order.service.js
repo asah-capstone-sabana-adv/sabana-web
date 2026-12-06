@@ -236,7 +236,9 @@ const getOrders = async ({
   }
 
   if (q) {
-    conditions.push('(p.id_pesanan LIKE ? OR pel.nama_pelanggan LIKE ? OR pel.no_whatsapp LIKE ?)');
+    conditions.push(
+      '(LOWER(p.id_pesanan) LIKE LOWER(?) OR LOWER(pel.nama_pelanggan) LIKE LOWER(?) OR pel.no_whatsapp LIKE ?)'
+    );
     params.push(`%${q}%`, `%${q}%`, `%${q}%`);
   }
 

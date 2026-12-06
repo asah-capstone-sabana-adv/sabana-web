@@ -1,0 +1,59 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+process.env.NODE_ENV = 'test';
+
+const { pool } = require('../src/config/database');
+const orderService = require('../src/services/order.service');
+
+test('orderService.getOrders performs case-insensitive search on id_pesanan and nama_pelanggan', async () => {
+  const originalQuery = pool.query;
+  const capturedQueries = [];
+
+  pool.query = async (sql, params = []) => {
+    capturedQueries.push({ sql, params });
+    if (sql.includes('COUNT(*)')) {
+      return [[{ total: 1 }]];
+    }
+    return [
+      [
+        {
+          id_pesanan: 'ORD-202612-0001',
+          sumber_pesanan: 'CHAT_AI',
+          status_sewa: 'DIAJUKAN',
+          nama_pelanggan: 'Budi Santoso',
+          no_whatsapp: '081234567890',
+          asal_wilayah: 'JOGJA',
+          metode_bayar: 'TRANSFER',
+          catatan: null,
+          tanggal_booking: new Date('2026-12-06T02:00:00Z'),
+          tanggal_ambil: '2026-12-07',
+          tanggal_kembali: '2026-12-09',
+          total_quantity: 2,
+          items_count: 1,
+          total_biaya: 100000,
+          is_overdue: 0,
+        },
+      ],
+    ];
+  };
+
+  try {
+    const result = await orderService.getOrders({ q: 'budi' });
+
+    const orderQueries = capturedQueries.filter((entry) => entry.sql.includes('FROM pesanan p'));
+    assert.equal(orderQueries.length, 2);
+    for (const entry of orderQueries) {
+      assert.match(
+        entry.sql,
+        /LOWER\(p\.id_pesanan\)\s+LIKE\s+LOWER\(\?\)\s+OR\s+LOWER\(pel\.nama_pelanggan\)\s+LIKE\s+LOWER\(\?\)\s+OR\s+pel\.no_whatsapp\s+LIKE\s+\?/
+      );
+      assert.deepEqual(entry.params.slice(0, 3), ['%budi%', '%budi%', '%budi%']);
+    }
+
+    assert.equal(result.pagination.total_items, 1);
+    assert.equal(result.data[0].customer_name, 'Budi Santoso');
+  } finally {
+    pool.query = originalQuery;
+  }
+});
