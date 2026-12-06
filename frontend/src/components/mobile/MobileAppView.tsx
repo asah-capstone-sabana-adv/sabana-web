@@ -941,6 +941,101 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             }`}
         >
           {isCardyBeranda ? (
+            isAppleIos ? (
+              <div className="w-full flex flex-col gap-3 pt-2 pb-2.5">
+                {/* Baris 1: Seimbang Kiri (Brand + Sapaan) & Kanan (Pintasan Asisten AI) */}
+                <div className="w-full flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src="/sabana-logo.svg"
+                      alt="Sabana Adventure"
+                      className={`w-9 h-9 rounded-full shrink-0 border ${isAppleIosDark ? 'border-white/14' : 'border-black/8'}`}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--sabana-muted)] leading-none">
+                        SABANA ADVENTURE
+                      </div>
+                      <h1 className="font-display text-[19px] sm:text-[21px] leading-tight font-bold tracking-[-0.025em] text-[var(--sabana-ink)] truncate mt-0.5">
+                        Halo, {staffGreetingName}
+                      </h1>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSparkleMenuOpen(false);
+                      setIsAssistantOpen(true);
+                    }}
+                    className={`apple-pressable shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${isAppleIosDark
+                      ? 'bg-[#1C1C1E] border-white/12 text-[#FFFFFF] hover:bg-[#2C2C2E]'
+                      : 'bg-[#FFFFFF] border-black/8 text-[#141414] hover:bg-[#FAF8F5] shadow-[0_2px_8px_rgba(20,20,20,0.04)]'
+                      }`}
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-[var(--sabana-primary)]" />
+                    <span>Asisten AI</span>
+                  </button>
+                </div>
+
+                {/* Baris 2: Segmented Control Beranda yang Rata & Proporsional */}
+                <div
+                  role="tablist"
+                  aria-label="Sub-menu Beranda"
+                  className={`w-full p-1 rounded-full grid grid-cols-4 gap-1 ${isAppleIosDark
+                    ? 'bg-[#1C1C1E] border border-white/10'
+                    : 'bg-[#EFEAE2]'
+                    }`}
+                >
+                  {(
+                    [
+                      { id: 'all', label: 'Overview' },
+                      { id: 'master', label: 'Master' },
+                      { id: 'insight', label: 'Insight' },
+                      {
+                        id: 'rekap',
+                        label: 'Rekap',
+                        count: dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length,
+                      },
+                    ] as const
+                  ).map((tab) => {
+                    const isActive = berandaTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setBerandaTab(tab.id)}
+                        className={`min-h-[32px] px-1.5 py-1 rounded-full text-[11.5px] whitespace-nowrap flex items-center justify-center gap-1 transition-all cursor-pointer ${isActive
+                          ? isAppleIosDark
+                            ? 'bg-[#34D399] text-[#000000] font-bold shadow-xs'
+                            : 'bg-[#FFFFFF] text-[#141414] font-bold shadow-[0_1px_4px_rgba(20,20,20,0.08)]'
+                          : isAppleIosDark
+                            ? 'text-[#EBEBF5]/75 hover:text-[#FFFFFF] font-medium'
+                            : 'text-[#6E6A63] hover:text-[#141414] font-medium'
+                          }`}
+                      >
+                        <span className="truncate">{tab.label}</span>
+                        {'count' in tab && (tab.count ?? 0) > 0 && (
+                          <span
+                            className={`min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-bold tabular-nums leading-none flex items-center justify-center ${isActive
+                              ? isAppleIosDark
+                                ? 'bg-[#000000]/18 text-[#000000]'
+                                : 'bg-[#1F7A72] text-[#FFFFFF]'
+                              : isAppleIosDark
+                                ? 'bg-white/14 text-[#FFFFFF]'
+                                : 'bg-[#FFFFFF] text-[#141414]'
+                              }`}
+                          >
+                            {tab.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
             <div className="w-full flex flex-col">
               {/* Baris 1: Logo Sabana Adventure di tengah atas */}
               <div className={`w-full flex justify-center transition-[padding] duration-200 ${berandaTab === 'all' ? 'pt-4 pb-1.5' : 'pt-1.5 pb-1'}`}>
@@ -1069,6 +1164,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 })}
               </div>
             </div>
+            )
           ) : isCardyProfil ? (
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
               <div aria-hidden="true" />
