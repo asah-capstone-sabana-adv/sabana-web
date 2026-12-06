@@ -1839,12 +1839,29 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             {/* TAB 1: BERANDA (1 Halaman Penuh: Insight + Master Stok + Rekap) */}
             {/* =============================================================== */}
             {activeTab === 'beranda' && (() => {
-              const revenueByDate = new Map<string, number>();
+              const revenueByDate = new Map<
+                string,
+                { total: number; catalog: number; chatAi: number; walkin: number }
+              >();
               orders
                 .filter((o) => o.status !== 'Batal')
                 .forEach((o) => {
                   const key = o.pickupDate || 'Lainnya';
-                  revenueByDate.set(key, (revenueByDate.get(key) || 0) + o.totalAmount);
+                  const bucket = revenueByDate.get(key) || {
+                    total: 0,
+                    catalog: 0,
+                    chatAi: 0,
+                    walkin: 0,
+                  };
+                  bucket.total += o.totalAmount;
+                  if (o.source === 'katalog-online') {
+                    bucket.catalog += o.totalAmount;
+                  } else if (o.source === 'chat-ai') {
+                    bucket.chatAi += o.totalAmount;
+                  } else {
+                    bucket.walkin += o.totalAmount;
+                  }
+                  revenueByDate.set(key, bucket);
                 });
               const trendEntries = Array.from(revenueByDate.entries())
                 .sort(([a], [b]) => a.localeCompare(b))
@@ -1932,18 +1949,21 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       if (isAppleIos) {
                         const chartCols =
                           trendEntries.length > 0
-                            ? trendEntries.map(([dateKey, amount]) => ({
+                            ? trendEntries.map(([dateKey, bucket]) => ({
                               label: dateKey.length >= 10 ? dateKey.slice(8, 10) + '/' + dateKey.slice(5, 7) : dateKey.slice(0, 5),
-                              amount,
+                              amount: bucket.total,
+                              catalog: bucket.catalog,
+                              chatAi: bucket.chatAi,
+                              walkin: bucket.walkin,
                             }))
                             : [
-                              { label: 'H-6', amount: 0 },
-                              { label: 'H-5', amount: 0 },
-                              { label: 'H-4', amount: 0 },
-                              { label: 'H-3', amount: 0 },
-                              { label: 'H-2', amount: 0 },
-                              { label: 'H-1', amount: 0 },
-                              { label: 'Hari ini', amount: 0 },
+                              { label: 'H-6', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
+                              { label: 'H-5', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
+                              { label: 'H-4', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
+                              { label: 'H-3', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
+                              { label: 'H-2', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
+                              { label: 'H-1', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
+                              { label: 'Hari ini', amount: 0, catalog: 0, chatAi: 0, walkin: 0 },
                             ];
                         const maxColAmount = Math.max(...chartCols.map((c) => c.amount), 100_000);
                         const blockStep = Math.max(50_000, Math.ceil(maxColAmount / 7 / 25_000) * 25_000);
@@ -1952,37 +1972,58 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <div className="pt-1">
                             <div className="grid grid-cols-7 gap-2 items-end h-[88px]">
                               {chartCols.map((col, idx) => {
-                                const blocksCount =
+                                const totalBlocks =
                                   col.amount <= 0
                                     ? 1
                                     : Math.min(7, Math.max(1, Math.round(col.amount / blockStep)));
+
+                                const blockColors: string[] = [];
+                                if (col.amount <= 0) {
+                                  blockColors.push(isAppleIosDark ? 'bg-white/10' : 'bg-[#EFEAE2]');
+                                } else {
+                                  let catBlocks = Math.round((col.catalog / col.amount) * totalBlocks);
+                                  let aiBlocks = Math.round((col.chatAi / col.amount) * totalBlocks);
+                                  let walkBlocks = totalBlocks - catBlocks - aiBlocks;
+                                  if (col.catalog > 0 && catBlocks === 0 && totalBlocks >= 2) {
+                                    catBlocks = 1;
+                                    if (walkBlocks > 1) walkBlocks -= 1;
+                                    else if (aiBlocks > 1) aiBlocks -= 1;
+                                  }
+                                  if (col.chatAi > 0 && aiBlocks === 0 && totalBlocks >= 2) {
+                                    aiBlocks = 1;
+                                    if (walkBlocks > 1) walkBlocks -= 1;
+                                    else if (catBlocks > 1) catBlocks -= 1;
+                                  }
+                                  walkBlocks = Math.max(0, totalBlocks - catBlocks - aiBlocks);
+
+                                  for (let i = 0; i < catBlocks; i += 1) {
+                                    blockColors.push(isAppleIosDark ? 'bg-[#E88A5A]' : 'bg-[#D97745]');
+                                  }
+                                  for (let i = 0; i < aiBlocks; i += 1) {
+                                    blockColors.push(isAppleIosDark ? 'bg-[#34D399]' : 'bg-[#1F7A72]');
+                                  }
+                                  for (let i = 0; i < walkBlocks; i += 1) {
+                                    blockColors.push(isAppleIosDark ? 'bg-[#F3C16B]' : 'bg-[#E0A94F]');
+                                  }
+                                }
+
                                 return (
-                                  <div key={`${col.label}-${idx}`} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                                  <div
+                                    key={`${col.label}-${idx}`}
+                                    title={
+                                      col.amount > 0
+                                        ? `${col.label}: ${formatRupiah(col.amount)} (Katalog ${formatRupiah(col.catalog)}, AI ${formatRupiah(col.chatAi)}, Walk-in ${formatRupiah(col.walkin)})`
+                                        : `${col.label}: Rp0`
+                                    }
+                                    className="flex flex-col items-center gap-1.5 h-full justify-end"
+                                  >
                                     <div className="w-full flex flex-col-reverse gap-[3px]">
-                                      {Array.from({ length: blocksCount }).map((_, bIdx) => {
-                                        const blockTone =
-                                          col.amount <= 0
-                                            ? isAppleIosDark
-                                              ? 'bg-white/10'
-                                              : 'bg-[#EFEAE2]'
-                                            : bIdx < 3
-                                              ? isAppleIosDark
-                                                ? 'bg-[#E88A5A]'
-                                                : 'bg-[#D97745]'
-                                              : bIdx < 5
-                                                ? isAppleIosDark
-                                                  ? 'bg-[#34D399]'
-                                                  : 'bg-[#1F7A72]'
-                                                : isAppleIosDark
-                                                  ? 'bg-[#F3C16B]'
-                                                  : 'bg-[#E0A94F]';
-                                        return (
-                                          <span
-                                            key={bIdx}
-                                            className={`block w-full h-[8px] rounded-[3px] transition-all ${blockTone}`}
-                                          />
-                                        );
-                                      })}
+                                      {blockColors.map((blockTone, bIdx) => (
+                                        <span
+                                          key={bIdx}
+                                          className={`block w-full h-[8px] rounded-[3px] transition-all ${blockTone}`}
+                                        />
+                                      ))}
                                     </div>
                                     <span className="text-[10px] font-medium text-[var(--sabana-muted)] tabular-nums truncate max-w-full">
                                       {col.label}
@@ -1995,15 +2036,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <div className="flex items-center gap-3">
                                 <span className="inline-flex items-center gap-1">
                                   <span className={`w-2 h-2 rounded-[2px] ${isAppleIosDark ? 'bg-[#E88A5A]' : 'bg-[#D97745]'}`} />
-                                  Dasar
+                                  Katalog
                                 </span>
                                 <span className="inline-flex items-center gap-1">
                                   <span className={`w-2 h-2 rounded-[2px] ${isAppleIosDark ? 'bg-[#34D399]' : 'bg-[#1F7A72]'}`} />
-                                  Ramai
+                                  Chat AI
                                 </span>
                                 <span className="inline-flex items-center gap-1">
                                   <span className={`w-2 h-2 rounded-[2px] ${isAppleIosDark ? 'bg-[#F3C16B]' : 'bg-[#E0A94F]'}`} />
-                                  Puncak
+                                  Walk-in
                                 </span>
                               </div>
                               <span>1 BLOK &approx; {formatRupiah(blockStep)}</span>
@@ -2344,7 +2385,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                             { x: 118, y: 14 },
                                           ]
                                           : (() => {
-                                            const vals = trendEntries.map(([, v]) => v);
+                                            const vals = trendEntries.map(([, v]) => v.total);
                                             const minV = Math.min(...vals);
                                             const maxV = Math.max(...vals);
                                             const range = maxV - minV;

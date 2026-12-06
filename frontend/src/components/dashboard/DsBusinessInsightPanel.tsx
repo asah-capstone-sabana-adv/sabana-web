@@ -439,7 +439,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
         <div className="flex items-start justify-between gap-2.5">
           <div className="min-w-0">
             <div className={`text-[10.5px] font-bold uppercase tracking-[0.07em] ${mutedText}`}>
-              OMZET SEWA &middot; {actualDaysCount} HARI
+              OMZET AKTIF &middot; TREN {actualDaysCount} TANGGAL
             </div>
             <div className={`font-display text-[26px] font-extrabold tracking-[-0.03em] leading-tight tabular-nums mt-0.5 truncate ${primaryText}`}>
               {formatRupiah(actualRevenue)}
