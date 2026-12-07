@@ -134,18 +134,13 @@ const getStockSummary = async () => {
   const totalAssets = Number(assetRows[0].total_assets);
 
   const queryRented = `
-    SELECT
-      COALESCE(SUM(CASE WHEN p.status_sewa = 'DIAMBIL' THEN ip.jumlah_sewa ELSE 0 END), 0) AS total_rented,
-      COALESCE(SUM(CASE WHEN p.status_sewa = 'DISIAPKAN' THEN ip.jumlah_sewa ELSE 0 END), 0) AS total_prepared
+    SELECT COALESCE(SUM(ip.jumlah_sewa), 0) AS total_rented
     FROM item_pesanan ip
     JOIN pesanan p ON ip.id_pesanan = p.id_pesanan
-    JOIN alat a ON ip.id_alat = a.id_alat
-    WHERE p.status_sewa IN ('DIAMBIL', 'DISIAPKAN')
-    ${hasActiveCol ? 'AND a.is_active = 1' : ''}
+    WHERE p.status_sewa = 'DIAMBIL'
   `;
   const [rentedRows] = await pool.query(queryRented);
-  const totalRented = Number(rentedRows[0]?.total_rented || 0);
-  const totalPrepared = Number(rentedRows[0]?.total_prepared || 0);
+  const totalRented = Number(rentedRows[0].total_rented);
 
   const queryConditions = `
     SELECT 
@@ -160,12 +155,11 @@ const getStockSummary = async () => {
   const [conditionRows] = await pool.query(queryConditions);
   const sums = conditionRows[0];
 
-  const actualReady = Math.max(0, Number(sums.ready) - totalRented - totalPrepared);
+  const actualReady = Math.max(0, Number(sums.ready) - totalRented);
 
   return {
     total_assets: totalAssets,
     total_rented: totalRented,
-    total_prepared: totalPrepared,
     total_ready: actualReady,
     conditions: {
       ready: actualReady,

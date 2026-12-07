@@ -160,39 +160,3 @@ test('operationalService.transitionStockCondition', async (t) => {
     );
   });
 });
-
-test('operationalService.getStockSummary filters active items and deducts DIAMBIL + DISIAPKAN from ready', async () => {
-  const originalQuery = db.pool.query.bind(db.pool);
-  const queries = [];
-
-  db.pool.query = async (sql) => {
-    queries.push(sql);
-    if (sql.includes('SHOW COLUMNS FROM alat LIKE "is_active"')) {
-      return [[{ Field: 'is_active' }], []];
-    }
-    if (sql.includes('AS total_assets')) {
-      return [[{ total_assets: 703 }], []];
-    }
-    if (sql.includes('AS total_rented')) {
-      return [[{ total_rented: 61, total_prepared: 82 }], []];
-    }
-    if (sql.includes('AS in_washing')) {
-      return [[{ ready: 696, dirty: 4, in_washing: 1, damaged: 1, in_repair: 1 }], []];
-    }
-    return [[], []];
-  };
-
-  try {
-    const summary = await operationalService.getStockSummary();
-    assert.equal(summary.total_assets, 703);
-    assert.equal(summary.total_rented, 61);
-    assert.equal(summary.total_prepared, 82);
-    assert.equal(summary.total_ready, 553);
-    assert.equal(summary.conditions.ready, 553);
-    assert.equal(summary.conditions.dirty, 4);
-    const rentedSql = queries.find((sql) => sql.includes('AS total_rented'));
-    assert.ok(rentedSql && rentedSql.includes('a.is_active = 1'));
-  } finally {
-    db.pool.query = originalQuery;
-  }
-});
