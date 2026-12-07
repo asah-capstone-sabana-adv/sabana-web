@@ -212,7 +212,7 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
 
   const bodyContent = (
     <div
-      className={`flex flex-col h-full w-full mira-page-canvas ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'}`}
+      className={`flex flex-col h-full w-full ${isDark ? 'sabana-ai-canvas-dark text-[#F5F4F1]' : 'sabana-ai-canvas text-[#141414]'}`}
     >
       {/* Top Minimalist Floating Nav */}
       <header

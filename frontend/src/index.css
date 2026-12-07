@@ -53,6 +53,28 @@
     radial-gradient(circle at 10% 90%, rgba(168, 107, 60, 0.13) 0%, transparent 48%);
 }
 
+/* Latar gradasi Asisten Sabana AI (Mira-style: langit emerald -> kabut putih -> senja terracotta) */
+.sabana-ai-canvas {
+  background-color: #F5F4F1;
+  background-image:
+    radial-gradient(ellipse 85% 45% at 18% 0%, rgba(120, 205, 176, 0.55) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 40% at 92% 6%, rgba(31, 122, 114, 0.30) 0%, transparent 70%),
+    radial-gradient(ellipse 90% 35% at 50% 52%, rgba(255, 255, 255, 0.85) 0%, transparent 75%),
+    radial-gradient(ellipse 80% 40% at 12% 98%, rgba(236, 172, 122, 0.50) 0%, transparent 72%),
+    radial-gradient(ellipse 70% 38% at 92% 100%, rgba(168, 107, 60, 0.28) 0%, transparent 72%),
+    linear-gradient(180deg, #D7EEE5 0%, #EEF4EF 30%, #F7F5F0 52%, #F8EBDD 78%, #F4DCC6 100%);
+}
+
+.sabana-ai-canvas-dark {
+  background-color: #09110F;
+  background-image:
+    radial-gradient(ellipse 85% 45% at 18% 0%, rgba(45, 212, 191, 0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 40% at 92% 6%, rgba(31, 122, 114, 0.30) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 40% at 12% 98%, rgba(168, 107, 60, 0.26) 0%, transparent 72%),
+    radial-gradient(ellipse 70% 38% at 92% 100%, rgba(120, 70, 36, 0.24) 0%, transparent 72%),
+    linear-gradient(180deg, #0C221D 0%, #0A1714 32%, #09110F 55%, #140F0B 82%, #1C130D 100%);
+}
+
 .mira-ambient-card {
   background-color: #FCFBF9;
   background-image:
