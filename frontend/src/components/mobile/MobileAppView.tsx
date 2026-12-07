@@ -6514,16 +6514,40 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 onClick={() => setIsAssistantOpen(true)}
                 aria-label="Buka Asisten Sabana AI"
                 title="Asisten Sabana AI"
-                className={`apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,filter,background-color] cursor-pointer shrink-0 ${isAppleIos
+                className={`group apple-pressable w-[58px] h-[58px] rounded-full p-[5px] flex items-center justify-center transition-[transform,filter,background-color] cursor-pointer shrink-0 ${isAppleIos
                   ? isAppleIosDark
-                    ? 'bg-[#34D399] hover:bg-[#6EE7B7] border border-white/20 text-[#05130E] shadow-[0_14px_30px_rgba(0,0,0,0.45)]'
-                    : 'mira-hero-gradient hover:brightness-105 border border-white/25 text-[#FFFFFF] shadow-[0_12px_30px_rgba(19,91,84,0.28)]'
+                    ? 'bg-[#141917] border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
+                    : 'bg-[#FFFFFF] border border-black/10 shadow-[0_12px_30px_rgba(20,20,20,0.12)]'
                   : isMountainGlass
-                    ? 'mg-preserve-pine border border-white/22 hover:brightness-110 shadow-[0_12px_28px_rgba(6,20,20,0.36)]'
-                    : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
+                    ? `mg-preserve-pine border ${isMountainGlassDark ? 'border-[#CEE8E5]/18' : 'border-white/16'} shadow-[0_12px_28px_rgba(6,20,20,0.36)]`
+                    : 'bg-[#000000] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
                   }`}
               >
-                <Sparkles className="w-5 h-5 stroke-[2]" aria-hidden="true" />
+                <span className="sabana-ai-fab-orb relative w-full h-full rounded-full flex items-center justify-center overflow-hidden transition-[filter] duration-200 group-hover:brightness-105">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-[12%] left-[19%] w-[36%] h-[18%] rounded-full -rotate-[24deg]"
+                    style={{
+                      background: 'radial-gradient(ellipse, rgba(255,255,255,0.86) 0%, transparent 74%)',
+                    }}
+                  />
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                    className="relative z-10 w-[20px] h-[20px] drop-shadow-[0_1.5px_2.5px_rgba(4,20,19,0.48)] transition-transform duration-300 ease-out group-hover:scale-110"
+                  >
+                    <path
+                      d="M11 5.6C11.38 10.45 13.05 12.12 17.9 12.5C13.05 12.88 11.38 14.55 11 19.4C10.62 14.55 8.95 12.88 4.1 12.5C8.95 12.12 10.62 10.45 11 5.6Z"
+                      fill="#FFFFFF"
+                    />
+                    <path
+                      d="M18.1 3.5C18.28 5.75 19.05 6.52 21.3 6.7C19.05 6.88 18.28 7.65 18.1 9.9C17.92 7.65 17.15 6.88 14.9 6.7C17.15 6.52 17.92 5.75 18.1 3.5Z"
+                      fill="#FFFFFF"
+                      fillOpacity="0.92"
+                    />
+                  </svg>
+                </span>
               </button>
             </div>
           ) : (

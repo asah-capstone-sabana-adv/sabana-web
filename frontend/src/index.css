@@ -75,6 +75,20 @@
     linear-gradient(180deg, #0C221D 0%, #0A1714 32%, #09110F 55%, #140F0B 82%, #1C130D 100%);
 }
 
+/* Orb 3D kaca permata emerald-terracotta pada FAB Asisten Sabana AI */
+.sabana-ai-fab-orb {
+  background-color: #0B3531;
+  background-image:
+    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.92) 0%, rgba(167, 243, 208, 0.74) 19%, transparent 46%),
+    radial-gradient(circle at 78% 84%, rgba(236, 172, 122, 0.46) 0%, transparent 48%),
+    radial-gradient(circle at 46% 48%, #228B7F 0%, #11534D 54%, #06211F 100%);
+  box-shadow:
+    inset 0 1.5px 2.5px rgba(255, 255, 255, 0.74),
+    inset -3px -5px 10px rgba(4, 18, 17, 0.64),
+    inset 2px 3px 8px rgba(167, 243, 208, 0.30),
+    0 4px 12px rgba(17, 83, 77, 0.36);
+}
+
 /* Skeleton Mira: shimmer lembut, hemat GPU (hanya background-position) */
 .mira-skeleton {
   background-image: linear-gradient(90deg, rgba(20, 20, 20, 0.055) 0%, rgba(20, 20, 20, 0.11) 45%, rgba(20, 20, 20, 0.055) 90%);
