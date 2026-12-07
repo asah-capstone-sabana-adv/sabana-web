@@ -1454,12 +1454,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         style={
           isCardyBeranda || isCardySageScreen || isCardyQuickOrder
             ? {
-              WebkitMaskImage: !isQuickOrderOpen
-                ? 'linear-gradient(to bottom, transparent 0px, black 10px, black calc(100% - 76px), transparent 100%)'
-                : 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
-              maskImage: !isQuickOrderOpen
-                ? 'linear-gradient(to bottom, transparent 0px, black 10px, black calc(100% - 76px), transparent 100%)'
-                : 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+              WebkitMaskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
+              maskImage: 'linear-gradient(to bottom, transparent 0px, black 10px, black 100%)',
             }
             : undefined
         }
@@ -6402,29 +6398,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       </motion.main>
 
       {/* ================================================================= */}
-      {/* 3. FLOATING BOTTOM NAVIGATION BAR + BOTTOM BLUR SCRIM             */}
+      {/* 3. FLOATING BOTTOM NAVIGATION BAR                                 */}
       {/* ================================================================= */}
       {!isQuickOrderOpen && (
         <>
-          <div
-            aria-hidden="true"
-            style={{
-              WebkitMaskImage:
-                'linear-gradient(to top, black 25%, rgba(0,0,0,0.45) 65%, transparent 100%)',
-              maskImage:
-                'linear-gradient(to top, black 25%, rgba(0,0,0,0.45) 65%, transparent 100%)',
-            }}
-            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(2.6rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-xs ${isAppleIos
-              ? isAppleIosDark
-                ? 'from-[#198761]/45 via-[#0B3024]/15'
-                : 'from-[#99E8CB]/40 via-[#D8F0E6]/15'
-              : isMountainGlass
-                ? isMountainGlassDark
-                  ? 'from-[#071113]/42 via-[#071113]/15'
-                  : 'from-[#2A4345]/28 via-[#2A4345]/10'
-                : 'from-[var(--sabana-bg)]/40 via-[var(--sabana-bg)]/12'
-              }`}
-          />
           {isCardy ? (
             <div className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)*0.5+0.25rem))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[406px] flex items-center gap-2.5">
               <LayoutGroup id="cardy-bottom-nav">
