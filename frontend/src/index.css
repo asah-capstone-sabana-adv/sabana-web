@@ -87,6 +87,18 @@
   background-image: linear-gradient(90deg, #1F7A72 0%, #58B8AA 100%);
 }
 
+.mira-terracotta-gradient {
+  background-image: linear-gradient(165deg, #8A5026 0%, #A86B3C 52%, #C98F60 100%);
+}
+
+:where([data-theme="dark"], .apple-ios-dark-scope) .mira-terracotta-gradient {
+  background-image: linear-gradient(165deg, #4F2D15 0%, #6F4322 52%, #8F5B33 100%);
+}
+
+.mira-bar-terracotta {
+  background-image: linear-gradient(90deg, #A86B3C 0%, #D49A6A 100%);
+}
+
 :root {
   /* Semantic Color Roles (Sabana Hiking Explorer — Fresh Trail Green & Clean Light) */
   --sabana-primary: #111B14;
