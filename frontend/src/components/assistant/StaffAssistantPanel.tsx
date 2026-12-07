@@ -8,6 +8,7 @@ import {
   Calendar,
   Check,
   Copy,
+  MessageSquarePlus,
   Plus,
   RotateCcw,
   ShieldCheck,
@@ -37,7 +38,7 @@ interface StaffAssistantPanelProps {
   isMountainGlass?: boolean;
   isDark?: boolean;
   onNavigateTab?: (target: 'pesanan' | 'stok' | 'rekap') => void;
-  onOpenQuickOrder?: () => void;
+  onOpenQuickOrder?: (rawChat?: string) => void;
 }
 
 const BENTO_ACTIONS = [
@@ -321,6 +322,33 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                 })}
               </div>
 
+              {onOpenQuickOrder && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(8);
+                    onOpenQuickOrder();
+                  }}
+                  className={`apple-pressable w-full rounded-[18px] border px-3.5 py-3 flex items-center gap-3 text-left transition-colors cursor-pointer ${cardSurface}`}
+                >
+                  <span
+                    className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 ${isDark ? 'bg-[#2DD4BF]/16 text-[#2DD4BF]' : 'bg-[#1F7A72]/14 text-[#1F7A72]'
+                      }`}
+                  >
+                    <MessageSquarePlus className="w-4 h-4" />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[13px] font-bold leading-snug">
+                      Catat Pesanan dari Chat WA
+                    </span>
+                    <span className={`block text-[11px] leading-snug mt-0.5 ${mutedText}`}>
+                      Tempel chat pelanggan, AI susun drafnya
+                    </span>
+                  </span>
+                  <ArrowRight className={`w-3.5 h-3.5 shrink-0 ${mutedText}`} />
+                </button>
+              )}
+
               <div className="flex flex-wrap gap-2">
                 {QUICK_PROMPTS.slice(0, 2).map((chip) => (
                   <button
@@ -400,10 +428,13 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                       {msg.redirectToQuickOrder && onOpenQuickOrder ? (
                         <button
                           type="button"
-                          onClick={onOpenQuickOrder}
-                          className="apple-pressable px-3.5 py-1.5 rounded-full bg-[#E63C3A] hover:bg-[#C92E2C] text-[#FFFFFF] text-[11.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                          onClick={() => onOpenQuickOrder(msg.originalQuery)}
+                          className={`apple-pressable px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${isDark
+                            ? 'bg-[#E7E1CE] text-[#2E1F14] hover:brightness-95'
+                            : 'bg-[#2E1F14] text-[#F7F5EE] hover:bg-[#3B281A]'
+                            }`}
                         >
-                          <span>Buka Tambah Pesanan (Sabana AI)</span>
+                          <span>Catat di Tambah Pesanan</span>
                           <ArrowRight className="w-3 h-3" />
                         </button>
                       ) : resp?.meta?.args?.failure_kind === 'validation' ? (

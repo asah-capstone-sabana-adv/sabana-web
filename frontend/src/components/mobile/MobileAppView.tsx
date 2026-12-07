@@ -515,6 +515,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   });
   const [quickOrderResetSignal, setQuickOrderResetSignal] = useState(0);
   const [quickOrderInitialTab, setQuickOrderInitialTab] = useState<'ai-extract' | 'manual-walkin'>('ai-extract');
+  const [quickOrderInitialChat, setQuickOrderInitialChat] = useState('');
 
   const mainSwipeHandlers = useHorizontalSwipe({
     onSwipeNext: handleSwipeNextTab,
@@ -877,8 +878,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   const pendingCount = orders.filter((o) => o.status === 'Diajukan').length;
 
-  const openQuickOrder = (tab: 'ai-extract' | 'manual-walkin' = 'ai-extract') => {
+  const openQuickOrder = (
+    tab: 'ai-extract' | 'manual-walkin' = 'ai-extract',
+    rawChat = ''
+  ) => {
     setQuickOrderInitialTab(tab);
+    setQuickOrderInitialChat(rawChat);
     setIsQuickOrderOpen(true);
   };
 
@@ -1498,7 +1503,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 isOpen={isQuickOrderOpen}
                 initialTab={quickOrderInitialTab}
                 resetSignal={quickOrderResetSignal}
-                onClose={() => setIsQuickOrderOpen(false)}
+                initialRawChat={quickOrderInitialChat}
+                isDark={isModernDark}
+                onClose={() => {
+                  setIsQuickOrderOpen(false);
+                  setQuickOrderInitialChat('');
+                }}
+                onOpenAssistant={() => setIsAssistantOpen(true)}
                 detailedStocks={resolvedDetailedStocks}
                 sampleChats={sampleChats}
                 onSaveBookingOrder={(newOrder) => {
@@ -7077,7 +7088,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     {
                       step: '01',
                       title: 'Catat Pesanan (Chat WA AI atau Walk-in)',
-                      desc: 'Ketuk tombol bintang di pojok kanan bawah. Tempel chat WhatsApp agar AI menyusun draf otomatis, periksa kelengkapan (tanggal kembali, wilayah, metode bayar), lalu simpan. Jika layanan AI sedang sibuk, pakai tab Manual Walk-in.',
+                      desc: 'Ketuk Pesanan Baru (ikon + di tab Pesanan) atau kartu Catat Pesanan dari Chat WA di Asisten. Tempel chat WhatsApp agar AI menyusun draf otomatis, periksa kelengkapan (tanggal kembali, wilayah, metode bayar), lalu simpan. Tombol bintang membuka Asisten untuk tanya stok/harga. Jika layanan AI sedang sibuk, pakai tab Kasir Walk-in.',
                     },
                     {
                       step: '02',
@@ -7613,9 +7624,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 setBerandaTab('rekap');
               }
             }}
-            onOpenQuickOrder={() => {
+            onOpenQuickOrder={(rawChat) => {
               setIsAssistantOpen(false);
-              openQuickOrder('ai-extract');
+              openQuickOrder('ai-extract', rawChat);
             }}
           />
         </React.Suspense>
