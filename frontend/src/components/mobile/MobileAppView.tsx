@@ -216,7 +216,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const handleSelectBottomTab = (id: 'beranda' | 'pesanan' | 'stok' | 'profil') => {
     setOptimisticNavTab(id);
     setIsQuickOrderOpen(false);
-    setIsThemeDetailOpen(false);
     if (id === 'beranda') {
       setBerandaTab('all');
     }
@@ -516,9 +515,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginSuccessToast, setLoginSuccessToast] = useState(false);
 
-  // Mobile Profile Edit & Theme Detail Subpage State
+  // Mobile Profile Edit State
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [isThemeDetailOpen, setIsThemeDetailOpen] = useState(false);
   const [profileNameDraft, setProfileNameDraft] = useState(currentUser?.name || '');
   const [profileSaveFeedback, setProfileSaveFeedback] = useState<string | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -870,7 +868,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <div
                 className={`absolute inset-0 bg-gradient-to-b ${isAppleIosDark
                   ? 'from-[#090E0C]/72 via-[#0B120F]/50 to-[#070B09]/80'
-                  : 'from-[#0E1F1A]/42 via-transparent to-[#F4F5F2]/18'
+                  : 'from-[#0B1A15]/60 via-[#0B1A15]/12 to-[#F4F5F2]/18'
                   }`}
               />
             </>
@@ -1138,31 +1136,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </div>
             )
           ) : isCardyProfil ? (
-            isThemeDetailOpen ? (
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
-                <div className="flex justify-start">
-                  <button
-                    type="button"
-                    onClick={() => setIsThemeDetailOpen(false)}
-                    className={`inline-flex items-center gap-1 text-[13px] font-semibold cursor-pointer transition-opacity hover:opacity-75 ${isMountainGlass
-                      ? 'mg-on-backdrop'
-                      : 'text-[var(--sabana-primary)]'
-                      }`}
-                  >
-                    <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
-                    <span>Pengaturan</span>
-                  </button>
-                </div>
-                <h1 className={`font-display text-[17px] font-bold tracking-[-0.02em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
-                  Tampilan &amp; Tema
-                </h1>
-                <div aria-hidden="true" />
-              </div>
-            ) : (
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
-                <div aria-hidden="true" />
-                <h1 className={`font-display text-[20px] font-bold tracking-[-0.02em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
-                  Pengaturan
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
+              <div aria-hidden="true" />
+              <h1 className={`font-display text-[20px] font-bold tracking-[-0.02em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
+                Pengaturan
                 </h1>
                 <div className="flex justify-end">
                   <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${isMountainGlass
@@ -1175,7 +1152,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </span>
                 </div>
               </div>
-            )
           ) : isBrandHeader ? (
             <>
               <div className="flex items-center gap-2.5 min-w-0">
@@ -1375,7 +1351,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         className={`relative z-10 flex-1 w-full max-w-[430px] mx-auto px-4 ${isQuickOrderOpen
           ? 'pb-[calc(1rem+env(safe-area-inset-bottom))]'
           : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
-          } ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden' : ''
+          } ${isCardyBeranda || isCardySageScreen || isCardyQuickOrder ? 'overflow-y-auto overflow-x-hidden scrollbar-none' : ''
           } ${isCardyBeranda
             ? 'pt-1'
             : isManagingStockDetail
@@ -1911,13 +1887,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         if (isAppleIos) {
                         return (
                           <div className="pt-1.5 space-y-3.5">
-                            {/* 1. DASBOR PEMANTAUAN LENGKAP (langsung di atas seperti screenshot) */}
-                            <DsMonitoringDashboard
-                              variant={chartVariant === 'default' ? 'cardy' : chartVariant}
-                              onOpenStockMaster={() => setBerandaTab('master')}
-                            />
-
-                            {/* 2. KARTU PINTASAN REKAP HARIAN */}
+                            {/* 1. STRIP HARI INI — REKAP HARIAN (Prioritas utama di atas lipatan layar) */}
                             <button
                               type="button"
                               onClick={() => setBerandaTab('rekap')}
@@ -1928,10 +1898,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             >
                               <div className="min-w-0">
                                 <div className="text-[10px] font-bold uppercase tracking-[0.07em] text-[var(--sabana-muted)]">
-                                  REKAP HARIAN
+                                  HARI INI &middot; REKAP HARIAN
                                 </div>
                                 <div className="text-[13px] font-bold mt-0.5 tabular-nums truncate">
-                                  {dailyRecap.totalPreparedOrders} siap/ambil · {dailyRecap.totalUnitsOut} di luar
+                                  {dailyRecap.totalPreparedOrders} siap/ambil &middot; {dailyRecap.totalUnitsOut} di luar
                                 </div>
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
@@ -1948,6 +1918,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <ChevronRight className="w-4 h-4 text-[var(--sabana-muted)]" />
                               </div>
                             </button>
+
+                            {/* 2. DASBOR PEMANTAUAN LENGKAP */}
+                            <DsMonitoringDashboard
+                              variant={chartVariant === 'default' ? 'cardy' : chartVariant}
+                              onOpenStockMaster={() => setBerandaTab('master')}
+                            />
 
                             {/* 3. REKOMENDASI OPERASIONAL (Dari Insight Bisnis) */}
                             <DsBusinessInsightPanel
@@ -4942,8 +4918,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       return (
                         <div className="space-y-4 text-[var(--sabana-ink)]">
-                          {/* Profile Header (disembunyikan saat membuka halaman detail Tampilan & Tema) */}
-                          {!isThemeDetailOpen && (isMountainGlass ? (
+                          {/* Profile Header */}
+                          {isMountainGlass ? (
                             <div className="rounded-[24px] bg-[#FFFFFF]/44 backdrop-blur-xl border border-white/54 p-4 space-y-3.5 shadow-[0_10px_28px_rgba(10,30,29,0.12)]">
                               <div className="flex items-center gap-3.5">
                                 <div className="relative w-[60px] h-[60px] rounded-full bg-[#0D2B2A] text-[#F4FAF9] font-display text-[20px] font-extrabold flex items-center justify-center shrink-0 shadow-sm">
@@ -5001,7 +4977,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 {currentUser.role} &middot; {currentUser.username || currentUser.email}
                               </p>
                             </div>
-                          ))}
+                          )}
 
                           {profileSaveFeedback && (
                             <div className="px-3.5 py-2 rounded-full bg-[#FFFFFF]/80 backdrop-blur-md border border-white/60 text-[12px] font-medium text-[#141414] flex items-center gap-2">
@@ -5051,107 +5027,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             </form>
                           )}
 
-                          {isThemeDetailOpen ? (
-                            <div className="space-y-4 pt-1">
-                              {/* Section 1: Mode Terang / Gelap (Large Live Preview Cards ala iOS Appearance) */}
-                              <div
-                                className={`rounded-[22px] border p-4 space-y-3 ${isAppleIos
-                                  ? isAppleIosDark
-                                    ? 'bg-[#1C1C1E] border-white/10'
-                                    : 'bg-[#FFFFFF] border-black/7 shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
-                                  : 'bg-[#FFFFFF]/80 backdrop-blur-md border-white/70 shadow-[0_8px_24px_rgba(20,20,20,0.06)]'
-                                  }`}
-                              >
-                                <div>
-                                  <div className="text-[14px] font-bold text-[var(--sabana-ink)]">
-                                    Mode Layar
-                                  </div>
-                                  <div className="text-[11.5px] text-[var(--sabana-muted)] mt-0.5">
-                                    Pilih tampilan terang atau gelap untuk kenyamanan mata
-                                  </div>
-                                </div>
-
-                                <div
-                                  role="group"
-                                  aria-label="Pilih mode terang atau gelap"
-                                  className="grid grid-cols-2 gap-3"
-                                >
-                                  {/* Terang */}
-                                  <button
-                                    type="button"
-                                    aria-pressed={!isDarkPreset}
-                                    onClick={() => handleSelectStyle('apple-ios')}
-                                    className="apple-pressable flex flex-col items-center gap-2 cursor-pointer group"
-                                  >
-                                    <div
-                                      className={`w-full aspect-[4/3] rounded-[16px] p-2.5 flex flex-col justify-between border transition-all bg-[#F7F3EE] ${!isDarkPreset
-                                          ? 'ring-2 ring-[var(--sabana-primary)] border-transparent shadow-sm'
-                                          : 'border-black/10 opacity-75 group-hover:opacity-100'
-                                        }`}
-                                    >
-                                      <div className="w-full rounded-[10px] p-2 space-y-1.5 bg-[#FFFFFF] shadow-2xs">
-                                        <div className="flex items-end gap-1 h-4">
-                                          <span className="flex-1 h-2.5 rounded-[2px] bg-[#D97745]" />
-                                          <span className="flex-1 h-3.5 rounded-[2px] bg-[#1F7A72]" />
-                                          <span className="flex-1 h-3 rounded-[2px] bg-[#E0A94F]" />
-                                          <span className="flex-1 h-4 rounded-[2px] bg-[#1F7A72]" />
-                                        </div>
-                                        <div className="h-1.5 w-2/3 rounded-full bg-black/15" />
-                                      </div>
-                                      <div className="mx-auto w-3/4 h-2.5 rounded-full bg-[#141414] flex items-center px-1">
-                                        <span className="w-4 h-1 rounded-full bg-[#1F7A72]" />
-                                      </div>
-                                    </div>
-                                    <span className={`text-[12.5px] font-bold inline-flex items-center gap-1.5 ${!isDarkPreset ? 'text-[var(--sabana-primary)]' : 'text-[var(--sabana-muted)]'}`}>
-                                      <Sun className="w-3.5 h-3.5" />
-                                      <span>Terang</span>
-                                    </span>
-                                  </button>
-
-                                  {/* Gelap */}
-                                  <button
-                                    type="button"
-                                    aria-pressed={isDarkPreset}
-                                    onClick={() => handleSelectStyle('apple-ios-dark')}
-                                    className="apple-pressable flex flex-col items-center gap-2 cursor-pointer group"
-                                  >
-                                    <div
-                                      className={`w-full aspect-[4/3] rounded-[16px] p-2.5 flex flex-col justify-between border transition-all bg-[#000000] ${isDarkPreset
-                                          ? 'ring-2 ring-[var(--sabana-primary)] border-transparent shadow-sm'
-                                          : 'border-black/10 opacity-75 group-hover:opacity-100'
-                                        }`}
-                                    >
-                                      <div className="w-full rounded-[10px] p-2 space-y-1.5 bg-[#1C1C1E]">
-                                        <div className="flex items-end gap-1 h-4">
-                                          <span className="flex-1 h-2.5 rounded-[2px] bg-[#E88A5A]" />
-                                          <span className="flex-1 h-3.5 rounded-[2px] bg-[#34D399]" />
-                                          <span className="flex-1 h-3 rounded-[2px] bg-[#F3C16B]" />
-                                          <span className="flex-1 h-4 rounded-[2px] bg-[#34D399]" />
-                                        </div>
-                                        <div className="h-1.5 w-2/3 rounded-full bg-white/20" />
-                                      </div>
-                                      <div className="mx-auto w-3/4 h-2.5 rounded-full bg-[#1C1C1E] border border-white/10 flex items-center px-1">
-                                        <span className="w-4 h-1 rounded-full bg-[#34D399]" />
-                                      </div>
-                                    </div>
-                                    <span className={`text-[12.5px] font-bold inline-flex items-center gap-1.5 ${isDarkPreset ? 'text-[var(--sabana-primary)]' : 'text-[var(--sabana-muted)]'}`}>
-                                      <Moon className="w-3.5 h-3.5" />
-                                      <span>Gelap</span>
-                                    </span>
-                                  </button>
-                                </div>
-                              </div>
-                            </div>
-                          ) : (
-                            /* Minimalist Profile Menu List (Clean Grouped Settings ala iOS) */
-                            <div
-                              className={`rounded-[24px] border px-4 py-1 divide-y ${isAppleIos
-                                ? isAppleIosDark
-                                  ? 'bg-[#1C1C1E] border-white/10 divide-white/8'
-                                  : 'bg-[#FFFFFF] border-black/7 divide-black/6 shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
-                                : 'bg-[#FFFFFF]/80 backdrop-blur-md border-white/70 shadow-[0_8px_24px_rgba(20,20,20,0.06)] divide-black/6'
-                                }`}
-                            >
+                          {/* Minimalist Profile Menu List (Clean Grouped Settings ala iOS) */}
+                          <div
+                            className={`rounded-[24px] border px-4 py-1 divide-y ${isAppleIos
+                              ? isAppleIosDark
+                                ? 'bg-[#1C1C1E] border-white/10 divide-white/8'
+                                : 'bg-[#FFFFFF] border-black/7 divide-black/6 shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                              : 'bg-[#FFFFFF]/80 backdrop-blur-md border-white/70 shadow-[0_8px_24px_rgba(20,20,20,0.06)] divide-black/6'
+                              }`}
+                          >
                               {/* Edit Profil */}
                               <button
                                 type="button"
@@ -5170,25 +5054,59 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <ChevronRight className="w-4 h-4 text-[var(--sabana-muted)]" />
                               </button>
 
-                              {/* Tampilan & Tema -> Membuka Halaman Detail Tema */}
-                              <button
-                                type="button"
-                                onClick={() => setIsThemeDetailOpen(true)}
-                                className="w-full flex items-center justify-between py-3 text-left cursor-pointer"
-                              >
+                              {/* Mode Layar — Sakelar Langsung Terang | Gelap */}
+                              <div className="flex items-center justify-between py-3 gap-2">
                                 <div className="flex items-center gap-3.5 min-w-0">
-                                  {renderSettingIcon(<Sparkles className="w-[18px] h-[18px] stroke-[1.75] shrink-0" />)}
+                                  {renderSettingIcon(
+                                    isDarkPreset ? (
+                                      <Moon className="w-[18px] h-[18px] stroke-[1.75] shrink-0" />
+                                    ) : (
+                                      <Sun className="w-[18px] h-[18px] stroke-[1.75] shrink-0" />
+                                    )
+                                  )}
                                   <div className="min-w-0">
                                     <div className="text-[15px] font-semibold text-[var(--sabana-ink)]">
-                                      Tampilan &amp; Tema
+                                      Mode Layar
                                     </div>
                                     <div className="text-[11px] text-[var(--sabana-muted)] truncate">
-                                      {isAppleIos ? 'Apple' : 'Sabana'} &middot; {isDarkPreset ? 'Gelap' : 'Terang'}
+                                      Sabana Clean &middot; {isDarkPreset ? 'Gelap' : 'Terang'}
                                     </div>
                                   </div>
                                 </div>
-                                <ChevronRight className="w-4 h-4 text-[var(--sabana-muted)] shrink-0" />
-                              </button>
+                                <div
+                                  role="group"
+                                  aria-label="Pilih mode terang atau gelap"
+                                  className={`p-0.5 rounded-full inline-flex items-center gap-0.5 shrink-0 border ${isAppleIosDark
+                                    ? 'bg-[#2C2C2E] border-white/10'
+                                    : 'bg-[#EFEAE2] border-black/8'
+                                    }`}
+                                >
+                                  <button
+                                    type="button"
+                                    aria-pressed={!isDarkPreset}
+                                    onClick={() => handleSelectStyle('apple-ios')}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${!isDarkPreset
+                                      ? 'bg-[#FFFFFF] text-[#141414] shadow-xs'
+                                      : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                                      }`}
+                                  >
+                                    <Sun className="w-3 h-3" />
+                                    <span>Terang</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    aria-pressed={isDarkPreset}
+                                    onClick={() => handleSelectStyle('apple-ios-dark')}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${isDarkPreset
+                                      ? 'bg-[#34D399] text-[#061A13] shadow-xs'
+                                      : 'text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)]'
+                                      }`}
+                                  >
+                                    <Moon className="w-3 h-3" />
+                                    <span>Gelap</span>
+                                  </button>
+                                </div>
+                              </div>
 
                               {/* Cookies & Penyimpanan Lokal */}
                               <div className="flex items-center justify-between py-3 gap-2">
@@ -5321,7 +5239,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </button>
                               )}
                             </div>
-                          )}
                         </div>
                       );
                     })() : (
@@ -6099,8 +6016,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   type="button"
                   onClick={() => setIsSparkleMenuOpen((prev) => !prev)}
                   aria-expanded={isSparkleMenuOpen}
-                  aria-label="Menu Cepat Asisten AI & Tambah Pesanan"
-                  title="Asisten AI & Tambah Pesanan"
+                  aria-label="Tambah Pesanan & Aksi Cepat"
+                  title="Tambah Pesanan & Aksi Cepat"
                   className={`apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,background-color] cursor-pointer shrink-0 backdrop-blur-xl ${isAppleIos
                     ? isAppleIosDark
                       ? 'bg-[#34D399] hover:bg-[#6EE7B7] border border-white/20 text-[#05130E] shadow-[0_14px_30px_rgba(0,0,0,0.45)]'
@@ -6113,14 +6030,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   {isSparkleMenuOpen ? (
                     <X className="w-5 h-5" />
                   ) : (
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      className="w-6 h-6"
-                      aria-hidden="true"
-                    >
-                      <path d="M12 2C12.75 8.2 15.8 11.25 22 12C15.8 12.75 12.75 15.8 12 22C11.25 15.8 8.2 12.75 2 12C8.2 11.25 11.25 8.2 12 2Z" />
-                    </svg>
+                    <Plus className="w-6 h-6 stroke-[2.25]" aria-hidden="true" />
                   )}
                 </button>
               </div>

@@ -19,6 +19,7 @@ import {
   Package,
   RefreshCw,
   ShoppingBag,
+  SlidersHorizontal,
   Trophy,
   Wallet,
 } from 'lucide-react';
@@ -156,6 +157,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [data, setData] = useState<DashboardSummaryDTO | null>(null);
   const [isDemo, setIsDemo] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
@@ -364,77 +366,107 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
           </button>
         </div>
 
-        {/* Filter: satu baris preset, lalu tanggal kustom dan kategori */}
+        {/* Bar ringkas filter + tombol buka/tutup filter */}
         <div className="space-y-2.5">
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none -mx-1 px-1 pb-0.5" role="group" aria-label="Rentang waktu">
-            {DASHBOARD_PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                aria-pressed={preset === p.id}
-                onClick={() => applyPreset(p.id)}
-                className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                  preset === p.id ? c.chipActive : c.chip
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
+          <div className="flex items-center justify-between gap-2">
+            <div className={`text-[11.5px] font-medium truncate ${c.muted}`}>
+              <span className={`font-semibold ${c.primary}`}>
+                {DASHBOARD_PRESETS.find((p) => p.id === preset)?.label ?? 'Kustom'}
+              </span>
+              {' · '}
+              <span>{data?.filter.kategori_nama ?? 'Semua kategori'}</span>
+              {data && (
+                <span className="ml-1.5 opacity-80">
+                  ({formatTanggalPendek(data.filter.start)} – {formatTanggalPendek(data.filter.end)})
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              aria-expanded={isFilterOpen}
+              onClick={() => setIsFilterOpen((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-semibold shrink-0 cursor-pointer transition-colors ${
+                isFilterOpen ? c.chipActive : c.chip
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Filter</span>
+            </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.2fr] gap-2.5 items-start pt-0.5">
-            <div className="flex flex-col gap-1.5 min-w-0">
-              <label htmlFor="ds-filter-start" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
-                Dari
-              </label>
-              <input
-                id="ds-filter-start"
-                type="date"
-                value={range.start}
-                max={range.end}
-                onChange={(e) => setCustom('start', e.target.value)}
-                className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5 min-w-0">
-              <label htmlFor="ds-filter-end" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
-                Sampai
-              </label>
-              <input
-                id="ds-filter-end"
-                type="date"
-                value={range.end}
-                min={range.start}
-                onChange={(e) => setCustom('end', e.target.value)}
-                className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
-              />
-            </div>
-            <div className="col-span-2 sm:col-span-1 flex flex-col gap-1.5 min-w-0">
-              <label htmlFor="ds-filter-category" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
-                Kategori alat
-              </label>
-              <select
-                id="ds-filter-category"
-                value={categoryId ?? ''}
-                onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
-                className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium cursor-pointer ${c.input}`}
-              >
-                <option value="">Semua kategori</option>
-                {(data?.opsi_filter.kategori ?? []).map((kat) => (
-                  <option key={kat.id} value={kat.id}>
-                    {kat.nama}
-                  </option>
+          {isFilterOpen && (
+            <div className="space-y-2.5 pt-1">
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Rentang waktu">
+                {DASHBOARD_PRESETS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={preset === p.id}
+                    onClick={() => applyPreset(p.id)}
+                    className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                      preset === p.id ? c.chipActive : c.chip
+                    }`}
+                  >
+                    {p.label}
+                  </button>
                 ))}
-              </select>
-            </div>
-          </div>
+              </div>
 
-          {data && (
-            <p className={`text-[11px] leading-relaxed pt-1 ${c.muted}`}>
-              {formatTanggalPendek(data.filter.start, true)} – {formatTanggalPendek(data.filter.end, true)} ·{' '}
-              {data.filter.jumlah_hari} hari · {data.filter.kategori_nama ?? 'semua kategori'}. Pembanding:{' '}
-              {formatTanggalPendek(data.pembanding.start)} – {formatTanggalPendek(data.pembanding.end)}.
-            </p>
+              <div className="grid grid-cols-2 gap-2.5 items-start pt-0.5">
+                <div className="flex flex-col gap-1.5 min-w-0">
+                  <label htmlFor="ds-filter-start" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                    Dari
+                  </label>
+                  <input
+                    id="ds-filter-start"
+                    type="date"
+                    value={range.start}
+                    max={range.end}
+                    onChange={(e) => setCustom('start', e.target.value)}
+                    className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5 min-w-0">
+                  <label htmlFor="ds-filter-end" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                    Sampai
+                  </label>
+                  <input
+                    id="ds-filter-end"
+                    type="date"
+                    value={range.end}
+                    min={range.start}
+                    onChange={(e) => setCustom('end', e.target.value)}
+                    className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
+                  />
+                </div>
+                <div className="col-span-2 flex flex-col gap-1.5 min-w-0">
+                  <label htmlFor="ds-filter-category" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                    Kategori alat
+                  </label>
+                  <select
+                    id="ds-filter-category"
+                    value={categoryId ?? ''}
+                    onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
+                    className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium cursor-pointer ${c.input}`}
+                  >
+                    <option value="">Semua kategori</option>
+                    {(data?.opsi_filter.kategori ?? []).map((kat) => (
+                      <option key={kat.id} value={kat.id}>
+                        {kat.nama}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {data && (
+                <p className={`text-[11px] leading-relaxed pt-1 ${c.muted}`}>
+                  {formatTanggalPendek(data.filter.start, true)} – {formatTanggalPendek(data.filter.end, true)} ·{' '}
+                  {data.filter.jumlah_hari} hari · {data.filter.kategori_nama ?? 'semua kategori'}. Pembanding:{' '}
+                  {formatTanggalPendek(data.pembanding.start)} – {formatTanggalPendek(data.pembanding.end)}.
+                </p>
+              )}
+            </div>
           )}
         </div>
 
@@ -544,7 +576,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                 />
               </div>
               <div className={`text-[11px] ${c.muted}`}>
-                {s.sedang_disewa} dari {s.total_stok} unit · saat ini
+                {s.sedang_disewa} dari {s.total_stok} unit{onOpenStockMaster ? ' · Lihat Master' : ' · saat ini'}
               </div>
             </button>
 
