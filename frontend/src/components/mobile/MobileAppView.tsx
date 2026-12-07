@@ -23,7 +23,6 @@ import {
   ShoppingBag,
   Plus,
   Calendar,
-  MessageSquarePlus,
   Sun,
   ShieldCheck,
   AlertTriangle,
@@ -482,10 +481,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     }
   };
 
-  // Bottom Sheet 2-Tab "Tambah Pesanan" & "Asisten AI Pegawai"
+  // Bottom Sheet "Tambah Pesanan" & "Asisten AI Pegawai"
   const [isQuickOrderOpen, setIsQuickOrderOpen] = useState(false);
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
-  const [isSparkleMenuOpen, setIsSparkleMenuOpen] = useState(false);
   const [isBgSheetOpen, setIsBgSheetOpen] = useState(false);
   const bgSheetDrag = useDraggableSheet({
     isOpen: isBgSheetOpen,
@@ -500,7 +498,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     enabled:
       !isQuickOrderOpen &&
       !isAssistantOpen &&
-      !isSparkleMenuOpen &&
       !isReceiptCheckOpen &&
       !isOrderFilterOpen &&
       !isGuideOpen &&
@@ -1083,22 +1080,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() => {
-                          setIsSparkleMenuOpen(false);
-                          setIsAssistantOpen(true);
-                        }}
-                        aria-label="Buka Asisten AI"
-                        title="Asisten AI"
-                        className={`apple-pressable w-9 h-9 rounded-full flex items-center justify-center border shadow-2xs transition-colors cursor-pointer ${isAppleIosDark
-                          ? 'bg-[#141917] border-white/10 text-[#F5F4F1] hover:bg-[#1C2320]'
-                          : 'bg-[#FFFFFF] border-black/[0.07] text-[#141414] hover:bg-[#FAF9F7]'
-                          }`}
-                      >
-                        <Sparkles className="w-4 h-4" />
-                      </button>
-
-                      <button
-                        type="button"
                         onClick={() => setBerandaTab('rekap')}
                         aria-label="Buka Rekap Harian"
                         title="Rekap Harian"
@@ -1137,22 +1118,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         ? 'Insight Bisnis'
                         : 'Rekap Harian'}
                   </div>
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsSparkleMenuOpen(false);
-                        setIsAssistantOpen(true);
-                      }}
-                      aria-label="Buka Asisten AI"
-                      className={`apple-pressable inline-flex items-center justify-center w-8 h-8 rounded-full border transition-colors cursor-pointer ${isAppleIosDark
-                        ? 'bg-[#141917] border-white/15 text-[#F5F7F6] hover:bg-[#1C2320]'
-                        : 'bg-[#FFFFFF] border-black/10 text-[#141414] hover:bg-[#F4F5F2] shadow-xs'
-                        }`}
-                    >
-                      <Sparkles className="w-3.5 h-3.5 text-[var(--sabana-primary)]" />
-                    </button>
-                  </div>
+                  <div aria-hidden="true" />
                 </div>
               )
             ) : (
@@ -1183,10 +1149,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   </h1>
                   <button
                     type="button"
-                    onClick={() => {
-                      setIsSparkleMenuOpen(false);
-                      setIsAssistantOpen(true);
-                    }}
+                    onClick={() => setIsAssistantOpen(true)}
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border transition-colors cursor-pointer active:scale-[0.98] ${isAppleIos
                       ? isAppleIosDark
                         ? 'bg-[#1C1C1E] border-white/12 text-[#FFFFFF] hover:bg-[#2C2C2E]'
@@ -1362,16 +1325,52 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               </div>
             </div>
           ) : activeTab === 'pesanan' ? (
-            <div className="flex items-center justify-center w-full">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
+              <div aria-hidden="true" />
               <h1 className={`font-editorial text-[22px] font-medium tracking-[-0.01em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
                 Kelola Pesanan
               </h1>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => openQuickOrder('ai-extract')}
+                  aria-label="Catat Pesanan Baru"
+                  title="Catat Pesanan"
+                  className={`apple-pressable w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${isAppleIos
+                    ? isAppleIosDark
+                      ? 'bg-[#141917] border-white/12 text-[#F5F4F1] hover:bg-[#1C2320]'
+                      : 'bg-[#FFFFFF] border-black/[0.08] text-[#141414] hover:bg-[#FAF9F7] shadow-2xs'
+                    : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-ink)]'
+                    }`}
+                >
+                  <Plus className="w-4 h-4 stroke-[2.2]" />
+                </button>
+              </div>
             </div>
           ) : (
-            <div className="flex items-center justify-center w-full">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
+              <div aria-hidden="true" />
               <h1 className={`font-editorial text-[22px] font-medium tracking-[-0.01em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
                 Kelola Stok
               </h1>
+              <div className="flex justify-end">
+                {onOpenAddModal && (
+                  <button
+                    type="button"
+                    onClick={onOpenAddModal}
+                    aria-label="Tambah Alat Baru"
+                    title="Tambah Alat"
+                    className={`apple-pressable w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${isAppleIos
+                      ? isAppleIosDark
+                        ? 'bg-[#141917] border-white/12 text-[#F5F4F1] hover:bg-[#1C2320]'
+                        : 'bg-[#FFFFFF] border-black/[0.08] text-[#141414] hover:bg-[#FAF9F7] shadow-2xs'
+                      : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-ink)]'
+                      }`}
+                  >
+                    <Plus className="w-4 h-4 stroke-[2.2]" />
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </header>
@@ -4693,21 +4692,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </button>
                             )}
                           </div>
-                          {onOpenAddModal && (
+                          {onOpenAddModal && !isAppleIos && (
                             <button
                               type="button"
                               onClick={onOpenAddModal}
                               aria-label="Tambah Alat"
                               title="Tambah Alat"
-                              className={`w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isAppleIos
-                                ? isAppleIosDark
-                                  ? 'bg-[#F5F4F1] hover:bg-white text-[#09110F]'
-                                  : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF]'
-                                : isModernDark
-                                  ? 'cardy-dark-preserve-light hover:opacity-90'
-                                  : isCardy
-                                    ? 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
-                                    : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                              className={`w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isModernDark
+                                ? 'cardy-dark-preserve-light hover:opacity-90'
+                                : isCardy
+                                  ? 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
+                                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
                                 }`}
                             >
                               <Plus className="w-4.5 h-4.5 stroke-[2.2]" />
@@ -6878,120 +6873,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </nav>
               </LayoutGroup>
 
-              <div className="relative shrink-0">
-                <AnimatePresence>
-                  {isSparkleMenuOpen && (
-                    <>
-                      <div
-                        aria-hidden="true"
-                        onClick={() => setIsSparkleMenuOpen(false)}
-                        className="fixed inset-0 z-30"
-                      />
-                      <motion.div
-                        role="menu"
-                        aria-label="Menu Cepat AI & Pesanan"
-                        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 6 }}
-                        transition={APPLE_SPRING_DEFAULT}
-                        style={{ transformOrigin: 'bottom right' }}
-                        className={`absolute bottom-[calc(100%+12px)] right-0 z-50 w-[238px] rounded-[22px] p-1.5 border backdrop-blur-2xl shadow-[0_18px_38px_rgba(0,0,0,0.28)] space-y-1 ${isAppleIos
-                          ? isAppleIosDark
-                            ? 'bg-[#0B221A]/95 border-[#B9F6DF]/18 text-[#F3FAF7]'
-                            : 'bg-white/95 border-[#0B3024]/10 text-[#092119]'
-                          : isMountainGlass
-                            ? isMountainGlassDark
-                              ? 'bg-[#0C1D20]/95 border-white/16 text-[#EEF6F5]'
-                              : 'bg-[#F5FAFA]/94 border-white/75 text-[#0D2423]'
-                            : 'bg-[#FFFFFF]/95 border-black/10 text-[#141414]'
-                          }`}
-                      >
-                        <button
-                          type="button"
-                          role="menuitem"
-                          onClick={() => {
-                            setIsSparkleMenuOpen(false);
-                            setIsAssistantOpen(true);
-                          }}
-                          className={`apple-pressable w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
-                            }`}
-                        >
-                          <span
-                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
-                              ? isAppleIosDark
-                                ? 'bg-[#34D399]/18 text-[#34D399]'
-                                : 'bg-[#1F7A72]/14 text-[#1F7A72]'
-                              : 'bg-[#0D2B2A] text-[#F6F4F1]'
-                              }`}
-                          >
-                            <Sparkles className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block text-[12.5px] font-bold leading-tight">
-                              Asisten AI Pegawai
-                            </span>
-                            <span className="block text-[10.5px] opacity-70 truncate mt-0.5">
-                              Tanya stok, tarif, rekap &amp; resi
-                            </span>
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          role="menuitem"
-                          onClick={() => {
-                            setIsSparkleMenuOpen(false);
-                            openQuickOrder('ai-extract');
-                          }}
-                          className={`apple-pressable w-full px-3 py-2.5 rounded-[16px] flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isModernDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
-                            }`}
-                        >
-                          <span
-                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
-                              ? isAppleIosDark
-                                ? 'bg-[#E88A5A]/18 text-[#E88A5A]'
-                                : 'bg-[#D97745]/14 text-[#C25D2B]'
-                              : 'bg-[#E63C3A] text-[#FFFFFF]'
-                              }`}
-                          >
-                            <MessageSquarePlus className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block text-[12.5px] font-bold leading-tight">
-                              Tambah Pesanan
-                            </span>
-                            <span className="block text-[10.5px] opacity-70 truncate mt-0.5">
-                              Ekstrak chat WA &amp; Kasir Walk-in
-                            </span>
-                          </span>
-                        </button>
-                      </motion.div>
-                    </>
-                  )}
-                </AnimatePresence>
-
-                <button
-                  type="button"
-                  onClick={() => setIsSparkleMenuOpen((prev) => !prev)}
-                  aria-expanded={isSparkleMenuOpen}
-                  aria-label="Tambah Pesanan & Aksi Cepat"
-                  title="Tambah Pesanan & Aksi Cepat"
-                  className={`apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,background-color] cursor-pointer shrink-0 backdrop-blur-xl ${isAppleIos
-                    ? isAppleIosDark
-                      ? 'bg-[#34D399] hover:bg-[#6EE7B7] border border-white/20 text-[#05130E] shadow-[0_14px_30px_rgba(0,0,0,0.45)]'
-                      : 'bg-[#141414] hover:bg-[#2A2A2A] border border-white/15 text-[#FFFFFF] shadow-[0_12px_30px_rgba(20,20,20,0.22)]'
-                    : isMountainGlass
-                      ? 'mg-preserve-pine border border-white/22 hover:brightness-110 shadow-[0_12px_28px_rgba(6,20,20,0.36)]'
-                      : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
-                    }`}
-                >
-                  {isSparkleMenuOpen ? (
-                    <X className="w-5 h-5" />
-                  ) : (
-                    <Plus className="w-6 h-6 stroke-[2.25]" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setIsAssistantOpen(true)}
+                aria-label="Buka Asisten Sabana AI"
+                title="Asisten Sabana AI"
+                className={`apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,filter,background-color] cursor-pointer shrink-0 backdrop-blur-xl ${isAppleIos
+                  ? isAppleIosDark
+                    ? 'bg-[#34D399] hover:bg-[#6EE7B7] border border-white/20 text-[#05130E] shadow-[0_14px_30px_rgba(0,0,0,0.45)]'
+                    : 'mira-hero-gradient hover:brightness-105 border border-white/25 text-[#FFFFFF] shadow-[0_12px_30px_rgba(19,91,84,0.28)]'
+                  : isMountainGlass
+                    ? 'mg-preserve-pine border border-white/22 hover:brightness-110 shadow-[0_12px_28px_rgba(6,20,20,0.36)]'
+                    : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
+                  }`}
+              >
+                <Sparkles className="w-5 h-5 stroke-[2]" aria-hidden="true" />
+              </button>
             </div>
           ) : (
             <nav
@@ -7033,16 +6930,16 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   );
                 })}
 
-                {/* Center Circular FAB (+) */}
+                {/* Center Circular FAB (Asisten Sabana AI) */}
                 <div className="flex items-center justify-center">
                   <button
                     type="button"
-                    onClick={() => openQuickOrder('ai-extract')}
-                    aria-label="Tambah Pesanan"
-                    title="Tambah Pesanan"
+                    onClick={() => setIsAssistantOpen(true)}
+                    aria-label="Buka Asisten Sabana AI"
+                    title="Asisten Sabana AI"
                     className="w-11 h-11 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] text-[var(--sabana-on-primary)] shadow-md flex items-center justify-center active:scale-95 transition-[transform,background-color] cursor-pointer"
                   >
-                    <Plus className="w-5 h-5 stroke-[2.2] text-[var(--sabana-on-primary)]" />
+                    <Sparkles className="w-5 h-5 stroke-[2] text-[var(--sabana-on-primary)]" />
                   </button>
                 </div>
 
