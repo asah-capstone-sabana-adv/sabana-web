@@ -2166,11 +2166,40 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                       {/* 1. BUSINESS INSIGHT (Prediksi & Rekomendasi) */}
                       {berandaTab === 'insight' && (
-                        <section className="pt-2.5 space-y-4">
+                        <section className="pt-1 space-y-3.5">
+                          {isAppleIos && (
+                            <div className="sabana-hero-beranda rounded-[26px] p-4 text-[#FFFFFF] space-y-3">
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                  <div className="text-[11px] font-medium text-white/80">
+                                    Insight bisnis
+                                  </div>
+                                  <h2 className="font-editorial text-[24px] font-medium leading-tight tracking-[-0.01em] text-white mt-0.5">
+                                    Prediksi &amp; Rekomendasi
+                                  </h2>
+                                  <p className="text-[11.5px] text-white/75 mt-0.5">
+                                    Prediksi 4 minggu, rekap historis &amp; rekomendasi operasional.
+                                  </p>
+                                </div>
+                                <span className="w-10 h-10 rounded-full bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                                  <Sparkles className="w-4.5 h-4.5 text-white" />
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="inline-flex items-center rounded-full bg-white/12 border border-white/18 px-2.5 py-1 text-[10.5px] font-semibold text-white/90">
+                                  Model proyeksi
+                                </span>
+                                <span className="inline-flex items-center rounded-full bg-white/12 border border-white/18 px-2.5 py-1 text-[10.5px] font-semibold text-white/90">
+                                  Rekomendasi operasional
+                                </span>
+                              </div>
+                            </div>
+                          )}
+
                           <DsBusinessInsightPanel compact cardy={isCardy} variant={chartVariant} />
 
                           <div
-                            className={`rounded-[22px] border p-4 space-y-2.5 ${isAppleIos
+                            className={`rounded-[24px] border p-4 space-y-2.5 ${isAppleIos
                               ? isAppleIosDark
                                 ? 'mira-ambient-card border-white/[0.08] text-[#F5F4F1] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
                                 : 'mira-ambient-card border-black/[0.06] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.04)]'
@@ -2183,7 +2212,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           >
                             <div className="flex items-center justify-between gap-3">
                               <div className="min-w-0">
-                                <div className="font-editorial text-[16px] font-medium">
+                                <div className="font-editorial text-[17px] font-medium">
                                   Ekspor Dataset Pesanan Anonim (DS)
                                 </div>
                                 <p className="text-[11px] text-[var(--sabana-muted)] mt-0.5">
@@ -2227,6 +2256,60 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       {berandaTab === 'master' && (
                         isAppleIos ? (
                           <section className="space-y-3.5 pt-1">
+                            <div className="sabana-hero-stok rounded-[26px] p-4 text-[#FFFFFF] space-y-3">
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                  <div className="text-[11px] font-medium text-white/80">
+                                    Master data
+                                  </div>
+                                  <h2 className="font-editorial text-[24px] font-medium leading-tight tracking-[-0.01em] text-white mt-0.5">
+                                    Ringkasan Stok
+                                  </h2>
+                                  <p className="text-[11.5px] text-white/80 mt-0.5">
+                                    {overview.totalAsset} unit aset &middot; {overview.totalReady} unit siap sewa
+                                  </p>
+                                </div>
+                                <div className="relative w-12 h-12 shrink-0 flex items-center justify-center">
+                                  <svg viewBox="0 0 48 48" className="w-12 h-12 -rotate-90" aria-hidden="true">
+                                    <circle
+                                      cx="24"
+                                      cy="24"
+                                      r="18"
+                                      fill="none"
+                                      stroke="rgba(231,225,206,0.28)"
+                                      strokeWidth="3.5"
+                                    />
+                                    <circle
+                                      cx="24"
+                                      cy="24"
+                                      r="18"
+                                      fill="none"
+                                      stroke="#E7E1CE"
+                                      strokeWidth="3.5"
+                                      strokeLinecap="round"
+                                      pathLength={100}
+                                      strokeDasharray="100"
+                                      strokeDashoffset={100 - Math.min(100, Math.max(0, Math.round(overview.availabilityRate)))}
+                                    />
+                                  </svg>
+                                  <span className="absolute text-[11px] font-bold tabular-nums text-[#E7E1CE]">
+                                    {Math.min(100, Math.max(0, Math.round(overview.availabilityRate)))}%
+                                  </span>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedCategory(null);
+                                  setActiveTab('stok');
+                                }}
+                                className="apple-pressable inline-flex items-center gap-1.5 rounded-full bg-white/14 border border-white/20 px-3 py-1.5 text-[11.5px] font-semibold text-white hover:bg-white/20 transition-colors cursor-pointer"
+                              >
+                                <span>Kelola semua stok</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
                             <StockDistributionPieChart
                               ready={overview.totalReady}
                               inUse={stokDisewa}
@@ -2289,7 +2372,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                             {/* Alat Teratas Strip */}
                             <div className="space-y-2">
-                              <div className="text-[13px] font-bold text-[var(--sabana-ink)] px-0.5">
+                              <div className="font-editorial text-[16px] font-medium text-[var(--sabana-ink)] px-0.5">
                                 Alat Teratas
                               </div>
                               <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-0.5">
@@ -2332,13 +2415,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                             {/* Daftar Master Alat */}
                             <div
-                              className={`rounded-[22px] border divide-y ${isAppleIosDark
-                                ? 'bg-[#1C1C1E] border-white/10 divide-white/8'
-                                : 'bg-[#FFFFFF] border-black/7 divide-black/6 shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                              className={`rounded-[24px] border divide-y ${isAppleIosDark
+                                ? 'mira-ambient-card border-white/[0.08] divide-white/8 shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
+                                : 'mira-ambient-card border-black/[0.06] divide-black/6 shadow-[0_2px_10px_rgba(20,20,20,0.04)]'
                                 }`}
                             >
                               <div className="px-4 py-3 flex items-center justify-between">
-                                <span className="text-[14px] font-bold text-[var(--sabana-ink)]">
+                                <span className="font-editorial text-[16px] font-medium text-[var(--sabana-ink)]">
                                   Daftar Master Alat
                                 </span>
                                 <button
@@ -2597,9 +2680,48 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 ? 'Operasional Aktif'
                                 : 'Terkendali';
                         const barHeights = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+                        const parsedRecapDate = new Date(`${selectedRecapDate}T00:00:00`);
+                        const safeRecapDate = Number.isNaN(parsedRecapDate.getTime())
+                          ? new Date()
+                          : parsedRecapDate;
+                        const recapDateLabel = safeRecapDate.toLocaleDateString('id-ID', {
+                          weekday: 'long',
+                          day: 'numeric',
+                          month: 'long',
+                        });
+                        const recapDayNum = safeRecapDate.getDate();
+                        const recapMonthShort = safeRecapDate.toLocaleDateString('id-ID', {
+                          month: 'short',
+                        });
 
                         return (
                           <section className="space-y-3.5 pt-1">
+                            {isAppleIos && (
+                              <div className="sabana-hero-pesanan rounded-[26px] p-4 text-[#FFFFFF] space-y-3">
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="min-w-0">
+                                    <div className="text-[11px] font-medium text-white/80">
+                                      Rekap harian
+                                    </div>
+                                    <h2 className="font-editorial text-[24px] font-medium leading-tight tracking-[-0.01em] text-white mt-0.5">
+                                      Operasional Hari Ini
+                                    </h2>
+                                    <p className="text-[11.5px] text-white/75 mt-0.5">
+                                      {recapDateLabel} &middot; {loadLabel}
+                                    </p>
+                                  </div>
+                                  <div className="w-12 h-12 rounded-full bg-white/14 border border-white/20 flex flex-col items-center justify-center shrink-0">
+                                    <span className="font-editorial text-[18px] font-medium leading-none tabular-nums">
+                                      {recapDayNum}
+                                    </span>
+                                    <span className="text-[8.5px] font-semibold uppercase tracking-[0.08em] text-white/75 mt-0.5">
+                                      {recapMonthShort}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+
                             {isCardy ? (() => {
                               const dayNamesId = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
                               const anchorDate = new Date(`${selectedRecapDate}T00:00:00`);
@@ -2632,10 +2754,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <div className="space-y-3.5">
                                   {/* 7-Day Daily Strip Card */}
                                   <div
-                                    className={`rounded-[22px] p-4 space-y-3 ${isAppleIos
+                                    className={`rounded-[24px] p-4 space-y-3 ${isAppleIos
                                       ? isAppleIosDark
-                                        ? 'bg-[#1C1C1E] border border-white/10 text-[#FFFFFF]'
-                                        : 'bg-[#FFFFFF] border border-black/7 text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                                        ? 'mira-ambient-card border border-white/[0.08] text-[#FFFFFF] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
+                                        : 'mira-ambient-card border border-black/[0.06] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.04)]'
                                       : isMountainGlass
                                         ? 'bg-[#0A2221]/78 backdrop-blur-xl border border-white/22 mg-preserve-white-text shadow-[0_14px_30px_rgba(6,20,20,0.28)]'
                                         : 'bg-[#141414] text-[#FFFFFF] shadow-[0_14px_30px_rgba(20,20,20,0.16)]'
@@ -2643,7 +2765,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   >
                                     <div className="flex items-center justify-between gap-2">
                                       <span
-                                        className={`text-[12px] font-semibold ${isAppleIos ? 'text-[var(--sabana-muted)]' : 'text-[#D6D4CE]'
+                                        className={`font-editorial text-[16px] font-medium ${isAppleIos ? 'text-[var(--sabana-ink)]' : 'text-[#D6D4CE]'
                                           }`}
                                       >
                                         Jadwal Mingguan
@@ -2671,8 +2793,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                           className={`py-2 px-1 rounded-[14px] flex flex-col items-center justify-center transition-colors cursor-pointer ${day.isSelected
                                             ? isAppleIos
                                               ? isAppleIosDark
-                                                ? 'bg-[#34D399] text-[#000000]'
-                                                : 'bg-[#1F7A72] text-[#FFFFFF]'
+                                                ? 'bg-[#F5F4F1] text-[#141414]'
+                                                : 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)]'
                                               : 'bg-[#E63C3A] text-[#FFFFFF]'
                                             : isAppleIos
                                               ? isAppleIosDark
@@ -2684,7 +2806,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                           <span
                                             className={`text-[10px] ${day.isSelected
                                               ? isAppleIos && isAppleIosDark
-                                                ? 'text-[#000000]/80 font-semibold'
+                                                ? 'text-[#141414]/80 font-semibold'
                                                 : 'text-white/90 font-semibold'
                                               : isAppleIos
                                                 ? 'text-[var(--sabana-muted)]'
@@ -2699,7 +2821,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                           <span
                                             className={`w-1.5 h-1.5 rounded-full mt-1.5 ${day.isSelected
                                               ? isAppleIos && isAppleIosDark
-                                                ? 'bg-[#000000]'
+                                                ? 'bg-[#141414]'
                                                 : 'bg-[#FFFFFF]'
                                               : day.hasLate
                                                 ? 'bg-[#D9382E]'
@@ -2721,10 +2843,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                                   {/* 1-Row Operational Metrics */}
                                   <div
-                                    className={`rounded-[18px] grid grid-cols-3 divide-x py-3 text-center tabular-nums ${isAppleIos
+                                    className={`rounded-[20px] grid grid-cols-3 divide-x py-3 text-center tabular-nums ${isAppleIos
                                       ? isAppleIosDark
-                                        ? 'bg-[#1C1C1E] border border-white/10 divide-white/8'
-                                        : 'bg-[#FFFFFF] border border-black/7 divide-black/6 shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                                        ? 'mira-ambient-card border border-white/[0.08] divide-white/8 shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
+                                        : 'mira-ambient-card border border-black/[0.06] divide-black/6 shadow-[0_2px_10px_rgba(20,20,20,0.04)]'
                                       : 'bg-[#E4DED2] divide-black/8'
                                       }`}
                                   >
@@ -2870,8 +2992,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                           ? isLate
                                             ? 'bg-[#D9382E] text-[#FFFFFF] font-semibold'
                                             : isAppleIosDark
-                                              ? 'bg-[#34D399] text-[#000000] font-semibold'
-                                              : 'bg-[#1F7A72] text-[#FFFFFF] font-semibold'
+                                              ? 'bg-[#F5F4F1] text-[#141414] font-semibold'
+                                              : 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] font-semibold'
                                           : isMountainGlass
                                             ? isMountainGlassDark
                                               ? 'mg-preserve-white font-semibold'
@@ -2884,7 +3006,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         : isAppleIos
                                           ? isAppleIosDark
                                             ? 'bg-[#1C1C1E] border border-white/10 text-[#EBEBF5] hover:bg-[#2C2C2E]'
-                                            : 'bg-[#EFEAE2] text-[#3C3C43] hover:bg-[#E4DED2]'
+                                            : 'bg-[#FFFFFF] border border-black/[0.06] text-[#3C3C43] hover:bg-[#FAF9F7]'
                                           : isCardy
                                             ? 'bg-[#E4DED2] text-[#000000] hover:bg-[#DBD3C4]'
                                             : isLate && dailyRecap.terlambat.length > 0
@@ -2908,7 +3030,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             {/* Bright Spotlight Order Cards */}
                             <div className="space-y-3">
                               {filteredRecapOrders.length === 0 ? (
-                                <div className={`rounded-[22px] p-6 text-center text-[13px] border ${isAppleIos ? (isAppleIosDark ? 'bg-[#1C1C1E] border-white/10 text-[#8E8E93]' : 'bg-[#FFFFFF] border-black/7 text-[#6E6A63]') : isMountainGlass ? 'mg-data-card border-white/60 text-[#1E3B39] dark:text-[#B8D0CE]' : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-muted)]'}`}>
+                                <div className={`rounded-[24px] p-6 text-center text-[13px] border ${isAppleIos ? (isAppleIosDark ? 'mira-ambient-card border-white/[0.08] text-[#8E8E93]' : 'mira-ambient-card border-black/[0.06] text-[#6E6A63] shadow-[0_2px_10px_rgba(20,20,20,0.04)]') : isMountainGlass ? 'mg-data-card border-white/60 text-[#1E3B39] dark:text-[#B8D0CE]' : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-muted)]'}`}>
                                   Tidak ada jadwal pesanan pada kategori ini untuk tanggal {selectedRecapDate}.
                                 </div>
                               ) : (
@@ -2916,7 +3038,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <div
                                     key={ord.id}
                                     className={isAppleIos
-                                      ? `rounded-[22px] p-4 space-y-3 border ${isAppleIosDark ? 'bg-[#1C1C1E] border-white/10 text-[#FFFFFF]' : 'bg-[#FFFFFF] border-black/7 text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'}`
+                                      ? `rounded-[24px] p-4 space-y-3 border ${isAppleIosDark ? 'mira-ambient-card border-white/[0.08] text-[#FFFFFF] shadow-[0_4px_16px_rgba(0,0,0,0.35)]' : 'mira-ambient-card border-black/[0.06] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.04)]'}`
                                       : 'mg-data-card bg-[#F4F6F3] text-[#111B14] border border-[#D2DFD6] rounded-[22px] p-4 space-y-3'
                                     }
                                   >
@@ -2933,7 +3055,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                           <span className={`w-1.5 h-1.5 rounded-full ${isAppleIos ? 'bg-[var(--sabana-primary)]' : 'bg-[#3D6F52]'}`} />
                                           <span>{ord.receiptCode}</span>
                                         </span>
-                                        <h4 className={`font-display text-[17px] font-bold truncate mt-1.5 leading-snug ${isAppleIos ? 'text-[var(--sabana-ink)]' : 'text-[#111B14]'}`}>
+                                        <h4 className={`font-editorial text-[18px] font-medium truncate mt-1.5 leading-snug ${isAppleIos ? 'text-[var(--sabana-ink)]' : 'text-[#111B14]'}`}>
                                           {ord.customerName}
                                         </h4>
                                         <div className={`text-[12px] tabular-nums ${isAppleIos ? 'text-[var(--sabana-muted)]' : 'text-[#586B5E]'}`}>
@@ -3026,10 +3148,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                             {/* Pengingat Singkat Gudang */}
                             <div
-                              className={`rounded-[20px] p-3.5 flex items-start gap-3 border ${isAppleIos
+                              className={`rounded-[22px] p-3.5 flex items-start gap-3 border ${isAppleIos
                                 ? isAppleIosDark
-                                  ? 'bg-[#1C1C1E] border-white/10 text-[#FFFFFF]'
-                                  : 'bg-[#FFFFFF] border-black/7 text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+                                  ? 'mira-ambient-card border-white/[0.08] text-[#FFFFFF] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
+                                  : 'mira-ambient-card border-black/[0.06] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.04)]'
                                 : 'bg-[#E6EFE8] border-[#CFE0D4] text-[#111B14]'
                                 }`}
                             >

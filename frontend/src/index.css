@@ -136,6 +136,26 @@
     linear-gradient(180deg, #1D2522 0%, #131917 30%, #0B100E 56%, #16120D 82%, #100D0A 100%);
 }
 
+/* Latar onboarding & login: foto lebih cerah dengan gradient hangat-hijau Sabana */
+.auth-photo {
+  filter: brightness(1.14) saturate(1.06);
+}
+
+.auth-overlay-welcome {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 82% 8%, rgba(255, 214, 164, 0.26) 0%, transparent 62%),
+    radial-gradient(ellipse 72% 52% at 12% 88%, rgba(61, 111, 82, 0.38) 0%, transparent 68%),
+    linear-gradient(180deg, rgba(8, 18, 15, 0.10) 0%, rgba(8, 18, 15, 0.32) 42%, rgba(4, 10, 8, 0.88) 100%);
+}
+
+.auth-overlay-login {
+  background-image:
+    radial-gradient(ellipse 62% 42% at 84% 10%, rgba(245, 186, 116, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 78% 56% at 8% 92%, rgba(34, 67, 52, 0.50) 0%, transparent 70%),
+    radial-gradient(ellipse 78% 62% at 50% 56%, rgba(6, 14, 11, 0.28) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(8, 16, 13, 0.22) 0%, rgba(7, 16, 13, 0.46) 48%, rgba(4, 9, 7, 0.92) 100%);
+}
+
 /* Orb 3D kaca permata palet Sabana pada FAB Asisten AI */
 .sabana-ai-fab-orb {
   background-color: #262D29;

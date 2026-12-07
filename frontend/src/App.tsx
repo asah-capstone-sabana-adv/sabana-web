@@ -369,20 +369,20 @@ export default function App() {
             className="pointer-events-none fixed inset-x-0 top-0 bottom-[calc(-1*max(env(safe-area-inset-bottom,0px),96px))] min-h-[calc(100lvh+96px)] lg:absolute lg:inset-0 lg:bottom-0 lg:min-h-0 z-0"
           >
             <div
-              className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${authStep === 'welcome' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
+              className={`auth-photo absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${authStep === 'welcome' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
                 }`}
               style={{ backgroundImage: "url('/assets/welcome-bg.jpg')" }}
             />
             <div
-              className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${authStep === 'login' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
+              className={`auth-photo absolute inset-0 bg-cover bg-center bg-no-repeat transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${authStep === 'login' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.03]'
                 }`}
               style={{ backgroundImage: "url('/assets/login-bg.jpg')" }}
             />
             <div
-              className={`absolute inset-0 bg-gradient-to-b transition-opacity duration-500 ${authStep === 'welcome'
-                  ? 'from-[#0D2B27]/45 via-[#091513]/68 to-[#070B0A]/96'
-                  : 'from-[#0D2B27]/50 via-[#091513]/72 to-[#070B0A]/96'
-                }`}
+              className={`absolute inset-0 auth-overlay-welcome transition-opacity duration-500 ${authStep === 'welcome' ? 'opacity-100' : 'opacity-0'}`}
+            />
+            <div
+              className={`absolute inset-0 auth-overlay-login transition-opacity duration-500 ${authStep === 'login' ? 'opacity-100' : 'opacity-0'}`}
             />
           </div>
           <div className="relative z-10 flex-1 flex flex-col justify-between">
