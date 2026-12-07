@@ -88,4 +88,13 @@ jobs:
       - name: Deploy Production to Vercel (Main)
         if: steps.check_token.outputs.has_token == 'true' && github.ref == 'refs/heads/main' && github.event_name == 'push'
         working-directory: frontend
-        run: vercel deploy --prod --token=${{ secrets.VERCEL_TOKEN }}
+        run: |
+          vercel deploy --prod --token=${{ secrets.VERCEL_TOKEN }} \
+            --build-env VITE_API_URL=https://sabana-backend-6g1z.onrender.com/api/v1 \
+            --build-env VITE_USE_MOCK=false \
+            --build-env VITE_USE_MOCK_AUTH=false \
+            --build-env VITE_USE_MOCK_ITEMS=false \
+            --build-env VITE_USE_MOCK_ORDERS=false \
+            --build-env VITE_USE_MOCK_CHAT=false \
+            --build-env VITE_USE_MOCK_PUBLIC=false \
+            --build-env VITE_USE_MOCK_ASSISTANT=false
