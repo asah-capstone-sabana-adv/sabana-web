@@ -55,7 +55,7 @@ interface DsMonitoringDashboardProps {
   afterHeroSlot?: React.ReactNode;
 }
 
-// Palet tervalidasi (CVD + kontras) untuk permukaan terang dan gelap panel.
+// Palet tervalidasi Sabana (Olive & Saddle) untuk permukaan terang dan gelap panel.
 const COLOR_PENDAPATAN = '#666533';
 const COLOR_PENGELUARAN = '#5A402D';
 const AUTO_REFRESH_MS = 60_000;
@@ -89,8 +89,8 @@ function useVariantClasses(variant: Variant) {
         : 'bg-[#F5F4F1] border border-black/[0.06] text-[#4A4945] hover:bg-[#EAE8E2]',
       // Warna aksen solid Apple x Mira x Sabana.
       chipActive: dark
-        ? 'bg-[#E7E1CE] text-[#171917] border border-transparent'
-        : 'bg-[#171917] text-[#FFFFFF] border border-transparent',
+        ? 'bg-[#E7E1CE] text-[#2E1F14] border border-transparent'
+        : 'bg-[#2E1F14] text-[#F7F5EE] border border-transparent',
       track: dark ? 'bg-white/12' : 'bg-black/8',
       tick: dark ? '#8E9893' : '#6E6E73',
       grid: dark ? 'rgba(255,255,255,0.10)' : 'rgba(20,20,20,0.08)',
@@ -274,10 +274,8 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
               className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-bold border shrink-0 ${
                 isDemo
                   ? 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/30'
-                  : isAppleVariant
-                    ? isDarkApple
-                      ? 'bg-[#A7A88D]/18 text-[#E7E1CE] border-[#A7A88D]/30'
-                      : 'bg-[#666533]/14 text-[#4A4922] border-[#666533]/25'
+                  : isAppleVariant && isDarkApple
+                    ? 'bg-[#34D399]/16 text-[#34D399] border-[#34D399]/30'
                     : 'bg-[#CCFBF1] text-[#115E59] border-[#14B8A6]/30'
               }`}
             >
@@ -291,8 +289,8 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
               className={`text-[11.5px] font-semibold shrink-0 cursor-pointer transition-opacity hover:opacity-80 ${
                 isAppleVariant
                   ? isDarkApple
-                    ? 'text-[#E7E1CE]'
-                    : 'text-[#39423D]'
+                    ? 'text-[#34D399]'
+                    : 'text-[#1F7A72]'
                   : c.primary
               }`}
             >
@@ -378,7 +376,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
             Dari
           </label>
           <div
-            className={`relative flex items-center justify-between gap-1.5 w-full h-[38px] rounded-[12px] px-3 ${c.input} focus-within:ring-2 focus-within:ring-[#666533]/35 transition-shadow`}
+            className={`relative flex items-center justify-between gap-1.5 w-full h-[38px] rounded-[12px] px-3 ${c.input} focus-within:ring-2 focus-within:ring-[#1F7A72]/35 transition-shadow`}
           >
             <span className="text-[12.5px] font-medium tabular-nums truncate">
               {formatTanggalPendek(range.start, true)}
@@ -407,7 +405,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
             Sampai
           </label>
           <div
-            className={`relative flex items-center justify-between gap-1.5 w-full h-[38px] rounded-[12px] px-3 ${c.input} focus-within:ring-2 focus-within:ring-[#666533]/35 transition-shadow`}
+            className={`relative flex items-center justify-between gap-1.5 w-full h-[38px] rounded-[12px] px-3 ${c.input} focus-within:ring-2 focus-within:ring-[#1F7A72]/35 transition-shadow`}
           >
             <span className="text-[12.5px] font-medium tabular-nums truncate">
               {formatTanggalPendek(range.end, true)}
@@ -436,7 +434,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
             Kategori alat
           </label>
           <div
-            className={`relative flex items-center justify-between gap-2 w-full h-[38px] rounded-[12px] px-3 ${c.input} focus-within:ring-2 focus-within:ring-[#666533]/35 transition-shadow`}
+            className={`relative flex items-center justify-between gap-2 w-full h-[38px] rounded-[12px] px-3 ${c.input} focus-within:ring-2 focus-within:ring-[#1F7A72]/35 transition-shadow`}
           >
             <span className="text-[12.5px] font-medium truncate">
               {selectedCategoryName}
@@ -467,11 +465,11 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
     <section aria-label="Dasbor Pemantauan Bisnis" className="space-y-4">
       {isAppleVariant ? (
         <>
-          {/* HERO VERTICAL-DISSOLVE GAYA MIRA (Pine Slate -> Glacial Mist -> Warm Parchment Cradle) */}
+          {/* HERO GRADIENT CARD GAYA MIRA BERANDA (Olive & Pine Soft-Melt + Inset 3 Metrik + Mini Bar Chart) */}
           <div
-            className={`rounded-[28px] p-3.5 space-y-3.5 text-white mira-hero-gradient ${isDarkApple
-              ? 'border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
-              : 'border border-[#39423D]/10 shadow-[0_12px_28px_rgba(57,66,61,0.14)]'
+            className={`rounded-[28px] p-4 space-y-3.5 text-white sabana-hero-beranda ${isDarkApple
+              ? 'shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
+              : 'shadow-[0_12px_28px_rgba(57,66,61,0.14)]'
               }`}
           >
             {/* Baris Kontrol Atas */}
@@ -499,7 +497,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                   aria-label="Buka filter periode"
                   onClick={() => setIsFilterOpen((v) => !v)}
                   className={`inline-flex items-center gap-1 px-2.5 h-8 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${isFilterOpen
-                    ? 'bg-white text-[#2E1F14]'
+                    ? 'bg-white text-[#135B54]'
                     : 'bg-white/16 hover:bg-white/24 text-white'
                     }`}
                 >
@@ -601,10 +599,10 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                               className={`flex-1 rounded-full transition-all ${isPeak
                                 ? isDarkApple
                                   ? 'bg-[#9BA02A]'
-                                  : 'bg-[#666533]'
+                                  : 'bg-[#5A402D]'
                                 : isDarkApple
-                                  ? 'bg-[#90A29E]/35'
-                                  : 'bg-[#90A29E]/50'
+                                  ? 'bg-[#A7A88D]/35'
+                                  : 'bg-[#666533]/35'
                                 }`}
                             />
                           );
@@ -628,7 +626,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
 
           {isDemo && (
             <div className={`${c.shell} p-3 flex gap-2.5 text-[11.5px] leading-relaxed ${c.muted}`}>
-              <Info className="w-4 h-4 shrink-0 text-[#5A402D] dark:text-[#E7E1CE] mt-0.5" />
+              <Info className="w-4 h-4 shrink-0 text-[#D97706] mt-0.5" />
               <span>
                 Mode demo menampilkan cuplikan Oktober 2026 dari data sintetis. Filter tidak menghitung ulang angka;
                 jalankan dengan backend untuk data live.
@@ -742,7 +740,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
 
           {isDemo && (
             <div className={`${c.tile} p-3 flex gap-2.5 text-[11.5px] leading-relaxed ${c.muted}`}>
-              <Info className="w-4 h-4 shrink-0 text-[#5A402D] dark:text-[#E7E1CE] mt-0.5" />
+              <Info className="w-4 h-4 shrink-0 text-[#D97706] mt-0.5" />
               <span>
                 Mode demo menampilkan cuplikan Oktober 2026 dari data sintetis. Filter tidak menghitung ulang angka;
                 jalankan dengan backend untuk data live.

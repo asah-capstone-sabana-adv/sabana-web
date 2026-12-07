@@ -502,7 +502,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
             style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
           />
-          <div className="absolute inset-0 sabana-ai-canvas" />
+          <div className="absolute inset-0 mira-page-canvas" />
         </div>
 
         <div className="relative z-10 max-w-md w-full mx-auto flex-1 flex flex-col justify-between px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
@@ -521,11 +521,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           {/* Editorial Headline + Bento Showcase Mira Style */}
           <div className="my-auto py-4 space-y-4">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center px-2.5 py-1 rounded-full mira-pill-gradient text-[11px] font-semibold text-[#2E1F14]">
+              <div className="inline-flex items-center px-2.5 py-1 rounded-full mira-pill-gradient text-[11px] font-semibold text-[#39423D]">
                 Sabana Adventure &middot; Jombor
               </div>
               <h1 className="font-display text-[32px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#141414]">
-                Alat untuk <span className="font-editorial italic font-normal text-[#666533]">Petualang</span> Sejati
+                Alat untuk <span className="font-editorial italic font-normal text-[#1F7A72]">Petualang</span> Sejati
               </h1>
               <p className="text-[12.5px] text-[#4A4945] leading-relaxed">
                 Perlengkapan outdoor terawat &amp; siap pakai untuk setiap pendakianmu.
@@ -533,8 +533,8 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-3 items-stretch">
-              {/* Kiri: Vertical-Dissolve Pine-Olive Gradient Card */}
-              <div className="rounded-[24px] mira-hero-gradient text-[#FFFFFF] p-4 flex flex-col justify-between gap-3 shadow-[0_14px_32px_rgba(57,66,61,0.18)]">
+              {/* Kiri: Emerald Alpine Gradient Card */}
+              <div className="rounded-[24px] sabana-hero-profil text-[#FFFFFF] p-4 flex flex-col justify-between gap-3 shadow-[0_14px_32px_rgba(46,31,20,0.22)]">
                 <div>
                   <div className="font-editorial text-[24px] font-medium leading-tight text-[#FFFFFF]">
                     100% Terawat
@@ -562,13 +562,13 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   </span>
                   <div className="mt-2">
                     <div className="text-[12px] font-bold text-[#141414]">Tenda &amp; Carrier</div>
-                    <div className="text-[11px] font-semibold text-[#5A402D] tabular-nums">
+                    <div className="text-[11px] font-semibold text-[#A86B3C] tabular-nums">
                       {readyCount > 0 ? `${readyCount} Jenis Ready` : `${stockItems.length}+ Pilihan`}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex-1 rounded-[22px] bg-[#5A402D] text-[#FFFFFF] p-3.5 flex flex-col justify-between shadow-[0_10px_24px_rgba(90,64,45,0.22)]">
+                <div className="flex-1 rounded-[22px] bg-[#A86B3C] text-[#FFFFFF] p-3.5 flex flex-col justify-between shadow-[0_10px_24px_rgba(168,107,60,0.22)]">
                   <div className="font-editorial text-[18px] font-medium leading-tight text-[#FFFFFF]">
                     Booking Cepat
                   </div>

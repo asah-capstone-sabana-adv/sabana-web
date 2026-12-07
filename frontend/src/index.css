@@ -38,59 +38,121 @@
   font-optical-sizing: auto;
 }
 
-/* ========================================================================= */
-/* MIRA × PALET SABANA — 8 WARNA RESMI & 3 TEKNIK OPTIK GRADASI              */
-/* #2E1F14 · #5A402D · #666533 · #9BA02A · #A7A88D · #39423D · #90A29E · #E7E1CE */
-/* ========================================================================= */
 .mira-page-canvas {
-  background-color: #F7F6F2;
-  background-image: none;
+  background-color: #F7F6F1;
+  background-image:
+    radial-gradient(ellipse 75% 22% at 12% 0%, rgba(231, 225, 206, 0.72) 0%, transparent 76%),
+    radial-gradient(ellipse 75% 22% at 90% 0%, rgba(144, 162, 158, 0.44) 0%, rgba(167, 168, 141, 0.22) 48%, transparent 78%),
+    linear-gradient(180deg, #EFECE1 0%, #F7F6F1 240px, #F7F6F1 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-page-canvas,
 .apple-ios-dark-scope.mira-page-canvas {
-  background-color: #0B0F0D;
-  background-image: none;
+  background-color: #0B100E;
+  background-image:
+    radial-gradient(ellipse 75% 22% at 12% 0%, rgba(90, 64, 45, 0.30) 0%, transparent 75%),
+    radial-gradient(ellipse 75% 22% at 90% 0%, rgba(144, 162, 158, 0.20) 0%, rgba(57, 66, 61, 0.26) 46%, transparent 75%),
+    linear-gradient(180deg, #151B18 0%, #0B100E 240px, #0B100E 100%);
 }
 
-/* Teknik 1 (HP Kiri Mira): Diagonal Organic Cloud Mesh untuk Asisten Sabana AI & Onboarding */
-.sabana-ai-canvas {
-  background-color: #F7F5F0;
+/* Kanvas halaman unik per tab (8 warna palet Sabana) */
+.sabana-page-beranda {
+  background-color: #F7F6F1;
   background-image:
-    radial-gradient(ellipse 58% 36% at 82% 24%, rgba(255, 255, 255, 0.94) 0%, transparent 72%),
-    radial-gradient(ellipse 92% 48% at 18% 6%, rgba(57, 66, 61, 0.44) 0%, rgba(144, 162, 158, 0.52) 44%, transparent 76%),
-    radial-gradient(ellipse 75% 40% at 68% 4%, rgba(102, 101, 51, 0.30) 0%, rgba(167, 168, 141, 0.36) 45%, transparent 74%),
-    radial-gradient(ellipse 95% 32% at 50% 54%, rgba(250, 249, 245, 0.92) 0%, transparent 76%),
-    radial-gradient(ellipse 84% 40% at 16% 84%, rgba(90, 64, 45, 0.22) 0%, rgba(231, 225, 206, 0.86) 48%, transparent 78%),
-    linear-gradient(180deg, #B2C0BB 0%, #DAE1DD 26%, #F6F5F0 52%, #EFE7D8 78%, #F6F4EE 100%);
+    radial-gradient(ellipse 80% 24% at 15% 0%, rgba(231, 225, 206, 0.85) 0%, transparent 75%),
+    radial-gradient(ellipse 75% 24% at 88% 0%, rgba(155, 160, 42, 0.28) 0%, rgba(167, 168, 141, 0.35) 45%, transparent 78%),
+    linear-gradient(180deg, #ECECE0 0%, #F7F6F1 260px, #F7F6F1 100%);
+}
+.apple-ios-dark-scope.sabana-page-beranda {
+  background-color: #0B100D;
+  background-image:
+    radial-gradient(ellipse 80% 24% at 15% 0%, rgba(102, 101, 51, 0.30) 0%, transparent 75%),
+    radial-gradient(ellipse 75% 24% at 88% 0%, rgba(155, 160, 42, 0.18) 0%, transparent 75%),
+    linear-gradient(180deg, #161B14 0%, #0B100D 260px, #0B100D 100%);
+}
+
+.sabana-page-pesanan {
+  background-color: #F5F7F6;
+  background-image:
+    radial-gradient(ellipse 85% 25% at 82% 0%, rgba(144, 162, 158, 0.62) 0%, rgba(167, 168, 141, 0.26) 48%, transparent 78%),
+    radial-gradient(ellipse 70% 22% at 12% 0%, rgba(167, 168, 141, 0.35) 0%, transparent 75%),
+    linear-gradient(180deg, #E3EAE8 0%, #F5F7F6 260px, #F5F7F6 100%);
+}
+.apple-ios-dark-scope.sabana-page-pesanan {
+  background-color: #09100F;
+  background-image:
+    radial-gradient(ellipse 85% 25% at 82% 0%, rgba(144, 162, 158, 0.24) 0%, transparent 75%),
+    radial-gradient(ellipse 70% 22% at 12% 0%, rgba(57, 66, 61, 0.36) 0%, transparent 75%),
+    linear-gradient(180deg, #131D1B 0%, #09100F 260px, #09100F 100%);
+}
+
+.sabana-page-stok {
+  background-color: #F8F5EE;
+  background-image:
+    radial-gradient(ellipse 82% 24% at 14% 0%, rgba(90, 64, 45, 0.24) 0%, rgba(231, 225, 206, 0.72) 48%, transparent 78%),
+    radial-gradient(ellipse 75% 24% at 88% 0%, rgba(231, 225, 206, 0.90) 0%, transparent 78%),
+    linear-gradient(180deg, #EFE6D6 0%, #F8F5EE 260px, #F8F5EE 100%);
+}
+.apple-ios-dark-scope.sabana-page-stok {
+  background-color: #100D0A;
+  background-image:
+    radial-gradient(ellipse 82% 24% at 14% 0%, rgba(90, 64, 45, 0.36) 0%, transparent 75%),
+    radial-gradient(ellipse 75% 24% at 88% 0%, rgba(46, 31, 20, 0.55) 0%, transparent 75%),
+    linear-gradient(180deg, #1E1610 0%, #100D0A 260px, #100D0A 100%);
+}
+
+.sabana-page-profil {
+  background-color: #F6F4EE;
+  background-image:
+    radial-gradient(ellipse 75% 24% at 14% 0%, rgba(231, 225, 206, 0.88) 0%, transparent 76%),
+    radial-gradient(ellipse 75% 24% at 88% 0%, rgba(144, 162, 158, 0.36) 0%, rgba(90, 64, 45, 0.14) 50%, transparent 78%),
+    linear-gradient(180deg, #ECE7DA 0%, #F6F4EE 260px, #F6F4EE 100%);
+}
+.apple-ios-dark-scope.sabana-page-profil {
+  background-color: #0D0F0E;
+  background-image:
+    radial-gradient(ellipse 75% 24% at 14% 0%, rgba(90, 64, 45, 0.24) 0%, transparent 76%),
+    radial-gradient(ellipse 75% 24% at 88% 0%, rgba(57, 66, 61, 0.36) 0%, transparent 76%),
+    linear-gradient(180deg, #171916 0%, #0D0F0E 260px, #0D0F0E 100%);
+}
+
+/* Latar gradasi Asisten Sabana AI (Mira Horizon: kabut pegunungan -> awan putih -> perkamen & kayu sabana) */
+.sabana-ai-canvas {
+  background-color: #F7F5EE;
+  background-image:
+    radial-gradient(ellipse 92% 48% at 24% 6%, rgba(144, 162, 158, 0.78) 0%, rgba(167, 168, 141, 0.42) 48%, transparent 76%),
+    radial-gradient(ellipse 78% 44% at 86% 12%, rgba(102, 101, 51, 0.45) 0%, rgba(155, 160, 42, 0.22) 48%, transparent 74%),
+    radial-gradient(ellipse 65% 30% at 55% 44%, rgba(255, 255, 255, 0.88) 0%, transparent 74%),
+    radial-gradient(ellipse 90% 42% at 22% 86%, rgba(231, 225, 206, 0.95) 0%, rgba(90, 64, 45, 0.16) 52%, transparent 78%),
+    linear-gradient(180deg, #9FB0AC 0%, #C8D1C5 24%, #EFECE2 48%, #F3E9D8 76%, #FAF8F3 100%);
 }
 
 .sabana-ai-canvas-dark {
-  background-color: #0B0F0D;
+  background-color: #0B100E;
   background-image:
-    radial-gradient(ellipse 60% 34% at 82% 22%, rgba(144, 162, 158, 0.16) 0%, transparent 70%),
-    radial-gradient(ellipse 90% 46% at 18% 6%, rgba(57, 66, 61, 0.72) 0%, rgba(102, 101, 51, 0.26) 48%, transparent 76%),
-    radial-gradient(ellipse 82% 38% at 18% 86%, rgba(90, 64, 45, 0.36) 0%, rgba(46, 31, 20, 0.45) 48%, transparent 76%),
-    linear-gradient(180deg, #1A221F 0%, #111614 32%, #0B0F0D 56%, #16120E 82%, #110E0B 100%);
+    radial-gradient(ellipse 90% 46% at 22% 6%, rgba(144, 162, 158, 0.28) 0%, transparent 72%),
+    radial-gradient(ellipse 76% 42% at 86% 10%, rgba(102, 101, 51, 0.32) 0%, transparent 72%),
+    radial-gradient(ellipse 86% 40% at 24% 88%, rgba(90, 64, 45, 0.30) 0%, transparent 74%),
+    linear-gradient(180deg, #1D2522 0%, #131917 30%, #0B100E 56%, #16120D 82%, #100D0A 100%);
 }
 
-/* Orb 3D kaca permata Palet Sabana pada FAB Asisten Sabana AI */
+/* Orb 3D kaca permata palet Sabana pada FAB Asisten AI */
 .sabana-ai-fab-orb {
   background-color: #262D29;
   background-image:
     radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.94) 0%, rgba(231, 225, 206, 0.82) 19%, transparent 46%),
-    radial-gradient(circle at 78% 84%, rgba(155, 160, 42, 0.50) 0%, transparent 48%),
+    radial-gradient(circle at 78% 84%, rgba(155, 160, 42, 0.52) 0%, transparent 48%),
     radial-gradient(circle at 46% 48%, #666533 0%, #39423D 56%, #1B211E 100%);
   box-shadow:
     inset 0 1.5px 2.5px rgba(255, 255, 255, 0.75),
     inset -3px -5px 10px rgba(14, 18, 16, 0.68),
     inset 2px 3px 8px rgba(231, 225, 206, 0.28),
-    0 4px 12px rgba(57, 66, 61, 0.32);
+    0 4px 12px rgba(57, 66, 61, 0.34);
 }
 
 /* Skeleton Mira: shimmer lembut, hemat GPU (hanya background-position) */
 .mira-skeleton {
-  background-image: linear-gradient(90deg, rgba(24, 26, 23, 0.05) 0%, rgba(24, 26, 23, 0.105) 45%, rgba(24, 26, 23, 0.05) 90%);
+  background-image: linear-gradient(90deg, rgba(20, 20, 20, 0.055) 0%, rgba(20, 20, 20, 0.11) 45%, rgba(20, 20, 20, 0.055) 90%);
   background-size: 240% 100%;
   animation: mira-skeleton-shimmer 1.5s ease-in-out infinite;
 }
@@ -104,118 +166,119 @@
 }
 
 @keyframes mira-skeleton-shimmer {
-  0% {
-    background-position: 100% 0;
-  }
-
-  100% {
-    background-position: -100% 0;
-  }
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mira-skeleton {
-    animation: none;
-  }
+  .mira-skeleton { animation: none; }
 }
 
-/* Permukaan kartu bersih (penahanan 90% ruang netral ala referensi Mira) */
 .mira-ambient-card {
-  background-color: #FFFFFF;
-  background-image: none;
+  background-color: #FCFBF9;
+  background-image:
+    radial-gradient(circle at 96% 6%, rgba(144, 162, 158, 0.13) 0%, transparent 52%),
+    radial-gradient(circle at 4% 96%, rgba(231, 225, 206, 0.45) 0%, transparent 54%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-ambient-card {
-  background-color: #141917;
-  background-image: none;
+  background-color: #131815;
+  background-image:
+    radial-gradient(circle at 96% 6%, rgba(144, 162, 158, 0.11) 0%, transparent 54%),
+    radial-gradient(circle at 4% 96%, rgba(90, 64, 45, 0.15) 0%, transparent 54%);
 }
 
-/* Teknik 2 (HP Tengah Mira): Vertical-Dissolve Hero Card (Atas Pekat -> Bawah Buaian Pastel) */
+/* Hero Soft-Melt unik per halaman (atas pekat kontras tinggi -> meleleh lembut ke inset putih) */
+.sabana-hero-beranda,
 .mira-hero-gradient {
-  background-color: #39423D;
   background-image:
-    radial-gradient(ellipse 75% 55% at 86% 8%, rgba(102, 101, 51, 0.56) 0%, transparent 66%),
-    radial-gradient(ellipse 60% 45% at 14% 12%, rgba(57, 66, 61, 0.80) 0%, transparent 68%),
-    linear-gradient(180deg, #313A35 0%, #48534B 27%, #7A8B84 52%, #C1CAC5 75%, #E7E5DA 100%);
+    radial-gradient(ellipse 85% 55% at 85% 8%, rgba(155, 160, 42, 0.42) 0%, transparent 62%),
+    radial-gradient(ellipse 80% 55% at 15% 15%, rgba(57, 66, 61, 0.88) 0%, transparent 68%),
+    linear-gradient(180deg, #39423D 0%, #666533 36%, #A7A88D 62%, #DDDDC9 82%, #F1EFE4 100%);
+  border: 1px solid rgba(102, 101, 51, 0.12);
 }
 
+:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-beranda,
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-hero-gradient {
-  background-color: #1D2320;
   background-image:
-    radial-gradient(ellipse 75% 55% at 86% 8%, rgba(102, 101, 51, 0.36) 0%, transparent 66%),
-    linear-gradient(180deg, #252E2A 0%, #2D3631 32%, #202724 66%, #171D1A 100%);
+    radial-gradient(ellipse 85% 55% at 85% 8%, rgba(155, 160, 42, 0.24) 0%, transparent 62%),
+    linear-gradient(180deg, #2B332E 0%, #4A4A25 38%, #262A1B 70%, #141814 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
 
-/* Teknik 3 (HP Kanan Mira): Top Crown Dual-Tone Aurora di pucuk layar */
-.mira-crown-cool {
+.sabana-hero-pesanan {
   background-image:
-    radial-gradient(ellipse 72% 78% at 14% 0%, rgba(90, 64, 45, 0.24) 0%, rgba(231, 225, 206, 0.78) 48%, transparent 86%),
-    radial-gradient(ellipse 72% 78% at 88% 0%, rgba(144, 162, 158, 0.58) 0%, rgba(167, 168, 141, 0.34) 48%, transparent 86%);
+    radial-gradient(ellipse 85% 55% at 86% 10%, rgba(144, 162, 158, 0.50) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 55% at 16% 15%, rgba(42, 50, 46, 0.88) 0%, transparent 66%),
+    linear-gradient(180deg, #2A322E 0%, #39423D 34%, #90A29E 60%, #D2DDD9 80%, #EEF2F0 100%);
+  border: 1px solid rgba(57, 66, 61, 0.12);
 }
 
-.mira-crown-warm {
+:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-pesanan {
   background-image:
-    radial-gradient(ellipse 76% 80% at 18% 0%, rgba(90, 64, 45, 0.32) 0%, rgba(231, 225, 206, 0.88) 50%, transparent 88%),
-    radial-gradient(ellipse 68% 74% at 88% 0%, rgba(167, 168, 141, 0.52) 0%, rgba(155, 160, 42, 0.18) 46%, transparent 84%);
+    radial-gradient(ellipse 85% 55% at 86% 10%, rgba(144, 162, 158, 0.22) 0%, transparent 60%),
+    linear-gradient(180deg, #202724 0%, #39423D 38%, #222B28 70%, #121816 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .mira-crown-cool,
-:where([data-theme="dark"], .apple-ios-dark-scope) .mira-crown-warm {
+.sabana-hero-stok,
+.mira-terracotta-gradient {
   background-image:
-    radial-gradient(ellipse 72% 75% at 15% 0%, rgba(90, 64, 45, 0.32) 0%, transparent 80%),
-    radial-gradient(ellipse 72% 75% at 88% 0%, rgba(144, 162, 158, 0.22) 0%, transparent 80%);
+    radial-gradient(ellipse 85% 55% at 86% 10%, rgba(167, 168, 141, 0.32) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 55% at 16% 15%, rgba(46, 31, 20, 0.85) 0%, transparent 66%),
+    linear-gradient(180deg, #2E1F14 0%, #5A402D 34%, #9E8770 60%, #E2D8C6 80%, #F2EDE1 100%);
+  border: 1px solid rgba(90, 64, 45, 0.12);
 }
 
-/* Soft Highlight Tiles (seperti tile "Oct 26 · Tight" pada HP Kanan Mira) */
-.mira-soft-tile-warm {
-  background-image: linear-gradient(180deg, rgba(231, 225, 206, 0.68) 0%, rgba(90, 64, 45, 0.16) 100%);
-  border-color: rgba(90, 64, 45, 0.16);
+:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-stok,
+:where([data-theme="dark"], .apple-ios-dark-scope) .mira-terracotta-gradient {
+  background-image:
+    radial-gradient(ellipse 85% 55% at 86% 10%, rgba(167, 168, 141, 0.16) 0%, transparent 60%),
+    linear-gradient(180deg, #2E1F14 0%, #4E3726 38%, #2B2017 70%, #16120E 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
 
-.mira-soft-tile-cool {
-  background-image: linear-gradient(180deg, rgba(144, 162, 158, 0.24) 0%, rgba(167, 168, 141, 0.26) 100%);
-  border-color: rgba(57, 66, 61, 0.14);
+/* Hero Full-Pigment Mesh (untuk kartu penuh teks putih tanpa inset putih di bawah: Profil, Katalog, Bubble User) */
+.sabana-hero-profil {
+  background-image:
+    radial-gradient(circle at 88% 14%, rgba(155, 160, 42, 0.28) 0%, transparent 55%),
+    radial-gradient(circle at 12% 92%, rgba(90, 64, 45, 0.50) 0%, transparent 56%),
+    linear-gradient(155deg, #2E1F14 0%, #39423D 52%, #666533 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .mira-soft-tile-warm {
-  background-image: linear-gradient(180deg, rgba(90, 64, 45, 0.28) 0%, rgba(46, 31, 20, 0.38) 100%);
-  border-color: rgba(231, 225, 206, 0.14);
+:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-profil {
+  background-image:
+    radial-gradient(circle at 88% 14%, rgba(155, 160, 42, 0.20) 0%, transparent 55%),
+    linear-gradient(155deg, #22170F 0%, #2D3530 54%, #4B4B26 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .mira-soft-tile-cool {
-  background-image: linear-gradient(180deg, rgba(144, 162, 158, 0.18) 0%, rgba(102, 101, 51, 0.22) 100%);
-  border-color: rgba(231, 225, 206, 0.14);
+/* Banner Ketersediaan Stok penuh-pigmen (#2E1F14 -> #5A402D dengan pendar #E7E1CE) */
+.sabana-earth-solid-gradient {
+  background-image:
+    radial-gradient(circle at 92% 16%, rgba(231, 225, 206, 0.24) 0%, transparent 55%),
+    linear-gradient(155deg, #2E1F14 0%, #4A3424 52%, #5A402D 100%);
 }
 
-/* Pil mikro dual-tone ("+ Sabana menyarankan") */
+:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-earth-solid-gradient {
+  background-image:
+    radial-gradient(circle at 92% 16%, rgba(231, 225, 206, 0.14) 0%, transparent 55%),
+    linear-gradient(155deg, #23170F 0%, #3A281B 52%, #4A3424 100%);
+}
+
 .mira-pill-gradient {
-  background-image: linear-gradient(90deg, rgba(144, 162, 158, 0.26) 0%, rgba(231, 225, 206, 0.85) 52%, rgba(90, 64, 45, 0.18) 100%);
+  background-image: linear-gradient(90deg, rgba(231, 225, 206, 0.85) 0%, rgba(144, 162, 158, 0.25) 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-pill-gradient {
-  background-image: linear-gradient(90deg, rgba(144, 162, 158, 0.22) 0%, rgba(102, 101, 51, 0.26) 52%, rgba(90, 64, 45, 0.30) 100%);
+  background-image: linear-gradient(90deg, rgba(90, 64, 45, 0.38) 0%, rgba(144, 162, 158, 0.24) 100%);
 }
 
 .mira-bar-gradient {
   background-image: linear-gradient(90deg, #39423D 0%, #666533 65%, #9BA02A 100%);
 }
 
-.mira-terracotta-gradient {
-  background-color: #463122;
-  background-image:
-    radial-gradient(ellipse 75% 55% at 88% 10%, rgba(102, 101, 51, 0.30) 0%, transparent 65%),
-    linear-gradient(180deg, #3A271A 0%, #5A402D 30%, #8E745F 54%, #CBBFA9 76%, #EAE4D3 100%);
-}
-
-:where([data-theme="dark"], .apple-ios-dark-scope) .mira-terracotta-gradient {
-  background-color: #261A12;
-  background-image:
-    radial-gradient(ellipse 70% 50% at 86% 10%, rgba(90, 64, 45, 0.42) 0%, transparent 65%),
-    linear-gradient(180deg, #312116 0%, #3D2A1D 32%, #261C15 65%, #1A1511 100%);
-}
-
 .mira-bar-terracotta {
-  background-image: linear-gradient(90deg, #5A402D 0%, #A7A88D 100%);
+  background-image: linear-gradient(90deg, #2E1F14 0%, #5A402D 65%, #A7A88D 100%);
 }
 
 :root {
@@ -429,8 +492,8 @@
   border-color: rgba(255, 255, 255, 0.11) !important;
 }
 
-:root[data-style="cardy-dark"] .cardy-dark-scope .divide-black\/6> :not(:first-child),
-:root[data-style="cardy-dark"] .cardy-dark-scope .divide-black\/8> :not(:first-child) {
+:root[data-style="cardy-dark"] .cardy-dark-scope .divide-black\/6 > :not(:first-child),
+:root[data-style="cardy-dark"] .cardy-dark-scope .divide-black\/8 > :not(:first-child) {
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
@@ -629,8 +692,8 @@
   border-color: rgba(255, 255, 255, 0.54) !important;
 }
 
-:root[data-style="mountain-glass"] .mountain-glass-scope .divide-black\/6> :not(:first-child),
-:root[data-style="mountain-glass"] .mountain-glass-scope .divide-black\/8> :not(:first-child) {
+:root[data-style="mountain-glass"] .mountain-glass-scope .divide-black\/6 > :not(:first-child),
+:root[data-style="mountain-glass"] .mountain-glass-scope .divide-black\/8 > :not(:first-child) {
   border-color: rgba(13, 36, 35, 0.10) !important;
 }
 
@@ -795,8 +858,8 @@
   border-color: rgba(206, 232, 229, 0.18) !important;
 }
 
-:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .divide-black\/6> :not(:first-child),
-:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .divide-black\/8> :not(:first-child) {
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .divide-black\/6 > :not(:first-child),
+:root[data-style="mountain-glass-dark"] .mountain-glass-dark-scope .divide-black\/8 > :not(:first-child) {
   border-color: rgba(206, 232, 229, 0.10) !important;
 }
 
@@ -889,30 +952,30 @@
 /* APPLE iOS SYSTEM GROUPED PRESET (WARM STONE LIGHT & OLED DARK)            */
 /* ========================================================================= */
 :root[data-style="apple-ios"] {
-  --sabana-primary: #39423D;
-  --sabana-primary-hover: #2B332F;
+  --sabana-primary: #1F7A72;
+  --sabana-primary-hover: #175E58;
   --sabana-on-primary: #FFFFFF;
-  --sabana-primary-light: rgba(102, 101, 51, 0.14);
-  --sabana-bg: #F7F6F2;
+  --sabana-primary-light: rgba(31, 122, 114, 0.12);
+  --sabana-bg: #F4F5F2;
   --sabana-surface: #FFFFFF;
   --sabana-surface-elevated: #FFFFFF;
-  --sabana-surface-muted: #F2F0EA;
-  --sabana-surface-accent: rgba(102, 101, 51, 0.12);
-  --sabana-surface-segmented: #ECEAE3;
-  --sabana-control-muted: #F2F0EA;
-  --sabana-ink: #171917;
-  --sabana-ink-secondary: #3C3F3B;
-  --sabana-muted: #6C6E69;
-  --sabana-border: rgba(23, 25, 23, 0.08);
-  --sabana-border-subtle: rgba(23, 25, 23, 0.05);
-  --sabana-border-strong: rgba(23, 25, 23, 0.16);
-  --sabana-growth: #666533;
-  --sabana-earth: #5A402D;
-  --sabana-amber: #5A402D;
-  --sabana-amber-surface: rgba(90, 64, 45, 0.13);
+  --sabana-surface-muted: #EFEFEF;
+  --sabana-surface-accent: rgba(31, 122, 114, 0.10);
+  --sabana-surface-segmented: #EAECE8;
+  --sabana-control-muted: #EFEFEF;
+  --sabana-ink: #141414;
+  --sabana-ink-secondary: #3C3C43;
+  --sabana-muted: #6E6E73;
+  --sabana-border: rgba(20, 20, 20, 0.08);
+  --sabana-border-subtle: rgba(20, 20, 20, 0.05);
+  --sabana-border-strong: rgba(20, 20, 20, 0.16);
+  --sabana-growth: #1F7A72;
+  --sabana-earth: #2E8B57;
+  --sabana-amber: #C97A16;
+  --sabana-amber-surface: rgba(201, 122, 22, 0.13);
   --sabana-crimson: #D9382E;
   --sabana-crimson-surface: rgba(217, 56, 46, 0.11);
-  --sabana-gray: #6C6E69;
+  --sabana-gray: #6E6E73;
 }
 
 .font-michroma {
@@ -920,43 +983,47 @@
 }
 
 :root[data-style="apple-ios-dark"] {
-  --sabana-primary: #E7E1CE;
-  --sabana-primary-hover: #F2EDE0;
-  --sabana-on-primary: #171917;
-  --sabana-primary-light: rgba(167, 168, 141, 0.18);
+  --sabana-primary: #34D399;
+  --sabana-primary-hover: #6EE7B7;
+  --sabana-on-primary: #061A13;
+  --sabana-primary-light: rgba(52, 211, 153, 0.16);
   --sabana-bg: #0B0F0D;
   --sabana-surface: #141917;
   --sabana-surface-elevated: #1C2320;
   --sabana-surface-muted: #1C2320;
-  --sabana-surface-accent: rgba(167, 168, 141, 0.16);
+  --sabana-surface-accent: rgba(52, 211, 153, 0.16);
   --sabana-surface-segmented: #1C2320;
   --sabana-control-muted: #1C2320;
-  --sabana-ink: #F4F2EC;
-  --sabana-ink-secondary: #D0CFC8;
-  --sabana-muted: #8E9490;
+  --sabana-ink: #F5F7F6;
+  --sabana-ink-secondary: #D0D7D4;
+  --sabana-muted: #8E9893;
   --sabana-border: rgba(255, 255, 255, 0.10);
   --sabana-border-subtle: rgba(255, 255, 255, 0.06);
   --sabana-border-strong: rgba(255, 255, 255, 0.18);
-  --sabana-growth: #A7A88D;
-  --sabana-earth: #9BA02A;
-  --sabana-amber: #E7E1CE;
-  --sabana-amber-surface: rgba(90, 64, 45, 0.24);
+  --sabana-growth: #34D399;
+  --sabana-earth: #6EE7B7;
+  --sabana-amber: #FBBF24;
+  --sabana-amber-surface: rgba(251, 191, 36, 0.18);
   --sabana-crimson: #F87171;
   --sabana-crimson-surface: rgba(248, 113, 113, 0.18);
-  --sabana-gray: #8E9490;
+  --sabana-gray: #8E9893;
 }
 
 :root[data-style="apple-ios"] .apple-ios-scope {
   font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #F7F6F2;
-  background-image: none;
+  background-color: #F5F4F1;
+  background-image:
+    radial-gradient(circle at 92% 4%, rgba(31, 122, 114, 0.13) 0%, transparent 46%),
+    radial-gradient(circle at 6% 88%, rgba(168, 107, 60, 0.12) 0%, transparent 48%);
 }
 
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope {
   color-scheme: dark;
   font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #0B0F0D;
-  background-image: none;
+  background-color: #09110F;
+  background-image:
+    radial-gradient(circle at 90% 6%, rgba(45, 212, 191, 0.14) 0%, transparent 46%),
+    radial-gradient(circle at 10% 90%, rgba(168, 107, 60, 0.13) 0%, transparent 48%);
 }
 
 :root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#FFFFFF\],
@@ -1549,9 +1616,7 @@
   0% {
     transform: translateX(-140%) skewX(-18deg);
   }
-
-  45%,
-  100% {
+  45%, 100% {
     transform: translateX(260%) skewX(-18deg);
   }
 }
@@ -1576,7 +1641,6 @@
   0% {
     transform: translateX(0%);
   }
-
   100% {
     transform: translateX(-50%);
   }
@@ -1593,7 +1657,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .orbix-specular::after,
   .orbix-marquee-track {
     animation: none;
@@ -1631,9 +1694,7 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
   margin: 0;
 }
 
-@media (pointer: coarse),
-(max-width: 1023px) {
-
+@media (pointer: coarse), (max-width: 1023px) {
   button,
   a,
   input,
@@ -1671,14 +1732,18 @@ a {
 }
 
 .apple-scroll-edge-bottom {
-  -webkit-mask-image: linear-gradient(to bottom,
-      black 0%,
-      black calc(100% - 78px),
-      transparent 100%);
-  mask-image: linear-gradient(to bottom,
-      black 0%,
-      black calc(100% - 78px),
-      transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black calc(100% - 78px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black calc(100% - 78px),
+    transparent 100%
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1688,7 +1753,6 @@ a {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-
   :root[data-style="mountain-glass"] .mountain-glass-scope .backdrop-blur-md,
   :root[data-style="mountain-glass"] .mountain-glass-scope .backdrop-blur-xl,
   :root[data-style="mountain-glass"] .mountain-glass-scope .mg-data-card,
@@ -1721,7 +1785,6 @@ a {
 }
 
 @media (prefers-contrast: more) {
-
   :root[data-style="mountain-glass"] .mountain-glass-scope .mg-data-card,
   :root[data-style="mountain-glass"] .mountain-glass-scope .mg-sheet-surface {
     border-color: rgba(13, 36, 35, 0.45) !important;

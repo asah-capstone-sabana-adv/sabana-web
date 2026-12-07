@@ -33,11 +33,11 @@ export const SabanaAiOrb: React.FC<SabanaAiOrbProps> = ({
       }
       style={{
         background:
-          'radial-gradient(circle at 28% 22%, rgba(255,255,255,0.94) 0%, rgba(231,225,206,0.82) 19%, transparent 46%), radial-gradient(circle at 78% 84%, rgba(155,160,42,0.50) 0%, transparent 48%), radial-gradient(circle at 46% 48%, #666533 0%, #39423D 56%, #181E1B 100%)',
+          'radial-gradient(circle at 28% 22%, rgba(255,255,255,0.94) 0%, rgba(231,225,206,0.82) 19%, transparent 46%), radial-gradient(circle at 78% 84%, rgba(155,160,42,0.52) 0%, transparent 48%), radial-gradient(circle at 46% 48%, #666533 0%, #39423D 56%, #1B211E 100%)',
         boxShadow:
           size === 'lg'
-            ? 'inset -4px -6px 12px rgba(18,22,20,0.68), inset 3px 4px 10px rgba(255,255,255,0.70), 0 12px 28px rgba(57,66,61,0.34)'
-            : 'inset -2px -3px 6px rgba(18,22,20,0.62), inset 1.5px 2px 5px rgba(255,255,255,0.70), 0 4px 12px rgba(57,66,61,0.28)',
+            ? 'inset -4px -6px 12px rgba(14,18,16,0.62), inset 3px 4px 10px rgba(255,255,255,0.70), 0 12px 28px rgba(57,66,61,0.34)'
+            : 'inset -2px -3px 6px rgba(14,18,16,0.58), inset 1.5px 2px 5px rgba(255,255,255,0.70), 0 4px 12px rgba(57,66,61,0.28)',
       }}
       className={`relative rounded-full shrink-0 overflow-hidden ${SIZE_CLASSES[size]} ${className}`}
     >
