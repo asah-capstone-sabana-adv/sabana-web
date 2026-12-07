@@ -174,10 +174,6 @@ export const MobilePageSkeleton: React.FC<MobilePageSkeletonProps> = ({ tab, isD
     return (
       <div className="space-y-4 pt-1" aria-busy="true" aria-label="Memuat halaman pengaturan">
         <div className={`sabana-hero-profil rounded-[26px] p-4 space-y-4 ${heroShadow}`}>
-          <div className="flex items-center justify-between gap-2">
-            <Bone className="h-6 w-40 rounded-full" />
-            <Bone className="w-9 h-9 rounded-full" />
-          </div>
           <div className="flex items-center gap-3.5">
             <Bone className="w-[62px] h-[62px] rounded-full shrink-0" />
             <div className="space-y-2 flex-1">

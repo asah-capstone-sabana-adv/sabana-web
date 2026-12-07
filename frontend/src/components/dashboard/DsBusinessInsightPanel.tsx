@@ -258,8 +258,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
               </span>
             </div>
           ) : (
-            <span className={`text-[11px] font-semibold uppercase tracking-[0.06em] ${mutedText}`}>
-              Grafik Rentang 90%
+            <span className={`text-[11.5px] font-medium ${mutedText}`}>
+              Grafik rentang 90%
             </span>
           )}
 
@@ -438,10 +438,10 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
         {/* Header Omzet Sewa */}
         <div className="flex items-start justify-between gap-2.5">
           <div className="min-w-0">
-            <div className={`text-[10.5px] font-bold uppercase tracking-[0.07em] ${mutedText}`}>
-              OMZET AKTIF &middot; TREN {actualDaysCount} TANGGAL
+            <div className={`text-[11.5px] font-medium ${mutedText}`}>
+              Omzet aktif &middot; Tren {actualDaysCount} tanggal
             </div>
-            <div className={`font-display text-[26px] font-extrabold tracking-[-0.03em] leading-tight tabular-nums mt-0.5 truncate ${primaryText}`}>
+            <div className={`font-display text-[26px] font-bold tracking-[-0.02em] leading-tight tabular-nums mt-0.5 truncate ${primaryText}`}>
               {formatRupiah(actualRevenue)}
             </div>
           </div>
@@ -786,18 +786,18 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
             {forecastWeeks.length > 0 && (
               <div className="grid grid-cols-2 gap-2.5 tabular-nums">
                 <div className={`${innerSurfaceClass} p-3`}>
-                  <div className={`text-[10.5px] font-semibold uppercase tracking-[0.06em] ${mutedText}`}>
-                    Est. 4 Minggu
+                  <div className={`text-[11px] font-medium ${mutedText}`}>
+                    Est. 4 minggu
                   </div>
-                  <div className={`font-display text-[19px] font-extrabold mt-0.5 leading-tight ${primaryText}`}>
+                  <div className={`font-display text-[19px] font-bold mt-0.5 leading-tight ${primaryText}`}>
                     {formatCompactRupiah(total4wRevenue)}
                   </div>
                 </div>
                 <div className={`${innerSurfaceClass} p-3`}>
-                  <div className={`text-[10.5px] font-semibold uppercase tracking-[0.06em] ${mutedText}`}>
-                    Est. Unit Sewa
+                  <div className={`text-[11px] font-medium ${mutedText}`}>
+                    Est. unit sewa
                   </div>
-                  <div className={`font-display text-[19px] font-extrabold mt-0.5 leading-tight ${primaryText}`}>
+                  <div className={`font-display text-[19px] font-bold mt-0.5 leading-tight ${primaryText}`}>
                     {total4wUnits.toLocaleString('id-ID')} <span className={`text-[12px] font-semibold ${mutedText}`}>unit</span>
                   </div>
                 </div>

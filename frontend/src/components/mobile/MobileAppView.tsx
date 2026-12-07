@@ -5452,28 +5452,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             </div>
                           ) : isAppleIos ? (
                             <div className="sabana-hero-profil rounded-[26px] p-4 text-[#FFFFFF] space-y-4">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/14 border border-white/20 text-[11px] font-semibold text-white">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#9BA02A]" />
-                                  <span>Aktif &middot; Gudang Jombor</span>
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setProfileNameDraft(currentUser.name);
-                                    setIsEditingProfile((prev) => !prev);
-                                  }}
-                                  aria-label={isEditingProfile ? 'Batal edit profil' : 'Edit nama profil'}
-                                  className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
-                                >
-                                  {isEditingProfile ? (
-                                    <X className="w-4 h-4 stroke-[2]" />
-                                  ) : (
-                                    <Pencil className="w-3.5 h-3.5 stroke-[2]" />
-                                  )}
-                                </button>
-                              </div>
-
                               <div className="flex items-center gap-3.5">
                                 <div className="relative w-[62px] h-[62px] rounded-full bg-[#E7E1CE] border border-white/40 font-editorial text-[24px] font-medium text-[#2E1F14] flex items-center justify-center shrink-0">
                                   {userInitials}
@@ -5574,10 +5552,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             >
                               <label
                                 htmlFor="cardy-edit-profile-name"
-                                className={`block text-[11px] uppercase tracking-[0.06em] font-semibold ${isAppleIosDark ? 'text-[#8E9893]' : 'text-[#706F6C]'
+                                className={`block text-[12px] font-medium ${isAppleIosDark ? 'text-[#8E9893]' : 'text-[#706F6C]'
                                   }`}
                               >
-                                Ubah Nama Tampilan
+                                Nama tampilan
                               </label>
                               <input
                                 id="cardy-edit-profile-name"
@@ -6768,9 +6746,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
               {/* Rentang Waktu — Grouped Row */}
               <div className="space-y-2">
-                <div className={`flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] ${isAppleIosDark ? 'text-[#8E9893]' : isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                <div className={`flex items-center gap-2 text-[12px] font-semibold ${isAppleIosDark ? 'text-[#8E9893]' : isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
                   <Calendar className="w-3.5 h-3.5 stroke-[1.9]" />
-                  <span>Rentang Waktu</span>
+                  <span>Rentang waktu</span>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   {(
@@ -6814,9 +6792,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
               {/* Sumber Pesanan — Grouped Row */}
               <div className="space-y-2">
-                <div className={`flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] ${isAppleIosDark ? 'text-[#8E9893]' : isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                <div className={`flex items-center gap-2 text-[12px] font-semibold ${isAppleIosDark ? 'text-[#8E9893]' : isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
                   <Compass className="w-3.5 h-3.5 stroke-[1.9]" />
-                  <span>Sumber Pesanan</span>
+                  <span>Sumber pesanan</span>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   {(
