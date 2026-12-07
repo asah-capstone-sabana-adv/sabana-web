@@ -98,8 +98,16 @@ import { type MobileSampleChatOption } from './MobileQuickOrderSheet';
 const MobileQuickOrderSheet = React.lazy(() =>
   import('./MobileQuickOrderSheet').then((m) => ({ default: m.MobileQuickOrderSheet }))
 );
+// Preload chunk Asisten AI agar tap pertama FAB tidak menunggu unduh/parse (transisi tidak patah).
+let staffAssistantPanelPromise: Promise<typeof import('../assistant/StaffAssistantPanel')> | null = null;
+const preloadStaffAssistantPanel = () => {
+  if (!staffAssistantPanelPromise) {
+    staffAssistantPanelPromise = import('../assistant/StaffAssistantPanel');
+  }
+  return staffAssistantPanelPromise;
+};
 const StaffAssistantPanel = React.lazy(() =>
-  import('../assistant/StaffAssistantPanel').then((m) => ({ default: m.StaffAssistantPanel }))
+  preloadStaffAssistantPanel().then((m) => ({ default: m.StaffAssistantPanel }))
 );
 import { StockDistributionPieChart } from '../dashboard/StockDistributionPieChart';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
@@ -386,6 +394,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   useEffect(() => {
     setVisibleOrderLimit(ORDERS_PAGE_SIZE);
   }, [orderFilter, orderSearchQuery, orderDateRange, orderSourceFilter]);
+
+  useEffect(() => {
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => void preloadStaffAssistantPanel(), { timeout: 2500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => void preloadStaffAssistantPanel(), 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (activeTab !== 'pesanan') return;
@@ -6875,10 +6896,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
               <button
                 type="button"
+                onPointerDown={() => void preloadStaffAssistantPanel()}
                 onClick={() => setIsAssistantOpen(true)}
                 aria-label="Buka Asisten Sabana AI"
                 title="Asisten Sabana AI"
-                className={`apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,filter,background-color] cursor-pointer shrink-0 backdrop-blur-xl ${isAppleIos
+                className={`apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,filter,background-color] cursor-pointer shrink-0 ${isAppleIos
                   ? isAppleIosDark
                     ? 'bg-[#34D399] hover:bg-[#6EE7B7] border border-white/20 text-[#05130E] shadow-[0_14px_30px_rgba(0,0,0,0.45)]'
                     : 'mira-hero-gradient hover:brightness-105 border border-white/25 text-[#FFFFFF] shadow-[0_12px_30px_rgba(19,91,84,0.28)]'
@@ -7835,8 +7857,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           </div>
         </div>
       )}
+      <AnimatePresence>
       {isAssistantOpen && (
-        <React.Suspense fallback={null}>
+        <React.Suspense key="staff-assistant" fallback={null}>
           <StaffAssistantPanel
             isOpen={isAssistantOpen}
             onClose={() => setIsAssistantOpen(false)}
@@ -7863,6 +7886,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           />
         </React.Suspense>
       )}
+      </AnimatePresence>
       </div>
     </div>
   );

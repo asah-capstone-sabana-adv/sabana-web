@@ -98,7 +98,8 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
+    // Jangan scroll saat sheet baru dibuka (belum ada pesan) agar tidak berebut frame dengan animasi masuk.
+    if (!isOpen || (messages.length === 0 && !isSending)) return;
     const timer = window.setTimeout(() => {
       endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }, 60);
@@ -561,7 +562,7 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
               transition={APPLE_SPRING_DEFAULT}
               style={{ transformOrigin: 'bottom left' }}
-              className={`mb-2 rounded-[20px] border p-2.5 flex flex-wrap gap-1.5 backdrop-blur-xl ${cardSurface}`}
+              className={`mb-2 rounded-[20px] border p-2.5 flex flex-wrap gap-1.5 ${cardSurface}`}
             >
               {QUICK_PROMPTS.map((chip) => (
                 <button
@@ -702,16 +703,29 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Asisten AI Pegawai Sabana Adventure"
-      style={{
-        bottom: 'calc(-1 * max(env(safe-area-inset-bottom, 0px), 48px))',
-      }}
-      className="fixed inset-x-0 top-0 z-[75] flex flex-col overflow-hidden"
+      className="fixed inset-0 z-[75] flex justify-center overflow-hidden"
     >
+      {/* Scrim ringan tanpa blur: hanya terlihat di luar bingkai 430px pada layar lebar */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+        onClick={onClose}
+        className="absolute inset-0 bg-black/35"
+      />
       <motion.div
         initial={prefersReduced ? { opacity: 0 } : { y: '100%' }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={APPLE_SPRING_DEFAULT}
-        className="w-full h-[100dvh] flex flex-col overflow-hidden"
+        animate={prefersReduced ? { opacity: 1 } : { y: 0 }}
+        exit={
+          prefersReduced
+            ? { opacity: 0, transition: { duration: 0.15 } }
+            : { y: '100%', transition: { type: 'tween', duration: 0.26, ease: [0.4, 0, 1, 1] } }
+        }
+        transition={{ type: 'tween', duration: 0.34, ease: [0.32, 0.72, 0, 1] }}
+        style={{ willChange: 'transform', backfaceVisibility: 'hidden' }}
+        className="relative w-full max-w-[430px] h-[100dvh] flex flex-col overflow-hidden shadow-[0_-12px_40px_rgba(0,0,0,0.18)]"
       >
         {bodyContent}
       </motion.div>
