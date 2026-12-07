@@ -166,9 +166,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             isIntroHolding ? 'opacity-0 translate-y-5' : 'opacity-100 translate-y-0 delay-[120ms]'
           }`}
         >
-          <span className="mb-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/18 text-[11px] font-medium text-[#F5F4F1]/90 backdrop-blur-md">
-            Sabana Adventure &middot; Jombor
-          </span>
           <h1 className="font-display text-[36px] sm:text-[38px] font-semibold tracking-[-0.03em] leading-[1.06] text-[#FFFFFF]">
             Selamat <span className="font-editorial italic font-normal">Datang</span>
           </h1>
