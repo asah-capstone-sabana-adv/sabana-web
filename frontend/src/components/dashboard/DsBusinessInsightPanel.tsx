@@ -166,8 +166,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
         : 'text-[var(--sabana-ink)]';
   const chartLineStroke = isAppleIos
     ? isAppleIosDark
-      ? '#34D399'
-      : '#1F7A72'
+      ? '#A7A88D'
+      : '#39423D'
     : isMountainGlass
       ? isMgDark
         ? '#5EEAD4'
@@ -175,8 +175,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
       : '#E63C3A';
   const chartUpperFill = isAppleIos
     ? isAppleIosDark
-      ? '#34D399'
-      : '#1F7A72'
+      ? '#9BA02A'
+      : '#666533'
     : isMountainGlass
       ? isMgDark
         ? '#2DD4BF'
@@ -184,8 +184,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
       : '#E63C3A';
   const chartLowerFill = isAppleIos
     ? isAppleIosDark
-      ? '#E88A5A'
-      : '#D97745'
+      ? '#A7A88D'
+      : '#5A402D'
     : isMountainGlass
       ? '#D97736'
       : '#14B8A6';
@@ -246,8 +246,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
               <span
                 className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
                   ? isAppleIosDark
-                    ? 'bg-[#34D399]/16 text-[#34D399]'
-                    : 'bg-[#1F7A72]/12 text-[#1F7A72]'
+                    ? 'bg-[#A7A88D]/18 text-[#E7E1CE]'
+                    : 'bg-[#666533]/14 text-[#4A4922]'
                   : 'bg-[#E63C3A]/12 text-[#E63C3A]'
                   }`}
               >
@@ -282,8 +282,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                 metric === 'pendapatan'
                   ? isAppleIos
                     ? isAppleIosDark
-                      ? 'bg-[#34D399] text-[#061A13] font-bold'
-                      : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
+                      ? 'bg-[#E7E1CE] text-[#171917] font-bold'
+                      : 'bg-[#39423D] text-[#FFFFFF] font-bold'
                     : isMountainGlass
                       ? isMgDark
                         ? 'mg-preserve-white font-bold'
@@ -301,8 +301,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                 metric === 'unit'
                   ? isAppleIos
                     ? isAppleIosDark
-                      ? 'bg-[#34D399] text-[#061A13] font-bold'
-                      : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
+                      ? 'bg-[#E7E1CE] text-[#171917] font-bold'
+                      : 'bg-[#39423D] text-[#FFFFFF] font-bold'
                     : isMountainGlass
                       ? isMgDark
                         ? 'mg-preserve-white font-bold'
@@ -450,8 +450,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
             type="button"
             onClick={onOpenDetail}
             className={`apple-pressable shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums cursor-pointer transition-colors ${isAppleIosDark
-              ? 'bg-[#34D399]/16 text-[#34D399]'
-              : 'bg-[#1F7A72]/12 text-[#1F7A72]'
+              ? 'bg-[#A7A88D]/18 text-[#E7E1CE]'
+              : 'bg-[#666533]/14 text-[#4A4922]'
               }`}
           >
             Lunas {formatRupiah(recordedRevenue)}
@@ -541,8 +541,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
             <div className="flex items-center justify-between gap-2">
               <span
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold mira-pill-gradient ${isAppleIosDark
-                  ? 'text-[#E5B084]'
-                  : 'text-[#8C5327]'
+                  ? 'text-[#E7E1CE]'
+                  : 'text-[#2E1F14]'
                   }`}
               >
                 <Sparkles className="w-3 h-3" />
@@ -563,8 +563,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                   type="button"
                   onClick={onOpenDetail}
                   className={`apple-pressable px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer transition-opacity hover:opacity-90 ${isAppleIosDark
-                    ? 'bg-[#F5F4F1] text-[#141414]'
-                    : 'bg-[#141414] text-[#FFFFFF]'
+                    ? 'bg-[#E7E1CE] text-[#171917]'
+                    : 'bg-[#171917] text-[#FFFFFF]'
                     }`}
                 >
                   Lihat Insight

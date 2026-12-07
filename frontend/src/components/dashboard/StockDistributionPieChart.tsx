@@ -180,11 +180,11 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
           ]
       : isAppleIos
         ? [
-            { status: 'ready', units: ready, fill: isAppleIosDark ? '#34D399' : '#1F7A72' },
-            { status: 'inUse', units: inUse, fill: isAppleIosDark ? '#E88A5A' : '#D97745' },
-            { status: 'dirty', units: dirty, fill: isAppleIosDark ? '#78756E' : '#D6CFC4' },
-            { status: 'washing', units: washing, fill: isAppleIosDark ? '#4F4D48' : '#9E998E' },
-            { status: 'damaged', units: damaged, fill: isAppleIosDark ? '#FF453A' : '#D9382E' },
+            { status: 'ready', units: ready, fill: isAppleIosDark ? '#9BA02A' : '#666533' },
+            { status: 'inUse', units: inUse, fill: isAppleIosDark ? '#90A29E' : '#39423D' },
+            { status: 'dirty', units: dirty, fill: isAppleIosDark ? '#A7A88D' : '#A7A88D' },
+            { status: 'washing', units: washing, fill: isAppleIosDark ? '#5A402D' : '#5A402D' },
+            { status: 'damaged', units: damaged, fill: isAppleIosDark ? '#F87171' : '#C22D2D' },
           ]
         : [
             { status: 'ready', units: ready, fill: isCardy ? 'var(--sabana-primary)' : 'var(--color-ready)' },
@@ -206,8 +206,8 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
                 : '#0D2B2A'
               : isAppleIos
                 ? isAppleIosDark
-                  ? '#34D399'
-                  : '#1F7A72'
+                  ? '#9BA02A'
+                  : '#666533'
                 : isCardy
                   ? 'var(--sabana-primary)'
                   : 'var(--color-ready)',

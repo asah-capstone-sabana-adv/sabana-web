@@ -505,7 +505,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
             />
           )}
           <MessageSquarePlus
-            className={`relative z-10 w-3.5 h-3.5 shrink-0 ${sheetTab === 'ai-extract' ? 'text-[#34D399]' : 'text-[#5C5B58]'
+            className={`relative z-10 w-3.5 h-3.5 shrink-0 ${sheetTab === 'ai-extract' ? 'text-[#E7E1CE]' : 'text-[#5C5B58]'
               }`}
           />
           <span className="relative z-10">Sabana AI</span>
@@ -533,7 +533,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
           {walkInDraft.items.length > 0 && (
             <span
               className={`relative z-10 px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums leading-none ${sheetTab === 'manual-walkin'
-                ? 'bg-[#A86B3C] text-[#FFFFFF]'
+                ? 'bg-[#5A402D] text-[#FFFFFF]'
                 : 'bg-[#141414] text-[#FFFFFF]'
                 }`}
             >
@@ -574,7 +574,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                               onShowToast?.('success', `Contoh "${sample.label}" dimuat.`);
                             }}
                             className={`min-w-[160px] max-w-[245px] rounded-[16px] px-3.5 py-2.5 text-left transition-all cursor-pointer border shrink-0 ${isSampleActive
-                              ? 'mira-pill-gradient border-[#1F7A72]/40 text-[#141414] shadow-[0_2px_10px_rgba(31,122,114,0.10)]'
+                              ? 'mira-pill-gradient border-[#666533]/40 text-[#141414] shadow-[0_2px_10px_rgba(102,101,51,0.12)]'
                               : 'mira-ambient-card border-black/[0.06] hover:border-black/20 text-[#141414]'
                               }`}
                           >

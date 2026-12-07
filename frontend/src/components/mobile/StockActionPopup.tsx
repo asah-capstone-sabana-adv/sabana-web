@@ -140,13 +140,13 @@ function StockSceneSvg({
             cx="32"
             cy="32"
             r="19"
-            fill={isDark ? '#064E3B' : '#ECFDF5'}
-            stroke="#0D9488"
+            fill={isDark ? '#2B2F1D' : '#F3F4EA'}
+            stroke={isDark ? '#9BA02A' : '#666533'}
             strokeWidth="1.8"
           />
           <motion.path
             d="M23.5 32.5L29.2 38.2L41 26.2"
-            stroke="#0D9488"
+            stroke={isDark ? '#9BA02A' : '#666533'}
             strokeWidth="2.6"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -162,14 +162,14 @@ function StockSceneSvg({
         <svg className="w-16 h-16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
           <path
             d="M32 13L47 19V31.5C47 41.2 40.5 48.8 32 52C23.5 48.8 17 41.2 17 31.5V19L32 13Z"
-            fill={isDark ? '#064E3B' : '#ECFDF5'}
-            stroke="#0D9488"
+            fill={isDark ? '#2B2F1D' : '#F3F4EA'}
+            stroke={isDark ? '#9BA02A' : '#666533'}
             strokeWidth="1.8"
             strokeLinejoin="round"
           />
           <motion.path
             d="M24.5 32L29.6 37.2L40.2 26.5"
-            stroke="#0D9488"
+            stroke={isDark ? '#9BA02A' : '#666533'}
             strokeWidth="2.6"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -282,18 +282,18 @@ function StockSceneSvg({
           >
             <path
               d="M32 15L47 22.5V41.5L32 49L17 41.5V22.5L32 15Z"
-              fill={isDark ? '#064E3B' : '#ECFDF5'}
-              stroke="#0D9488"
+              fill={isDark ? '#2B2F1D' : '#F3F4EA'}
+              stroke={isDark ? '#9BA02A' : '#666533'}
               strokeWidth="1.8"
               strokeLinejoin="round"
             />
             <path
               d="M17 22.5L32 30L47 22.5M32 30V49"
-              stroke="#0D9488"
+              stroke={isDark ? '#9BA02A' : '#666533'}
               strokeWidth="1.6"
               strokeLinejoin="round"
             />
-            <path d="M46 14V20M43 17H49" stroke="#0D9488" strokeWidth="2" strokeLinecap="round" />
+            <path d="M46 14V20M43 17H49" stroke={isDark ? '#9BA02A' : '#666533'} strokeWidth="2" strokeLinecap="round" />
           </motion.g>
         </svg>
       );

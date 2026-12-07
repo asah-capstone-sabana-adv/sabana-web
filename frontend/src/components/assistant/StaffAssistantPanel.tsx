@@ -272,7 +272,7 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
               </p>
               <h2 className="font-display text-[25px] sm:text-[27px] font-semibold tracking-[-0.03em] leading-[1.15]">
                 Ada yang bisa{' '}
-                <span className={`font-editorial italic font-normal ${isDark ? 'text-[#34D399]' : 'text-[#1F7A72]'}`}>
+                <span className={`font-editorial italic font-normal ${isDark ? 'text-[#E7E1CE]' : 'text-[#666533]'}`}>
                   dibantu
                 </span>
                 <br />
@@ -297,11 +297,11 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                           className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${
                             item.tone === 'emerald'
                               ? isDark
-                                ? 'bg-[#2DD4BF]/16 text-[#2DD4BF]'
-                                : 'bg-[#1F7A72]/14 text-[#1F7A72]'
+                                ? 'bg-[#A7A88D]/18 text-[#E7E1CE]'
+                                : 'bg-[#666533]/14 text-[#4A4922]'
                               : isDark
-                                ? 'bg-[#F87171]/16 text-[#F87171]'
-                                : 'bg-[#E63C3A]/12 text-[#D93829]'
+                                ? 'bg-[#5A402D]/32 text-[#E7E1CE]'
+                                : 'bg-[#5A402D]/14 text-[#5A402D]'
                           }`}
                         >
                           <Icon className="w-4 h-4" />
@@ -329,8 +329,8 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                     onClick={() => void submitQuestion(chip.query)}
                     className={`apple-pressable px-3 py-1.5 rounded-full border text-[11.5px] font-semibold cursor-pointer transition-colors ${
                       isDark
-                        ? 'bg-white/8 border-white/12 text-[#C4DAD8] hover:bg-white/14'
-                        : 'bg-white/80 border-[#0D2423]/8 text-[#254240] hover:bg-white'
+                        ? 'bg-white/8 border-white/12 text-[#E7E1CE] hover:bg-white/14'
+                        : 'bg-white/85 border-black/[0.08] text-[#2E1F14] hover:bg-white'
                     }`}
                   >
                     {chip.label}
@@ -345,7 +345,11 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
               return (
                 <div key={msg.id} className="flex justify-end">
                   <div
-                    className="max-w-[84%] rounded-[20px] rounded-br-[6px] px-4 py-2.5 text-[13.5px] leading-relaxed text-[#FFFFFF] mira-hero-gradient shadow-[0_8px_20px_rgba(31,122,114,0.24)]"
+                    className={`max-w-[84%] rounded-[20px] rounded-br-[6px] px-4 py-2.5 text-[13.5px] leading-relaxed text-[#FFFFFF] ${
+                      isDark
+                        ? 'bg-[#2B332F] border border-white/12 shadow-[0_8px_20px_rgba(0,0,0,0.34)]'
+                        : 'bg-[#39423D] shadow-[0_8px_20px_rgba(57,66,61,0.22)]'
+                    }`}
                   >
                     <p className="whitespace-pre-wrap break-words">{msg.text}</p>
                     <span className="block mt-1 text-[10px] opacity-75 text-right tabular-nums">
@@ -370,7 +374,7 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                   {status === 'answered' && resp?.data && (
                     <AssistantDataCard
                       card={resp.data}
-                      isMountainGlass
+                      isMountainGlass={false}
                       isDark={isDark}
                       onNavigateTarget={handleNavigateTarget}
                     />
@@ -385,8 +389,8 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                           onClick={() => handleOptionSelect(opt)}
                           className={`apple-pressable px-3 py-1.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
                             isDark
-                              ? 'bg-white/10 border-white/18 hover:bg-white/18 text-[#FFFFFF]'
-                              : 'bg-[#1F7A72]/10 border-[#1F7A72]/20 hover:bg-[#1F7A72]/16 text-[#0D2B2A]'
+                              ? 'bg-white/10 border-white/18 hover:bg-white/18 text-[#F5F4F1]'
+                              : 'bg-[#666533]/12 border-[#666533]/24 hover:bg-[#666533]/18 text-[#2E1F14]'
                           }`}
                         >
                           {opt.label}
@@ -475,10 +479,10 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                           onClick={() => void handleCopyAnswer(msg)}
                           aria-label="Salin jawaban"
                           className={`apple-pressable p-1.5 rounded-full transition-colors cursor-pointer ${
-                            isDark ? 'hover:bg-white/10 text-[#9AB7B5]' : 'hover:bg-black/5 text-[#4A6B68]'
+                            isDark ? 'hover:bg-white/10 text-[#A7A88D]' : 'hover:bg-black/5 text-[#5A402D]'
                           }`}
                         >
-                          {copiedId === msg.id ? <Check className="w-3.5 h-3.5 text-[#1F7A72]" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedId === msg.id ? <Check className="w-3.5 h-3.5 text-[#666533]" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
                         {resp?.meta.request_id && (
                           <>
@@ -489,10 +493,10 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                               aria-label="Jawaban benar"
                               className={`apple-pressable p-1.5 rounded-full transition-colors cursor-pointer ${
                                 msg.feedback === 'correct'
-                                  ? 'bg-[#1F7A72] text-[#FFFFFF]'
+                                  ? 'bg-[#666533] text-[#FFFFFF]'
                                   : isDark
-                                    ? 'hover:bg-white/10 text-[#9AB7B5]'
-                                    : 'hover:bg-black/5 text-[#4A6B68]'
+                                    ? 'hover:bg-white/10 text-[#A7A88D]'
+                                    : 'hover:bg-black/5 text-[#5A402D]'
                               }`}
                             >
                               <ThumbsUp className="w-3.5 h-3.5" />
@@ -571,8 +575,8 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                   onClick={() => void submitQuestion(chip.query)}
                   className={`apple-pressable px-3 py-1.5 rounded-full border text-[11.5px] font-semibold cursor-pointer ${
                     isDark
-                      ? 'bg-white/8 border-white/14 text-[#EEF6F5] hover:bg-white/14'
-                      : 'bg-[#F3F8F6] border-[#0D2423]/10 text-[#0D2423] hover:bg-[#E6EFE8]'
+                      ? 'bg-white/8 border-white/14 text-[#F4F2EC] hover:bg-white/14'
+                      : 'bg-[#F7F6F2] border-black/[0.08] text-[#171917] hover:bg-[#EFECE4]'
                   }`}
                 >
                   {chip.label}
@@ -583,15 +587,15 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
         </AnimatePresence>
 
         <div className="flex items-center justify-between px-2 pb-2 text-[11px] font-semibold">
-          <span className={`inline-flex items-center gap-1.5 ${isDark ? 'text-[#2DD4BF]' : 'text-[#1F7A72]'}`}>
+          <span className={`inline-flex items-center gap-1.5 ${isDark ? 'text-[#A7A88D]' : 'text-[#39423D]'}`}>
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Terhubung ke database Sabana</span>
           </span>
           <span
             className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
               isDark
-                ? 'bg-[#2DD4BF]/14 text-[#2DD4BF]'
-                : 'bg-[#1F7A72]/12 text-[#1F7A72]'
+                ? 'bg-[#A7A88D]/16 text-[#E7E1CE]'
+                : 'bg-[#666533]/14 text-[#4A4922]'
             }`}
           >
             {stocks.length} stok · {orders.length} pesanan
@@ -622,8 +626,8 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
           }}
           className={`flex items-center gap-2 rounded-full border pl-2.5 pr-1.5 py-1.5 ${
             isDark
-              ? 'bg-[#122225]/96 border-white/16 focus-within:border-[#2DD4BF]/50 shadow-[0_10px_28px_rgba(0,0,0,0.4)]'
-              : 'bg-[#FFFFFF]/96 border-[#0D2423]/10 focus-within:border-[#1F7A72]/45 shadow-[0_10px_28px_rgba(10,30,29,0.10)]'
+              ? 'bg-[#141917]/96 border-white/14 focus-within:border-[#E7E1CE]/45 shadow-[0_10px_28px_rgba(0,0,0,0.4)]'
+              : 'bg-[#FFFFFF]/96 border-black/[0.09] focus-within:border-[#39423D]/45 shadow-[0_10px_28px_rgba(24,26,23,0.08)]'
           }`}
         >
           <SabanaAiOrb size="sm" />
@@ -633,8 +637,8 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
             aria-label="Tampilkan contoh pertanyaan cepat"
             className={`apple-pressable w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
               isDark
-                ? 'text-[#9AB7B5] hover:bg-white/10'
-                : 'text-[#4A6B68] hover:bg-black/5'
+                ? 'text-[#A7A88D] hover:bg-white/10'
+                : 'text-[#5A402D] hover:bg-black/5'
             }`}
           >
             <Plus className={`w-4 h-4 transition-transform duration-200 ${showQuickDrawer ? 'rotate-45' : ''}`} />
@@ -653,7 +657,7 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
             placeholder="Tanya apa saja..."
             aria-label="Tulis pertanyaan untuk Asisten Sabana"
             className={`flex-1 bg-transparent resize-none max-h-24 py-1 text-base lg:text-[13.5px] leading-snug focus:outline-none ${
-              isDark ? 'placeholder:text-[#7D9B99]' : 'placeholder:text-[#5E7B79]'
+              isDark ? 'placeholder:text-[#8E9490]' : 'placeholder:text-[#6C6E69]'
             }`}
           />
           <button
@@ -664,8 +668,8 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
               isOverLimit
                 ? 'bg-[#E63C3A] text-[#FFFFFF]'
                 : isDark
-                  ? 'bg-[#2DD4BF] text-[#081214] hover:brightness-110'
-                  : 'bg-[#1F7A72] text-[#FFFFFF] hover:brightness-110'
+                  ? 'bg-[#E7E1CE] text-[#171917] hover:brightness-105'
+                  : 'bg-[#39423D] text-[#FFFFFF] hover:bg-[#2B332F]'
             }`}
           >
             <ArrowUp className="w-4 h-4 stroke-[2.4]" />
