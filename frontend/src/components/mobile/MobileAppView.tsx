@@ -1348,20 +1348,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 Kelola Pesanan
               </h1>
               <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => openQuickOrder('ai-extract')}
-                  aria-label="Catat Pesanan Baru"
-                  title="Catat Pesanan"
-                  className={`apple-pressable w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${isAppleIos
-                    ? isAppleIosDark
-                      ? 'bg-[#141917] border-white/12 text-[#F5F4F1] hover:bg-[#1C2320]'
-                      : 'bg-[#FFFFFF] border-black/[0.08] text-[#141414] hover:bg-[#FAF9F7] shadow-2xs'
-                    : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-ink)]'
-                    }`}
-                >
-                  <Plus className="w-4 h-4 stroke-[2.2]" />
-                </button>
+                {!isAppleIos && (
+                  <button
+                    type="button"
+                    onClick={() => openQuickOrder('ai-extract')}
+                    aria-label="Catat Pesanan Baru"
+                    title="Catat Pesanan"
+                    className={`apple-pressable w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${isAppleIos
+                      ? isAppleIosDark
+                        ? 'bg-[#141917] border-white/12 text-[#F5F4F1] hover:bg-[#1C2320]'
+                        : 'bg-[#FFFFFF] border-black/[0.08] text-[#141414] hover:bg-[#FAF9F7] shadow-2xs'
+                      : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-ink)]'
+                      }`}
+                  >
+                    <Plus className="w-4 h-4 stroke-[2.2]" />
+                  </button>
+                )}
               </div>
             </div>
           ) : (
@@ -3093,6 +3095,51 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </span>
                         </div>
 
+                        {/* 3 Rounded Action Tiles (ala Mira Goal Card) */}
+                        <div className="grid grid-cols-3 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openQuickOrder('ai-extract')}
+                            className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                              ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
+                              : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
+                              }`}
+                          >
+                            <Plus className="w-4 h-4 stroke-[2.2]" />
+                            <span className="text-[11.5px] font-semibold">Catat</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setIsOrderFilterOpen(true)}
+                            className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                              ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
+                              : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
+                              }`}
+                          >
+                            <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
+                            <span className="text-[11.5px] font-semibold">Filter</span>
+                            {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && (
+                              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#A86B3C]" />
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveTab('beranda');
+                              setBerandaTab('rekap');
+                            }}
+                            className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                              ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
+                              : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
+                              }`}
+                          >
+                            <Calendar className="w-4 h-4 stroke-[2]" />
+                            <span className="text-[11.5px] font-semibold">Rekap</span>
+                          </button>
+                        </div>
+
                         {/* Inset 3-Metric + Load Bar Sheet */}
                         <div
                           className={`rounded-[20px] p-3.5 space-y-3 ${isAppleIosDark
@@ -3284,33 +3331,35 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </button>
                         )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setIsOrderFilterOpen(true)}
-                        aria-label="Filter rentang waktu dan sumber pesanan"
-                        aria-expanded={isOrderFilterOpen}
-                        title="Filter Pesanan"
-                        className={`relative w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isAppleIos
-                          ? isAppleIosDark
-                            ? 'bg-[#F5F4F1] hover:bg-white text-[#09110F]'
-                            : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF]'
-                          : isModernDark
-                            ? 'cardy-dark-preserve-light hover:opacity-90'
-                            : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
-                          }`}
-                      >
-                        <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
-                        {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && (
-                          <span
-                            className={`absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ${isAppleIos
-                              ? isAppleIosDark
-                                ? 'bg-[#A86B3C] ring-[#09110F]'
-                                : 'bg-[#A86B3C] ring-[#F5F4F1]'
-                              : 'cardy-dark-preserve-badge bg-[#E63C3A] ring-[#F6F4F1] dark:ring-[#101310]'
-                              }`}
-                          />
-                        )}
-                      </button>
+                      {!isAppleIos && (
+                        <button
+                          type="button"
+                          onClick={() => setIsOrderFilterOpen(true)}
+                          aria-label="Filter rentang waktu dan sumber pesanan"
+                          aria-expanded={isOrderFilterOpen}
+                          title="Filter Pesanan"
+                          className={`relative w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isAppleIos
+                            ? isAppleIosDark
+                              ? 'bg-[#F5F4F1] hover:bg-white text-[#09110F]'
+                              : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF]'
+                            : isModernDark
+                              ? 'cardy-dark-preserve-light hover:opacity-90'
+                              : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
+                            }`}
+                        >
+                          <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
+                          {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && (
+                            <span
+                              className={`absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ${isAppleIos
+                                ? isAppleIosDark
+                                  ? 'bg-[#A86B3C] ring-[#09110F]'
+                                  : 'bg-[#A86B3C] ring-[#F5F4F1]'
+                                : 'cardy-dark-preserve-badge bg-[#E63C3A] ring-[#F6F4F1] dark:ring-[#101310]'
+                                }`}
+                            />
+                          )}
+                        </button>
+                      )}
                     </div>
 
                     {/* Single-Row Horizontal Status Filter Pills */}
