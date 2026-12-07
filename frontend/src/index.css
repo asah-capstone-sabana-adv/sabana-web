@@ -188,48 +188,57 @@
     radial-gradient(circle at 4% 96%, rgba(90, 64, 45, 0.15) 0%, transparent 54%);
 }
 
-/* Hero Soft-Melt unik per halaman (meleleh mulus ke kanvas halaman tanpa border/garis bawah) */
+/* Hero Pola Mira: pekat di kiri-atas -> pendar cahaya di kanan-tengah -> pastel lembut memeluk sekeliling kartu inset */
 .sabana-hero-beranda,
 .mira-hero-gradient {
+  background-color: #C9CAB5;
   background-image:
-    radial-gradient(ellipse 85% 55% at 85% 8%, rgba(155, 160, 42, 0.42) 0%, transparent 62%),
-    radial-gradient(ellipse 80% 55% at 15% 15%, rgba(57, 66, 61, 0.88) 0%, transparent 68%),
-    linear-gradient(180deg, #39423D 0%, #666533 34%, #A7A88D 58%, #E4E4D6 80%, #F7F6F1 100%);
+    radial-gradient(ellipse 76% 62% at 88% 58%, rgba(231, 225, 206, 0.78) 0%, transparent 72%),
+    radial-gradient(ellipse 92% 66% at 22% 10%, rgba(57, 66, 61, 0.88) 0%, rgba(102, 101, 51, 0.45) 52%, transparent 84%),
+    linear-gradient(145deg, #39423D 0%, #666533 44%, #A7A88D 76%, #D7D6C0 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-beranda,
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-hero-gradient {
+  background-color: #252A1B;
   background-image:
-    radial-gradient(ellipse 85% 55% at 85% 8%, rgba(155, 160, 42, 0.24) 0%, transparent 62%),
-    linear-gradient(180deg, #2B332E 0%, #4A4A25 38%, #222719 72%, #0B100D 100%);
+    radial-gradient(ellipse 76% 62% at 88% 58%, rgba(167, 168, 141, 0.28) 0%, transparent 72%),
+    radial-gradient(ellipse 92% 66% at 22% 10%, rgba(43, 51, 46, 0.92) 0%, rgba(102, 101, 51, 0.48) 54%, transparent 84%),
+    linear-gradient(145deg, #212824 0%, #464824 48%, #5D5F36 82%, #3B4026 100%);
 }
 
 .sabana-hero-pesanan {
+  background-color: #C3D0CC;
   background-image:
-    radial-gradient(ellipse 85% 55% at 86% 10%, rgba(144, 162, 158, 0.50) 0%, transparent 60%),
-    radial-gradient(ellipse 80% 55% at 16% 15%, rgba(42, 50, 46, 0.88) 0%, transparent 66%),
-    linear-gradient(180deg, #2A322E 0%, #39423D 34%, #90A29E 58%, #DAE4E1 80%, #F5F7F6 100%);
+    radial-gradient(ellipse 76% 62% at 88% 58%, rgba(231, 225, 206, 0.58) 0%, transparent 72%),
+    radial-gradient(ellipse 92% 66% at 22% 10%, rgba(42, 50, 46, 0.90) 0%, rgba(57, 66, 61, 0.50) 52%, transparent 84%),
+    linear-gradient(145deg, #2D3531 0%, #39423D 42%, #90A29E 78%, #C7D4D0 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-pesanan {
+  background-color: #1E2825;
   background-image:
-    radial-gradient(ellipse 85% 55% at 86% 10%, rgba(144, 162, 158, 0.22) 0%, transparent 60%),
-    linear-gradient(180deg, #202724 0%, #39423D 38%, #1E2724 72%, #09100F 100%);
+    radial-gradient(ellipse 76% 62% at 88% 58%, rgba(144, 162, 158, 0.28) 0%, transparent 72%),
+    radial-gradient(ellipse 92% 66% at 22% 10%, rgba(30, 38, 35, 0.94) 0%, rgba(57, 66, 61, 0.52) 54%, transparent 84%),
+    linear-gradient(145deg, #1A211E 0%, #2F3834 48%, #4C5D59 82%, #2C3734 100%);
 }
 
 .sabana-hero-stok,
 .mira-terracotta-gradient {
+  background-color: #DFD5C3;
   background-image:
-    radial-gradient(ellipse 85% 55% at 86% 10%, rgba(167, 168, 141, 0.32) 0%, transparent 60%),
-    radial-gradient(ellipse 80% 55% at 16% 15%, rgba(46, 31, 20, 0.85) 0%, transparent 66%),
-    linear-gradient(180deg, #2E1F14 0%, #5A402D 34%, #9E8770 58%, #E6DDD0 80%, #F8F5EE 100%);
+    radial-gradient(ellipse 76% 62% at 88% 58%, rgba(231, 225, 206, 0.85) 0%, transparent 72%),
+    radial-gradient(ellipse 92% 66% at 22% 10%, rgba(46, 31, 20, 0.92) 0%, rgba(90, 64, 45, 0.52) 52%, transparent 84%),
+    linear-gradient(145deg, #2E1F14 0%, #5A402D 44%, #A28B74 78%, #DFD5C3 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-stok,
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-terracotta-gradient {
+  background-color: #2B2017;
   background-image:
-    radial-gradient(ellipse 85% 55% at 86% 10%, rgba(167, 168, 141, 0.16) 0%, transparent 60%),
-    linear-gradient(180deg, #2E1F14 0%, #4E3726 38%, #261C14 72%, #100D0A 100%);
+    radial-gradient(ellipse 76% 62% at 88% 58%, rgba(231, 225, 206, 0.18) 0%, transparent 72%),
+    radial-gradient(ellipse 92% 66% at 22% 10%, rgba(36, 24, 15, 0.95) 0%, rgba(90, 64, 45, 0.52) 54%, transparent 84%),
+    linear-gradient(145deg, #24180F 0%, #4A3423 48%, #6B4E37 82%, #39291D 100%);
 }
 
 /* Hero Full-Pigment Mesh (untuk kartu penuh teks putih tanpa inset putih di bawah: Profil, Katalog, Bubble User) */
