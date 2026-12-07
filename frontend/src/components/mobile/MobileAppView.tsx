@@ -1381,24 +1381,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
               <h1 className={`font-editorial text-[22px] font-medium tracking-[-0.01em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
                 Kelola Stok
               </h1>
-              <div className="flex justify-end">
-                {onOpenAddModal && (
-                  <button
-                    type="button"
-                    onClick={onOpenAddModal}
-                    aria-label="Tambah Alat Baru"
-                    title="Tambah Alat"
-                    className={`apple-pressable w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${isAppleIos
-                      ? isAppleIosDark
-                        ? 'bg-[#141917] border-white/12 text-[#F5F4F1] hover:bg-[#1C2320]'
-                        : 'bg-[#FFFFFF] border-black/[0.08] text-[#141414] hover:bg-[#FAF9F7] shadow-2xs'
-                      : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-ink)]'
-                      }`}
-                  >
-                    <Plus className="w-4 h-4 stroke-[2.2]" />
-                  </button>
-                )}
-              </div>
+              <div aria-hidden="true" />
             </div>
           )}
         </header>
@@ -3095,10 +3078,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       <div className="sabana-hero-pesanan rounded-[26px] p-4 text-[#FFFFFF] space-y-3.5">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <div className="text-[11px] font-medium text-white/80">
-                              Antrean operasional
-                            </div>
-                            <h2 className="font-editorial text-[22px] font-medium leading-tight tracking-[-0.01em] text-white mt-0.5 tabular-nums">
+                            <h2 className="font-editorial text-[22px] font-medium leading-tight tracking-[-0.01em] text-white tabular-nums">
                               {activeOrderCount > 0 ? `${activeOrderCount} pesanan aktif` : 'Semua terkendali'}
                             </h2>
                             <p className="text-[11.5px] text-white/75 tabular-nums mt-0.5">
@@ -4047,10 +4027,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <div className="sabana-hero-stok rounded-[26px] p-4 text-[#FFFFFF] space-y-3.5">
                             <div className="flex items-center justify-between gap-3">
                               <div className="min-w-0">
-                                <div className="text-[11px] font-medium text-white/80">
-                                  Kesiapan gudang
-                                </div>
-                                <h2 className="font-editorial text-[22px] font-medium leading-tight tracking-[-0.01em] text-white mt-0.5">
+                                <h2 className="font-editorial text-[22px] font-medium leading-tight tracking-[-0.01em] text-white">
                                   Kesiapan Stok
                                 </h2>
                                 <p className="text-[11.5px] text-white/80 tabular-nums mt-0.5">
