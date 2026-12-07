@@ -219,8 +219,8 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
     <Card
       className={`flex flex-col shadow-xs ${isAppleIos
         ? isAppleIosDark
-          ? 'rounded-[22px] bg-[#1C1C1E] border-white/10 text-[#FFFFFF]'
-          : 'rounded-[22px] bg-[#FFFFFF] border-black/7 text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.03)]'
+          ? 'rounded-[22px] mira-ambient-card border-white/10 text-[#F5F4F1]'
+          : 'rounded-[22px] mira-ambient-card border-black/[0.06] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.04)]'
         : isMountainGlass
           ? isMgDark
             ? 'rounded-[24px] bg-[#112428]/66 backdrop-blur-xl border-[#CEE8E5]/18 text-[#EEF6F5] shadow-[0_12px_28px_rgba(0,0,0,0.38)]'
@@ -233,7 +233,7 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
       <CardHeader className={compact ? 'items-center pb-0 pt-4 px-4' : 'items-center pb-0'}>
         <div className="w-full flex items-start justify-between gap-2">
           <div>
-            <CardTitle className={compact ? 'text-[15px]' : 'text-base'}>
+            <CardTitle className={isAppleIos ? `font-editorial font-medium ${compact ? 'text-[17px]' : 'text-[18px]'}` : compact ? 'text-[15px]' : 'text-base'}>
               Distribusi Kondisi Stok
             </CardTitle>
             <CardDescription

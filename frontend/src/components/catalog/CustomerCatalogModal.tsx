@@ -502,7 +502,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
             style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#F6F4F1]/55 via-transparent to-[#141414]/25" />
+          <div className="absolute inset-0 mira-page-canvas" />
         </div>
 
         <div className="relative z-10 max-w-md w-full mx-auto flex-1 flex flex-col justify-between px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
@@ -512,71 +512,67 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
             <button
               type="button"
               onClick={dismissWelcome}
-              className="px-3 py-1 rounded-full bg-[#F6F4F1]/75 hover:bg-[#FFFFFF] backdrop-blur-md border border-white/60 text-[12px] font-semibold text-[#141414] cursor-pointer transition-colors"
+              className="px-3 py-1 rounded-full bg-[#FFFFFF] hover:bg-[#FAF9F7] border border-black/8 text-[12px] font-semibold text-[#141414] cursor-pointer transition-colors shadow-2xs"
             >
               Lewati
             </button>
           </div>
 
-          {/* Editorial Headline + Admin Frosted-Glass Bento Showcase (Tanpa Foto AI) */}
+          {/* Editorial Headline + Bento Showcase Mira Style */}
           <div className="my-auto py-4 space-y-4">
             <div className="space-y-1.5">
-              <div className="font-dotmatrix text-[11px] font-bold tracking-[0.22em] uppercase text-[#57534E]">
-                JELAJAHI
+              <div className="inline-flex items-center px-2.5 py-1 rounded-full mira-pill-gradient text-[11px] font-semibold text-[#135B54]">
+                Sabana Adventure &middot; Jombor
               </div>
-              <h1 className="font-display text-[32px] font-extrabold leading-[1.04] tracking-[-0.03em] text-[#141414]">
-                Alat untuk <span className="text-[#E63C3A]">Petualang</span> Sejati
+              <h1 className="font-display text-[32px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#141414]">
+                Alat untuk <span className="font-editorial italic font-normal text-[#1F7A72]">Petualang</span> Sejati
               </h1>
-              <p className="text-[12.5px] text-[#3F3E3B] leading-relaxed">
+              <p className="text-[12.5px] text-[#4A4945] leading-relaxed">
                 Perlengkapan outdoor terawat &amp; siap pakai untuk setiap pendakianmu.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-3 items-stretch">
-              {/* Kiri: Smoky Dark Frosted Glass */}
-              <div className="rounded-[24px] bg-[#252420]/72 backdrop-blur-xl border border-white/25 text-[#F6F4F1] p-4 flex flex-col justify-between gap-3 shadow-[0_14px_32px_rgba(0,0,0,0.2)]">
+              {/* Kiri: Emerald Alpine Gradient Card */}
+              <div className="rounded-[24px] mira-hero-gradient text-[#FFFFFF] p-4 flex flex-col justify-between gap-3 shadow-[0_14px_32px_rgba(20,92,85,0.22)]">
                 <div>
-                  <div className="font-dotmatrix text-[20px] font-bold leading-tight text-[#FFFFFF]">
-                    100%
-                    <br />
-                    TERAWAT
+                  <div className="font-editorial text-[24px] font-medium leading-tight text-[#FFFFFF]">
+                    100% Terawat
                   </div>
                 </div>
                 <div className="space-y-1.5 text-[11px]">
-                  <div className="rounded-full bg-[#111111]/85 border border-white/10 px-2.5 py-1.5 flex items-center gap-1.5 font-semibold text-[#FFFFFF]">
+                  <div className="rounded-full bg-[#141414]/85 border border-white/15 px-2.5 py-1.5 flex items-center gap-1.5 font-semibold text-[#FFFFFF]">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#FFFFFF] shrink-0" />
                     <span className="truncate">Waterproof Test</span>
                   </div>
-                  <div className="rounded-full bg-white/8 border border-white/20 px-2.5 py-1.5 text-[#F6F4F1] font-medium truncate text-center">
+                  <div className="rounded-full bg-white/14 border border-white/22 px-2.5 py-1.5 text-[#FFFFFF] font-medium truncate text-center">
                     Siap Pakai
                   </div>
-                  <div className="rounded-full bg-white/8 border border-white/20 px-2.5 py-1.5 text-[#F6F4F1] font-medium truncate text-center">
+                  <div className="rounded-full bg-white/14 border border-white/22 px-2.5 py-1.5 text-[#FFFFFF] font-medium truncate text-center">
                     Bersih &amp; Higienis
                   </div>
                 </div>
               </div>
 
-              {/* Kanan: 2 Stacked Frosted Cards */}
+              {/* Kanan: 2 Stacked Mira Cards */}
               <div className="flex flex-col gap-3">
-                <div className="flex-1 rounded-[22px] bg-[#F6F4F1]/82 backdrop-blur-xl border border-white/75 p-3.5 flex flex-col justify-between shadow-[0_10px_24px_rgba(20,20,20,0.08)]">
-                  <span className="w-8 h-8 rounded-[10px] bg-[#E3DAC8] flex items-center justify-center">
+                <div className="flex-1 rounded-[22px] mira-ambient-card border border-black/[0.06] p-3.5 flex flex-col justify-between shadow-[0_4px_16px_rgba(20,20,20,0.05)]">
+                  <span className="w-8 h-8 rounded-[10px] bg-[#F5F4F1] border border-black/5 flex items-center justify-center">
                     <Tent className="w-4 h-4 text-[#141414]" />
                   </span>
                   <div className="mt-2">
                     <div className="text-[12px] font-bold text-[#141414]">Tenda &amp; Carrier</div>
-                    <div className="text-[11px] font-semibold text-[#E63C3A] tabular-nums">
+                    <div className="text-[11px] font-semibold text-[#A86B3C] tabular-nums">
                       {readyCount > 0 ? `${readyCount} Jenis Ready` : `${stockItems.length}+ Pilihan`}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex-1 rounded-[22px] bg-gradient-to-br from-[#FFFFFF]/88 via-[#E4F4F9]/85 to-[#FCE5D4]/85 backdrop-blur-xl border border-white/75 p-3.5 flex flex-col justify-between shadow-[0_10px_24px_rgba(20,20,20,0.08)]">
-                  <div className="font-dotmatrix text-[13px] font-bold leading-tight text-[#141414]">
-                    BOOKING
-                    <br />
-                    CEPAT
+                <div className="flex-1 rounded-[22px] bg-[#A86B3C] text-[#FFFFFF] p-3.5 flex flex-col justify-between shadow-[0_10px_24px_rgba(168,107,60,0.22)]">
+                  <div className="font-editorial text-[18px] font-medium leading-tight text-[#FFFFFF]">
+                    Booking Cepat
                   </div>
-                  <div className="text-[11px] font-medium text-[#3F3E3B] mt-2">
+                  <div className="text-[11px] font-medium text-white/85 mt-2">
                     Cek Stok Real-time
                   </div>
                 </div>
@@ -611,27 +607,10 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Halaman Katalog Pelanggan Sabana Adventure"
-      className={`fixed inset-0 z-50 flex flex-col overflow-hidden text-[#141414] ${currentView === 'home' ? 'bg-[#EAEFF3]' : 'bg-[#D6DEC9]'
-        }`}
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden text-[#141414] mira-page-canvas"
     >
-      {/* Full-screen Fixed Atmospheric Background (Admin UI Kit) */}
-      <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage:
-              currentView === 'home'
-                ? "url('/assets/beranda-savana-bg.jpg')"
-                : "url('/assets/sage-cream-bg.jpg')",
-          }}
-        />
-        <div
-          className={`absolute inset-0 ${currentView === 'home'
-            ? 'bg-gradient-to-b from-[#F6F4F1]/45 via-transparent to-[#141414]/20'
-            : 'bg-[#F6F4F1]/22'
-            }`}
-        />
-      </div>
+      {/* Full-screen Fixed Atmospheric Canvas (Mira Warm Stone + Emerald/Terracotta ambient gradient) */}
+      <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none mira-page-canvas" />
 
       {/* ========================================================================= */}
       {/* 1. TRANSPARENT HEADER (Admin UI Kit — stand-by di atas area scroll)       */}
@@ -650,7 +629,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   <ArrowLeft className="w-4 h-4 stroke-[2]" />
                 </button>
               </div>
-              <h1 className="font-display text-[18px] font-bold tracking-[-0.02em] text-[#141414] truncate text-center">
+              <h1 className="font-editorial text-[20px] font-medium tracking-[-0.01em] text-[#141414] truncate text-center">
                 Detail Alat
               </h1>
               <div className="flex items-center justify-end gap-1.5 shrink-0">
@@ -702,7 +681,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   <Home className="w-4 h-4 stroke-[1.9]" />
                 </button>
               </div>
-              <h1 className="font-display text-[19px] font-bold tracking-[-0.02em] text-[#141414] truncate text-center">
+              <h1 className="font-editorial text-[21px] font-medium tracking-[-0.01em] text-[#141414] truncate text-center">
                 {currentView === 'catalog-full' ? 'Katalog Alat' : 'Cek Resi'}
               </h1>
               <div className="flex items-center justify-end gap-1.5 shrink-0">

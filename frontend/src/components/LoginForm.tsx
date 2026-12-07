@@ -166,8 +166,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             isIntroHolding ? 'opacity-0 translate-y-5' : 'opacity-100 translate-y-0 delay-[120ms]'
           }`}
         >
-          <h1 className="font-display text-[34px] sm:text-[36px] font-bold tracking-[-0.03em] leading-[1.08] text-[#FFFFFF]">
-            Selamat Datang
+          <span className="mb-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/18 text-[11px] font-medium text-[#F5F4F1]/90 backdrop-blur-md">
+            Sabana Adventure &middot; Jombor
+          </span>
+          <h1 className="font-display text-[36px] sm:text-[38px] font-semibold tracking-[-0.03em] leading-[1.06] text-[#FFFFFF]">
+            Selamat <span className="font-editorial italic font-normal">Datang</span>
           </h1>
           <p className="text-[14px] leading-relaxed text-[#F6F4F1]/72 mt-2 max-w-[290px]">
             Kelola sewa alat gunung, stok &amp; rekap harian dari satu tempat.
@@ -231,8 +234,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       {/* Main Minimalist Dark Form */}
       <div className="my-auto py-6">
         <div className="mb-6">
-          <h1 className="font-display text-[30px] font-bold tracking-[-0.03em] leading-tight text-[#FFFFFF]">
-            Masuk Pegawai
+          <h1 className="font-display text-[32px] font-semibold tracking-[-0.03em] leading-tight text-[#FFFFFF]">
+            Masuk <span className="font-editorial italic font-normal">Pegawai</span>
           </h1>
           <p className="text-[13.5px] text-[#F6F4F1]/70 mt-1.5">
             Kelola pesanan, stok &amp; rekap harian

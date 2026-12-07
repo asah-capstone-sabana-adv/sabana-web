@@ -1064,7 +1064,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       <span>Beranda</span>
                     </button>
                   </div>
-                  <div className="text-[14.5px] font-bold tracking-[-0.01em] text-[var(--sabana-ink)] text-center truncate">
+                  <div className="font-editorial text-[17px] font-medium tracking-[-0.01em] text-[var(--sabana-ink)] text-center truncate">
                     {berandaTab === 'master'
                       ? 'Master Stok'
                       : berandaTab === 'insight'
@@ -1167,9 +1167,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           ) : isCardyProfil ? (
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full">
               <div aria-hidden="true" />
-              <h1 className={`font-display text-[20px] font-bold tracking-[-0.02em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
+              <h1 className={`font-editorial text-[22px] font-medium tracking-[-0.01em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
                 Pengaturan
-                </h1>
+              </h1>
                 <div className="flex justify-end">
                   <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${isMountainGlass
                     ? 'bg-white/20 backdrop-blur-md border border-white/35 mg-on-backdrop'
@@ -1263,10 +1263,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 </button>
               </div>
               <h1
-                className={`font-display text-[19px] font-bold tracking-[-0.02em] truncate text-center ${isMountainGlass
+                className={`font-editorial text-[20px] font-medium tracking-[-0.01em] truncate text-center ${isMountainGlass
                   ? 'mg-on-backdrop'
                   : isCardy
-                    ? 'text-[#141414]'
+                    ? 'text-[var(--sabana-ink)]'
                     : 'text-[var(--sabana-ink)]'
                   }`}
               >
@@ -1297,13 +1297,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
             </div>
           ) : activeTab === 'pesanan' ? (
             <div className="flex items-center justify-center w-full">
-              <h1 className={`font-display text-[20px] font-bold tracking-[-0.02em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
+              <h1 className={`font-editorial text-[22px] font-medium tracking-[-0.01em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
                 Kelola Pesanan
               </h1>
             </div>
           ) : (
             <div className="flex items-center justify-center w-full">
-              <h1 className={`font-display text-[20px] font-bold tracking-[-0.02em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
+              <h1 className={`font-editorial text-[22px] font-medium tracking-[-0.01em] truncate text-center ${isMountainGlass ? 'mg-on-backdrop' : 'text-[var(--sabana-ink)]'}`}>
                 Kelola Stok
               </h1>
             </div>
@@ -2457,8 +2457,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           <div
                             className={`rounded-[22px] border p-4 space-y-2.5 ${isAppleIos
                               ? isAppleIosDark
-                                ? 'bg-[#141917] border-white/[0.10] text-[#F5F7F6] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
-                                : 'bg-[#FFFFFF] border-black/[0.08] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.06)]'
+                                ? 'mira-ambient-card border-white/[0.08] text-[#F5F4F1] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
+                                : 'mira-ambient-card border-black/[0.06] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.04)]'
                               : isMountainGlass
                                 ? isMountainGlassDark
                                   ? 'bg-[#0A1C1F]/78 border-[#2DD4BF]/25 text-[#EEF6F5] backdrop-blur-xl'
@@ -2468,7 +2468,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           >
                             <div className="flex items-center justify-between gap-3">
                               <div className="min-w-0">
-                                <div className="text-[13px] font-bold">
+                                <div className="font-editorial text-[16px] font-medium">
                                   Ekspor Dataset Pesanan Anonim (DS)
                                 </div>
                                 <p className="text-[11px] text-[var(--sabana-muted)] mt-0.5">
@@ -2481,8 +2481,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 disabled={isExportingDs}
                                 className={`apple-pressable shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11.5px] font-bold cursor-pointer transition-colors disabled:opacity-60 ${isAppleIos
                                   ? isAppleIosDark
-                                    ? 'bg-[#34D399] text-[#061A13] hover:bg-[#4ADE80]'
-                                    : 'bg-[#1F7A72] text-[#FFFFFF] hover:bg-[#19645E]'
+                                    ? 'bg-[#F5F4F1] text-[#141414] hover:opacity-90'
+                                    : 'bg-[#141414] text-[#FFFFFF] hover:bg-[#2A2A2A]'
                                   : 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] hover:opacity-90'
                                   }`}
                               >

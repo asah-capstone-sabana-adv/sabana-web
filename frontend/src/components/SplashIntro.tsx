@@ -134,7 +134,7 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: "url('/assets/welcome-bg.jpg')" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/18 via-black/32 to-[#090B0A]/94" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0D2B27]/45 via-[#091513]/62 to-[#070B0A]/95" />
       </div>
 
       {/* Inner Full-Viewport Content Frame */}

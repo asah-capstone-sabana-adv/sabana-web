@@ -199,28 +199,19 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
   const isOverLimit = charCount > ASSISTANT_MAX_CHARS;
   const displayName = staffName?.trim() || 'Pegawai';
 
-  const atmosphericBg = isDark
-    ? 'bg-[#081214] text-[#EEF6F5]'
-    : 'bg-[#F3F8F6] text-[#0D2423]';
-
   const cardSurface = isDark
-    ? 'bg-[#122225]/92 border-white/12 text-[#EEF6F5] shadow-[0_10px_28px_rgba(0,0,0,0.34)]'
-    : 'bg-[#FFFFFF]/95 border-[#0D2423]/8 text-[#0D2423] shadow-[0_8px_24px_rgba(10,30,29,0.06)]';
+    ? 'mira-ambient-card border-white/10 text-[#F5F4F1] shadow-[0_10px_28px_rgba(0,0,0,0.34)]'
+    : 'mira-ambient-card border-black/[0.06] text-[#141414] shadow-[0_4px_16px_rgba(20,20,20,0.05)]';
 
-  const mutedText = isDark ? 'text-[#9AB7B5]' : 'text-[#4A6B68]';
+  const mutedText = isDark ? 'text-[#8E9893]' : 'text-[#575550]';
 
   const circleBtnClass = isDark
-    ? 'bg-white/10 border-white/14 text-[#EEF6F5] hover:bg-white/16'
-    : 'bg-[#FFFFFF]/90 border-[#0D2423]/8 text-[#0D2423] hover:bg-[#FFFFFF] shadow-[0_4px_12px_rgba(10,30,29,0.06)]';
+    ? 'bg-[#141917] border-white/12 text-[#F5F4F1] hover:bg-[#1C2320]'
+    : 'bg-[#FFFFFF] border-black/[0.07] text-[#141414] hover:bg-[#FAF9F7] shadow-2xs';
 
   const bodyContent = (
     <div
-      style={{
-        backgroundImage: isDark
-          ? 'radial-gradient(ellipse 95% 42% at 50% 0%, rgba(45, 212, 191, 0.18) 0%, rgba(8, 18, 20, 0) 70%)'
-          : 'radial-gradient(ellipse 95% 42% at 50% 0%, rgba(45, 212, 191, 0.22) 0%, rgba(243, 248, 246, 0) 70%)',
-      }}
-      className={`flex flex-col h-full w-full ${atmosphericBg}`}
+      className={`flex flex-col h-full w-full mira-page-canvas ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'}`}
     >
       {/* Top Minimalist Floating Nav */}
       <header
@@ -242,7 +233,7 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
         {messages.length > 0 ? (
           <div className="flex items-center gap-2">
             <SabanaAiOrb size="xs" />
-            <span className="font-display text-[14px] font-bold tracking-[-0.015em]">
+            <span className="font-editorial text-[17px] font-medium tracking-[-0.01em]">
               Asisten Sabana
             </span>
           </div>
@@ -278,9 +269,9 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
               <p className={`text-[13px] font-medium mt-2 ${mutedText}`}>
                 Halo, {displayName}
               </p>
-              <h2 className="font-display text-[24px] sm:text-[26px] font-extrabold tracking-[-0.03em] leading-[1.15]">
+              <h2 className="font-display text-[25px] sm:text-[27px] font-semibold tracking-[-0.03em] leading-[1.15]">
                 Ada yang bisa{' '}
-                <span className={isDark ? 'text-[#2DD4BF]' : 'text-[#1F7A72]'}>
+                <span className={`font-editorial italic font-normal ${isDark ? 'text-[#34D399]' : 'text-[#1F7A72]'}`}>
                   dibantu
                 </span>
                 <br />
@@ -353,10 +344,7 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
               return (
                 <div key={msg.id} className="flex justify-end">
                   <div
-                    className="max-w-[84%] rounded-[20px] rounded-br-[6px] px-4 py-2.5 text-[13.5px] leading-relaxed text-[#FFFFFF] shadow-[0_8px_20px_rgba(31,122,114,0.24)]"
-                    style={{
-                      background: 'linear-gradient(135deg, #165E57 0%, #249689 100%)',
-                    }}
+                    className="max-w-[84%] rounded-[20px] rounded-br-[6px] px-4 py-2.5 text-[13.5px] leading-relaxed text-[#FFFFFF] mira-hero-gradient shadow-[0_8px_20px_rgba(31,122,114,0.24)]"
                   >
                     <p className="whitespace-pre-wrap break-words">{msg.text}</p>
                     <span className="block mt-1 text-[10px] opacity-75 text-right tabular-nums">

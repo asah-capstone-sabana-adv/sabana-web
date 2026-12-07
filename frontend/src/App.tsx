@@ -343,7 +343,7 @@ export default function App() {
 
       <div className="w-full max-w-[1080px] min-h-[100lvh] lg:min-h-[680px] bg-card border-0 lg:border lg:border-border lg:rounded-2xl lg:shadow-sm overflow-hidden flex flex-col lg:flex-row">
         {/* PANEL KIRI: Visual Ringkas (Desktop Only) */}
-        <div className="hidden lg:flex w-full lg:w-[52%] bg-muted/60 border-r border-border p-8 flex-col justify-between relative">
+        <div className="hidden lg:flex w-full lg:w-[52%] mira-page-canvas border-r border-border p-8 flex-col justify-between relative">
           <div className="flex items-center justify-between">
             <SabanaLogo variant="default" showSubtitle={false} />
             <Badge variant="outline" className="gap-1.5 bg-card/80 px-2.5 py-1 text-xs font-medium">
@@ -380,8 +380,8 @@ export default function App() {
             />
             <div
               className={`absolute inset-0 bg-gradient-to-b transition-opacity duration-500 ${authStep === 'welcome'
-                  ? 'from-black/18 via-black/32 to-[#090B0A]/94'
-                  : 'from-black/32 via-[#0B0D0B]/58 to-[#090B0A]/95'
+                  ? 'from-[#0D2B27]/45 via-[#091513]/68 to-[#070B0A]/96'
+                  : 'from-[#0D2B27]/50 via-[#091513]/72 to-[#070B0A]/96'
                 }`}
             />
           </div>

@@ -75,8 +75,8 @@ function useVariantClasses(variant: Variant) {
     return {
       isDark: dark,
       shell: dark
-        ? 'rounded-[22px] bg-[#141917] border border-white/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.35)] text-[#F5F4F1]'
-        : 'rounded-[22px] bg-[#FFFFFF] border border-black/[0.06] shadow-[0_2px_10px_rgba(20,20,20,0.04)] text-[#141414]',
+        ? 'rounded-[22px] mira-ambient-card border border-white/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.35)] text-[#F5F4F1]'
+        : 'rounded-[22px] mira-ambient-card border border-black/[0.06] shadow-[0_2px_10px_rgba(20,20,20,0.04)] text-[#141414]',
       tile: dark
         ? 'rounded-[16px] bg-[#1C2320] border border-white/[0.08]'
         : 'rounded-[16px] bg-[#F5F4F1] border border-black/[0.05]',
@@ -350,9 +350,9 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
         <>
           {/* HERO GRADIENT CARD GAYA MIRA (Emerald Alpine + Inset 3 Metrik + Mini Bar Chart) */}
           <div
-            className={`rounded-[28px] p-4 space-y-3.5 text-white ${isDarkApple
-              ? 'bg-gradient-to-b from-[#0D322E] via-[#154A44] to-[#1F665E] border border-white/10 shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
-              : 'bg-gradient-to-b from-[#135B54] via-[#1F7A72] to-[#4CA89B] shadow-[0_14px_34px_rgba(20,92,85,0.22)]'
+            className={`rounded-[28px] p-4 space-y-3.5 text-white mira-hero-gradient ${isDarkApple
+              ? 'border border-white/10 shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
+              : 'shadow-[0_14px_34px_rgba(20,92,85,0.22)]'
               }`}
           >
             {/* Baris Kontrol Atas */}
@@ -889,7 +889,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
           {/* Tren pendapatan vs pengeluaran (satu sumbu Rupiah) */}
           <div className={`${c.shell} p-4 sm:p-5 space-y-3`}>
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className={`text-[13.5px] font-bold ${c.primary}`}>
+              <span className={`${isAppleVariant ? 'font-editorial text-[17px] font-medium' : 'text-[13.5px] font-bold'} ${c.primary}`}>
                 Pendapatan &amp; pengeluaran {LABEL_GRANULARITAS[data.filter.granularitas_tren]}
               </span>
               <span className={`flex items-center gap-3 text-[11px] font-semibold ${c.muted}`}>
@@ -947,7 +947,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
 
           {/* Alat terlaris */}
           <div className={`${c.shell} p-4 sm:p-5 space-y-3`}>
-            <div className={`text-[13.5px] font-bold ${c.primary}`}>Alat terlaris</div>
+            <div className={`${isAppleVariant ? 'font-editorial text-[17px] font-medium' : 'text-[13.5px] font-bold'} ${c.primary}`}>Alat terlaris</div>
             {data.alat_terlaris.length === 0 ? (
               <p className={`text-[11.5px] ${c.muted}`}>Belum ada alat disewa pada rentang ini.</p>
             ) : (
@@ -963,8 +963,12 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                     </div>
                     <div className={`h-1.5 rounded-full overflow-hidden ${c.track}`}>
                       <div
-                        className="h-full rounded-full"
-                        style={{ width: `${(a.unit_disewa / maxTopUnit) * 100}%`, background: COLOR_PENDAPATAN }}
+                        className={`h-full rounded-full ${isAppleVariant ? 'mira-bar-gradient' : ''}`}
+                        style={
+                          isAppleVariant
+                            ? { width: `${(a.unit_disewa / maxTopUnit) * 100}%` }
+                            : { width: `${(a.unit_disewa / maxTopUnit) * 100}%`, background: COLOR_PENDAPATAN }
+                        }
                       />
                     </div>
                     <div className={`text-[10.5px] ${c.muted}`}>
@@ -979,7 +983,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
           {/* Stok per kategori (real-time) */}
           <div className={`${c.shell} p-4 sm:p-5 space-y-3`}>
             <div className="flex items-center justify-between gap-2">
-              <span className={`text-[13.5px] font-bold ${c.primary}`}>Stok sedang disewa per kategori</span>
+              <span className={`${isAppleVariant ? 'font-editorial text-[17px] font-medium' : 'text-[13.5px] font-bold'} ${c.primary}`}>Stok sedang disewa per kategori</span>
               <span className={`text-[10.5px] ${c.muted}`}>saat ini</span>
             </div>
             <ul className="space-y-2.5">
@@ -988,8 +992,12 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                   <span className={`truncate ${c.primary}`}>{row.kategori}</span>
                   <span className={`h-1.5 rounded-full overflow-hidden ${c.track}`}>
                     <span
-                      className="block h-full rounded-full"
-                      style={{ width: `${Math.min(100, row.persen_sedang_disewa ?? 0)}%`, background: COLOR_PENDAPATAN }}
+                      className={`block h-full rounded-full ${isAppleVariant ? 'mira-bar-gradient' : ''}`}
+                      style={
+                        isAppleVariant
+                          ? { width: `${Math.min(100, row.persen_sedang_disewa ?? 0)}%` }
+                          : { width: `${Math.min(100, row.persen_sedang_disewa ?? 0)}%`, background: COLOR_PENDAPATAN }
+                      }
                     />
                   </span>
                   <span className={`text-right ${c.muted}`}>
@@ -1007,7 +1015,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
 
           {/* Rekap keuangan: pendapatan, pengeluaran, laba */}
           <div className={`${c.shell} p-4 sm:p-5 space-y-3`}>
-            <div className={`text-[13.5px] font-bold ${c.primary}`}>Rekap keuangan periode ini</div>
+            <div className={`${isAppleVariant ? 'font-editorial text-[17px] font-medium' : 'text-[13.5px] font-bold'} ${c.primary}`}>Rekap keuangan periode ini</div>
             <div className="grid grid-cols-3 gap-3 tabular-nums">
               <div className="space-y-0.5">
                 <div className={`text-[10.5px] ${c.muted}`}>Pendapatan</div>

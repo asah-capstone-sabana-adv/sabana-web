@@ -38,6 +38,55 @@
   font-optical-sizing: auto;
 }
 
+.mira-page-canvas {
+  background-color: #F5F4F1;
+  background-image:
+    radial-gradient(circle at 92% 4%, rgba(31, 122, 114, 0.13) 0%, transparent 46%),
+    radial-gradient(circle at 6% 88%, rgba(168, 107, 60, 0.12) 0%, transparent 48%);
+}
+
+:where([data-theme="dark"], .apple-ios-dark-scope) .mira-page-canvas,
+.apple-ios-dark-scope.mira-page-canvas {
+  background-color: #09110F;
+  background-image:
+    radial-gradient(circle at 90% 6%, rgba(45, 212, 191, 0.14) 0%, transparent 46%),
+    radial-gradient(circle at 10% 90%, rgba(168, 107, 60, 0.13) 0%, transparent 48%);
+}
+
+.mira-ambient-card {
+  background-color: #FCFBF9;
+  background-image:
+    radial-gradient(circle at 96% 6%, rgba(31, 122, 114, 0.12) 0%, transparent 52%),
+    radial-gradient(circle at 4% 96%, rgba(168, 107, 60, 0.11) 0%, transparent 52%);
+}
+
+:where([data-theme="dark"], .apple-ios-dark-scope) .mira-ambient-card {
+  background-color: #101A17;
+  background-image:
+    radial-gradient(circle at 96% 6%, rgba(45, 212, 191, 0.14) 0%, transparent 54%),
+    radial-gradient(circle at 4% 96%, rgba(168, 107, 60, 0.12) 0%, transparent 54%);
+}
+
+.mira-hero-gradient {
+  background-image: linear-gradient(165deg, #135B54 0%, #1F7A72 52%, #4CA89B 100%);
+}
+
+:where([data-theme="dark"], .apple-ios-dark-scope) .mira-hero-gradient {
+  background-image: linear-gradient(165deg, #0B2D29 0%, #134640 52%, #1E635B 100%);
+}
+
+.mira-pill-gradient {
+  background-image: linear-gradient(90deg, rgba(31, 122, 114, 0.14) 0%, rgba(168, 107, 60, 0.15) 100%);
+}
+
+:where([data-theme="dark"], .apple-ios-dark-scope) .mira-pill-gradient {
+  background-image: linear-gradient(90deg, rgba(52, 211, 153, 0.18) 0%, rgba(168, 107, 60, 0.22) 100%);
+}
+
+.mira-bar-gradient {
+  background-image: linear-gradient(90deg, #1F7A72 0%, #58B8AA 100%);
+}
+
 :root {
   /* Semantic Color Roles (Sabana Hiking Explorer — Fresh Trail Green & Clean Light) */
   --sabana-primary: #111B14;
@@ -769,12 +818,18 @@
 :root[data-style="apple-ios"] .apple-ios-scope {
   font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: #F5F4F1;
+  background-image:
+    radial-gradient(circle at 92% 4%, rgba(31, 122, 114, 0.13) 0%, transparent 46%),
+    radial-gradient(circle at 6% 88%, rgba(168, 107, 60, 0.12) 0%, transparent 48%);
 }
 
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope {
   color-scheme: dark;
   font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #0C100E;
+  background-color: #09110F;
+  background-image:
+    radial-gradient(circle at 90% 6%, rgba(45, 212, 191, 0.14) 0%, transparent 46%),
+    radial-gradient(circle at 10% 90%, rgba(168, 107, 60, 0.13) 0%, transparent 48%);
 }
 
 :root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#FFFFFF\],
@@ -849,7 +904,7 @@
     overscroll-behavior: none;
     background-color: var(--sabana-bg);
     color: var(--sabana-ink);
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

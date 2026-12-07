@@ -108,8 +108,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
 
   const shellClass = isAppleIos
     ? isAppleIosDark
-      ? 'rounded-[20px] bg-[#141917] border border-white/[0.10] shadow-[0_4px_16px_rgba(0,0,0,0.35)] text-[#F5F7F6]'
-      : 'rounded-[20px] bg-[#FFFFFF] border border-black/[0.08] shadow-[0_2px_10px_rgba(20,20,20,0.06)] text-[#141414]'
+      ? 'rounded-[22px] mira-ambient-card border border-white/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.35)] text-[#F5F4F1]'
+      : 'rounded-[22px] mira-ambient-card border border-black/[0.06] shadow-[0_2px_10px_rgba(20,20,20,0.04)] text-[#141414]'
     : isMountainGlass
       ? isMgDark
         ? 'rounded-[26px] bg-[#112428]/66 backdrop-blur-xl border border-[#CEE8E5]/18 shadow-[0_14px_34px_rgba(0,0,0,0.42)] text-[#EEF6F5]'
@@ -533,16 +533,16 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
 
         {data && !error && primaryRec && (
           <section
-            className={`rounded-[24px] p-4 space-y-3 border ${isAppleIosDark
-              ? 'bg-[#141917] border-white/[0.08] text-[#F5F4F1] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
-              : 'bg-[#FFFFFF] border-black/[0.06] text-[#141414] shadow-[0_2px_12px_rgba(20,20,20,0.04)]'
+            className={`rounded-[24px] p-4 space-y-3 mira-ambient-card border ${isAppleIosDark
+              ? 'border-white/[0.08] text-[#F5F4F1] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
+              : 'border-black/[0.06] text-[#141414] shadow-[0_2px_12px_rgba(20,20,20,0.04)]'
               }`}
           >
             <div className="flex items-center justify-between gap-2">
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${isAppleIosDark
-                  ? 'bg-[#A86B3C]/22 text-[#E5B084]'
-                  : 'bg-[#F6EDE5] text-[#A86B3C]'
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold mira-pill-gradient ${isAppleIosDark
+                  ? 'text-[#E5B084]'
+                  : 'text-[#8C5327]'
                   }`}
               >
                 <Sparkles className="w-3 h-3" />
