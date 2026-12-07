@@ -523,7 +523,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
   if (mode === 'overview-recap') {
     const primaryRec = data?.insights?.[0];
     return (
-      <div aria-label="Rekomendasi Sabana AI" className="space-y-3.5">
+      <div aria-label="Rekomendasi Operasional" className="space-y-3.5">
         {loading && !data && !error && (
           <div className={`${shellClass} p-[18px] space-y-3 animate-pulse`}>
             <div className="h-7 w-40 rounded-full bg-black/10 dark:bg-white/10" />
@@ -550,7 +550,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                   className={`w-3.5 h-3.5 shrink-0 ${isAppleIosDark ? 'text-[#A9B7FF]' : 'text-[#4B66F0]'}`}
                   strokeWidth={2.4}
                 />
-                <span>Sabana AI Asisten</span>
+                <span>Rekomendasi Operasional</span>
               </span>
             </div>
 
