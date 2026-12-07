@@ -33,6 +33,11 @@
   font-family: 'Caveat', cursive;
 }
 
+.font-editorial {
+  font-family: 'Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+}
+
 :root {
   /* Semantic Color Roles (Sabana Hiking Explorer — Fresh Trail Green & Clean Light) */
   --sabana-primary: #111B14;
@@ -762,14 +767,14 @@
 }
 
 :root[data-style="apple-ios"] .apple-ios-scope {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #F4F5F2;
+  font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #F5F4F1;
 }
 
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope {
   color-scheme: dark;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #0B0F0D;
+  font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #0C100E;
 }
 
 :root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#FFFFFF\],
@@ -859,7 +864,7 @@
   h2,
   h3,
   .font-display {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Geist', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     letter-spacing: -0.025em;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }

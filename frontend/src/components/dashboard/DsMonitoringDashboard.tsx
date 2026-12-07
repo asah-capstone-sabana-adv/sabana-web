@@ -50,6 +50,7 @@ interface DsMonitoringDashboardProps {
   mode?: 'full' | 'overview-summary';
   onOpenDetail?: () => void;
   onOpenStockMaster?: () => void;
+  afterHeroSlot?: React.ReactNode;
 }
 
 // Palet tervalidasi (CVD + kontras) untuk permukaan terang dan gelap panel.
@@ -74,20 +75,20 @@ function useVariantClasses(variant: Variant) {
     return {
       isDark: dark,
       shell: dark
-        ? 'rounded-[20px] bg-[#141917] border border-white/[0.10] shadow-[0_4px_16px_rgba(0,0,0,0.35)] text-[#F5F7F6]'
-        : 'rounded-[20px] bg-[#FFFFFF] border border-black/[0.08] shadow-[0_2px_10px_rgba(20,20,20,0.06)] text-[#141414]',
+        ? 'rounded-[22px] bg-[#141917] border border-white/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.35)] text-[#F5F4F1]'
+        : 'rounded-[22px] bg-[#FFFFFF] border border-black/[0.06] shadow-[0_2px_10px_rgba(20,20,20,0.04)] text-[#141414]',
       tile: dark
-        ? 'rounded-[14px] bg-[#1C2320] border border-white/[0.08]'
-        : 'rounded-[14px] bg-[#F4F5F2] border border-black/[0.06]',
+        ? 'rounded-[16px] bg-[#1C2320] border border-white/[0.08]'
+        : 'rounded-[16px] bg-[#F5F4F1] border border-black/[0.05]',
       muted: dark ? 'text-[#8E9893]' : 'text-[#6E6E73]',
-      primary: dark ? 'text-[#F5F7F6]' : 'text-[#141414]',
+      primary: dark ? 'text-[#F5F4F1]' : 'text-[#141414]',
       chip: dark
         ? 'bg-[#1C2320] border border-white/[0.08] text-[#D0D7D4]'
-        : 'bg-[#EFEFEF] border border-black/[0.06] text-[#3C3C43]',
-      // Warna aksen solid Apple x Sabana.
+        : 'bg-[#F5F4F1] border border-black/[0.06] text-[#4A4945] hover:bg-[#EAE8E2]',
+      // Warna aksen solid Apple x Mira x Sabana.
       chipActive: dark
         ? 'bg-[#34D399] text-[#061A13] border border-transparent'
-        : 'bg-[#1F7A72] text-[#FFFFFF] border border-transparent',
+        : 'bg-[#141414] text-[#FFFFFF] border border-transparent',
       track: dark ? 'bg-white/12' : 'bg-black/8',
       tick: dark ? '#8E9893' : '#6E6E73',
       grid: dark ? 'rgba(255,255,255,0.10)' : 'rgba(20,20,20,0.08)',
@@ -148,6 +149,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
   mode = 'full',
   onOpenDetail,
   onOpenStockMaster,
+  afterHeroSlot,
 }) => {
   const c = useVariantClasses(variant);
   const today = jakartaToday();
@@ -238,11 +240,27 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
   const k = data?.keuangan;
   const maxTopUnit = Math.max(1, ...(data?.alat_terlaris ?? []).map((a) => a.unit_disewa));
   const maxJenis = Math.max(1, ...(k?.pengeluaran_per_jenis ?? []).map((j) => j.total));
+  const isAppleVariant = variant === 'apple-ios' || variant === 'apple-ios-dark';
+  const isDarkApple = variant === 'apple-ios-dark';
+
+  const miniBars = useMemo(() => {
+    const recent = chartRows.slice(-21);
+    const maxRev = Math.max(1, ...recent.map((row) => row.pendapatan));
+    const sorted = [...recent].map((row) => row.pendapatan).sort((a, b) => b - a);
+    const hotThreshold = sorted.length >= 3 ? sorted[2] : sorted[0] ?? 1;
+    let peakIdx = 0;
+    let peakVal = -1;
+    recent.forEach((row, idx) => {
+      if (row.pendapatan > peakVal) {
+        peakVal = row.pendapatan;
+        peakIdx = idx;
+      }
+    });
+    return { recent, maxRev, hotThreshold, peakIdx };
+  }, [chartRows]);
 
   if (mode === 'overview-summary') {
     const topAlat = data?.alat_terlaris?.[0];
-    const isAppleVariant = variant === 'apple-ios' || variant === 'apple-ios-dark';
-    const isDarkApple = variant === 'apple-ios-dark';
     return (
       <section aria-label="Ringkasan Pemantauan Bisnis" className={`${c.shell} p-4 space-y-3`}>
         <div className="flex items-center justify-between gap-2">
@@ -324,209 +342,465 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
     );
   }
 
+  const activePresetLabel = DASHBOARD_PRESETS.find((p) => p.id === preset)?.label ?? 'Kustom';
+
   return (
     <section aria-label="Dasbor Pemantauan Bisnis" className="space-y-4">
-      {/* Kartu 1: Kepala & Filter */}
-      <div className={`${c.shell} p-4 sm:p-5 space-y-4`}>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className={`text-[15.5px] font-bold tracking-tight ${c.primary}`}>Dasbor Pemantauan</h2>
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                  isDemo
-                    ? 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/30'
-                    : 'bg-[#CCFBF1] text-[#115E59] border-[#14B8A6]/30'
-                }`}
-              >
-                {isDemo ? 'Mode demo' : 'Langsung dari DB'}
-              </span>
-              {isSynthetic && !isDemo && (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/30">
-                  Data sintetis
-                </span>
-              )}
-            </div>
-            <p className={`text-[11.5px] mt-1 ${c.muted}`}>
-              {updatedAt
-                ? `Diperbarui ${updatedAt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}${
-                    isDemo ? '' : ' · muat ulang otomatis tiap menit'
-                  }`
-                : 'Memuat…'}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => void load()}
-            disabled={loading}
-            aria-label="Muat ulang dasbor"
-            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50 ${c.chip}`}
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
-
-        {/* Bar ringkas filter + tombol buka/tutup filter */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className={`text-[11.5px] font-medium truncate ${c.muted}`}>
-              <span className={`font-semibold ${c.primary}`}>
-                {DASHBOARD_PRESETS.find((p) => p.id === preset)?.label ?? 'Kustom'}
-              </span>
-              {' · '}
-              <span>{data?.filter.kategori_nama ?? 'Semua kategori'}</span>
-              {data && (
-                <span className="ml-1.5 opacity-80">
-                  ({formatTanggalPendek(data.filter.start)} – {formatTanggalPendek(data.filter.end)})
-                </span>
-              )}
-            </div>
-            <button
-              type="button"
-              aria-expanded={isFilterOpen}
-              onClick={() => setIsFilterOpen((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-semibold shrink-0 cursor-pointer transition-colors ${
-                isFilterOpen ? c.chipActive : c.chip
+      {isAppleVariant ? (
+        <>
+          {/* HERO GRADIENT CARD GAYA MIRA (Emerald Alpine + Inset 3 Metrik + Mini Bar Chart) */}
+          <div
+            className={`rounded-[28px] p-4 space-y-3.5 text-white ${isDarkApple
+              ? 'bg-gradient-to-b from-[#0D322E] via-[#154A44] to-[#1F665E] border border-white/10 shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
+              : 'bg-gradient-to-b from-[#135B54] via-[#1F7A72] to-[#4CA89B] shadow-[0_14px_34px_rgba(20,92,85,0.22)]'
               }`}
+          >
+            {/* Baris Kontrol Atas */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                <span className="text-[12px] font-medium text-white/90">Pendapatan periode</span>
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-bold ${isDemo
+                    ? 'bg-[#FEF3C7] text-[#92400E]'
+                    : 'bg-white/18 text-white'
+                    }`}
+                >
+                  {isDemo ? 'Mode demo' : 'Live DB'}
+                </span>
+                {isSynthetic && !isDemo && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#FEF3C7] text-[#92400E]">
+                    Sintetis
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  aria-expanded={isFilterOpen}
+                  aria-label="Buka filter periode"
+                  onClick={() => setIsFilterOpen((v) => !v)}
+                  className={`inline-flex items-center gap-1 px-2.5 h-8 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${isFilterOpen
+                    ? 'bg-white text-[#135B54]'
+                    : 'bg-white/16 hover:bg-white/24 text-white'
+                    }`}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>Filter</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void load()}
+                  disabled={loading}
+                  aria-label="Muat ulang dasbor"
+                  className="w-8 h-8 rounded-full bg-white/16 hover:bg-white/24 text-white flex items-center justify-center cursor-pointer disabled:opacity-50 transition-colors"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                </button>
+              </div>
+            </div>
+
+            {/* Angka Besar Utama */}
+            <div className="text-center pt-0.5 pb-1 space-y-1">
+              <div
+                className="font-display text-[36px] sm:text-[38px] font-bold tracking-[-0.03em] leading-none tabular-nums text-white"
+                title={r ? formatRupiah(r.pendapatan) : undefined}
+              >
+                {r ? formatRupiahRingkas(r.pendapatan) : '—'}
+              </div>
+              <div className="text-[11.5px] text-white/80 font-medium tabular-nums">
+                {activePresetLabel} &middot; {data?.filter.kategori_nama ?? 'Semua kategori'}
+                {data ? ` (${formatTanggalPendek(data.filter.start)} – ${formatTanggalPendek(data.filter.end)})` : ''}
+              </div>
+            </div>
+
+            {/* Filter Collapsible (Anti-Terpotong di 430px) */}
+            {isFilterOpen && (
+              <div
+                className={`rounded-[18px] p-3 space-y-2.5 ${isDarkApple
+                  ? 'bg-[#141917] text-[#F5F4F1] border border-white/10'
+                  : 'bg-[#FFFFFF] text-[#141414]'
+                  }`}
+              >
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Rentang waktu">
+                  {DASHBOARD_PRESETS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-pressed={preset === p.id}
+                      onClick={() => applyPreset(p.id)}
+                      className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                        preset === p.id ? c.chipActive : c.chip
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5 items-start pt-0.5">
+                  <div className="flex flex-col gap-1.5 min-w-0">
+                    <label htmlFor="ds-filter-start" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                      Dari
+                    </label>
+                    <input
+                      id="ds-filter-start"
+                      type="date"
+                      value={range.start}
+                      max={range.end}
+                      onChange={(e) => setCustom('start', e.target.value)}
+                      className={`w-full h-[38px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5 min-w-0">
+                    <label htmlFor="ds-filter-end" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                      Sampai
+                    </label>
+                    <input
+                      id="ds-filter-end"
+                      type="date"
+                      value={range.end}
+                      min={range.start}
+                      onChange={(e) => setCustom('end', e.target.value)}
+                      className={`w-full h-[38px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
+                    />
+                  </div>
+                  <div className="col-span-2 flex flex-col gap-1.5 min-w-0">
+                    <label htmlFor="ds-filter-category" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                      Kategori alat
+                    </label>
+                    <select
+                      id="ds-filter-category"
+                      value={categoryId ?? ''}
+                      onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
+                      className={`w-full h-[38px] rounded-[12px] px-2.5 text-[12px] font-medium cursor-pointer ${c.input}`}
+                    >
+                      <option value="">Semua kategori</option>
+                      {(data?.opsi_filter.kategori ?? []).map((kat) => (
+                        <option key={kat.id} value={kat.id}>
+                          {kat.nama}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Kartu Putih Inset (3 Metrik + Mini Bar Chart gaya Mira) */}
+            <div
+              className={`rounded-[20px] p-3.5 space-y-3 ${isDarkApple
+                ? 'bg-[#141917] text-[#F5F4F1] border border-white/10'
+                : 'bg-[#FFFFFF] text-[#141414] shadow-[0_6px_18px_rgba(10,30,28,0.12)]'
+                }`}
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>Filter</span>
-            </button>
+              {loading && !data ? (
+                <div className="h-[104px] animate-pulse rounded-[12px] bg-black/5 dark:bg-white/5" />
+              ) : data && r && s ? (
+                <>
+                  <div className={`grid grid-cols-3 divide-x text-center tabular-nums ${isDarkApple ? 'divide-white/10' : 'divide-black/[0.07]'}`}>
+                    <div className="px-1">
+                      <div className={`text-[10.5px] font-medium ${c.muted}`}>Pesanan</div>
+                      <div className={`text-[15.5px] font-bold mt-0.5 ${c.primary}`}>
+                        {r.jumlah_pesanan.toLocaleString('id-ID')}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onOpenStockMaster}
+                      disabled={!onOpenStockMaster}
+                      className={`px-1 text-center ${onOpenStockMaster ? 'cursor-pointer hover:opacity-75 transition-opacity' : 'cursor-default'}`}
+                    >
+                      <div className={`text-[10.5px] font-medium inline-flex items-center gap-0.5 ${c.muted}`}>
+                        <span>Stok disewa</span>
+                        {onOpenStockMaster && <ChevronRight className="w-3 h-3" />}
+                      </div>
+                      <div className={`text-[15.5px] font-bold mt-0.5 ${c.primary}`}>
+                        {formatPersen(s.persen_sedang_disewa)}
+                      </div>
+                    </button>
+                    <div className="px-1">
+                      <div className={`text-[10.5px] font-medium ${c.muted}`}>Unit disewa</div>
+                      <div className={`text-[15.5px] font-bold mt-0.5 ${c.primary}`}>
+                        {r.unit_disewa.toLocaleString('id-ID')}
+                      </div>
+                    </div>
+                  </div>
+
+                  {miniBars.recent.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-end gap-[4px] h-[50px] px-0.5">
+                        {miniBars.recent.map((row, idx) => {
+                          const pct =
+                            row.pendapatan <= 0
+                              ? 12
+                              : Math.max(18, Math.round((row.pendapatan / miniBars.maxRev) * 100));
+                          const isPeak = row.pendapatan > 0 && row.pendapatan >= miniBars.hotThreshold;
+                          return (
+                            <span
+                              key={`${row.periode}-${idx}`}
+                              title={`${row.label}: ${formatRupiah(row.pendapatan)}`}
+                              style={{ height: `${pct}%` }}
+                              className={`flex-1 rounded-full transition-all ${isPeak
+                                ? 'bg-[#A86B3C]'
+                                : isDarkApple
+                                  ? 'bg-[#34D399]/35'
+                                  : 'bg-[#1F7A72]/28'
+                                }`}
+                            />
+                          );
+                        })}
+                      </div>
+                      <div className="flex items-center justify-between text-[10px] tabular-nums">
+                        <span className={c.muted}>{miniBars.recent[0]?.label}</span>
+                        {miniBars.recent[miniBars.peakIdx]?.pendapatan > 0 && (
+                          <span className="font-semibold text-[#A86B3C]">
+                            Puncak: {miniBars.recent[miniBars.peakIdx]?.label}
+                          </span>
+                        )}
+                        <span className={c.muted}>{miniBars.recent[miniBars.recent.length - 1]?.label}</span>
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : null}
+            </div>
           </div>
 
-          {isFilterOpen && (
-            <div className="space-y-2.5 pt-1">
-              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Rentang waktu">
-                {DASHBOARD_PRESETS.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    aria-pressed={preset === p.id}
-                    onClick={() => applyPreset(p.id)}
-                    className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      preset === p.id ? c.chipActive : c.chip
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5 items-start pt-0.5">
-                <div className="flex flex-col gap-1.5 min-w-0">
-                  <label htmlFor="ds-filter-start" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
-                    Dari
-                  </label>
-                  <input
-                    id="ds-filter-start"
-                    type="date"
-                    value={range.start}
-                    max={range.end}
-                    onChange={(e) => setCustom('start', e.target.value)}
-                    className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5 min-w-0">
-                  <label htmlFor="ds-filter-end" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
-                    Sampai
-                  </label>
-                  <input
-                    id="ds-filter-end"
-                    type="date"
-                    value={range.end}
-                    min={range.start}
-                    onChange={(e) => setCustom('end', e.target.value)}
-                    className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
-                  />
-                </div>
-                <div className="col-span-2 flex flex-col gap-1.5 min-w-0">
-                  <label htmlFor="ds-filter-category" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
-                    Kategori alat
-                  </label>
-                  <select
-                    id="ds-filter-category"
-                    value={categoryId ?? ''}
-                    onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
-                    className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium cursor-pointer ${c.input}`}
-                  >
-                    <option value="">Semua kategori</option>
-                    {(data?.opsi_filter.kategori ?? []).map((kat) => (
-                      <option key={kat.id} value={kat.id}>
-                        {kat.nama}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {data && (
-                <p className={`text-[11px] leading-relaxed pt-1 ${c.muted}`}>
-                  {formatTanggalPendek(data.filter.start, true)} – {formatTanggalPendek(data.filter.end, true)} ·{' '}
-                  {data.filter.jumlah_hari} hari · {data.filter.kategori_nama ?? 'semua kategori'}. Pembanding:{' '}
-                  {formatTanggalPendek(data.pembanding.start)} – {formatTanggalPendek(data.pembanding.end)}.
-                </p>
-              )}
+          {isDemo && (
+            <div className={`${c.shell} p-3 flex gap-2.5 text-[11.5px] leading-relaxed ${c.muted}`}>
+              <Info className="w-4 h-4 shrink-0 text-[#D97706] mt-0.5" />
+              <span>
+                Mode demo menampilkan cuplikan Oktober 2026 dari data sintetis. Filter tidak menghitung ulang angka;
+                jalankan dengan backend untuk data live.
+              </span>
             </div>
           )}
-        </div>
 
-        {isDemo && (
-          <div className={`${c.tile} p-3 flex gap-2.5 text-[11.5px] leading-relaxed ${c.muted}`}>
-            <Info className="w-4 h-4 shrink-0 text-[#D97706] mt-0.5" />
-            <span>
-              Mode demo menampilkan cuplikan Oktober 2026 dari data sintetis. Filter tidak menghitung ulang angka;
-              jalankan dengan backend untuk data live.
-            </span>
-          </div>
-        )}
+          {error && (
+            <div role="alert" className="rounded-[18px] p-3.5 bg-[#FEE2E2] text-[#991B1B] flex items-center justify-between gap-3 text-xs">
+              <span className="flex items-center gap-2 min-w-0">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span className="font-medium">{error}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => void load()}
+                className="px-3.5 py-1.5 rounded-full bg-[#991B1B] text-white text-[11px] font-semibold cursor-pointer shrink-0"
+              >
+                Coba lagi
+              </button>
+            </div>
+          )}
 
-        {error && (
-          <div role="alert" className="rounded-[14px] p-3.5 bg-[#FEE2E2] text-[#991B1B] flex items-center justify-between gap-3 text-xs">
-            <span className="flex items-center gap-2 min-w-0">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span className="font-medium">{error}</span>
-            </span>
+          {suggestion && data && (
+            <div className={`${c.shell} p-3.5 flex items-center justify-between gap-3 text-[11.5px]`}>
+              <span className={c.muted}>
+                Belum ada pesanan sah pada rentang ini. Pesanan terakhir diambil{' '}
+                <strong className={c.primary}>{formatTanggalPendek(suggestion.end, true)}</strong>.
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setPreset('kustom');
+                  setRange(suggestion);
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer ${c.chipActive}`}
+              >
+                Lihat data terakhir
+              </button>
+            </div>
+          )}
+
+          {afterHeroSlot}
+        </>
+      ) : (
+        <div className={`${c.shell} p-4 sm:p-5 space-y-4`}>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className={`text-[15.5px] font-bold tracking-tight ${c.primary}`}>Dasbor Pemantauan</h2>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                    isDemo
+                      ? 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/30'
+                      : 'bg-[#CCFBF1] text-[#115E59] border-[#14B8A6]/30'
+                  }`}
+                >
+                  {isDemo ? 'Mode demo' : 'Langsung dari DB'}
+                </span>
+                {isSynthetic && !isDemo && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/30">
+                    Data sintetis
+                  </span>
+                )}
+              </div>
+              <p className={`text-[11.5px] mt-1 ${c.muted}`}>
+                {updatedAt
+                  ? `Diperbarui ${updatedAt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}${
+                      isDemo ? '' : ' · muat ulang otomatis tiap menit'
+                    }`
+                  : 'Memuat…'}
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => void load()}
-              className="px-3.5 py-1.5 rounded-full bg-[#991B1B] text-white text-[11px] font-semibold cursor-pointer shrink-0"
+              disabled={loading}
+              aria-label="Muat ulang dasbor"
+              className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50 ${c.chip}`}
             >
-              Coba lagi
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
           </div>
-        )}
 
-        {suggestion && data && (
-          <div className={`${c.tile} p-3.5 flex items-center justify-between gap-3 text-[11.5px]`}>
-            <span className={c.muted}>
-              Belum ada pesanan sah pada rentang ini. Pesanan terakhir diambil{' '}
-              <strong className={c.primary}>{formatTanggalPendek(suggestion.end, true)}</strong>
-              .
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setPreset('kustom');
-                setRange(suggestion);
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer ${c.chipActive}`}
-            >
-              Lihat data terakhir
-            </button>
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className={`text-[11.5px] font-medium truncate ${c.muted}`}>
+                <span className={`font-semibold ${c.primary}`}>{activePresetLabel}</span>
+                {' · '}
+                <span>{data?.filter.kategori_nama ?? 'Semua kategori'}</span>
+              </div>
+              <button
+                type="button"
+                aria-expanded={isFilterOpen}
+                onClick={() => setIsFilterOpen((v) => !v)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-semibold shrink-0 cursor-pointer transition-colors ${
+                  isFilterOpen ? c.chipActive : c.chip
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Filter</span>
+              </button>
+            </div>
+
+            {isFilterOpen && (
+              <div className="space-y-2.5 pt-1">
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Rentang waktu">
+                  {DASHBOARD_PRESETS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-pressed={preset === p.id}
+                      onClick={() => applyPreset(p.id)}
+                      className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                        preset === p.id ? c.chipActive : c.chip
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5 items-start pt-0.5">
+                  <div className="flex flex-col gap-1.5 min-w-0">
+                    <label htmlFor="ds-filter-start" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                      Dari
+                    </label>
+                    <input
+                      id="ds-filter-start"
+                      type="date"
+                      value={range.start}
+                      max={range.end}
+                      onChange={(e) => setCustom('start', e.target.value)}
+                      className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5 min-w-0">
+                    <label htmlFor="ds-filter-end" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                      Sampai
+                    </label>
+                    <input
+                      id="ds-filter-end"
+                      type="date"
+                      value={range.end}
+                      min={range.start}
+                      onChange={(e) => setCustom('end', e.target.value)}
+                      className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium ${c.input}`}
+                    />
+                  </div>
+                  <div className="col-span-2 flex flex-col gap-1.5 min-w-0">
+                    <label htmlFor="ds-filter-category" className={`text-[10.5px] font-semibold leading-none ${c.muted}`}>
+                      Kategori alat
+                    </label>
+                    <select
+                      id="ds-filter-category"
+                      value={categoryId ?? ''}
+                      onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
+                      className={`w-full h-[40px] rounded-[12px] px-2.5 text-[12px] font-medium cursor-pointer ${c.input}`}
+                    >
+                      <option value="">Semua kategori</option>
+                      {(data?.opsi_filter.kategori ?? []).map((kat) => (
+                        <option key={kat.id} value={kat.id}>
+                          {kat.nama}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+
+          {isDemo && (
+            <div className={`${c.tile} p-3 flex gap-2.5 text-[11.5px] leading-relaxed ${c.muted}`}>
+              <Info className="w-4 h-4 shrink-0 text-[#D97706] mt-0.5" />
+              <span>
+                Mode demo menampilkan cuplikan Oktober 2026 dari data sintetis. Filter tidak menghitung ulang angka;
+                jalankan dengan backend untuk data live.
+              </span>
+            </div>
+          )}
+
+          {error && (
+            <div role="alert" className="rounded-[14px] p-3.5 bg-[#FEE2E2] text-[#991B1B] flex items-center justify-between gap-3 text-xs">
+              <span className="flex items-center gap-2 min-w-0">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span className="font-medium">{error}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => void load()}
+                className="px-3.5 py-1.5 rounded-full bg-[#991B1B] text-white text-[11px] font-semibold cursor-pointer shrink-0"
+              >
+                Coba lagi
+              </button>
+            </div>
+          )}
+
+          {suggestion && data && (
+            <div className={`${c.tile} p-3.5 flex items-center justify-between gap-3 text-[11.5px]`}>
+              <span className={c.muted}>
+                Belum ada pesanan sah pada rentang ini. Pesanan terakhir diambil{' '}
+                <strong className={c.primary}>{formatTanggalPendek(suggestion.end, true)}</strong>.
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setPreset('kustom');
+                  setRange(suggestion);
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer ${c.chipActive}`}
+              >
+                Lihat data terakhir
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {loading && !data ? (
-        <div className="grid grid-cols-2 gap-3" aria-busy="true">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className={`${c.shell} h-[98px] animate-pulse`} />
-          ))}
-        </div>
+        isAppleVariant ? null : (
+          <div className="grid grid-cols-2 gap-3" aria-busy="true">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className={`${c.shell} h-[98px] animate-pulse`} />
+            ))}
+          </div>
+        )
       ) : data && r && s && k ? (
         <div className={`space-y-4 transition-opacity ${loading ? 'opacity-60' : ''}`}>
-          {/* Angka ringkasan (Kartu KPI mandiri) */}
-          <div className="grid grid-cols-2 gap-3 tabular-nums">
+          {/* Angka ringkasan (untuk non-Apple yang tidak memakai Hero Card Mira) */}
+          {!isAppleVariant && (
+            <div className="grid grid-cols-2 gap-3 tabular-nums">
             <div className={`${c.shell} p-4 space-y-1.5`}>
               <div className={`flex items-center gap-1.5 text-[11.5px] font-semibold ${c.muted}`}>
                 <ShoppingBag className="w-3.5 h-3.5" /> Jumlah pesanan
@@ -589,7 +863,8 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
               </div>
               <Delta value={data.pembanding.perubahan_persen.unit_disewa} muted={c.muted} />
             </div>
-          </div>
+            </div>
+          )}
 
           {/* Baris angka pendukung */}
           <div className={`${c.shell} p-4 grid grid-cols-3 gap-3 text-center tabular-nums`}>
