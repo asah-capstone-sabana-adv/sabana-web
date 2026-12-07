@@ -188,37 +188,33 @@
     radial-gradient(circle at 4% 96%, rgba(90, 64, 45, 0.15) 0%, transparent 54%);
 }
 
-/* Hero Soft-Melt unik per halaman (atas pekat kontras tinggi -> meleleh lembut ke inset putih) */
+/* Hero Soft-Melt unik per halaman (meleleh mulus ke kanvas halaman tanpa border/garis bawah) */
 .sabana-hero-beranda,
 .mira-hero-gradient {
   background-image:
     radial-gradient(ellipse 85% 55% at 85% 8%, rgba(155, 160, 42, 0.42) 0%, transparent 62%),
     radial-gradient(ellipse 80% 55% at 15% 15%, rgba(57, 66, 61, 0.88) 0%, transparent 68%),
-    linear-gradient(180deg, #39423D 0%, #666533 36%, #A7A88D 62%, #DDDDC9 82%, #F1EFE4 100%);
-  border: 1px solid rgba(102, 101, 51, 0.12);
+    linear-gradient(180deg, #39423D 0%, #666533 34%, #A7A88D 58%, #E4E4D6 80%, #F7F6F1 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-beranda,
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-hero-gradient {
   background-image:
     radial-gradient(ellipse 85% 55% at 85% 8%, rgba(155, 160, 42, 0.24) 0%, transparent 62%),
-    linear-gradient(180deg, #2B332E 0%, #4A4A25 38%, #262A1B 70%, #141814 100%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+    linear-gradient(180deg, #2B332E 0%, #4A4A25 38%, #222719 72%, #0B100D 100%);
 }
 
 .sabana-hero-pesanan {
   background-image:
     radial-gradient(ellipse 85% 55% at 86% 10%, rgba(144, 162, 158, 0.50) 0%, transparent 60%),
     radial-gradient(ellipse 80% 55% at 16% 15%, rgba(42, 50, 46, 0.88) 0%, transparent 66%),
-    linear-gradient(180deg, #2A322E 0%, #39423D 34%, #90A29E 60%, #D2DDD9 80%, #EEF2F0 100%);
-  border: 1px solid rgba(57, 66, 61, 0.12);
+    linear-gradient(180deg, #2A322E 0%, #39423D 34%, #90A29E 58%, #DAE4E1 80%, #F5F7F6 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-pesanan {
   background-image:
     radial-gradient(ellipse 85% 55% at 86% 10%, rgba(144, 162, 158, 0.22) 0%, transparent 60%),
-    linear-gradient(180deg, #202724 0%, #39423D 38%, #222B28 70%, #121816 100%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+    linear-gradient(180deg, #202724 0%, #39423D 38%, #1E2724 72%, #09100F 100%);
 }
 
 .sabana-hero-stok,
@@ -226,16 +222,14 @@
   background-image:
     radial-gradient(ellipse 85% 55% at 86% 10%, rgba(167, 168, 141, 0.32) 0%, transparent 60%),
     radial-gradient(ellipse 80% 55% at 16% 15%, rgba(46, 31, 20, 0.85) 0%, transparent 66%),
-    linear-gradient(180deg, #2E1F14 0%, #5A402D 34%, #9E8770 60%, #E2D8C6 80%, #F2EDE1 100%);
-  border: 1px solid rgba(90, 64, 45, 0.12);
+    linear-gradient(180deg, #2E1F14 0%, #5A402D 34%, #9E8770 58%, #E6DDD0 80%, #F8F5EE 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-stok,
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-terracotta-gradient {
   background-image:
     radial-gradient(ellipse 85% 55% at 86% 10%, rgba(167, 168, 141, 0.16) 0%, transparent 60%),
-    linear-gradient(180deg, #2E1F14 0%, #4E3726 38%, #2B2017 70%, #16120E 100%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+    linear-gradient(180deg, #2E1F14 0%, #4E3726 38%, #261C14 72%, #100D0A 100%);
 }
 
 /* Hero Full-Pigment Mesh (untuk kartu penuh teks putih tanpa inset putih di bawah: Profil, Katalog, Bubble User) */

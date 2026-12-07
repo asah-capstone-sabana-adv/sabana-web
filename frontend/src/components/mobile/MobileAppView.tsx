@@ -1701,7 +1701,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <button
                               type="button"
                               onClick={() => setBerandaTab('master')}
-                              className="apple-pressable w-full text-left rounded-[22px] sabana-earth-solid-gradient hover:brightness-105 text-[#FFFFFF] px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_10px_24px_rgba(46,31,20,0.22)] cursor-pointer transition-[filter,transform]"
+                              className="apple-pressable w-full text-left rounded-[22px] sabana-earth-solid-gradient hover:brightness-105 text-[#FFFFFF] px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer transition-[filter,transform]"
                             >
                               <div className="min-w-0">
                                 <div className="text-[14px] font-semibold leading-tight">
@@ -3075,7 +3075,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   <div className="space-y-3.5">
                     {/* Hero Summary Card (Mira Emerald / Legacy Fallback) */}
                     {isAppleIos ? (
-                      <div className="sabana-hero-pesanan rounded-[26px] p-4 text-[#FFFFFF] shadow-[0_12px_28px_rgba(57,66,61,0.14)] space-y-3.5">
+                      <div className="sabana-hero-pesanan rounded-[26px] p-4 text-[#FFFFFF] space-y-3.5">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <div className="text-[11px] font-medium text-white/80">
@@ -4048,7 +4048,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                       <>
                         {/* Hero Summary Card (Mira Terracotta Goal Card / Legacy Fallback) */}
                         {isAppleIos ? (
-                          <div className="sabana-hero-stok rounded-[26px] p-4 text-[#FFFFFF] shadow-[0_12px_28px_rgba(90,64,45,0.14)] space-y-3.5">
+                          <div className="sabana-hero-stok rounded-[26px] p-4 text-[#FFFFFF] space-y-3.5">
                             <div className="flex items-center justify-between gap-3">
                               <div className="min-w-0">
                                 <div className="text-[11px] font-medium text-white/80">
@@ -5451,7 +5451,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               </div>
                             </div>
                           ) : isAppleIos ? (
-                            <div className="sabana-hero-profil rounded-[26px] p-4 text-[#FFFFFF] shadow-[0_14px_32px_rgba(46,31,20,0.24)] space-y-4">
+                            <div className="sabana-hero-profil rounded-[26px] p-4 text-[#FFFFFF] space-y-4">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/14 border border-white/20 text-[11px] font-semibold text-white">
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#9BA02A]" />

@@ -466,12 +466,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
       {isAppleVariant ? (
         <>
           {/* HERO GRADIENT CARD GAYA MIRA BERANDA (Olive & Pine Soft-Melt + Inset 3 Metrik + Mini Bar Chart) */}
-          <div
-            className={`rounded-[28px] p-4 space-y-3.5 text-white sabana-hero-beranda ${isDarkApple
-              ? 'shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
-              : 'shadow-[0_12px_28px_rgba(57,66,61,0.14)]'
-              }`}
-          >
+          <div className="rounded-[28px] p-4 space-y-3.5 text-white sabana-hero-beranda">
             {/* Baris Kontrol Atas */}
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-wrap">
