@@ -65,7 +65,10 @@ import {
 import { updateSessionUserName } from '../../utils/authSession';
 import { sortOrdersByLatestActivity } from '../../utils/dashboardLogic';
 import { APPLE_SPRING_DEFAULT, useDraggableSheet } from '../../utils/appleMotion';
-import { authApi, exportsApi } from '../../api';
+import { authApi, exportsApi, ordersApi } from '../../api';
+import { isMockOrders } from '../../api/env';
+import type { DailyRecapDataDTO, OrderSummaryDTO } from '../../api/contracts';
+import { toOrderSource, toOrderStatus } from '../../api/mappers';
 import { DsBusinessInsightPanel } from '../dashboard/DsBusinessInsightPanel';
 import { DsMonitoringDashboard } from '../dashboard/DsMonitoringDashboard';
 import {
@@ -712,10 +715,73 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     [resolvedDetailedStocks, orders]
   );
 
-  const dailyRecap = useMemo(
-    () => computeDailyRecap(orders, resolvedDetailedStocks, selectedRecapDate),
-    [orders, resolvedDetailedStocks, selectedRecapDate]
-  );
+  const [serverRecapData, setServerRecapData] = useState<DailyRecapDataDTO | null>(null);
+
+  useEffect(() => {
+    if (isMockOrders()) return;
+    if (activeTab !== 'beranda' || berandaTab !== 'rekap') return;
+    let cancelled = false;
+    ordersApi
+      .getDailyRecapData(selectedRecapDate)
+      .then((res) => {
+        if (!cancelled) setServerRecapData(res);
+      })
+      .catch(() => {
+        // Fallback ke komputasi lokal jika endpoint rekap gagal diakses sementara
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, berandaTab, selectedRecapDate, orders]);
+
+  const dailyRecap = useMemo(() => {
+    const localRecap = computeDailyRecap(orders, resolvedDetailedStocks, selectedRecapDate);
+    if (!serverRecapData || serverRecapData.date !== selectedRecapDate) {
+      return localRecap;
+    }
+
+    const ordersById = new Map(orders.map((ord) => [ord.id, ord]));
+    const toRecapOrder = (summary: OrderSummaryDTO): OrderRecord => {
+      const matched = ordersById.get(summary.id);
+      if (matched) return matched;
+      const pickupDate = String(summary.pickup_date || '').slice(0, 10);
+      const returnDate = String(summary.return_date || '').slice(0, 10);
+      const mappedStatus = toOrderStatus(summary.status);
+      return {
+        id: summary.id,
+        receiptCode: summary.id,
+        customerName: summary.customer_name,
+        customerPhone: summary.customer_phone,
+        customerOrigin: summary.customer_origin === 'JOGJA' ? 'Jogja' : 'Luar Jogja',
+        pickupDate,
+        returnDate,
+        rentalDays: 1,
+        paymentMethod: 'Tunai',
+        items: [],
+        totalAmount: summary.total_cost,
+        status: mappedStatus,
+        source: toOrderSource(summary.source),
+        paymentRecorded: mappedStatus === 'Diambil' || mappedStatus === 'Dikembalikan',
+        isOverdue: summary.is_overdue,
+        createdAt: summary.created_at,
+        updatedAt: summary.created_at,
+      };
+    };
+
+    const disiapkan = (serverRecapData.groups?.disiapkan || []).map(toRecapOrder);
+    const ambil = (serverRecapData.groups?.diambil || []).map(toRecapOrder);
+    const kembali = (serverRecapData.groups?.dikembalikan || []).map(toRecapOrder);
+    const terlambat = (serverRecapData.groups?.terlambat || []).map(toRecapOrder);
+
+    return {
+      ...localRecap,
+      disiapkan,
+      ambil,
+      kembali,
+      terlambat,
+      totalPreparedOrders: disiapkan.length,
+    };
+  }, [orders, resolvedDetailedStocks, selectedRecapDate, serverRecapData]);
 
   const filteredEquipment = useMemo(() => {
     const q = stockSearchQuery.trim().toLowerCase();

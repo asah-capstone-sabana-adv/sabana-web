@@ -43,36 +43,54 @@ const getPublicItems = async ({ page = 1, limit = 20, category }) => {
       a.harga_per_hari,
       a.harga_3hari,
       a.stok_tersedia,
-      a.total_stok
+      a.total_stok,
+      GREATEST(0, COALESCE(a.stok_tersedia, a.total_stok) - COALESCE(active_alloc.committed_qty, 0)) AS effective_available_stock
     FROM alat a
     JOIN kategori k ON a.id_kategori = k.id_kategori
+    LEFT JOIN (
+      SELECT ip.id_alat, COALESCE(SUM(ip.jumlah_sewa), 0) AS committed_qty
+      FROM item_pesanan ip
+      JOIN pesanan p ON p.id_pesanan = ip.id_pesanan
+      WHERE p.status_sewa IN ('DISIAPKAN', 'DIAMBIL')
+      GROUP BY ip.id_alat
+    ) active_alloc ON active_alloc.id_alat = a.id_alat
     ${whereClause}
     ORDER BY a.id_alat ASC
     LIMIT ? OFFSET ?
   `;
   const [items] = await pool.query(selectQuery, [...params, Number(limit), Number(offset)]);
 
-  const data = items.map((r) => ({
-    id_alat: r.id_alat,
-    id_kategori: r.id_kategori,
-    nama_alat: r.nama_alat,
-    gambar_url: r.gambar_url || null,
-    nama_kategori: r.nama_kategori,
-    kapasitas_unit: r.kapasitas_unit || null,
-    harga_per_hari: Math.round(Number(r.harga_per_hari)),
-    harga_3hari: r.harga_3hari !== null ? Math.round(Number(r.harga_3hari)) : null,
-    stok_tersedia: Number(r.stok_tersedia !== undefined && r.stok_tersedia !== null ? r.stok_tersedia : r.total_stok),
-    total_stok: Number(r.total_stok),
+  const data = items.map((r) => {
+    const rawAvailable =
+      r.effective_available_stock !== undefined && r.effective_available_stock !== null
+        ? r.effective_available_stock
+        : r.stok_tersedia !== undefined && r.stok_tersedia !== null
+          ? r.stok_tersedia
+          : r.total_stok;
+    const availableStock = Math.max(0, Number(rawAvailable));
 
-    item_id: r.id_alat,
-    name: r.nama_alat,
-    image_url: r.gambar_url || null,
-    category: r.nama_kategori,
-    capacity: r.kapasitas_unit || null,
-    price_per_day: Math.round(Number(r.harga_per_hari)),
-    price_3day: r.harga_3hari !== null ? Math.round(Number(r.harga_3hari)) : null,
-    available_stock: Number(r.stok_tersedia !== undefined && r.stok_tersedia !== null ? r.stok_tersedia : r.total_stok),
-  }));
+    return {
+      id_alat: r.id_alat,
+      id_kategori: r.id_kategori,
+      nama_alat: r.nama_alat,
+      gambar_url: r.gambar_url || null,
+      nama_kategori: r.nama_kategori,
+      kapasitas_unit: r.kapasitas_unit || null,
+      harga_per_hari: Math.round(Number(r.harga_per_hari)),
+      harga_3hari: r.harga_3hari !== null ? Math.round(Number(r.harga_3hari)) : null,
+      stok_tersedia: availableStock,
+      total_stok: Number(r.total_stok),
+
+      item_id: r.id_alat,
+      name: r.nama_alat,
+      image_url: r.gambar_url || null,
+      category: r.nama_kategori,
+      capacity: r.kapasitas_unit || null,
+      price_per_day: Math.round(Number(r.harga_per_hari)),
+      price_3day: r.harga_3hari !== null ? Math.round(Number(r.harga_3hari)) : null,
+      available_stock: availableStock,
+    };
+  });
 
   return {
     data,

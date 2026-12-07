@@ -430,4 +430,22 @@ test('contract smoke: login, session, items, orders, and walk-in', async (t) => 
       }
     );
   });
+
+  await t.test('unfiltered getOrders merges recent orders and active statuses without duplicates', async () => {
+    contract.resetRequests();
+
+    const allOrders = await ordersApi.getOrders();
+    const listRequests = requestsTo('/orders').filter((request) => request.method === 'GET');
+    const requestedStatuses = listRequests
+      .map((request) => request.query.status)
+      .filter(Boolean)
+      .sort();
+
+    assert.deepEqual(requestedStatuses, ['DIAJUKAN', 'DIAMBIL', 'DISIAPKAN']);
+    assert.ok(listRequests.some((request) => !request.query.status && request.query.limit === '100'));
+
+    const ids = allOrders.map((order) => order.id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.ok(ids.length >= 1);
+  });
 });

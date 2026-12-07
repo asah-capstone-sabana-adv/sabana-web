@@ -163,9 +163,14 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
     void refreshDashboardData();
   }, []);
 
-  const equipmentList = useMemo(
-    () => toOutdoorEquipmentList(detailedStocks),
+  const activeDetailedStocks = useMemo(
+    () => detailedStocks.filter((stock) => stock.isActive !== false),
     [detailedStocks]
+  );
+
+  const equipmentList = useMemo(
+    () => toOutdoorEquipmentList(activeDetailedStocks),
+    [activeDetailedStocks]
   );
 
   const applyUnifiedConditionUpdate = async (
@@ -551,7 +556,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
         <MobileAppView
           orders={allOrders}
           equipmentList={equipmentList}
-          detailedStocks={detailedStocks}
+          detailedStocks={activeDetailedStocks}
           isLoading={isLoadingData}
           sampleChats={SAMPLE_CHATS}
           toast={toast}
@@ -586,7 +591,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
       <CustomerCatalogModal
         isOpen={isCustomerCatalogOpen}
         onClose={() => setIsCustomerCatalogOpen(false)}
-        stockItems={detailedStocks}
+        stockItems={activeDetailedStocks}
         allOrders={allOrders}
         onAddNewOrder={(newOrder) => {
           setAllOrders((prev) => [newOrder, ...prev]);

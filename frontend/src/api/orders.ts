@@ -112,6 +112,50 @@ async function loadOrderDetails(
     .map(toOrderRecord);
 }
 
+const ACTIVE_STATUS_PAGES: OrderStatusDTO[] = [
+  'DIAJUKAN',
+  'DISIAPKAN',
+  'DIAMBIL',
+];
+
+async function fetchOrdersPage(
+  params: Record<string, unknown>
+): Promise<{ rows: Array<OrderSummaryDTO | OrderDTO>; totalPages: number }> {
+  const res = await apiClient.get<OrderListResponse>('/orders', { params });
+  return {
+    rows: res.data.data || [],
+    totalPages: res.data.pagination?.total_pages ?? 1,
+  };
+}
+
+async function fetchAllPagesByStatus(
+  status: OrderStatusDTO
+): Promise<Array<OrderSummaryDTO | OrderDTO>> {
+  const firstPage = await fetchOrdersPage({
+    status,
+    limit: 100,
+    include_details: true,
+    page: 1,
+  });
+  const rows = [...firstPage.rows];
+  if (firstPage.totalPages > 1) {
+    const restPages = await Promise.all(
+      Array.from({ length: firstPage.totalPages - 1 }, (_, idx) =>
+        fetchOrdersPage({
+          status,
+          limit: 100,
+          include_details: true,
+          page: idx + 2,
+        })
+      )
+    );
+    for (const pageResult of restPages) {
+      rows.push(...pageResult.rows);
+    }
+  }
+  return rows;
+}
+
 export const ordersApi = {
   async getOrders(params?: OrderFilterParams): Promise<OrderRecord[]> {
     const status = toDTOStatus(params?.status);
@@ -131,10 +175,43 @@ export const ordersApi = {
       return sortOrdersByLatestActivity(await loadOrderDetails(summaries));
     }
 
-    const res = await apiClient.get<OrderListResponse>('/orders', {
-      params: requestParams,
-    });
-    const rows = res.data.data || [];
+    const hasExplicitFilter = Boolean(
+      status ||
+        params?.search ||
+        params?.source ||
+        params?.startDate ||
+        params?.date ||
+        params?.endDate ||
+        params?.isOverdue !== undefined
+    );
+
+    let rows: Array<OrderSummaryDTO | OrderDTO> = [];
+
+    if (hasExplicitFilter) {
+      const res = await apiClient.get<OrderListResponse>('/orders', {
+        params: requestParams,
+      });
+      rows = res.data.data || [];
+    } else {
+      const [recentRes, ...activeBatches] = await Promise.all([
+        fetchOrdersPage({ limit: 100, include_details: true, page: 1 }),
+        ...ACTIVE_STATUS_PAGES.map((activeStatus) =>
+          fetchAllPagesByStatus(activeStatus).catch(() => [])
+        ),
+      ]);
+
+      const byId = new Map<string, OrderSummaryDTO | OrderDTO>();
+      for (const batch of [...activeBatches, recentRes.rows]) {
+        for (const row of batch) {
+          const existing = byId.get(row.id);
+          if (!existing || (!hasEmbeddedOrderDetails(existing) && hasEmbeddedOrderDetails(row))) {
+            byId.set(row.id, row);
+          }
+        }
+      }
+      rows = Array.from(byId.values());
+    }
+
     if (rows.length === 0) return [];
     if (rows.every(hasEmbeddedOrderDetails)) {
       return sortOrdersByLatestActivity(rows.map(toOrderRecord));
