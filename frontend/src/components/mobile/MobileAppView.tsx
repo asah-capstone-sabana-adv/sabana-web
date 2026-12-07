@@ -377,6 +377,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     isOpen: isOrderFilterOpen,
     onClose: () => setIsOrderFilterOpen(false),
   });
+  const [isStockFilterOpen, setIsStockFilterOpen] = useState(false);
+  const stockFilterSheetDrag = useDraggableSheet({
+    isOpen: isStockFilterOpen,
+    onClose: () => setIsStockFilterOpen(false),
+  });
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const guideSheetDrag = useDraggableSheet({
     isOpen: isGuideOpen,
@@ -521,6 +526,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       !isAssistantOpen &&
       !isReceiptCheckOpen &&
       !isOrderFilterOpen &&
+      !isStockFilterOpen &&
       !isGuideOpen &&
       !isBgSheetOpen &&
       !pendingConfirmAction,
@@ -1444,7 +1450,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
         animate={
           prefersReducedMotion
             ? undefined
-            : isOrderFilterOpen || isGuideOpen || isBgSheetOpen || Boolean(pendingConfirmAction)
+            : isOrderFilterOpen || isStockFilterOpen || isGuideOpen || isBgSheetOpen || Boolean(pendingConfirmAction)
               ? { scale: 0.965, opacity: 0.88 }
               : { scale: 1, opacity: 1 }
         }
@@ -3136,7 +3142,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               }`}
                           >
                             <Calendar className="w-4 h-4 stroke-[2]" />
-                            <span className="text-[11.5px] font-semibold">Rekap</span>
+                            <span className="text-[11px] font-semibold leading-tight text-center">Rekap Pesanan</span>
                           </button>
                         </div>
 
@@ -4088,7 +4094,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   }`}
                               >
                                 <Plus className="w-4 h-4 stroke-[2.2]" />
-                                <span className="text-[11.5px] font-semibold">Tambah</span>
+                                <span className="text-[11px] font-semibold leading-tight text-center">Stok Baru</span>
                               </button>
 
                               <button
@@ -4103,22 +4109,22 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   }`}
                               >
                                 <Layers className="w-4 h-4 stroke-[2]" />
-                                <span className="text-[11.5px] font-semibold">Master</span>
+                                <span className="text-[11px] font-semibold leading-tight text-center">Master Stok</span>
                               </button>
 
                               <button
                                 type="button"
-                                onClick={() => {
-                                  setActiveTab('beranda');
-                                  setBerandaTab('rekap');
-                                }}
-                                className={`apple-pressable rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                                onClick={() => setIsStockFilterOpen(true)}
+                                className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
                                   ? 'bg-[#1B1612]/95 hover:bg-[#251E19] text-[#F5F7F6] border-white/12'
                                   : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(92,48,18,0.16)]'
                                   }`}
                               >
-                                <Calendar className="w-4 h-4 stroke-[2]" />
-                            <span className="text-[11px] font-semibold leading-tight text-center">Rekap Pesanan</span>
+                                <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
+                                <span className="text-[11px] font-semibold leading-tight text-center">Filter</span>
+                                {selectedCategory !== null && (
+                                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#A86B3C]" />
+                                )}
                               </button>
                             </div>
 
@@ -6847,6 +6853,143 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     }`}
                 >
                   Reset Filter{(orderDateRange !== 'all' || orderSourceFilter !== 'all') ? ' (aktif)' : ''}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ================================================================= */}
+      {/* 4B. FILTER STOK BOTTOM SHEET                                      */}
+      {/* ================================================================= */}
+      <AnimatePresence>
+        {isStockFilterOpen && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter Stok"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setIsStockFilterOpen(false)}
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-xs"
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={APPLE_SPRING_DEFAULT}
+              style={{ y: stockFilterSheetDrag.y, touchAction: 'none' }}
+              onPointerDown={stockFilterSheetDrag.handlePointerDown}
+              onPointerMove={stockFilterSheetDrag.handlePointerMove}
+              onPointerUp={stockFilterSheetDrag.handlePointerUp}
+              onPointerCancel={stockFilterSheetDrag.handlePointerCancel}
+              onClick={(e) => e.stopPropagation()}
+              className={`w-full max-w-[430px] rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] ${isMountainGlass ? 'mg-sheet-surface ' : ''}${isAppleIos
+                ? isAppleIosDark
+                  ? 'mira-ambient-card border-white/12 text-[#F5F7F6]'
+                  : 'mira-ambient-card border-black/[0.08] text-[#141414]'
+                : isModernDark
+                  ? 'bg-[#181B18] border-white/12 text-[#F4F2EE]'
+                  : 'bg-[#FFFFFF] border-black/10 text-[#141414]'
+                }`}
+            >
+              <div className="flex justify-center py-1 cursor-grab active:cursor-grabbing">
+                <span className={`w-10 h-1 rounded-full ${isModernDark ? 'bg-white/20' : 'bg-black/15'}`} />
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <h3
+                  className={`${isAppleIos
+                    ? 'font-editorial text-[20px] font-medium tracking-[-0.01em]'
+                    : 'font-display text-[17px] font-extrabold tracking-[-0.02em]'
+                    }`}
+                >
+                  Filter Stok
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIsStockFilterOpen(false)}
+                  aria-label="Tutup filter stok"
+                  className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors ${isAppleIos
+                    ? isAppleIosDark
+                      ? 'bg-white/10 hover:bg-white/16 text-[#F5F7F6]'
+                      : 'bg-[#EFECE6] hover:bg-[#E4DFD5] text-[#141414]'
+                    : isModernDark
+                      ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+                      : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]'
+                    }`}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                <div className={`flex items-center gap-2 text-[12px] font-semibold ${isAppleIosDark ? 'text-[#8E9893]' : isModernDark ? 'text-[#A8A49B]' : 'text-[#57534E]'}`}>
+                  <Layers className="w-3.5 h-3.5 stroke-[1.9]" />
+                  <span>Kategori alat</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {STOK_CATEGORIES.map((cat) => {
+                    const active = selectedCategory === cat;
+                    return (
+                      <button
+                        key={cat || 'all'}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer ${active
+                          ? isAppleIos
+                            ? isAppleIosDark
+                              ? 'bg-[#F5F4F1] text-[#09110F]'
+                              : 'bg-[#141414] text-[#FFFFFF]'
+                            : isModernDark
+                              ? 'cardy-dark-preserve-light'
+                              : 'bg-[#141414] text-[#FFFFFF]'
+                          : isAppleIos
+                            ? isAppleIosDark
+                              ? 'bg-white/[0.08] text-[#D0D7D4] hover:bg-white/[0.14]'
+                              : 'bg-[#EFECE6] text-[#141414] hover:bg-[#E5E0D6]'
+                            : isModernDark
+                              ? 'bg-white/8 text-[#D4D0C7] hover:bg-white/14'
+                              : 'bg-[#F4F1EB] text-[#141414] hover:bg-[#E4DED2]'
+                          }`}
+                      >
+                        {cat || 'Semua'}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsStockFilterOpen(false)}
+                  className={`apple-pressable w-full min-h-[46px] px-5 rounded-full text-[13.5px] font-bold cursor-pointer transition-colors tabular-nums ${isAppleIos
+                    ? isAppleIosDark
+                      ? 'bg-[#F5F4F1] hover:bg-white text-[#09110F] shadow-sm'
+                      : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF] shadow-sm'
+                    : isModernDark
+                      ? 'cardy-dark-preserve-light hover:opacity-90'
+                      : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                    }`}
+                >
+                  Lihat Hasil ({filteredEquipment.length} alat)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory(null)}
+                  className={`w-full py-1.5 text-center text-[12.5px] font-semibold hover:underline cursor-pointer ${isAppleIos
+                    ? isAppleIosDark
+                      ? 'text-[#E0A370]'
+                      : 'text-[#A86B3C]'
+                    : 'text-[var(--sabana-primary)]'
+                    }`}
+                >
+                  Reset Filter{selectedCategory !== null ? ' (aktif)' : ''}
                 </button>
               </div>
             </motion.div>
