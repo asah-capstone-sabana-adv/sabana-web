@@ -538,46 +538,45 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
               : 'border-black/[0.06] text-[#141414] shadow-[0_2px_12px_rgba(20,20,20,0.04)]'
               }`}
           >
-            <div className="flex items-center justify-between gap-2">
+            <div>
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold mira-pill-gradient ${isAppleIosDark
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-medium whitespace-nowrap mira-pill-gradient ${isAppleIosDark
                   ? 'text-[#E7E1CE]'
                   : 'text-[#39423D]'
                   }`}
               >
-                <Sparkles className="w-3 h-3" />
+                <Sparkles className="w-3 h-3 shrink-0" />
                 <span>Sabana menyarankan</span>
-              </span>
-              <span className={`text-[11px] font-medium truncate ${mutedText}`}>
-                {primaryRec.title}
               </span>
             </div>
 
-            <p className={`font-editorial text-[19px] leading-[1.32] tracking-[-0.01em] ${primaryText}`}>
+            <p className={`font-editorial text-[17.5px] leading-[1.35] ${primaryText}`}>
               {primaryRec.recommendation}
             </p>
 
-            <div className="flex items-center gap-2 pt-0.5">
+            <div className="grid grid-cols-2 gap-2.5 pt-0.5">
               {onOpenDetail && (
                 <button
                   type="button"
                   onClick={onOpenDetail}
-                  className={`apple-pressable px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer transition-opacity hover:opacity-90 ${isAppleIosDark
-                    ? 'bg-[#F5F4F1] text-[#141414]'
-                    : 'bg-[#141414] text-[#FFFFFF]'
+                  className={`apple-pressable h-10 px-4 rounded-full text-[13px] font-semibold whitespace-nowrap cursor-pointer transition-opacity hover:opacity-90 ${isAppleIosDark
+                    ? 'bg-[#E7E1CE] text-[#2E1F14]'
+                    : 'bg-gradient-to-b from-[#49524D] to-[#232825] text-[#FFFFFF]'
                     }`}
                 >
                   Lihat Insight
                 </button>
               )}
-              <span
-                className={`px-3.5 py-2 rounded-full text-[12px] font-semibold tabular-nums ${isAppleIosDark
-                  ? 'bg-[#1E2522] text-[#A9B5AF]'
-                  : 'bg-[#F5F4F1] text-[#575550]'
-                  }`}
+              <button
+                type="button"
+                onClick={onOpenDetail}
+                className={`apple-pressable h-10 px-4 rounded-full text-[13px] font-medium whitespace-nowrap tabular-nums cursor-pointer transition-colors ${isAppleIosDark
+                  ? 'bg-[#1E2522] hover:bg-[#27302C] text-[#A9B5AF]'
+                  : 'bg-[#F2EFE7] hover:bg-[#EAE5DA] text-[#575550]'
+                  } ${onOpenDetail ? '' : 'col-span-2'}`}
               >
                 {data.insights.length} rekomendasi
-              </span>
+              </button>
             </div>
           </section>
         )}
