@@ -169,30 +169,28 @@ interface MobileAppViewProps {
 
 const DEFAULT_MOBILE_SAMPLE_CHATS: MobileSampleChatOption[] = [
   {
-    label: 'Trip Gunung Prau (3 Orang)',
-    text: `Halo admin Sabana Adventure, saya mau sewa alat outdoor atas nama Fajar Pratama (081298765432).
-Rencana trip tanggal 12 November 2026 sampai 14 November 2026.
-Barang yang mau disewa:
-- 1x Tenda Borneo 4 Person
-- 2x Carrier Deuter Aircontact 60L
-- 2x Matras Foil Alumunium
-Tolong siapkan pasak cadangan ya mas. Makasih.`,
+    label: 'Contoh 1 · Rudi Hartono',
+    text: `Nama: Rudi Hartono
+Tanggal ambil: besok
+1. Carrier 60L 2 buah
+2. Hammock x1
+3. 3x Matras`,
   },
   {
-    label: 'Family Camping (Paket Santai)',
-    text: `Selamat siang kak Sabana, mau booking sewa camping an Rania Wijaya, WA 081388992211.
-Ambil tgl 15 Nov, kembali 17 Nov.
-Perlu:
-- 1x Tenda Dome Arpenaz 4.2
-- 1x Kompor Ultralight Windproof
-- 1x Nesting Cooking Set DS-308
-Jaminan KTP asli ya kak.`,
+    label: 'Contoh 2 · Sari',
+    text: `Nama: Sari
+Tgl ambil: sabtu
+- keril 60L 2x
+- sb polar dua
+- kompor portable`,
   },
   {
-    label: 'Walk-in Dadakan (2 Hari)',
-    text: `Pelanggan walk-in datang langsung ke kasir toko.
-Nama: Dimas Setiawan (085712345678).
-Sewa 1 Tenda Dome + 2 Sleeping Bag dacron untuk 2 hari. Jaminan SIM A.`,
+    label: 'Contoh 3 · Budi Santoso',
+    text: `Atas nama: Budi Santoso
+Tanggal ambil: 12/12/2026
+1) flysheet (3x3) x1
+2) headlamp 4 pcs
+3) golok x1`,
   },
 ];
 

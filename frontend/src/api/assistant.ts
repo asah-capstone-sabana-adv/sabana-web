@@ -135,7 +135,7 @@ export const assistantApi = {
     try {
       const res = await apiClient.post<
         { data?: AssistantAskResponse } & Partial<AssistantAskResponse>
-      >('/assistant/ask', { question: trimmed }, { timeout: 15000 });
+      >('/assistant/ask', { question: trimmed }, { timeout: 20000 });
 
       const payload =
         res.data && 'status' in res.data && res.data.status

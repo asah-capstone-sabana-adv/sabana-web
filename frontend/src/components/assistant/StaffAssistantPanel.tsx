@@ -4,13 +4,13 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Backpack,
   Calendar,
   Check,
   Copy,
   Plus,
   RotateCcw,
   ShieldCheck,
-  Tent,
   ThumbsDown,
   ThumbsUp,
   X,
@@ -42,10 +42,10 @@ interface StaffAssistantPanelProps {
 
 const BENTO_ACTIONS = [
   {
-    title: 'Cek Stok Siap',
-    desc: 'Tenda, sleeping bag & gear ready sewa',
-    query: 'Stok tenda dan sleeping bag hari ini berapa?',
-    icon: Tent,
+    title: 'Cek Stok Carrier',
+    desc: 'Carrier 60L & hammock siap sewa',
+    query: 'Stok carrier 60L dan hammock hari ini berapa?',
+    icon: Backpack,
     tone: 'emerald' as const,
   },
   {
@@ -58,9 +58,9 @@ const BENTO_ACTIONS = [
 ];
 
 const QUICK_PROMPTS: Array<{ label: string; query: string }> = [
-  { label: 'Tarif carrier & kompor', query: 'Harga sewa carrier dan kompor berapa?' },
+  { label: 'Tarif carrier 60L & hammock', query: 'Harga sewa carrier 60L dan hammock berapa?' },
   { label: 'Pesanan diambil & jaminan', query: 'Cari pesanan status diambil & jaminannya' },
-  { label: 'Stok tenda & SB hari ini', query: 'Stok tenda dan sleeping bag hari ini berapa?' },
+  { label: 'Stok tenda 2 orang & matras', query: 'Stok tenda 2 orang dan matras berapa?' },
   { label: 'Rekap ambil & telat hari ini', query: 'Rekap jadwal ambil & telat hari ini' },
 ];
 
