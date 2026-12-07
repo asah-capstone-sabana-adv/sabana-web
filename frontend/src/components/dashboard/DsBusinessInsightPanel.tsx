@@ -108,8 +108,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
 
   const shellClass = isAppleIos
     ? isAppleIosDark
-      ? 'rounded-[24px] mira-ambient-card border border-white/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.35)] text-[#F5F4F1]'
-    : 'rounded-[24px] mira-ambient-card border border-black/[0.06] shadow-[0_2px_10px_rgba(20,20,20,0.04)] text-[#141414]'
+      ? 'rounded-[22px] mira-ambient-card border border-white/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.35)] text-[#F5F4F1]'
+      : 'rounded-[22px] mira-ambient-card border border-black/[0.06] shadow-[0_2px_10px_rgba(20,20,20,0.04)] text-[#141414]'
     : isMountainGlass
       ? isMgDark
         ? 'rounded-[26px] bg-[#112428]/66 backdrop-blur-xl border border-[#CEE8E5]/18 shadow-[0_14px_34px_rgba(0,0,0,0.42)] text-[#EEF6F5]'
@@ -240,8 +240,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
     return (
       <div className={`${innerSurfaceClass} p-3.5 space-y-3.5`}>
         {/* Chart Controls Row */}
-        {showTitle ? (
-          <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          {showTitle ? (
             <div className="flex items-center gap-2 min-w-0">
               <span
                 className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
@@ -253,82 +253,52 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
               >
                 <TrendingUp className="w-3.5 h-3.5" />
               </span>
-              <span className={`font-editorial text-[15px] font-medium ${primaryText}`}>
+              <span className={`text-[13px] font-bold truncate ${primaryText}`}>
                 Prediksi 4 Minggu
               </span>
             </div>
-
-            <div
-              className={`grid grid-cols-2 rounded-full p-0.5 text-[11px] font-semibold ${isAppleIos
-                ? isAppleIosDark
-                  ? 'bg-[#1C1C1E]'
-                  : 'bg-[#EFEAE2]'
-                : isMountainGlass
-                  ? isMgDark
-                    ? 'bg-white/10'
-                    : 'bg-white/36 border border-white/45'
-                  : 'bg-black/8 dark:bg-white/10'
-                }`}
-            >
-              <button
-                type="button"
-                onClick={() => setMetric('pendapatan')}
-                className={`px-3 py-1.5 rounded-full transition-colors cursor-pointer ${metric === 'pendapatan'
-                  ? isAppleIos
-                    ? isAppleIosDark
-                      ? 'bg-[#34D399] text-[#061A13] font-bold'
-                      : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
-                    : isMountainGlass
-                      ? isMgDark
-                        ? 'mg-preserve-white font-bold'
-                        : 'bg-[#0D2B2A] text-[#F4FAF9]'
-                      : 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
-                  : `${mutedText} hover:opacity-80`
-                  }`}
-              >
-                Pendapatan
-              </button>
-              <button
-                type="button"
-                onClick={() => setMetric('unit')}
-                className={`px-3 py-1.5 rounded-full transition-colors cursor-pointer ${metric === 'unit'
-                  ? isAppleIos
-                    ? isAppleIosDark
-                      ? 'bg-[#34D399] text-[#061A13] font-bold'
-                      : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
-                    : isMountainGlass
-                      ? isMgDark
-                        ? 'mg-preserve-white font-bold'
-                        : 'bg-[#0D2B2A] text-[#F4FAF9]'
-                      : 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
-                  : `${mutedText} hover:opacity-80`
-                  }`}
-              >
-                Unit Sewa
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center justify-between gap-2">
+          ) : (
             <span className={`text-[11.5px] font-medium ${mutedText}`}>
               Grafik rentang 90%
             </span>
-            <div
-              className={`inline-flex rounded-full p-0.5 text-[11px] font-semibold shrink-0 ${isAppleIos
-                ? isAppleIosDark
-                  ? 'bg-[#1C1C1E]'
-                  : 'bg-[#EFEAE2]'
-                : isMountainGlass
-                  ? isMgDark
-                    ? 'bg-white/10'
-                    : 'bg-white/36 border border-white/45'
-                  : 'bg-black/8 dark:bg-white/10'
-                }`}
+          )}
+
+          <div
+            className={`inline-flex rounded-full p-0.5 text-[11px] font-semibold shrink-0 ${isAppleIos
+              ? isAppleIosDark
+                ? 'bg-[#1C1C1E]'
+                : 'bg-[#EFEAE2]'
+              : isMountainGlass
+                ? isMgDark
+                  ? 'bg-white/10'
+                  : 'bg-white/36 border border-white/45'
+                : 'bg-black/8 dark:bg-white/10'
+              }`}
+          >
+            <button
+              type="button"
+              onClick={() => setMetric('pendapatan')}
+              className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
+                metric === 'pendapatan'
+                  ? isAppleIos
+                    ? isAppleIosDark
+                      ? 'bg-[#34D399] text-[#061A13] font-bold'
+                      : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
+                    : isMountainGlass
+                      ? isMgDark
+                        ? 'mg-preserve-white font-bold'
+                        : 'bg-[#0D2B2A] text-[#F4FAF9]'
+                      : 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
+                  : `${mutedText} hover:opacity-80`
+              }`}
             >
-              <button
-                type="button"
-                onClick={() => setMetric('pendapatan')}
-                className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${metric === 'pendapatan'
+              Pendapatan
+            </button>
+            <button
+              type="button"
+              onClick={() => setMetric('unit')}
+              className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
+                metric === 'unit'
                   ? isAppleIos
                     ? isAppleIosDark
                       ? 'bg-[#34D399] text-[#061A13] font-bold'
@@ -339,31 +309,12 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                         : 'bg-[#0D2B2A] text-[#F4FAF9]'
                       : 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
                   : `${mutedText} hover:opacity-80`
-                  }`}
-              >
-                Pendapatan
-              </button>
-              <button
-                type="button"
-                onClick={() => setMetric('unit')}
-                className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${metric === 'unit'
-                  ? isAppleIos
-                    ? isAppleIosDark
-                      ? 'bg-[#34D399] text-[#061A13] font-bold'
-                      : 'bg-[#1F7A72] text-[#FFFFFF] font-bold'
-                    : isMountainGlass
-                      ? isMgDark
-                        ? 'mg-preserve-white font-bold'
-                        : 'bg-[#0D2B2A] text-[#F4FAF9]'
-                      : 'bg-[#141414] text-[#FFFFFF] dark:bg-[#F4F2EE] dark:text-[#111111]'
-                  : `${mutedText} hover:opacity-80`
-                  }`}
-              >
-                Unit Sewa
-              </button>
-            </div>
+              }`}
+            >
+              Unit Sewa
+            </button>
           </div>
-        )}
+        </div>
 
         {/* Chart Canvas */}
         <div className="w-full" style={{ height: compact ? 180 : 215 }}>
@@ -572,64 +523,61 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
   if (mode === 'overview-recap') {
     const primaryRec = data?.insights?.[0];
     return (
-      <div aria-label="Rekomendasi Operasional" className="space-y-3.5">
+      <div aria-label="Rekomendasi Operasional Insight" className="space-y-3.5">
         {loading && !data && !error && (
-          <div className={`${shellClass} p-[18px] space-y-3 animate-pulse`}>
-            <div className="h-7 w-40 rounded-full bg-black/10 dark:bg-white/10" />
-            <div className="h-16 rounded-[14px] bg-black/8 dark:bg-white/8" />
-            <div className="h-11 rounded-full bg-black/8 dark:bg-white/8" />
+          <div className={`${shellClass} p-4 space-y-2.5 animate-pulse`}>
+            <div className="h-5 w-32 rounded-full bg-black/10 dark:bg-white/10" />
+            <div className="h-14 rounded-[14px] bg-black/8 dark:bg-white/8" />
           </div>
         )}
 
         {data && !error && primaryRec && (
           <section
-            className={`rounded-[26px] p-[18px] space-y-3.5 mira-ambient-card border ${isAppleIosDark
-              ? 'border-white/[0.08] text-[#F5F4F1] shadow-[0_6px_24px_rgba(0,0,0,0.38)]'
-              : 'border-black/[0.06] text-[#141414] shadow-[0_6px_24px_rgba(20,20,20,0.06)]'
+            className={`rounded-[24px] p-4 space-y-3 mira-ambient-card border ${isAppleIosDark
+              ? 'border-white/[0.08] text-[#F5F4F1] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
+              : 'border-black/[0.06] text-[#141414] shadow-[0_2px_12px_rgba(20,20,20,0.04)]'
               }`}
           >
-            <div>
+            <div className="flex items-center justify-between gap-2">
               <span
-                className={`inline-flex items-center gap-1.5 pl-2.5 pr-3.5 py-1.5 rounded-full text-[12px] font-semibold tracking-[-0.01em] whitespace-nowrap ${isAppleIosDark
-                  ? 'bg-gradient-to-r from-[#2B3556] via-[#3A3244] to-[#4A3129] text-[#F5F4F1]'
-                  : 'bg-gradient-to-r from-[#DCE5FC] via-[#E8E3F9] to-[#FBDECD] text-[#1B1B1D]'
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold mira-pill-gradient ${isAppleIosDark
+                  ? 'text-[#E7E1CE]'
+                  : 'text-[#39423D]'
                   }`}
               >
-                <Sparkles
-                  className={`w-3.5 h-3.5 shrink-0 ${isAppleIosDark ? 'text-[#A9B7FF]' : 'text-[#4B66F0]'}`}
-                  strokeWidth={2.4}
-                />
-                <span>Rekomendasi Operasional</span>
+                <Sparkles className="w-3 h-3" />
+                <span>Sabana menyarankan</span>
+              </span>
+              <span className={`text-[11px] font-medium truncate ${mutedText}`}>
+                {primaryRec.title}
               </span>
             </div>
 
-            <p className={`font-editorial text-[21px] font-medium leading-[1.32] tracking-[-0.012em] ${primaryText}`}>
+            <p className={`font-editorial text-[15.5px] leading-[1.42] ${primaryText}`}>
               {primaryRec.recommendation}
             </p>
 
-            <div className="grid grid-cols-2 gap-2.5 pt-0.5">
+            <div className="flex items-center gap-2 pt-0.5">
               {onOpenDetail && (
                 <button
                   type="button"
                   onClick={onOpenDetail}
-                  className={`apple-pressable h-11 px-4 rounded-full text-[13.5px] font-semibold whitespace-nowrap cursor-pointer transition-[filter,opacity] hover:brightness-110 ${isAppleIosDark
-                    ? 'bg-[#E7E1CE] text-[#2E1F14]'
-                    : 'bg-gradient-to-b from-[#58575B] to-[#3B3B3E] text-[#FFFFFF] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(20,20,20,0.16)]'
+                  className={`apple-pressable px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer transition-opacity hover:opacity-90 ${isAppleIosDark
+                    ? 'bg-[#F5F4F1] text-[#141414]'
+                    : 'bg-[#141414] text-[#FFFFFF]'
                     }`}
                 >
                   Lihat Insight
                 </button>
               )}
-              <button
-                type="button"
-                onClick={onOpenDetail}
-                className={`apple-pressable h-11 px-4 rounded-full text-[13.5px] font-medium whitespace-nowrap tabular-nums cursor-pointer transition-colors ${isAppleIosDark
-                  ? 'bg-[#1E2522] hover:bg-[#27302C] text-[#A9B5AF]'
-                  : 'bg-[#F2F1EC] hover:bg-[#EAE8E1] text-[#6E6B64]'
-                  } ${onOpenDetail ? '' : 'col-span-2'}`}
+              <span
+                className={`px-3.5 py-2 rounded-full text-[12px] font-semibold tabular-nums ${isAppleIosDark
+                  ? 'bg-[#1E2522] text-[#A9B5AF]'
+                  : 'bg-[#F5F4F1] text-[#575550]'
+                  }`}
               >
                 {data.insights.length} rekomendasi
-              </button>
+              </span>
             </div>
           </section>
         )}
@@ -771,7 +719,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1.5 min-w-0">
             <h2
-              className={`font-editorial text-[20px] font-medium tracking-[-0.01em] leading-tight ${primaryText}`}
+              className={`font-display text-[17px] font-extrabold tracking-[-0.02em] leading-tight ${primaryText}`}
             >
               Analitik &amp; Prediksi Sewa
             </h2>
@@ -865,7 +813,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
       {data && !error && recap && (
         <section aria-label="Ringkasan Rekap Sewa" className={`${shellClass} p-4 sm:p-5 space-y-3 tabular-nums`}>
           <div className="flex items-center justify-between gap-2">
-            <h3 className={`font-editorial text-[16px] font-medium tracking-[-0.01em] ${primaryText}`}>
+            <h3 className={`text-[13px] font-bold tracking-[-0.01em] ${primaryText}`}>
               Ringkasan Rekap Historis
             </h3>
             <span className={`text-[10.5px] font-medium ${mutedText}`}>
@@ -934,7 +882,7 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
               <span className="w-7 h-7 rounded-full bg-[#E63C3A]/12 text-[#E63C3A] flex items-center justify-center shrink-0">
                 <Lightbulb className="w-3.5 h-3.5" />
               </span>
-              <h3 className={`font-editorial text-[16px] font-medium tracking-[-0.01em] ${primaryText}`}>
+              <h3 className={`text-[13.5px] font-bold tracking-[-0.01em] ${primaryText}`}>
                 Rekomendasi Operasional
               </h3>
             </div>
