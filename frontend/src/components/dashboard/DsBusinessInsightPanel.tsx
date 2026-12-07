@@ -540,15 +540,15 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
           >
             <div className="flex items-center justify-between gap-2">
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold mira-pill-gradient ${isAppleIosDark
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 mira-pill-gradient ${isAppleIosDark
                   ? 'text-[#E7E1CE]'
                   : 'text-[#39423D]'
                   }`}
               >
-                <Sparkles className="w-3 h-3" />
-                <span>Sabana menyarankan</span>
+                <Sparkles className="w-3 h-3 shrink-0" />
+                <span>Rekomendasi Operasional</span>
               </span>
-              <span className={`text-[11px] font-medium truncate ${mutedText}`}>
+              <span className={`text-[11px] font-medium truncate min-w-0 ${mutedText}`}>
                 {primaryRec.title}
               </span>
             </div>
@@ -557,27 +557,49 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
               {primaryRec.recommendation}
             </p>
 
-            <div className="flex items-center gap-2 pt-0.5">
-              {onOpenDetail && (
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              {onOpenDetail ? (
                 <button
                   type="button"
                   onClick={onOpenDetail}
-                  className={`apple-pressable px-4 py-2 rounded-full text-[12.5px] font-semibold cursor-pointer transition-opacity hover:opacity-90 ${isAppleIosDark
-                    ? 'bg-[#F5F4F1] text-[#141414]'
-                    : 'bg-[#141414] text-[#FFFFFF]'
+                  className={`apple-pressable h-10 w-full rounded-full text-[12.5px] font-semibold flex items-center justify-center cursor-pointer transition-opacity hover:opacity-90 ${isAppleIosDark
+                    ? 'bg-[#E7E1CE] text-[#2E1F14]'
+                    : 'bg-[#2E1F14] text-[#F7F5EE]'
                     }`}
                 >
                   Lihat Insight
                 </button>
+              ) : (
+                <span
+                  className={`h-10 w-full rounded-full text-[12.5px] font-semibold flex items-center justify-center ${isAppleIosDark
+                    ? 'bg-[#E7E1CE] text-[#2E1F14]'
+                    : 'bg-[#2E1F14] text-[#F7F5EE]'
+                    }`}
+                >
+                  Lihat Insight
+                </span>
               )}
-              <span
-                className={`px-3.5 py-2 rounded-full text-[12px] font-semibold tabular-nums ${isAppleIosDark
-                  ? 'bg-[#1E2522] text-[#A9B5AF]'
-                  : 'bg-[#F5F4F1] text-[#575550]'
-                  }`}
-              >
-                {data.insights.length} rekomendasi
-              </span>
+              {onOpenDetail ? (
+                <button
+                  type="button"
+                  onClick={onOpenDetail}
+                  className={`apple-pressable h-10 w-full rounded-full text-[12.5px] font-semibold tabular-nums flex items-center justify-center cursor-pointer transition-colors ${isAppleIosDark
+                    ? 'bg-white/[0.08] hover:bg-white/[0.12] text-[#E7E1CE]'
+                    : 'bg-black/[0.05] hover:bg-black/[0.08] text-[#141414]'
+                    }`}
+                >
+                  {data.insights.length} rekomendasi
+                </button>
+              ) : (
+                <span
+                  className={`h-10 w-full rounded-full text-[12.5px] font-semibold tabular-nums flex items-center justify-center ${isAppleIosDark
+                    ? 'bg-white/[0.08] text-[#E7E1CE]'
+                    : 'bg-black/[0.05] text-[#141414]'
+                    }`}
+                >
+                  {data.insights.length} rekomendasi
+                </span>
+              )}
             </div>
           </section>
         )}
