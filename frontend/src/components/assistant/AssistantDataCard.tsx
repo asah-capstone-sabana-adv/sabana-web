@@ -97,7 +97,7 @@ export const AssistantDataCard: React.FC<AssistantDataCardProps> = ({
     <div className={`mt-2.5 rounded-[18px] border overflow-hidden ${surfaceClass}`}>
       <div className={`px-3.5 py-2.5 border-b flex items-center justify-between gap-2 ${dividerClass}`}>
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-tight">
-          <span className={isDark ? 'text-[#E7E1CE]' : 'text-[#666533]'}>
+          <span className="text-[#E63C3A] dark:text-[#F95C4B]">
             {renderFunctionIcon(card.function)}
           </span>
           <span>{meta.label}</span>
@@ -115,9 +115,9 @@ export const AssistantDataCard: React.FC<AssistantDataCardProps> = ({
               row.tone === 'danger'
                 ? 'text-[#D92D20] dark:text-[#FCA5A5]'
                 : row.tone === 'warning'
-                  ? 'text-[#5A402D] dark:text-[#E7E1CE]'
+                  ? 'text-[#B47B15] dark:text-[#FCD34D]'
                   : row.tone === 'success'
-                    ? 'text-[#666533] dark:text-[#A7A88D]'
+                    ? 'text-[#2D6A4F] dark:text-[#6EE7B7]'
                     : mutedClass;
 
             return (

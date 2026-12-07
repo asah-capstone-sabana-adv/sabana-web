@@ -523,34 +523,38 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
   if (mode === 'overview-recap') {
     const primaryRec = data?.insights?.[0];
     return (
-      <div aria-label="Rekomendasi Operasional Insight" className="space-y-3.5">
+      <div aria-label="Rekomendasi Sabana AI" className="space-y-3.5">
         {loading && !data && !error && (
-          <div className={`${shellClass} p-4 space-y-2.5 animate-pulse`}>
-            <div className="h-5 w-32 rounded-full bg-black/10 dark:bg-white/10" />
-            <div className="h-14 rounded-[14px] bg-black/8 dark:bg-white/8" />
+          <div className={`${shellClass} p-[18px] space-y-3 animate-pulse`}>
+            <div className="h-7 w-40 rounded-full bg-black/10 dark:bg-white/10" />
+            <div className="h-16 rounded-[14px] bg-black/8 dark:bg-white/8" />
+            <div className="h-11 rounded-full bg-black/8 dark:bg-white/8" />
           </div>
         )}
 
         {data && !error && primaryRec && (
           <section
-            className={`rounded-[24px] p-4 space-y-3 mira-ambient-card border ${isAppleIosDark
-              ? 'border-white/[0.08] text-[#F5F4F1] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
-              : 'border-black/[0.06] text-[#141414] shadow-[0_2px_12px_rgba(20,20,20,0.04)]'
+            className={`rounded-[26px] p-[18px] space-y-3.5 mira-ambient-card border ${isAppleIosDark
+              ? 'border-white/[0.08] text-[#F5F4F1] shadow-[0_6px_24px_rgba(0,0,0,0.38)]'
+              : 'border-black/[0.06] text-[#141414] shadow-[0_6px_24px_rgba(20,20,20,0.06)]'
               }`}
           >
             <div>
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-medium whitespace-nowrap mira-pill-gradient ${isAppleIosDark
-                  ? 'text-[#E7E1CE]'
-                  : 'text-[#39423D]'
+                className={`inline-flex items-center gap-1.5 pl-2.5 pr-3.5 py-1.5 rounded-full text-[12px] font-semibold tracking-[-0.01em] whitespace-nowrap ${isAppleIosDark
+                  ? 'bg-gradient-to-r from-[#2B3556] via-[#3A3244] to-[#4A3129] text-[#F5F4F1]'
+                  : 'bg-gradient-to-r from-[#DCE5FC] via-[#E8E3F9] to-[#FBDECD] text-[#1B1B1D]'
                   }`}
               >
-                <Sparkles className="w-3 h-3 shrink-0" />
-                <span>Sabana menyarankan</span>
+                <Sparkles
+                  className={`w-3.5 h-3.5 shrink-0 ${isAppleIosDark ? 'text-[#A9B7FF]' : 'text-[#4B66F0]'}`}
+                  strokeWidth={2.4}
+                />
+                <span>Sabana AI Asisten</span>
               </span>
             </div>
 
-            <p className={`font-editorial text-[17.5px] leading-[1.35] ${primaryText}`}>
+            <p className={`font-editorial text-[21px] font-medium leading-[1.32] tracking-[-0.012em] ${primaryText}`}>
               {primaryRec.recommendation}
             </p>
 
@@ -559,9 +563,9 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                 <button
                   type="button"
                   onClick={onOpenDetail}
-                  className={`apple-pressable h-10 px-4 rounded-full text-[13px] font-semibold whitespace-nowrap cursor-pointer transition-opacity hover:opacity-90 ${isAppleIosDark
+                  className={`apple-pressable h-11 px-4 rounded-full text-[13.5px] font-semibold whitespace-nowrap cursor-pointer transition-[filter,opacity] hover:brightness-110 ${isAppleIosDark
                     ? 'bg-[#E7E1CE] text-[#2E1F14]'
-                    : 'bg-gradient-to-b from-[#49524D] to-[#232825] text-[#FFFFFF]'
+                    : 'bg-gradient-to-b from-[#58575B] to-[#3B3B3E] text-[#FFFFFF] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(20,20,20,0.16)]'
                     }`}
                 >
                   Lihat Insight
@@ -570,9 +574,9 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
               <button
                 type="button"
                 onClick={onOpenDetail}
-                className={`apple-pressable h-10 px-4 rounded-full text-[13px] font-medium whitespace-nowrap tabular-nums cursor-pointer transition-colors ${isAppleIosDark
+                className={`apple-pressable h-11 px-4 rounded-full text-[13.5px] font-medium whitespace-nowrap tabular-nums cursor-pointer transition-colors ${isAppleIosDark
                   ? 'bg-[#1E2522] hover:bg-[#27302C] text-[#A9B5AF]'
-                  : 'bg-[#F2EFE7] hover:bg-[#EAE5DA] text-[#575550]'
+                  : 'bg-[#F2F1EC] hover:bg-[#EAE8E1] text-[#6E6B64]'
                   } ${onOpenDetail ? '' : 'col-span-2'}`}
               >
                 {data.insights.length} rekomendasi

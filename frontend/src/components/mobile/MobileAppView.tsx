@@ -3093,51 +3093,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           </span>
                         </div>
 
-                        {/* 3 Rounded Action Tiles (ala Mira Goal Card) */}
-                        <div className="grid grid-cols-3 gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openQuickOrder('ai-extract')}
-                            className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
-                              ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
-                              : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
-                              }`}
-                          >
-                            <Plus className="w-4 h-4 stroke-[2.2]" />
-                            <span className="text-[11.5px] font-semibold">Catat</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setIsOrderFilterOpen(true)}
-                            className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
-                              ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
-                              : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
-                              }`}
-                          >
-                            <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
-                            <span className="text-[11.5px] font-semibold">Filter</span>
-                            {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && (
-                              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#A86B3C]" />
-                            )}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveTab('beranda');
-                              setBerandaTab('rekap');
-                            }}
-                            className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
-                              ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
-                              : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
-                              }`}
-                          >
-                            <Calendar className="w-4 h-4 stroke-[2]" />
-                            <span className="text-[11.5px] font-semibold">Rekap</span>
-                          </button>
-                        </div>
-
                         {/* Inset 3-Metric + Load Bar Sheet */}
                         <div
                           className={`rounded-[20px] p-3.5 space-y-3 ${isAppleIosDark
@@ -3155,42 +3110,19 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 { id: 'Disiapkan', label: 'Disiapkan', count: disiapkanCount },
                                 { id: 'Diambil', label: 'Diambil', count: diambilCount },
                               ] as const
-                            ).map((metric) => {
-                              const isSelectedMetric = orderFilter === metric.id;
-                              return (
-                                <button
-                                  key={metric.id}
-                                  type="button"
-                                  onClick={() =>
-                                    setOrderFilter((prev) => (prev === metric.id ? 'Semua' : metric.id))
-                                  }
-                                  className="px-2 py-0.5 cursor-pointer transition-opacity hover:opacity-80"
+                            ).map((metric) => (
+                              <div key={metric.id} className="px-2 py-0.5">
+                                <div className="font-display text-[20px] font-bold leading-tight">
+                                  {metric.count}
+                                </div>
+                                <div
+                                  className={`text-[11px] font-medium mt-0.5 ${isAppleIosDark ? 'text-[#8E9893]' : 'text-[#6E6A63]'
+                                    }`}
                                 >
-                                  <div
-                                    className={`font-display text-[20px] font-bold leading-tight ${isSelectedMetric
-                                      ? isAppleIosDark
-                                        ? 'text-[#34D399]'
-                                        : 'text-[#1F7A72]'
-                                      : ''
-                                      }`}
-                                  >
-                                    {metric.count}
-                                  </div>
-                                  <div
-                                    className={`text-[11px] font-medium mt-0.5 ${isSelectedMetric
-                                      ? isAppleIosDark
-                                        ? 'text-[#34D399]'
-                                        : 'text-[#1F7A72]'
-                                      : isAppleIosDark
-                                        ? 'text-[#8E9893]'
-                                        : 'text-[#6E6A63]'
-                                      }`}
-                                  >
-                                    {metric.label}
-                                  </div>
-                                </button>
-                              );
-                            })}
+                                  {metric.label}
+                                </div>
+                              </div>
+                            ))}
                           </div>
 
                           <div
@@ -6488,13 +6420,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 onClick={() => setIsAssistantOpen(true)}
                 aria-label="Buka Asisten Sabana AI"
                 title="Asisten Sabana AI"
-                className={`group apple-pressable w-[58px] h-[58px] rounded-full p-[5px] flex items-center justify-center transition-[transform,filter,background-color] cursor-pointer shrink-0 ${isAppleIos
+                className={`group apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,filter] cursor-pointer shrink-0 ${isAppleIos
                   ? isAppleIosDark
-                    ? 'bg-[#141917] border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
-                    : 'bg-[#FFFFFF] border border-black/10 shadow-[0_12px_30px_rgba(20,20,20,0.12)]'
+                    ? 'shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
+                    : 'shadow-[0_12px_30px_rgba(20,20,20,0.16)]'
                   : isMountainGlass
-                    ? `mg-preserve-pine border ${isMountainGlassDark ? 'border-[#CEE8E5]/18' : 'border-white/16'} shadow-[0_12px_28px_rgba(6,20,20,0.36)]`
-                    : 'bg-[#000000] shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
+                    ? 'shadow-[0_12px_28px_rgba(6,20,20,0.36)]'
+                    : 'shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
                   }`}
               >
                 <span className="sabana-ai-fab-orb relative w-full h-full rounded-full flex items-center justify-center overflow-hidden transition-[filter] duration-200 group-hover:brightness-105">
