@@ -3106,7 +3106,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               }`}
                           >
                             <Plus className="w-4 h-4 stroke-[2.2]" />
-                            <span className="text-[11.5px] font-semibold">Catat</span>
+                            <span className="text-[11px] font-semibold leading-tight text-center">Catat Pesanan Baru</span>
                           </button>
 
                           <button
@@ -3118,7 +3118,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               }`}
                           >
                             <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
-                            <span className="text-[11.5px] font-semibold">Filter</span>
+                            <span className="text-[11px] font-semibold leading-tight text-center">Terapkan Filter</span>
                             {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && (
                               <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#A86B3C]" />
                             )}
@@ -4118,7 +4118,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   }`}
                               >
                                 <Calendar className="w-4 h-4 stroke-[2]" />
-                                <span className="text-[11.5px] font-semibold">Rekap</span>
+                            <span className="text-[11px] font-semibold leading-tight text-center">Lihat Rekap Pesanan</span>
                               </button>
                             </div>
 
