@@ -194,18 +194,15 @@
   .mira-skeleton { animation: none; }
 }
 
+/* Kartu daftar & kontrol operasional memakai permukaan solid bersih agar Hero Card menjadi satu-satunya titik fokus bergradasi */
 .mira-ambient-card {
   background-color: #FCFBF9;
-  background-image:
-    radial-gradient(circle at 96% 6%, rgba(144, 162, 158, 0.13) 0%, transparent 52%),
-    radial-gradient(circle at 4% 96%, rgba(231, 225, 206, 0.45) 0%, transparent 54%);
+  background-image: none;
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-ambient-card {
   background-color: #131815;
-  background-image:
-    radial-gradient(circle at 96% 6%, rgba(144, 162, 158, 0.11) 0%, transparent 54%),
-    radial-gradient(circle at 4% 96%, rgba(90, 64, 45, 0.15) 0%, transparent 54%);
+  background-image: none;
 }
 
 /* Hero Pola Mira: pekat di kiri-atas -> pendar cahaya di kanan-tengah -> pastel lembut memeluk sekeliling kartu inset */
@@ -275,25 +272,25 @@
     linear-gradient(155deg, #22170F 0%, #2D3530 54%, #4B4B26 100%);
 }
 
-/* Banner Ketersediaan Stok penuh-pigmen (#2E1F14 -> #5A402D dengan pendar #E7E1CE) */
+/* Banner Ketersediaan Stok solid tegas palet Sabana (#5A402D Saddle Timber) */
 .sabana-earth-solid-gradient {
-  background-image:
-    radial-gradient(circle at 92% 16%, rgba(231, 225, 206, 0.24) 0%, transparent 55%),
-    linear-gradient(155deg, #2E1F14 0%, #4A3424 52%, #5A402D 100%);
+  background-color: #5A402D;
+  background-image: none;
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-earth-solid-gradient {
-  background-image:
-    radial-gradient(circle at 92% 16%, rgba(231, 225, 206, 0.14) 0%, transparent 55%),
-    linear-gradient(155deg, #23170F 0%, #3A281B 52%, #4A3424 100%);
+  background-color: #3E2C1E;
+  background-image: none;
 }
 
 .mira-pill-gradient {
-  background-image: linear-gradient(90deg, rgba(231, 225, 206, 0.85) 0%, rgba(144, 162, 158, 0.25) 100%);
+  background-color: #ECE7DA;
+  background-image: none;
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-pill-gradient {
-  background-image: linear-gradient(90deg, rgba(90, 64, 45, 0.38) 0%, rgba(144, 162, 158, 0.24) 100%);
+  background-color: rgba(102, 101, 51, 0.24);
+  background-image: none;
 }
 
 .mira-bar-gradient {
