@@ -471,14 +471,11 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-wrap">
                 <span className="text-[12px] font-medium text-white/90">Pendapatan periode</span>
-                <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-bold ${isDemo
-                    ? 'bg-[#FEF3C7] text-[#92400E]'
-                    : 'bg-white/18 text-white'
-                    }`}
-                >
-                  {isDemo ? 'Mode demo' : 'Live DB'}
-                </span>
+                {isDemo && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#FEF3C7] text-[#92400E]">
+                    Mode demo
+                  </span>
+                )}
                 {isSynthetic && !isDemo && (
                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#FEF3C7] text-[#92400E]">
                     Sintetis
@@ -549,9 +546,11 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
               ) : data && r && s ? (
                 <>
                   <div className={`grid grid-cols-3 divide-x text-center tabular-nums ${isDarkApple ? 'divide-white/10' : 'divide-black/[0.07]'}`}>
-                    <div className="px-1">
-                      <div className={`text-[10.5px] font-medium ${c.muted}`}>Pesanan</div>
-                      <div className={`text-[15.5px] font-bold mt-0.5 ${c.primary}`}>
+                    <div className="flex flex-col items-center justify-start px-1 text-center">
+                      <div className={`h-4 inline-flex items-center justify-center text-[10.5px] font-medium leading-none ${c.muted}`}>
+                        Pesanan
+                      </div>
+                      <div className={`text-[15.5px] font-bold leading-tight mt-1 ${c.primary}`}>
                         {r.jumlah_pesanan.toLocaleString('id-ID')}
                       </div>
                     </div>
@@ -559,19 +558,21 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                       type="button"
                       onClick={onOpenStockMaster}
                       disabled={!onOpenStockMaster}
-                      className={`px-1 text-center ${onOpenStockMaster ? 'cursor-pointer hover:opacity-75 transition-opacity' : 'cursor-default'}`}
+                      className={`flex flex-col items-center justify-start px-1 text-center ${onOpenStockMaster ? 'cursor-pointer hover:opacity-75 transition-opacity' : 'cursor-default'}`}
                     >
-                      <div className={`text-[10.5px] font-medium inline-flex items-center gap-0.5 ${c.muted}`}>
+                      <div className={`h-4 inline-flex items-center justify-center gap-0.5 text-[10.5px] font-medium leading-none ${c.muted}`}>
                         <span>Stok disewa</span>
-                        {onOpenStockMaster && <ChevronRight className="w-3 h-3" />}
+                        {onOpenStockMaster && <ChevronRight className="w-3 h-3 shrink-0" />}
                       </div>
-                      <div className={`text-[15.5px] font-bold mt-0.5 ${c.primary}`}>
+                      <div className={`text-[15.5px] font-bold leading-tight mt-1 ${c.primary}`}>
                         {formatPersen(s.persen_sedang_disewa)}
                       </div>
                     </button>
-                    <div className="px-1">
-                      <div className={`text-[10.5px] font-medium ${c.muted}`}>Unit disewa</div>
-                      <div className={`text-[15.5px] font-bold mt-0.5 ${c.primary}`}>
+                    <div className="flex flex-col items-center justify-start px-1 text-center">
+                      <div className={`h-4 inline-flex items-center justify-center text-[10.5px] font-medium leading-none ${c.muted}`}>
+                        Unit disewa
+                      </div>
+                      <div className={`text-[15.5px] font-bold leading-tight mt-1 ${c.primary}`}>
                         {r.unit_disewa.toLocaleString('id-ID')}
                       </div>
                     </div>
@@ -579,19 +580,19 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
 
                   {miniBars.recent.length > 0 && (
                     <div className="space-y-1.5">
-                      <div className="flex items-end gap-[4px] h-[50px] px-0.5">
+                      <div className="flex items-end justify-between gap-[3px] h-[52px] px-1">
                         {miniBars.recent.map((row, idx) => {
-                          const pct =
-                            row.pendapatan <= 0
-                              ? 12
-                              : Math.max(18, Math.round((row.pendapatan / miniBars.maxRev) * 100));
-                          const isPeak = row.pendapatan > 0 && row.pendapatan >= miniBars.hotThreshold;
+                          const hasRev = row.pendapatan > 0;
+                          const heightValue = hasRev
+                            ? `${Math.max(16, Math.round((row.pendapatan / miniBars.maxRev) * 100))}%`
+                            : '3px';
+                          const isPeak = hasRev && row.pendapatan >= miniBars.hotThreshold;
                           return (
                             <span
                               key={`${row.periode}-${idx}`}
                               title={`${row.label}: ${formatRupiah(row.pendapatan)}`}
-                              style={{ height: `${pct}%` }}
-                              className={`flex-1 rounded-full transition-all ${isPeak
+                              style={{ height: heightValue }}
+                              className={`flex-1 max-w-[5px] rounded-t-full rounded-b-[2px] transition-all ${isPeak
                                 ? isDarkApple
                                   ? 'bg-[#9BA02A]'
                                   : 'bg-[#5A402D]'

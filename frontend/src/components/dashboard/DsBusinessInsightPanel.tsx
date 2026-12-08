@@ -557,9 +557,6 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                 <Sparkles className="w-3 h-3 shrink-0" />
                 <span>Rekomendasi Operasional</span>
               </span>
-              <span className={`text-[11px] font-medium truncate min-w-0 ${mutedText}`}>
-                {primaryRec.title}
-              </span>
             </div>
 
             <p className={`font-editorial text-[15.5px] leading-[1.42] ${primaryText}`}>
