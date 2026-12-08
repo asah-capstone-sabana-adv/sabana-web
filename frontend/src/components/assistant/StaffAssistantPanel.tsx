@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { ASSISTANT_MAX_CHARS, assistantApi } from '../../api/assistant';
+import { isMockAssistant } from '../../api/env';
 import type {
   AssistantFeedbackVerdict,
   AssistantMessage,
@@ -616,7 +617,9 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
         <div className="flex items-center justify-between px-2 pb-2 text-[11px] font-semibold">
           <span className={`inline-flex items-center gap-1.5 ${isDark ? 'text-[#A7A88D]' : 'text-[#39423D]'}`}>
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Terhubung ke database Sabana</span>
+            <span>
+              {isMockAssistant() ? 'Mode simulasi asisten (lokal)' : 'Terhubung ke database Sabana'}
+            </span>
           </span>
           <span
             className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${

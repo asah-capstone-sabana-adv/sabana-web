@@ -3457,8 +3457,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           title="Filter Pesanan"
                           className={`relative w-[44px] h-[44px] rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer shadow-[0_4px_12px_rgba(20,20,20,0.12)] ${isAppleIos
                             ? isAppleIosDark
-                              ? 'bg-[#F5F4F1] hover:bg-white text-[#09110F]'
-                              : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF]'
+                              ? 'bg-[#E7E1CE] hover:bg-[#EFEBE0] text-[#2E1F14]'
+                              : 'bg-[#2E1F14] hover:bg-[#3B281A] text-[#F7F5EE]'
                             : isModernDark
                               ? 'cardy-dark-preserve-light hover:opacity-90'
                               : 'bg-[#000000] hover:bg-[#1E1E1E] text-[#F6F4F1]'
@@ -3676,7 +3676,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 Disiapkan: isAppleIosDark
                                   ? 'bg-[#34D399]/18 text-[#6EE7B7] border border-[#34D399]/30'
                                   : 'bg-[#1F7A72]/12 text-[#135B54] border border-[#1F7A72]/25',
-                                Diambil: 'bg-[#1F7A72] text-[#FFFFFF]',
+                                Diambil: 'bg-[#666533] text-[#FFFFFF]',
                                 Dikembalikan: isAppleIosDark
                                   ? 'bg-white/10 text-[#D0D7D4]'
                                   : 'bg-[#EFECE6] text-[#4A4843]',
@@ -3933,8 +3933,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
                                       className={`flex-1 min-h-[40px] pl-4 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors ${isAppleIos
                                         ? isAppleIosDark
-                                          ? 'bg-[#F5F4F1] hover:bg-white text-[#09110F]'
-                                          : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF]'
+                                          ? 'bg-[#E7E1CE] hover:bg-[#EFEBE0] text-[#2E1F14]'
+                                          : 'bg-[#2E1F14] hover:bg-[#3B281A] text-[#F7F5EE]'
                                         : isCardy
                                           ? 'bg-[#141414] hover:bg-[#222222] text-[#FFFFFF]'
                                           : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
@@ -3943,7 +3943,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       <span>Serah Terima</span>
                                       <span
                                         className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
-                                          ? 'bg-[#1F7A72] text-[#FFFFFF]'
+                                          ? 'bg-[#666533] text-[#FFFFFF]'
                                           : isCardy
                                             ? 'bg-[#E63C3A] text-[#FFFFFF]'
                                             : 'bg-[#3D6F52] text-[#F4F6F3]'
@@ -3979,8 +3979,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       onClick={() => onUpdateOrderStatus(ord.id, 'Diambil')}
                                       className={`flex-1 min-h-[40px] pl-4 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors ${isAppleIos
                                         ? isAppleIosDark
-                                          ? 'bg-[#F5F4F1] hover:bg-white text-[#09110F]'
-                                          : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF]'
+                                          ? 'bg-[#E7E1CE] hover:bg-[#EFEBE0] text-[#2E1F14]'
+                                          : 'bg-[#2E1F14] hover:bg-[#3B281A] text-[#F7F5EE]'
                                         : isCardy
                                           ? 'bg-[#141414] hover:bg-[#222222] text-[#FFFFFF]'
                                           : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
@@ -3989,7 +3989,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       <span>Serah Terima</span>
                                       <span
                                         className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
-                                          ? 'bg-[#1F7A72] text-[#FFFFFF]'
+                                          ? 'bg-[#666533] text-[#FFFFFF]'
                                           : isCardy
                                             ? 'bg-[#E63C3A] text-[#FFFFFF]'
                                             : 'bg-[#3D6F52] text-[#F4F6F3]'
@@ -4024,8 +4024,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     onClick={() => onOpenReturnModal(ord)}
                                     className={`w-full min-h-[42px] pl-4 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors ${isAppleIos
                                       ? isAppleIosDark
-                                        ? 'bg-[#F5F4F1] hover:bg-white text-[#09110F]'
-                                        : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF]'
+                                        ? 'bg-[#E7E1CE] hover:bg-[#EFEBE0] text-[#2E1F14]'
+                                        : 'bg-[#2E1F14] hover:bg-[#3B281A] text-[#F7F5EE]'
                                       : isCardy
                                         ? 'bg-[#141414] hover:bg-[#222222] text-[#FFFFFF]'
                                         : 'bg-[#111B14] hover:bg-[#1E2720] text-[#F4F6F3]'
@@ -4034,7 +4034,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     <span>Inspeksi Pengembalian</span>
                                     <span
                                       className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
-                                        ? 'bg-[#A86B3C] text-[#FFFFFF]'
+                                        ? 'bg-[#5A402D] text-[#FFFFFF]'
                                         : isCardy
                                           ? 'bg-[#E63C3A] text-[#FFFFFF]'
                                           : 'bg-[#D97706] text-[#F4F6F3]'
@@ -4049,8 +4049,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   <div
                                     className={`w-full text-center text-[12px] font-semibold py-2 border rounded-full ${isAppleIos
                                       ? isAppleIosDark
-                                        ? 'text-[#6EE7B7] bg-[#34D399]/14 border-[#34D399]/25'
-                                        : 'text-[#135B54] bg-[#1F7A72]/10 border-[#1F7A72]/20'
+                                        ? 'text-[#E7E1CE] bg-[#666533]/22 border-[#666533]/35'
+                                        : 'text-[#39423D] bg-[#90A29E]/20 border-[#90A29E]/35'
                                       : isCardy
                                         ? 'text-[#141414] bg-[#F4F1EB] border-black/8'
                                         : 'text-[#2F5941] bg-[#E6EFE8] border-[#CFE0D4]'
@@ -4084,7 +4084,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             onClick={() => setVisibleOrderLimit((prev) => prev + ORDERS_PAGE_SIZE)}
                             className={`w-full min-h-[44px] px-4 py-2.5 rounded-full text-[12.5px] font-semibold transition-all active:scale-[0.99] cursor-pointer tabular-nums ${isAppleIos
                               ? isAppleIosDark
-                                ? 'bg-[#F5F4F1] hover:bg-white text-[#09110F]'
+                                ? 'bg-[#E7E1CE] hover:bg-[#EFEBE0] text-[#2E1F14]'
                                 : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
                               : isModernDark
                                 ? 'cardy-dark-preserve-light hover:opacity-90'
@@ -4997,7 +4997,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         className={`w-8 h-8 rounded-full text-[12px] font-semibold disabled:opacity-45 cursor-pointer flex items-center justify-center transition-colors ${isAppleIos
                                           ? isAppleIosDark
                                             ? 'bg-[#34D399] hover:bg-[#2BC08A] text-[#061A13]'
-                                            : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF]'
+                                            : 'bg-[#2E1F14] hover:bg-[#3B281A] text-[#F7F5EE]'
                                           : isMountainGlass
                                             ? 'bg-[#0D2B2A] hover:bg-[#133D3B] text-[#F4FAF9]'
                                             : isCardy
@@ -5422,8 +5422,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       onClick={() => setExpandedStockId(eq.id)}
                                       className={`min-h-[36px] pl-3.5 pr-1.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors shrink-0 ${isAppleIos
                                         ? isAppleIosDark
-                                          ? 'bg-[#F5F4F1] hover:bg-white text-[#09110F]'
-                                          : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF]'
+                                          ? 'bg-[#E7E1CE] hover:bg-[#EFEBE0] text-[#2E1F14]'
+                                          : 'bg-[#2E1F14] hover:bg-[#3B281A] text-[#F7F5EE]'
                                         : isMountainGlass
                                           ? isMountainGlassDark
                                             ? 'mg-preserve-white hover:opacity-90'
@@ -5436,11 +5436,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       <span>Kelola</span>
                                       <span
                                         className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
-                                          ? 'bg-[#1F7A72] text-[#FFFFFF]'
+                                          ? 'bg-[#666533] text-[#FFFFFF]'
                                           : isMountainGlass
                                             ? isMountainGlassDark
                                               ? 'bg-[#2DD4BF] text-[#0A2221]'
-                                              : 'bg-[#1F7A72] text-[#FFFFFF]'
+                                              : 'bg-[#666533] text-[#FFFFFF]'
                                             : isCardy
                                               ? 'bg-[#F95C4B] text-[#FFFFFF]'
                                               : 'bg-[#3D6F52] text-[#F4F6F3]'
@@ -5682,7 +5682,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   disabled={profileNameDraft.trim().length < 2}
                                   className={`px-4 py-2 rounded-full text-[12px] font-semibold disabled:opacity-40 cursor-pointer ${isAppleIosDark
                                     ? 'bg-[#34D399] hover:bg-[#2BC08A] text-[#061A13]'
-                                    : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF]'
+                                    : 'bg-[#2E1F14] hover:bg-[#3B281A] text-[#F7F5EE]'
                                     }`}
                                 >
                                   Simpan
@@ -5883,7 +5883,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       className={`px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold cursor-pointer shrink-0 ${isAppleIos
                                         ? isAppleIosDark
                                           ? 'bg-[#34D399] hover:bg-[#2BC08A] text-[#061A13]'
-                                          : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF]'
+                                          : 'bg-[#2E1F14] hover:bg-[#3B281A] text-[#F7F5EE]'
                                         : 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)]'
                                         }`}
                                     >
@@ -7244,8 +7244,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 onClick={() => setIsGuideOpen(false)}
                 className={`apple-pressable w-full min-h-[44px] rounded-full text-[13px] font-bold cursor-pointer transition-colors ${isAppleIos
                   ? isAppleIosDark
-                    ? 'bg-[#F5F4F1] hover:bg-white text-[#09110F]'
-                    : 'bg-[#141414] hover:bg-[#242424] text-[#FFFFFF]'
+                    ? 'bg-[#E7E1CE] hover:bg-[#EFEBE0] text-[#2E1F14]'
+                    : 'bg-[#2E1F14] hover:bg-[#3B281A] text-[#F7F5EE]'
                   : isModernDark
                     ? 'cardy-dark-preserve-light hover:opacity-90'
                     : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
