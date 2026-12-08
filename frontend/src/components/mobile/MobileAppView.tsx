@@ -3214,18 +3214,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <div className="grid grid-cols-3 gap-2">
                           <button
                             type="button"
-                            onClick={() => openQuickOrder('ai-extract')}
-                            className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
-                              ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
-                              : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
-                              }`}
-                          >
-                            <Plus className="w-4 h-4 stroke-[2.2]" />
-                            <span className="text-[11px] font-semibold leading-tight text-center">Pesanan Baru</span>
-                          </button>
-
-                          <button
-                            type="button"
                             onClick={() => setIsOrderFilterOpen(true)}
                             className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
                               ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
@@ -3252,6 +3240,18 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           >
                             <Calendar className="w-4 h-4 stroke-[2]" />
                             <span className="text-[11px] font-semibold leading-tight text-center">Rekap Pesanan</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => openQuickOrder('ai-extract')}
+                            className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                              ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
+                              : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
+                              }`}
+                          >
+                            <Plus className="w-4 h-4 stroke-[2.2]" />
+                            <span className="text-[11px] font-semibold leading-tight text-center">Pesanan Baru</span>
                           </button>
                         </div>
 
