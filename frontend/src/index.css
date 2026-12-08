@@ -283,9 +283,9 @@
 }
 
 /* ========================================================================= */
-/* KOMPOSISI KARTOGRAFI, MATERIAL RIPSTOP, & SILUET GUNUNG PADA HERO CARD    */
-/* Non-repeating full-bleed vector art (isolation: isolate + z-index: -1)    */
-/* agar terlihat arsitektural, berkelas, dan tidak mengganggu kontras teks.  */
+/* POLA BOTANI SABANA, BUKIT KONTUR, ALAT CAMPING, & UKIRAN PUNCAK HERO      */
+/* 4 aset ilustrasi kustom berpalet Sabana (isolation: isolate + z-index:-1) */
+/* dipadukan blend-mode & mask agar kontras teks putih hero tetap >= 4.5:1.  */
 /* ========================================================================= */
 .sabana-hero-beranda,
 .mira-hero-gradient,
@@ -296,6 +296,11 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+}
+
+.sabana-no-pattern::before {
+  content: none !important;
+  display: none !important;
 }
 
 .sabana-hero-beranda::before,
@@ -309,45 +314,74 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-repeat: no-repeat;
-  background-position: right top;
-  background-size: cover;
-  -webkit-mask-image: linear-gradient(172deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 54%, transparent 94%);
-  mask-image: linear-gradient(172deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 54%, transparent 94%);
 }
 
-/* 1. Beranda: Peta Kontur Topografi Presisi (gaya instrumen ekspedisi / Topo) */
+/* 1. Beranda: Pola Botani Rumput & Ilalang Sabana (#E7E1CE / #A7A88D) */
 .sabana-hero-beranda::before,
 .mira-hero-gradient::before {
-  opacity: 0.24;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 260' preserveAspectRatio='xMaxYMin slice' fill='none'%3E%3Cg stroke='%23E7E1CE' stroke-linecap='round'%3E%3Cpath d='M185 -18C194 42 238 84 298 106C352 126 392 146 438 142' stroke-width='0.55' opacity='0.55'/%3E%3Cpath d='M214 -16C222 32 260 68 312 88C358 106 396 122 438 118' stroke-width='1.05' opacity='0.9'/%3E%3Cpath d='M242 -14C250 24 282 54 326 70C364 84 398 98 436 94' stroke-width='0.55' opacity='0.6'/%3E%3Cpath d='M270 -12C278 16 304 40 340 52C372 64 402 74 434 70' stroke-width='0.55' opacity='0.6'/%3E%3Cpath d='M298 -10C306 10 326 26 354 36C378 44 404 52 432 48' stroke-width='1' opacity='0.85'/%3E%3Cpath d='M328 -8C336 4 352 16 374 22C392 26 410 30 430 26' stroke-width='0.55' opacity='0.65'/%3E%3Cpath d='M-18 68C28 58 68 74 96 108C122 140 120 184 82 216C48 244 8 248 -20 236' stroke-width='0.55' opacity='0.5'/%3E%3Cpath d='M-16 92C20 84 52 98 74 126C94 150 92 184 62 206C36 226 6 228 -18 218' stroke-width='1' opacity='0.82'/%3E%3Cpath d='M-14 116C12 110 38 122 54 142C68 160 66 184 44 198C26 210 4 212 -14 204' stroke-width='0.55' opacity='0.55'/%3E%3Cpath d='M138 148C178 126 226 132 276 154C322 174 374 186 434 176' stroke-width='0.55' opacity='0.42'/%3E%3Cpath d='M356 20H364M360 16V24M84 156H90M87 153V159M232 62H238M235 59V65' stroke-width='0.8' opacity='0.7'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url('/assets/patterns/hero-beranda-savanna.jpg');
+  background-repeat: repeat;
+  background-position: center top;
+  background-size: 270px 270px;
+  mix-blend-mode: screen;
+  opacity: 0.36;
+  -webkit-mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.92) 44%, rgba(0, 0, 0, 0.16) 88%, transparent 100%);
+  mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.92) 44%, rgba(0, 0, 0, 0.16) 88%, transparent 100%);
 }
 
-/* 2. Pesanan: Bezel Kompas Azimuth Presisi & Kurva Jalur Ekspedisi */
+:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-beranda::before,
+:where([data-theme="dark"], .apple-ios-dark-scope) .mira-hero-gradient::before {
+  opacity: 0.25;
+}
+
+/* 2. Pesanan: Ilustrasi Editorial Kontur Pegunungan Berlapis (Pine & Glacial Mist) */
 .sabana-hero-pesanan::before {
-  opacity: 0.26;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 240' preserveAspectRatio='xMaxYMin slice' fill='none'%3E%3Cg stroke='%23E7E1CE'%3E%3Ccircle cx='366' cy='22' r='164' stroke-width='0.55' opacity='0.45'/%3E%3Ccircle cx='366' cy='22' r='148' stroke-width='5.5' stroke-dasharray='1 9.33' opacity='0.58'/%3E%3Ccircle cx='366' cy='22' r='146' stroke-width='9.5' stroke-dasharray='1.2 37.04' opacity='0.85'/%3E%3Ccircle cx='366' cy='22' r='116' stroke-width='0.6' stroke-dasharray='3 6' opacity='0.5'/%3E%3Ccircle cx='366' cy='22' r='74' stroke-width='0.55' opacity='0.45'/%3E%3Cpath d='M-12 168C58 158 106 116 178 104C244 92 288 64 366 22' stroke-width='0.9' stroke-dasharray='3 4' opacity='0.65'/%3E%3Ccircle cx='178' cy='104' r='4.5' stroke-width='0.9' opacity='0.85'/%3E%3Ccircle cx='178' cy='104' r='1.6' fill='%23E7E1CE' stroke='none' opacity='0.9'/%3E%3Ccircle cx='274' cy='68' r='3.5' stroke-width='0.8' opacity='0.75'/%3E%3Cpath d='M-10 198C88 182 152 138 232 130C302 122 356 138 430 120' stroke-width='0.55' opacity='0.35'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url('/assets/patterns/hero-pesanan-mountains.jpg');
+  background-repeat: no-repeat;
+  background-position: right 42%;
+  background-size: cover;
+  mix-blend-mode: normal;
+  opacity: 0.46;
+  -webkit-mask-image: linear-gradient(122deg, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.88) 48%, rgba(0, 0, 0, 0.52) 84%, rgba(0, 0, 0, 0.10) 100%);
+  mask-image: linear-gradient(122deg, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.88) 48%, rgba(0, 0, 0, 0.52) 84%, rgba(0, 0, 0, 0.10) 100%);
 }
 
-/* 3. Stok: Material Kain Ripstop Nylon Tenda/Carrier + Siluet Punggungan Gunung */
+:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-pesanan::before {
+  opacity: 0.36;
+}
+
+/* 3. Stok: Pola Teknis Mono-Line Perlengkapan Camping Gunung Indonesia */
 .sabana-hero-stok::before,
 .mira-terracotta-gradient::before {
-  opacity: 0.25;
-  background-repeat: no-repeat, repeat;
-  background-position: right top, left top;
-  background-size: cover, 24px 24px;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 240' preserveAspectRatio='xMaxYMin slice' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23E7E1CE' stop-opacity='0.36'/%3E%3Cstop offset='100%25' stop-color='%23E7E1CE' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='g2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23E7E1CE' stop-opacity='0.22'/%3E%3Cstop offset='100%25' stop-color='%23E7E1CE' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M120 240L212 96L262 146L334 52L420 132V240H120Z' fill='url(%23g2)'/%3E%3Cpath d='M212 96L262 146L334 52L420 132' stroke='%23E7E1CE' stroke-width='0.8' opacity='0.55'/%3E%3Cpath d='M-10 240L72 134L132 178L204 114L296 202L364 148L430 206V240H-10Z' fill='url(%23g1)'/%3E%3Cpath d='M-10 240L72 134L132 178L204 114L296 202L364 148L430 206' stroke='%23E7E1CE' stroke-width='0.75' opacity='0.45'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M24 0H0V24' stroke='%23E7E1CE' stroke-width='0.45' opacity='0.38'/%3E%3Cpath d='M0 12H24M12 0V24' stroke='%23E7E1CE' stroke-width='0.25' opacity='0.18'/%3E%3Ccircle cx='0' cy='0' r='0.9' fill='%23E7E1CE' opacity='0.45'/%3E%3C/svg%3E");
+  background-image: url('/assets/patterns/hero-stok-gear.jpg');
+  background-repeat: repeat;
+  background-position: center top;
+  background-size: 280px 280px;
+  mix-blend-mode: screen;
+  opacity: 0.28;
+  -webkit-mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.40) 0%, rgba(0, 0, 0, 0.92) 46%, rgba(0, 0, 0, 0.16) 90%, transparent 100%);
+  mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.40) 0%, rgba(0, 0, 0, 0.92) 46%, rgba(0, 0, 0, 0.16) 90%, transparent 100%);
 }
 
-/* 4. Pengaturan / Profil: Siluet Pegunungan Berlapis Atmosferik & Garis Kontur Puncak */
+:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-stok::before,
+:where([data-theme="dark"], .apple-ios-dark-scope) .mira-terracotta-gradient::before {
+  opacity: 0.21;
+}
+
+/* 4. Pengaturan / Profil & Katalog: Ukiran Tinta Puncak Gunung & Lautan Awan */
 .sabana-hero-profil::before {
-  opacity: 0.30;
-  background-position: center bottom;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.95) 68%, rgba(0, 0, 0, 0.35) 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.95) 68%, rgba(0, 0, 0, 0.35) 100%);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 180' preserveAspectRatio='xMidYMax slice' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='p1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23E7E1CE' stop-opacity='0.24'/%3E%3Cstop offset='100%25' stop-color='%23E7E1CE' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='p2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23E7E1CE' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%23E7E1CE' stop-opacity='0.02'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M256 -12C274 20 308 42 356 54C386 62 408 66 432 62' stroke='%23E7E1CE' stroke-width='0.6' opacity='0.5'/%3E%3Cpath d='M292 -10C308 12 336 28 374 36C396 40 416 42 432 40' stroke='%23E7E1CE' stroke-width='0.5' opacity='0.4'/%3E%3Cpath d='M-10 180L64 88L124 128L208 44L296 122L354 76L430 140V180H-10Z' fill='url(%23p1)'/%3E%3Cpath d='M-10 180L64 88L124 128L208 44L296 122L354 76L430 140' stroke='%23E7E1CE' stroke-width='0.75' opacity='0.5'/%3E%3Cpath d='M-10 180L48 130L104 152L176 98L252 148L326 106L430 162V180H-10Z' fill='url(%23p2)'/%3E%3Cpath d='M-10 180L48 130L104 152L176 98L252 148L326 106L430 162' stroke='%23E7E1CE' stroke-width='0.7' opacity='0.45'/%3E%3C/svg%3E");
+  background-image: url('/assets/patterns/hero-profil-peaks.jpg');
+  background-repeat: no-repeat;
+  background-position: right 45%;
+  background-size: cover;
+  mix-blend-mode: normal;
+  opacity: 0.48;
+  -webkit-mask-image: linear-gradient(108deg, rgba(0, 0, 0, 0.20) 0%, rgba(0, 0, 0, 0.82) 48%, rgba(0, 0, 0, 0.95) 100%);
+  mask-image: linear-gradient(108deg, rgba(0, 0, 0, 0.20) 0%, rgba(0, 0, 0, 0.82) 48%, rgba(0, 0, 0, 0.95) 100%);
+}
+
+:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-profil::before {
+  opacity: 0.38;
 }
 
 .mira-pill-gradient {
