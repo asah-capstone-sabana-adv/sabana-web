@@ -466,7 +466,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
       {isAppleVariant ? (
         <>
           {/* HERO GRADIENT CARD GAYA MIRA BERANDA (Olive & Pine Soft-Melt + Inset 3 Metrik + Mini Bar Chart) */}
-          <div className="rounded-[28px] p-4 space-y-3.5 text-white sabana-hero-beranda">
+          <div className="rounded-[26px] p-4 space-y-3.5 text-white sabana-hero-beranda">
             {/* Baris Kontrol Atas */}
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-wrap">
@@ -492,7 +492,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                   aria-label="Buka filter periode"
                   onClick={() => setIsFilterOpen((v) => !v)}
                   className={`inline-flex items-center gap-1 px-2.5 h-8 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${isFilterOpen
-                    ? 'bg-white text-[#135B54]'
+                    ? 'bg-[#E7E1CE] text-[#2E1F14]'
                     : 'bg-white/16 hover:bg-white/24 text-white'
                     }`}
                 >

@@ -3263,8 +3263,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 dari {orders.length} total pesanan
                               </p>
                             </div>
-                            <span className="w-10 h-10 rounded-full bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-                              <ShoppingBag className="w-4.5 h-4.5 text-white" />
+                            <span className="w-12 h-12 rounded-full bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                              <ShoppingBag className="w-5 h-5 text-white" />
                             </span>
                           </div>
 
@@ -4213,30 +4213,30 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     {totalReadyUnits} dari {totalAssetUnits} unit siap sewa
                                   </p>
                                 </div>
-                                <div className="relative w-14 h-14 shrink-0 flex items-center justify-center">
-                                  <svg viewBox="0 0 56 56" className="w-14 h-14 -rotate-90" aria-hidden="true">
+                                <div className="relative w-12 h-12 shrink-0 flex items-center justify-center">
+                                  <svg viewBox="0 0 48 48" className="w-12 h-12 -rotate-90" aria-hidden="true">
                                     <circle
-                                      cx="28"
-                                      cy="28"
-                                      r="22"
+                                      cx="24"
+                                      cy="24"
+                                      r="18"
                                       fill="none"
                                       stroke="rgba(255,255,255,0.26)"
-                                      strokeWidth="4"
+                                      strokeWidth="3.5"
                                     />
                                     <circle
-                                      cx="28"
-                                      cy="28"
-                                      r="22"
+                                      cx="24"
+                                      cy="24"
+                                      r="18"
                                       fill="none"
                                       stroke="#FFFFFF"
-                                      strokeWidth="4"
+                                      strokeWidth="3.5"
                                       strokeLinecap="round"
                                       pathLength={100}
                                       strokeDasharray="100"
                                       strokeDashoffset={100 - readyPct}
                                     />
                                   </svg>
-                                  <span className="absolute text-[12px] font-bold tabular-nums text-white">
+                                  <span className="absolute text-[11px] font-bold tabular-nums text-white">
                                     {readyPct}%
                                   </span>
                                 </div>

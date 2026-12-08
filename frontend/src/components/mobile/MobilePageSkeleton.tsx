@@ -101,7 +101,7 @@ export const MobilePageSkeleton: React.FC<MobilePageSkeletonProps> = ({ tab, isD
     return (
       <div className="pt-1.5 space-y-3.5" aria-busy="true" aria-label="Memuat data beranda">
         {/* Hero pendapatan olive-pine */}
-        <div className={`sabana-hero-beranda rounded-[28px] p-4 space-y-3.5 ${heroShadow}`}>
+        <div className={`sabana-hero-beranda rounded-[26px] p-4 space-y-3.5 ${heroShadow}`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Bone tone="color" className="h-3 w-28 rounded-full" />
