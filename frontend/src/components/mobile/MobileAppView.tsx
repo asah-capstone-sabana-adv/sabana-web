@@ -4691,57 +4691,68 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               reducedMotion={prefersReducedMotion}
                             />
 
-                            {/* Back Header */}
-                            <div className="flex items-center justify-between gap-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setExpandedStockId(null);
-                                  setConfirmAfkir(null);
-                                  setStockTransitionAnim(null);
-                                }}
-                                className={`min-h-[38px] pl-1.5 pr-3.5 py-1 rounded-full border text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${isAppleIos
-                                  ? isAppleIosDark
-                                    ? 'mira-ambient-card hover:bg-[#192622] border-white/12 text-[#F5F7F6]'
-                                    : 'mira-ambient-card hover:bg-white border-black/[0.08] text-[#141414] shadow-[0_2px_8px_rgba(20,20,20,0.04)]'
-                                  : isMountainGlass
+                            {/* Back Header (serasi dengan halaman Master / Insight / Rekap) */}
+                            {isAppleIos ? (
+                              <div className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-1 pb-1">
+                                <div className="flex justify-start">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setExpandedStockId(null);
+                                      setConfirmAfkir(null);
+                                      setStockTransitionAnim(null);
+                                    }}
+                                    className="apple-pressable inline-flex items-center gap-0.5 text-[13.5px] font-semibold text-[var(--sabana-primary)] hover:opacity-75 transition-opacity cursor-pointer"
+                                  >
+                                    <ChevronLeft className="w-4 h-4 -ml-1" />
+                                    <span>Stok</span>
+                                  </button>
+                                </div>
+                                <div className="font-editorial text-[17px] font-medium tracking-[-0.01em] text-[var(--sabana-ink)] text-center truncate">
+                                  Kelola Kondisi Stok
+                                </div>
+                                <div aria-hidden="true" />
+                              </div>
+                            ) : (
+                              <div className="flex items-center justify-between gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setExpandedStockId(null);
+                                    setConfirmAfkir(null);
+                                    setStockTransitionAnim(null);
+                                  }}
+                                  className={`min-h-[38px] pl-1.5 pr-3.5 py-1 rounded-full border text-[12px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${isMountainGlass
                                     ? isMountainGlassDark
                                       ? 'bg-[#112428]/72 hover:bg-[#173036] backdrop-blur-md border-[#CEE8E5]/18 text-[#EEF6F5]'
                                       : 'bg-white/70 hover:bg-white/90 backdrop-blur-md border-white/60 text-[#0D2423]'
                                     : 'bg-[var(--sabana-surface)] hover:bg-[var(--sabana-surface-elevated)] border-[var(--sabana-border)] text-[var(--sabana-ink)]'
-                                  }`}
-                              >
-                                <span
-                                  className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
-                                    ? isAppleIosDark
-                                      ? 'bg-[#F5F4F1] text-[#09110F]'
-                                      : 'bg-[#141414] text-[#FFFFFF]'
-                                    : isMountainGlass
+                                    }`}
+                                >
+                                  <span
+                                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isMountainGlass
                                       ? 'bg-[#0D2B2A] text-[#F4FAF9]'
                                       : isCardy
                                         ? 'bg-[#000000] text-[#F6F4F1]'
                                         : 'bg-[#3D6F52] text-[#F4F6F3]'
-                                    }`}
-                                >
-                                  <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
-                                </span>
-                                <span>Kembali ke Stok</span>
-                              </button>
-                              <span
-                                className={`px-3 py-1 rounded-full border text-[11px] font-medium truncate ${isAppleIos
-                                  ? isAppleIosDark
-                                    ? 'mira-pill-gradient border-white/12 text-[#F5F7F6]'
-                                    : 'mira-pill-gradient border-black/[0.06] text-[#141414]'
-                                  : isMountainGlass
+                                      }`}
+                                  >
+                                    <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
+                                  </span>
+                                  <span>Kembali ke Stok</span>
+                                </button>
+                                <span
+                                  className={`px-3 py-1 rounded-full border text-[11px] font-medium truncate ${isMountainGlass
                                     ? isMountainGlassDark
                                       ? 'bg-[#112428]/72 backdrop-blur-md border-[#CEE8E5]/18 text-[#CEE8E5]'
                                       : 'bg-white/70 backdrop-blur-md border-white/60 text-[#294644]'
                                     : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-muted)]'
-                                  }`}
-                              >
-                                {selectedStockItem.category}
-                              </span>
-                            </div>
+                                    }`}
+                                >
+                                  {selectedStockItem.category}
+                                </span>
+                              </div>
+                            )}
 
                             {/* Card 1: Info Alat + Proporsi + Ringkasan 4x2 Hairline */}
                             <div className={`${frostedCardClass} overflow-hidden`}>
