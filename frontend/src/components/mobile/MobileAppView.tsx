@@ -1631,29 +1631,37 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         const afterHeroSlotNode = (
                           <div className="space-y-3.5">
                             {/* 1. 4 QUICK ACTIONS GAYA MIRA */}
-                            <div className="grid grid-cols-4 gap-2.5">
+                            <div className="grid grid-cols-4 gap-2">
                               <button
                                 type="button"
                                 onClick={() => openQuickOrder('ai-extract')}
-                                className={`apple-pressable rounded-[18px] py-3 px-1 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
+                                className={`apple-pressable rounded-[18px] py-2.5 px-1.5 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
                                   ? 'bg-[#141917] border-white/[0.08] text-[#F5F4F1] hover:bg-[#1C2320]'
                                   : 'bg-[#FFFFFF] border-black/[0.06] text-[#141414] hover:bg-[#FAF9F7] shadow-[0_2px_8px_rgba(20,20,20,0.03)]'
                                   }`}
                               >
                                 <Plus className="w-4 h-4 stroke-[2]" />
-                                <span className="text-[11px] font-semibold">Catat</span>
+                                <span className="text-[10.5px] font-semibold leading-[1.2] text-center">
+                                  Catat
+                                  <br />
+                                  Pesanan
+                                </span>
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => setBerandaTab('rekap')}
-                                className={`apple-pressable relative rounded-[18px] py-3 px-1 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
+                                className={`apple-pressable relative rounded-[18px] py-2.5 px-1.5 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
                                   ? 'bg-[#141917] border-white/[0.08] text-[#F5F4F1] hover:bg-[#1C2320]'
                                   : 'bg-[#FFFFFF] border-black/[0.06] text-[#141414] hover:bg-[#FAF9F7] shadow-[0_2px_8px_rgba(20,20,20,0.03)]'
                                   }`}
                               >
                                 <Calendar className="w-4 h-4 stroke-[2]" />
-                                <span className="text-[11px] font-semibold">Rekap</span>
+                                <span className="text-[10.5px] font-semibold leading-[1.2] text-center">
+                                  Rekap
+                                  <br />
+                                  Harian
+                                </span>
                                 {dailyRecap.terlambat.length > 0 && (
                                   <span className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#C22D2D] text-white text-[9px] font-bold tabular-nums flex items-center justify-center">
                                     {dailyRecap.terlambat.length}
@@ -1664,25 +1672,33 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setBerandaTab('master')}
-                                className={`apple-pressable rounded-[18px] py-3 px-1 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
+                                className={`apple-pressable rounded-[18px] py-2.5 px-1.5 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
                                   ? 'bg-[#141917] border-white/[0.08] text-[#F5F4F1] hover:bg-[#1C2320]'
                                   : 'bg-[#FFFFFF] border-black/[0.06] text-[#141414] hover:bg-[#FAF9F7] shadow-[0_2px_8px_rgba(20,20,20,0.03)]'
                                   }`}
                               >
                                 <Package className="w-4 h-4 stroke-[2]" />
-                                <span className="text-[11px] font-semibold">Master</span>
+                                <span className="text-[10.5px] font-semibold leading-[1.2] text-center">
+                                  Master
+                                  <br />
+                                  Stok
+                                </span>
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => setBerandaTab('insight')}
-                                className={`apple-pressable rounded-[18px] py-3 px-1 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
+                                className={`apple-pressable rounded-[18px] py-2.5 px-1.5 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
                                   ? 'bg-[#141917] border-white/[0.08] text-[#F5F4F1] hover:bg-[#1C2320]'
                                   : 'bg-[#FFFFFF] border-black/[0.06] text-[#141414] hover:bg-[#FAF9F7] shadow-[0_2px_8px_rgba(20,20,20,0.03)]'
                                   }`}
                               >
                                 <Sparkles className="w-4 h-4 stroke-[2]" />
-                                <span className="text-[11px] font-semibold">Insight</span>
+                                <span className="text-[10.5px] font-semibold leading-[1.2] text-center">
+                                  Insight
+                                  <br />
+                                  Bisnis
+                                </span>
                               </button>
                             </div>
 
