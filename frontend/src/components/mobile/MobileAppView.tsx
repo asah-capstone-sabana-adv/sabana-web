@@ -64,7 +64,7 @@ import {
 import { updateSessionUserName } from '../../utils/authSession';
 import { sortOrdersByLatestActivity } from '../../utils/dashboardLogic';
 import { APPLE_SPRING_DEFAULT, useDraggableSheet } from '../../utils/appleMotion';
-import { authApi, exportsApi, ordersApi } from '../../api';
+import { authApi, dashboardApi, exportsApi, ordersApi, type DashboardSummaryDTO } from '../../api';
 import { isMockOrders } from '../../api/env';
 import type { DailyRecapDataDTO, OrderSummaryDTO } from '../../api/contracts';
 import { toOrderSource, toOrderStatus } from '../../api/mappers';
@@ -737,6 +737,28 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   );
 
   const [serverRecapData, setServerRecapData] = useState<DailyRecapDataDTO | null>(null);
+  const [masterTopItems, setMasterTopItems] = useState<DashboardSummaryDTO['alat_terlaris'] | null>(null);
+  const [isLoadingMasterTop, setIsLoadingMasterTop] = useState(false);
+
+  useEffect(() => {
+    if (activeTab !== 'beranda' || berandaTab !== 'master') return;
+    let cancelled = false;
+    setIsLoadingMasterTop(true);
+    dashboardApi
+      .getSummary()
+      .then((res) => {
+        if (!cancelled) setMasterTopItems(res.data.alat_terlaris);
+      })
+      .catch(() => {
+        if (!cancelled) setMasterTopItems((prev) => prev ?? []);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingMasterTop(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, berandaTab]);
 
   useEffect(() => {
     if (isMockOrders()) return;
@@ -1549,17 +1571,110 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                   const stokDisewa = overview.totalPrepared + overview.totalInUse;
                   const stokRusak = overview.totalDamaged + overview.totalRepairing;
-                  const topEquipment = [...equipmentList]
-                    .sort((a, b) => {
-                      const rentedDiff = (b.totalRentedCount || 0) - (a.totalRentedCount || 0);
-                      if (rentedDiff !== 0) return rentedDiff;
-                      const activeDiff =
-                        (b.stockPrepared || 0) + b.stockInUse - ((a.stockPrepared || 0) + a.stockInUse);
-                      if (activeDiff !== 0) return activeDiff;
-                      return b.totalStock - a.totalStock;
-                    })
-                    .slice(0, 4);
-                  const remainingTopEquipmentCount = Math.max(0, equipmentList.length - topEquipment.length);
+                  const maxMasterTopUnit = Math.max(
+                    1,
+                    ...(masterTopItems ?? []).map((item) => item.unit_disewa)
+                  );
+                  const masterTopItemsCard = (
+                    <div
+                      className={`rounded-[24px] border p-4 space-y-3 ${isAppleIos
+                        ? isAppleIosDark
+                          ? 'mira-ambient-card border-white/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.35)] text-[#F5F4F1]'
+                          : 'mira-ambient-card border-black/[0.06] shadow-[0_2px_10px_rgba(20,20,20,0.04)] text-[#141414]'
+                        : 'bg-[#F6F4F1]/82 backdrop-blur-md border-white/60 shadow-[0_8px_24px_rgba(0,0,0,0.08)] text-[#141414]'
+                        }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={
+                            isAppleIos
+                              ? 'font-editorial text-[16px] font-medium text-[var(--sabana-ink)]'
+                              : 'text-[14px] font-bold text-[#141414]'
+                          }
+                        >
+                          Alat Teratas
+                        </span>
+                        <span className="text-[11px] font-medium text-[var(--sabana-muted)]">
+                          30 hari terakhir
+                        </span>
+                      </div>
+                      {isLoadingMasterTop && masterTopItems === null ? (
+                        <div className="space-y-2.5">
+                          {[0, 1, 2].map((idx) => (
+                            <div
+                              key={idx}
+                              className={`h-11 rounded-[14px] mira-skeleton ${isAppleIosDark ? 'mira-skeleton-dark' : ''}`}
+                            />
+                          ))}
+                        </div>
+                      ) : !masterTopItems || masterTopItems.length === 0 ? (
+                        <p className="text-[12px] text-[var(--sabana-muted)]">
+                          Belum ada alat disewa dalam 30 hari terakhir.
+                        </p>
+                      ) : (
+                        <ol className="space-y-2.5">
+                          {masterTopItems.map((item, idx) => {
+                            const matchedEq = equipmentList.find((eq) => eq.id === item.id_alat);
+                            return (
+                              <li key={item.id_alat}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setExpandedStockId(item.id_alat);
+                                    setActiveTab('stok');
+                                  }}
+                                  className="w-full text-left space-y-1.5 cursor-pointer hover:opacity-85 transition-opacity"
+                                >
+                                  <div className="flex items-center justify-between gap-2.5">
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                      <span className="w-4 text-[11.5px] font-bold text-[var(--sabana-muted)] tabular-nums shrink-0">
+                                        {idx + 1}
+                                      </span>
+                                      <img
+                                        src={matchedEq?.imageUrl || '/assets/products/tenda_catalog.jpg'}
+                                        alt={item.nama_alat}
+                                        className={`w-8 h-8 rounded-[10px] object-cover border shrink-0 ${isAppleIosDark
+                                          ? 'border-white/12 bg-[#1C1C1E]'
+                                          : 'border-black/8 bg-[#EFEAE2]'
+                                          }`}
+                                        onError={(e) => {
+                                          (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
+                                        }}
+                                      />
+                                      <span className="text-[13px] font-semibold text-[var(--sabana-ink)] truncate">
+                                        {item.nama_alat}
+                                      </span>
+                                    </div>
+                                    <span className="shrink-0 text-[12px] font-bold text-[var(--sabana-ink)] tabular-nums">
+                                      {item.unit_disewa} unit
+                                    </span>
+                                  </div>
+                                  <div
+                                    className={`h-1.5 rounded-full overflow-hidden ${isAppleIosDark ? 'bg-white/12' : 'bg-black/8'
+                                      }`}
+                                  >
+                                    <div
+                                      className="h-full rounded-full mira-bar-gradient"
+                                      style={{ width: `${(item.unit_disewa / maxMasterTopUnit) * 100}%` }}
+                                    />
+                                  </div>
+                                  <div className="flex items-center justify-between gap-2 text-[10.5px] text-[var(--sabana-muted)] tabular-nums">
+                                    <span className="truncate">
+                                      {item.kategori} &middot; {item.jumlah_pesanan} pesanan
+                                    </span>
+                                    <span className="shrink-0">
+                                      {matchedEq ? `Siap ${matchedEq.stockReady} · ` : ''}
+                                      {formatRupiah(item.pendapatan)}
+                                    </span>
+                                  </div>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      )}
+                    </div>
+                  );
 
                   const recapCount = dailyRecap.totalPreparedOrders + dailyRecap.terlambat.length;
 
@@ -2395,49 +2510,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 ))}
                               </div>
 
-                              {/* Alat Teratas Strip */}
-                              <div className="space-y-2">
-                                <div className="font-editorial text-[16px] font-medium text-[var(--sabana-ink)] px-0.5">
-                                  Alat Teratas
-                                </div>
-                                <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-0.5">
-                                  {topEquipment.map((eq) => (
-                                    <button
-                                      key={eq.id}
-                                      type="button"
-                                      onClick={() => {
-                                        setExpandedStockId(eq.id);
-                                        setActiveTab('stok');
-                                      }}
-                                      title={eq.name}
-                                      className={`w-11 h-11 rounded-full overflow-hidden border shrink-0 cursor-pointer transition-transform active:scale-95 ${isAppleIosDark
-                                        ? 'border-white/14 bg-[#1C1C1E]'
-                                        : 'border-black/10 bg-[#FFFFFF]'
-                                        }`}
-                                    >
-                                      <img
-                                        src={eq.imageUrl}
-                                        alt={eq.name}
-                                        className="w-full h-full object-cover"
-                                        onError={(e) => {
-                                          (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
-                                        }}
-                                      />
-                                    </button>
-                                  ))}
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedCategory(null);
-                                      setActiveTab('stok');
-                                    }}
-                                    title={`Lihat semua ${equipmentList.length} alat`}
-                                    className="w-11 h-11 rounded-full bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] text-[11px] font-bold flex items-center justify-center shrink-0 cursor-pointer tabular-nums"
-                                  >
-                                    {remainingTopEquipmentCount > 0 ? `+${remainingTopEquipmentCount}` : `${equipmentList.length}`}
-                                  </button>
-                                </div>
-                              </div>
+                              {/* Alat Teratas (selaras dengan Alat Terlaris di Beranda) */}
+                              {masterTopItemsCard}
 
                               {/* Daftar Master Alat */}
                               <div
@@ -2528,44 +2602,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 }}
                               />
 
-                              {/* Alat Teratas Strip ("Recepients" style) */}
-                              <div className="space-y-2">
-                                <div className="text-[13px] font-bold text-[#000000]">Alat Teratas</div>
-                                <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-0.5">
-                                  {topEquipment.map((eq) => (
-                                    <button
-                                      key={eq.id}
-                                      type="button"
-                                      onClick={() => {
-                                        setExpandedStockId(eq.id);
-                                        setActiveTab('stok');
-                                      }}
-                                      title={eq.name}
-                                      className="w-11 h-11 rounded-full overflow-hidden border border-black/10 bg-[#E4DED2] shrink-0 cursor-pointer"
-                                    >
-                                      <img
-                                        src={eq.imageUrl}
-                                        alt={eq.name}
-                                        className="w-full h-full object-cover"
-                                        onError={(e) => {
-                                          (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
-                                        }}
-                                      />
-                                    </button>
-                                  ))}
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedCategory(null);
-                                      setActiveTab('stok');
-                                    }}
-                                    title={`Lihat semua ${equipmentList.length} alat`}
-                                    className="w-11 h-11 rounded-full bg-[#000000] text-[#F6F4F1] text-[11px] font-bold flex items-center justify-center shrink-0 cursor-pointer tabular-nums"
-                                  >
-                                    {remainingTopEquipmentCount > 0 ? `+${remainingTopEquipmentCount}` : `${equipmentList.length}`}
-                                  </button>
-                                </div>
-                              </div>
+                              {/* Alat Teratas (selaras dengan Alat Terlaris di Beranda) */}
+                              {masterTopItemsCard}
 
                               {/* Daftar Master Alat */}
                               <div className="rounded-[24px] bg-[#F6F4F1]/82 backdrop-blur-md border border-white/60 p-4 space-y-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
