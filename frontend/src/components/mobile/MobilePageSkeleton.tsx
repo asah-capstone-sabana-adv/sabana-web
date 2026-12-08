@@ -158,8 +158,8 @@ export const MobilePageSkeleton: React.FC<MobilePageSkeletonProps> = ({ tab, isD
           <Bone className="h-3 w-full rounded-full" />
         </div>
 
-        {/* Banner progres stok palet Sabana */}
-        <div className="sabana-earth-solid-gradient rounded-[22px] px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_10px_24px_rgba(46,31,20,0.22)]">
+        {/* Banner progres stok bersih gaya Mira */}
+        <div className={`${card} rounded-[22px] px-4 py-3.5 flex items-center justify-between gap-3`}>
           <div className="space-y-2 flex-1">
             <Bone className="h-3.5 w-32 rounded-full" />
             <Bone className="h-2.5 w-48 max-w-full rounded-full" />

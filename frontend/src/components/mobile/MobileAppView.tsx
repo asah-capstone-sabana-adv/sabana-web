@@ -1826,17 +1826,23 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   onOpenDetail={() => setBerandaTab('insight')}
                                 />
 
-                                {/* 3. BANNER PROGRES STOK PALET SABANA (#39423D -> #90A29E) */}
+                                {/* 3. BANNER PROGRES STOK BERSIH GAYA MIRA */}
                                 <button
                                   type="button"
                                   onClick={() => setBerandaTab('master')}
-                                  className="apple-pressable w-full text-left rounded-[22px] sabana-earth-solid-gradient hover:brightness-105 text-[#FFFFFF] px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer transition-[filter,transform]"
+                                  className={`apple-pressable w-full text-left rounded-[22px] mira-ambient-card border px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer transition-colors ${isAppleIosDark
+                                    ? 'border-white/[0.08] text-[#F5F4F1] shadow-[0_4px_16px_rgba(0,0,0,0.35)] hover:bg-[#1A211E]'
+                                    : 'border-black/[0.06] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.04)] hover:bg-[#FFFFFF]'
+                                    }`}
                                 >
                                   <div className="min-w-0">
                                     <div className="text-[14px] font-semibold leading-tight">
                                       Ketersediaan Stok
                                     </div>
-                                    <div className="text-[11.5px] text-white/80 tabular-nums mt-0.5 truncate">
+                                    <div
+                                      className={`text-[11.5px] tabular-nums mt-0.5 truncate ${isAppleIosDark ? 'text-[#8E9893]' : 'text-[#6E6A63]'
+                                        }`}
+                                    >
                                       {overview.totalReady} dari {overview.totalAsset} unit siap &middot; {dailyRecap.totalPreparedOrders} siap/ambil
                                     </div>
                                   </div>
@@ -1847,7 +1853,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         cy="24"
                                         r="18"
                                         fill="none"
-                                        stroke="rgba(231,225,206,0.28)"
+                                        stroke={isAppleIosDark ? 'rgba(231,225,206,0.16)' : 'rgba(102,101,51,0.15)'}
                                         strokeWidth="3.5"
                                       />
                                       <circle
@@ -1855,7 +1861,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         cy="24"
                                         r="18"
                                         fill="none"
-                                        stroke="#E7E1CE"
+                                        stroke={isAppleIosDark ? '#9BA02A' : '#666533'}
                                         strokeWidth="3.5"
                                         strokeLinecap="round"
                                         pathLength={100}
@@ -1863,7 +1869,10 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         strokeDashoffset={100 - availPct}
                                       />
                                     </svg>
-                                    <span className="absolute text-[11px] font-bold tabular-nums text-[#E7E1CE]">
+                                    <span
+                                      className={`absolute text-[11px] font-bold tabular-nums ${isAppleIosDark ? 'text-[#E7E1CE]' : 'text-[#2E1F14]'
+                                        }`}
+                                    >
                                       {availPct}%
                                     </span>
                                   </div>
