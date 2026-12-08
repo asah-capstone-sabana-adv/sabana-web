@@ -1577,7 +1577,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                   );
                   const masterTopItemsCard = (
                     <div
-                      className={`rounded-[24px] border p-4 space-y-3 ${isAppleIos
+                      className={`rounded-[22px] border p-4 space-y-3 ${isAppleIos
                         ? isAppleIosDark
                           ? 'mira-ambient-card border-white/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.35)] text-[#F5F4F1]'
                           : 'mira-ambient-card border-black/[0.06] shadow-[0_2px_10px_rgba(20,20,20,0.04)] text-[#141414]'
@@ -1588,13 +1588,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         <span
                           className={
                             isAppleIos
-                              ? 'font-editorial text-[16px] font-medium text-[var(--sabana-ink)]'
-                              : 'text-[14px] font-bold text-[#141414]'
+                              ? 'font-editorial text-[17px] font-medium text-[var(--sabana-ink)]'
+                              : 'text-[13.5px] font-bold text-[#141414]'
                           }
                         >
                           Alat Teratas
                         </span>
-                        <span className="text-[11px] font-medium text-[var(--sabana-muted)]">
+                        <span className="text-[10.5px] font-medium text-[var(--sabana-muted)]">
                           30 hari terakhir
                         </span>
                       </div>
@@ -1603,74 +1603,52 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           {[0, 1, 2].map((idx) => (
                             <div
                               key={idx}
-                              className={`h-11 rounded-[14px] mira-skeleton ${isAppleIosDark ? 'mira-skeleton-dark' : ''}`}
+                              className={`h-10 rounded-[12px] mira-skeleton ${isAppleIosDark ? 'mira-skeleton-dark' : ''}`}
                             />
                           ))}
                         </div>
                       ) : !masterTopItems || masterTopItems.length === 0 ? (
-                        <p className="text-[12px] text-[var(--sabana-muted)]">
+                        <p className="text-[11.5px] text-[var(--sabana-muted)]">
                           Belum ada alat disewa dalam 30 hari terakhir.
                         </p>
                       ) : (
-                        <ol className="space-y-2.5">
-                          {masterTopItems.map((item, idx) => {
-                            const matchedEq = equipmentList.find((eq) => eq.id === item.id_alat);
-                            return (
-                              <li key={item.id_alat}>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setExpandedStockId(item.id_alat);
-                                    setActiveTab('stok');
-                                  }}
-                                  className="w-full text-left space-y-1.5 cursor-pointer hover:opacity-85 transition-opacity"
+                        <ol className="space-y-3">
+                          {masterTopItems.map((item, idx) => (
+                            <li key={item.id_alat}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setExpandedStockId(item.id_alat);
+                                  setActiveTab('stok');
+                                }}
+                                className="w-full text-left space-y-1.5 cursor-pointer hover:opacity-85 transition-opacity"
+                              >
+                                <div className="flex items-baseline justify-between gap-2 text-[12px]">
+                                  <span className="min-w-0 truncate text-[var(--sabana-ink)]">
+                                    <span className="font-bold mr-2 text-[var(--sabana-muted)] tabular-nums">
+                                      {idx + 1}
+                                    </span>
+                                    {item.nama_alat}
+                                  </span>
+                                  <span className="shrink-0 tabular-nums font-semibold text-[var(--sabana-ink)]">
+                                    {item.unit_disewa} unit
+                                  </span>
+                                </div>
+                                <div
+                                  className={`h-1.5 rounded-full overflow-hidden ${isAppleIosDark ? 'bg-white/12' : 'bg-black/8'
+                                    }`}
                                 >
-                                  <div className="flex items-center justify-between gap-2.5">
-                                    <div className="flex items-center gap-2.5 min-w-0">
-                                      <span className="w-4 text-[11.5px] font-bold text-[var(--sabana-muted)] tabular-nums shrink-0">
-                                        {idx + 1}
-                                      </span>
-                                      <img
-                                        src={matchedEq?.imageUrl || '/assets/products/tenda_catalog.jpg'}
-                                        alt={item.nama_alat}
-                                        className={`w-8 h-8 rounded-[10px] object-cover border shrink-0 ${isAppleIosDark
-                                          ? 'border-white/12 bg-[#1C1C1E]'
-                                          : 'border-black/8 bg-[#EFEAE2]'
-                                          }`}
-                                        onError={(e) => {
-                                          (e.currentTarget as HTMLImageElement).src = '/assets/products/tenda_catalog.jpg';
-                                        }}
-                                      />
-                                      <span className="text-[13px] font-semibold text-[var(--sabana-ink)] truncate">
-                                        {item.nama_alat}
-                                      </span>
-                                    </div>
-                                    <span className="shrink-0 text-[12px] font-bold text-[var(--sabana-ink)] tabular-nums">
-                                      {item.unit_disewa} unit
-                                    </span>
-                                  </div>
                                   <div
-                                    className={`h-1.5 rounded-full overflow-hidden ${isAppleIosDark ? 'bg-white/12' : 'bg-black/8'
-                                      }`}
-                                  >
-                                    <div
-                                      className="h-full rounded-full mira-bar-gradient"
-                                      style={{ width: `${(item.unit_disewa / maxMasterTopUnit) * 100}%` }}
-                                    />
-                                  </div>
-                                  <div className="flex items-center justify-between gap-2 text-[10.5px] text-[var(--sabana-muted)] tabular-nums">
-                                    <span className="truncate">
-                                      {item.kategori} &middot; {item.jumlah_pesanan} pesanan
-                                    </span>
-                                    <span className="shrink-0">
-                                      {matchedEq ? `Siap ${matchedEq.stockReady} · ` : ''}
-                                      {formatRupiah(item.pendapatan)}
-                                    </span>
-                                  </div>
-                                </button>
-                              </li>
-                            );
-                          })}
+                                    className="h-full rounded-full mira-bar-gradient"
+                                    style={{ width: `${(item.unit_disewa / maxMasterTopUnit) * 100}%` }}
+                                  />
+                                </div>
+                                <div className="text-[10.5px] text-[var(--sabana-muted)] tabular-nums truncate">
+                                  {item.kategori} &middot; {item.jumlah_pesanan} pesanan &middot; {formatRupiah(item.pendapatan)}
+                                </div>
+                              </button>
+                            </li>
+                          ))}
                         </ol>
                       )}
                     </div>
