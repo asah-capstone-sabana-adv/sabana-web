@@ -1,6 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useId, useMemo } from 'react';
 import { TrendingUp } from 'lucide-react';
-import { Pie, PieChart } from 'recharts';
+import { Cell, Pie, PieChart } from 'recharts';
 import {
   Card,
   CardContent,
@@ -133,6 +133,28 @@ const mountainGlassDarkChartConfig = {
   },
 } satisfies ChartConfig;
 
+type StatusKey = 'ready' | 'inUse' | 'dirty' | 'washing' | 'damaged';
+
+const SABANA_STOCK_GRADIENTS: Record<
+  'light' | 'dark',
+  Record<StatusKey, [string, string, string]>
+> = {
+  light: {
+    ready: ['#111B14', '#3D6F52', '#5FA079'],
+    inUse: ['#8A5E0F', '#B47B15', '#D9A441'],
+    dirty: ['#F1ECDF', '#DDD5C4', '#C4B9A3'],
+    washing: ['#93A698', '#74897B', '#586B5E'],
+    damaged: ['#8F1F1F', '#C22D2D', '#F0665A'],
+  },
+  dark: {
+    ready: ['#2E5F45', '#4A8A67', '#A8CBB3'],
+    inUse: ['#B47B15', '#E5B567', '#F3D49B'],
+    dirty: ['#5E6B60', '#93A698', '#D6E2D9'],
+    washing: ['#44544A', '#64786C', '#8FA395'],
+    damaged: ['#C22D2D', '#F06A6A', '#FFA59B'],
+  },
+};
+
 export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
   ready,
   inUse,
@@ -161,59 +183,35 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
       ? cardyChartConfig
       : defaultChartConfig;
 
+  const gradientId = `sabana-stock-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const gradientStops = SABANA_STOCK_GRADIENTS[
+    isMgDark || isAppleIosDark ? 'dark' : 'light'
+  ];
+
   const chartData = useMemo(() => {
-    const raw = isMountainGlass
-      ? isMgDark
-        ? [
-            { status: 'ready', units: ready, fill: '#2DD4BF' },
-            { status: 'inUse', units: inUse, fill: '#F59E0B' },
-            { status: 'dirty', units: dirty, fill: '#7CA3A0' },
-            { status: 'washing', units: washing, fill: '#4B6E6C' },
-            { status: 'damaged', units: damaged, fill: '#F87171' },
-          ]
-        : [
-            { status: 'ready', units: ready, fill: '#0D2B2A' },
-            { status: 'inUse', units: inUse, fill: '#2A7B76' },
-            { status: 'dirty', units: dirty, fill: '#9BB4B2' },
-            { status: 'washing', units: washing, fill: '#5B7E7C' },
-            { status: 'damaged', units: damaged, fill: '#E63C3A' },
-          ]
-      : isAppleIos
-        ? [
-            { status: 'ready', units: ready, fill: isAppleIosDark ? '#34D399' : '#1F7A72' },
-            { status: 'inUse', units: inUse, fill: isAppleIosDark ? '#E88A5A' : '#D97745' },
-            { status: 'dirty', units: dirty, fill: isAppleIosDark ? '#78756E' : '#D6CFC4' },
-            { status: 'washing', units: washing, fill: isAppleIosDark ? '#4F4D48' : '#9E998E' },
-            { status: 'damaged', units: damaged, fill: isAppleIosDark ? '#FF453A' : '#D9382E' },
-          ]
-        : [
-            { status: 'ready', units: ready, fill: isCardy ? 'var(--sabana-primary)' : 'var(--color-ready)' },
-            { status: 'inUse', units: inUse, fill: isCardy ? '#F95C4B' : 'var(--color-inUse)' },
-            { status: 'dirty', units: dirty, fill: isCardy ? '#C8BFA8' : 'var(--color-dirty)' },
-            { status: 'washing', units: washing, fill: isCardy ? '#8C877E' : 'var(--color-washing)' },
-            { status: 'damaged', units: damaged, fill: isCardy ? '#D93829' : 'var(--color-damaged)' },
-          ];
+    const values: Record<StatusKey, number> = {
+      ready,
+      inUse,
+      dirty,
+      washing,
+      damaged,
+    };
+    const raw = (Object.keys(values) as StatusKey[]).map((status) => ({
+      status,
+      units: values[status],
+      fill: gradientStops[status][1],
+    }));
     const nonZero = raw.filter((item) => item.units > 0);
     return nonZero.length > 0
       ? nonZero
       : [
           {
-            status: 'ready',
+            status: 'ready' as StatusKey,
             units: 0,
-            fill: isMountainGlass
-              ? isMgDark
-                ? '#2DD4BF'
-                : '#0D2B2A'
-              : isAppleIos
-                ? isAppleIosDark
-                  ? '#34D399'
-                  : '#1F7A72'
-                : isCardy
-                  ? 'var(--sabana-primary)'
-                  : 'var(--color-ready)',
+            fill: gradientStops.ready[1],
           },
         ];
-  }, [ready, inUse, dirty, washing, damaged, isCardy, isMountainGlass, isMgDark, isAppleIos, isAppleIosDark]);
+  }, [ready, inUse, dirty, washing, damaged, gradientStops]);
 
   return (
     <Card
@@ -289,6 +287,26 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
             }`}
         >
           <PieChart>
+            <defs>
+              {(Object.keys(gradientStops) as StatusKey[]).map((status) => (
+                <linearGradient
+                  key={status}
+                  id={`${gradientId}-${status}`}
+                  x1="0"
+                  y1="0"
+                  x2="1"
+                  y2="1"
+                >
+                  {gradientStops[status].map((stopColor, index) => (
+                    <stop
+                      key={`${status}-${index}`}
+                      offset={`${(index / (gradientStops[status].length - 1)) * 100}%`}
+                      stopColor={stopColor}
+                    />
+                  ))}
+                </linearGradient>
+              ))}
+            </defs>
             <ChartTooltip content={<ChartTooltipContent hideLabel nameKey="status" />} />
             <Pie
               data={chartData}
@@ -297,9 +315,17 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
               innerRadius={useModernDonut ? 48 : 0}
               outerRadius={useModernDonut ? 82 : undefined}
               paddingAngle={useModernDonut ? 2 : 0}
+              cornerRadius={useModernDonut ? 6 : 0}
               label
               strokeWidth={1.5}
-            />
+            >
+              {chartData.map((item) => (
+                <Cell
+                  key={item.status}
+                  fill={`url(#${gradientId}-${item.status})`}
+                />
+              ))}
+            </Pie>
           </PieChart>
         </ChartContainer>
       </CardContent>

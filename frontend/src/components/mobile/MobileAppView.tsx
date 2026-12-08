@@ -6605,7 +6605,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 aria-label="Buka Asisten Sabana AI"
                 title="Asisten Sabana AI"
                 className={`group apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,filter] cursor-pointer shrink-0 ${isAppleIos
-                  ? 'sabana-liquid-fab-dock p-[3.5px]'
+                  ? isAppleIosDark
+                    ? 'shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
+                    : 'shadow-[0_12px_28px_rgba(46,31,20,0.22)]'
                   : isMountainGlass
                     ? 'shadow-[0_12px_28px_rgba(6,20,20,0.36)]'
                     : 'shadow-[0_8px_20px_rgba(0,0,0,0.22)]'

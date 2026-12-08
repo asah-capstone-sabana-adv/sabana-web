@@ -173,27 +173,11 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
         ? '#5EEAD4'
         : '#0D2B2A'
       : '#E63C3A';
-  const chartUpperFill = isAppleIos
-    ? isAppleIosDark
-      ? '#34D399'
-      : '#1F7A72'
-    : isMountainGlass
-      ? isMgDark
-        ? '#2DD4BF'
-        : '#2A7B76'
-      : '#E63C3A';
-  const chartLowerFill = isAppleIos
-    ? isAppleIosDark
-      ? '#E88A5A'
-      : '#D97745'
-    : isMountainGlass
-      ? '#D97736'
-      : '#14B8A6';
-  const chartTickColor = isMountainGlass
-    ? isMgDark
-      ? '#9AB7B5'
-      : '#294644'
-    : '#8C877E';
+  const forecastLineStroke = '#5B8DEF';
+  const forecastCanvasBackground =
+    'linear-gradient(180deg, #0A1128 0%, #0F1E4E 52%, #1D3A8F 100%)';
+  const forecastGridStroke = 'rgba(148, 180, 255, 0.16)';
+  const forecastTickColor = '#8FA7DD';
   const syntheticBadgeClass =
     'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/30 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/25';
 
@@ -317,18 +301,24 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
         </div>
 
         {/* Chart Canvas */}
-        <div className="w-full" style={{ height: compact ? 180 : 215 }}>
+        <div
+          className="w-full rounded-[16px] border border-white/10 ring-1 ring-inset ring-white/[0.06] overflow-hidden p-1.5 pb-0"
+          style={{
+            height: compact ? 180 : 215,
+            background: forecastCanvasBackground,
+          }}
+        >
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={chartRows} margin={{ top: 8, right: 8, left: -4, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.22)" />
+            <ComposedChart data={chartRows} margin={{ top: 10, right: 10, left: -4, bottom: 0 }}>
+              <CartesianGrid stroke={forecastGridStroke} vertical />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11, fill: chartTickColor }}
+                tick={{ fontSize: 10.5, fill: forecastTickColor }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fontSize: 10.5, fill: chartTickColor }}
+                tick={{ fontSize: 10, fill: forecastTickColor }}
                 axisLine={false}
                 tickLine={false}
                 width={46}
@@ -343,8 +333,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                   const fmt = (n: number) =>
                     metric === 'pendapatan' ? formatRupiah(n) : `${n} unit`;
                   return (
-                    <div className="rounded-[12px] bg-[#0D2B2A] text-[#FFFFFF] border border-white/15 px-3 py-2 text-[11px] shadow-xl space-y-0.5 tabular-nums">
-                      <div className="font-bold text-[#99F6E4]">Pekan {row.label}</div>
+                    <div className="rounded-[12px] bg-[#0B1638] text-[#FFFFFF] border border-white/15 px-3 py-2 text-[11px] shadow-xl space-y-0.5 tabular-nums">
+                      <div className="font-bold text-[#93C5FD]">Pekan {row.label}</div>
                       <div>
                         Estimasi: <strong>{fmt(row.nilai)}</strong>
                       </div>
@@ -359,25 +349,44 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
                 type="monotone"
                 dataKey="atas"
                 stroke="none"
-                fill={chartUpperFill}
-                fillOpacity={isMountainGlass ? 0.16 : 0.14}
+                fill="#3B82F6"
+                fillOpacity={0.16}
                 name="Batas Atas"
               />
               <Area
                 type="monotone"
                 dataKey="bawah"
                 stroke="none"
-                fill={chartLowerFill}
-                fillOpacity={0.12}
+                fill="#1E40AF"
+                fillOpacity={0.14}
                 name="Batas Bawah"
               />
               <Line
                 type="monotone"
                 dataKey="nilai"
-                stroke={chartLineStroke}
+                stroke={forecastLineStroke}
                 strokeWidth={2.5}
-                dot={{ r: 4, fill: chartLineStroke, strokeWidth: 2, stroke: '#FFFFFF' }}
-                activeDot={{ r: 6 }}
+                dot={(props: { cx?: number; cy?: number; index?: number }) => {
+                  const { cx, cy, index } = props;
+                  if (typeof cx !== 'number' || typeof cy !== 'number') return null;
+                  const isLast = index === chartRows.length - 1;
+                  return (
+                    <g key={`forecast-dot-${index}`}>
+                      {isLast && (
+                        <circle cx={cx} cy={cy} r={10} fill="#93C5FD" opacity={0.22} />
+                      )}
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={isLast ? 4.5 : 4}
+                        fill={isLast ? '#FFFFFF' : '#0F1E4E'}
+                        stroke="#FFFFFF"
+                        strokeWidth={2}
+                      />
+                    </g>
+                  );
+                }}
+                activeDot={{ r: 6, fill: '#FFFFFF', stroke: '#FFFFFF' }}
                 name="Estimasi"
               />
             </ComposedChart>
