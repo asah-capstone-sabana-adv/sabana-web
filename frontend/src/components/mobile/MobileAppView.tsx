@@ -1613,42 +1613,53 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         </p>
                       ) : (
                         <ol className="space-y-3">
-                          {masterTopItems.map((item, idx) => (
-                            <li key={item.id_alat}>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setExpandedStockId(item.id_alat);
-                                  setActiveTab('stok');
-                                }}
-                                className="w-full text-left space-y-1.5 cursor-pointer hover:opacity-85 transition-opacity"
-                              >
-                                <div className="flex items-baseline justify-between gap-2 text-[12px]">
-                                  <span className="min-w-0 truncate text-[var(--sabana-ink)]">
-                                    <span className="font-bold mr-2 text-[var(--sabana-muted)] tabular-nums">
-                                      {idx + 1}
-                                    </span>
-                                    {item.nama_alat}
-                                  </span>
-                                  <span className="shrink-0 tabular-nums font-semibold text-[var(--sabana-ink)]">
-                                    {item.unit_disewa} unit
-                                  </span>
-                                </div>
-                                <div
-                                  className={`h-1.5 rounded-full overflow-hidden ${isAppleIosDark ? 'bg-white/12' : 'bg-black/8'
-                                    }`}
+                          {masterTopItems.map((item, idx) => {
+                            const matchedActiveEq = equipmentList.find((eq) => eq.id === item.id_alat);
+                            return (
+                              <li key={item.id_alat}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (matchedActiveEq) {
+                                      setExpandedStockId(item.id_alat);
+                                      setActiveTab('stok');
+                                    } else {
+                                      onShowToast?.(
+                                        'error',
+                                        `${item.nama_alat} sedang berstatus nonaktif di daftar stok.`
+                                      );
+                                    }
+                                  }}
+                                  className="w-full text-left space-y-1.5 cursor-pointer hover:opacity-85 transition-opacity"
                                 >
+                                  <div className="flex items-baseline justify-between gap-2 text-[12px]">
+                                    <span className="min-w-0 truncate text-[var(--sabana-ink)]">
+                                      <span className="font-bold mr-2 text-[var(--sabana-muted)] tabular-nums">
+                                        {idx + 1}
+                                      </span>
+                                      {item.nama_alat}
+                                    </span>
+                                    <span className="shrink-0 tabular-nums font-semibold text-[var(--sabana-ink)]">
+                                      {item.unit_disewa} unit
+                                    </span>
+                                  </div>
                                   <div
-                                    className="h-full rounded-full mira-bar-gradient"
-                                    style={{ width: `${(item.unit_disewa / maxMasterTopUnit) * 100}%` }}
-                                  />
-                                </div>
-                                <div className="text-[10.5px] text-[var(--sabana-muted)] tabular-nums truncate">
-                                  {item.kategori} &middot; {item.jumlah_pesanan} pesanan &middot; {formatRupiah(item.pendapatan)}
-                                </div>
-                              </button>
-                            </li>
-                          ))}
+                                    className={`h-1.5 rounded-full overflow-hidden ${isAppleIosDark ? 'bg-white/12' : 'bg-black/8'
+                                      }`}
+                                  >
+                                    <div
+                                      className="h-full rounded-full mira-bar-gradient"
+                                      style={{ width: `${(item.unit_disewa / maxMasterTopUnit) * 100}%` }}
+                                    />
+                                  </div>
+                                  <div className="text-[10.5px] text-[var(--sabana-muted)] tabular-nums truncate">
+                                    {item.kategori} &middot; {item.jumlah_pesanan} pesanan &middot; {formatRupiah(item.pendapatan)}
+                                    {!matchedActiveEq ? ' · Nonaktif' : ''}
+                                  </div>
+                                </button>
+                              </li>
+                            );
+                          })}
                         </ol>
                       )}
                     </div>

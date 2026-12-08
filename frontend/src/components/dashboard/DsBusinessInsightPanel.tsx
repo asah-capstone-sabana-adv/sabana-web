@@ -393,8 +393,8 @@ export const DsBusinessInsightPanel: React.FC<DsBusinessInsightPanelProps> = ({
           </ResponsiveContainer>
         </div>
 
-        {/* 4-Week Interval Grid (2x2 on mobile, 4-col on wide) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 tabular-nums">
+        {/* 4-Week Interval Grid (2x2 selalu pas di shell 430px) */}
+        <div className="grid grid-cols-2 gap-2 tabular-nums">
           {forecastWeeks.map((w) => (
             <div key={w.minggu} className={`${tileClass} px-3 py-2.5 space-y-0.5`}>
               <div className={`text-[10.5px] font-semibold ${mutedText}`}>
