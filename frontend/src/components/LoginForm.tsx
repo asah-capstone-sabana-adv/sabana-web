@@ -177,7 +177,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <button
               type="button"
               onClick={() => onChangeStep?.('login')}
-              className="w-full h-[52px] rounded-full bg-[#FFFFFF] hover:bg-[#F2EFEA] text-[#0E110F] font-bold text-[14.5px] shadow-[0_12px_30px_rgba(0,0,0,0.4)] inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer"
+              className="w-full h-[52px] rounded-full bg-[#E7E1CE] hover:bg-[#EFEBE0] text-[#2E1F14] font-bold text-[14.5px] shadow-[0_12px_30px_rgba(0,0,0,0.4)] inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer"
             >
               <span>Masuk Pegawai</span>
               <ArrowRight className="w-4 h-4" />
@@ -187,9 +187,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               <button
                 type="button"
                 onClick={onOpenCatalog}
-                className="w-full h-[52px] rounded-full bg-[#1C1F1D]/88 hover:bg-[#252926] backdrop-blur-md border border-white/14 text-[#F6F4F1] font-semibold text-[14px] inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer"
+                className="w-full h-[52px] rounded-full bg-[#2E1F14]/82 hover:bg-[#3B281A]/90 backdrop-blur-md border border-[#E7E1CE]/22 text-[#F7F5EE] font-semibold text-[14px] inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4 text-[#F6F4F1]/85" />
+                <ShoppingBag className="w-4 h-4 text-[#E7E1CE]" />
                 <span>Lihat Katalog Pelanggan</span>
               </button>
             )}
@@ -364,7 +364,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full h-[52px] rounded-full bg-[#FFFFFF] hover:bg-[#F2EFEA] text-[#0E110F] font-bold text-[14.5px] shadow-[0_12px_30px_rgba(0,0,0,0.4)] inline-flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[0.99] transition-all cursor-pointer"
+              className="w-full h-[52px] rounded-full bg-[#E7E1CE] hover:bg-[#EFEBE0] text-[#2E1F14] font-bold text-[14.5px] shadow-[0_12px_30px_rgba(0,0,0,0.4)] inline-flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[0.99] transition-all cursor-pointer"
             >
               {isLoading ? (
                 <>
