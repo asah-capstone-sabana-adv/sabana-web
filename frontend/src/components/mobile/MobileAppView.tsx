@@ -3671,15 +3671,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           const statusBadgeMap: Record<OrderStatus, string> = isAppleIos
                             ? {
                                 Diajukan: isAppleIosDark
-                                  ? 'bg-[#A86B3C]/24 text-[#F2C39B] border border-[#A86B3C]/35'
-                                  : 'bg-[#A86B3C]/14 text-[#8A5026] border border-[#A86B3C]/25',
+                                  ? 'bg-[#5A402D]/28 text-[#E7E1CE] border border-[#5A402D]/45'
+                                  : 'bg-[#5A402D]/14 text-[#5A402D] border border-[#5A402D]/25',
                                 Disiapkan: isAppleIosDark
-                                  ? 'bg-[#34D399]/18 text-[#6EE7B7] border border-[#34D399]/30'
-                                  : 'bg-[#1F7A72]/12 text-[#135B54] border border-[#1F7A72]/25',
+                                  ? 'bg-[#90A29E]/20 text-[#D5DFDC] border border-[#90A29E]/35'
+                                  : 'bg-[#90A29E]/22 text-[#39423D] border border-[#90A29E]/35',
                                 Diambil: 'bg-[#666533] text-[#FFFFFF]',
                                 Dikembalikan: isAppleIosDark
-                                  ? 'bg-white/10 text-[#D0D7D4]'
-                                  : 'bg-[#EFECE6] text-[#4A4843]',
+                                  ? 'bg-[#666533]/24 text-[#E7E1CE] border border-[#666533]/40'
+                                  : 'bg-[#ECE7DA] text-[#39423D] border border-[#A7A88D]/40',
                                 Batal: isAppleIosDark
                                   ? 'bg-[#DC2626]/20 text-[#FCA5A5] border border-[#DC2626]/30'
                                   : 'bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]',

@@ -102,20 +102,20 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-sm"
+      className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
     >
-      <div className="glass-modal rounded-[16px] max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-[var(--sabana-border)] pb-3.5">
+      <div className="w-full max-w-[410px] rounded-[26px] bg-[#FCFBF9] dark:bg-[#131815] border border-black/[0.08] dark:border-white/12 shadow-[0_20px_48px_rgba(0,0,0,0.28)] p-5 space-y-4 max-h-[90vh] overflow-y-auto text-[#141414] dark:text-[#F4F2EC]">
+        <div className="flex items-start justify-between gap-3 border-b border-black/[0.07] dark:border-white/[0.08] pb-3.5">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-[8px] glass-emerald-tint text-[var(--sabana-growth)] flex items-center justify-center">
-              <RotateCw className="w-4 h-4 stroke-[1.5]" />
+            <div className="w-9 h-9 rounded-full bg-[#ECE7DA] dark:bg-[#666533]/25 text-[#39423D] dark:text-[#E7E1CE] flex items-center justify-center shrink-0">
+              <RotateCw className="w-4 h-4 stroke-[1.8]" />
             </div>
             <div>
-              <h3 className="font-display text-[15px] font-semibold text-[var(--sabana-ink)]">
-                Pemeriksaan Kondisi Pengembalian
+              <h3 className="font-editorial text-[18px] font-medium leading-tight text-[#141414] dark:text-[#F4F2EC]">
+                Inspeksi Pengembalian
               </h3>
-              <p className="text-xs text-[var(--sabana-muted)]">
-                Catat jumlah unit kondisi baik, kotor, dan rusak per item
+              <p className="text-[11.5px] text-[#6E6A63] dark:text-[#8E9893] mt-0.5">
+                Catat jumlah unit baik, kotor, dan rusak per item
               </p>
             </div>
           </div>
@@ -123,28 +123,28 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Tutup pemeriksaan pengembalian"
-            className="w-8 h-8 rounded-[8px] hover:bg-[var(--sabana-surface-muted)] text-[var(--sabana-muted)] hover:text-[var(--sabana-ink)] flex items-center justify-center cursor-pointer disabled:opacity-50 transition-colors"
+            className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#57534E] dark:text-[#B7BEB9] flex items-center justify-center cursor-pointer disabled:opacity-50 transition-colors shrink-0"
           >
-            <X className="w-4 h-4 stroke-[1.5]" />
+            <X className="w-4 h-4 stroke-[1.8]" />
           </button>
         </div>
 
         {/* Customer & Order Reference */}
-        <div className="p-3 bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] rounded-[10px] flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-[var(--sabana-ink)]">{order.customerName}</span>
-            <span className="sabana-tag">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--sabana-growth)]" />
+        <div className="p-3.5 bg-[#F5F4F0] dark:bg-[#1A211E] border border-black/[0.06] dark:border-white/[0.08] rounded-[16px] flex flex-wrap items-center justify-between gap-2 text-[12px]">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-semibold text-[#141414] dark:text-[#F4F2EC] truncate">{order.customerName}</span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ECE7DA] dark:bg-[#666533]/25 text-[#39423D] dark:text-[#E7E1CE] text-[11px] font-semibold font-mono tabular-nums shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#666533] dark:bg-[#9BA02A]" />
               <span>{order.receiptCode}</span>
             </span>
           </div>
-          <div className="text-[var(--sabana-ink-secondary)]">
-            Jaminan: <strong className="text-[var(--sabana-ink)] font-medium">{order.guaranteeType || '-'}</strong>
+          <div className="text-[#57534E] dark:text-[#A9B5AF]">
+            Jaminan: <strong className="text-[#141414] dark:text-[#F4F2EC] font-semibold">{order.guaranteeType || '-'}</strong>
           </div>
         </div>
 
         {(validationError || submitError) && (
-          <div className="p-2.5 rounded-[8px] glass-crimson-tint text-[var(--sabana-crimson)] text-xs font-medium">
+          <div className="p-3 rounded-[14px] bg-[#FEE2E2] dark:bg-[#DC2626]/20 border border-[#FECACA] dark:border-[#DC2626]/35 text-[#B91C1C] dark:text-[#FCA5A5] text-[12px] font-medium">
             {validationError || submitError}
           </div>
         )}
@@ -159,22 +159,22 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
               return (
                 <div
                   key={itemKey(item)}
-                  className={`p-3.5 rounded-[10px] transition-colors ${
+                  className={`p-3.5 rounded-[18px] border transition-colors ${
                     isMismatch
-                      ? 'glass-crimson-tint'
-                      : 'glass-card'
+                      ? 'bg-[#FEE2E2]/70 dark:bg-[#DC2626]/15 border-[#FECACA] dark:border-[#DC2626]/35'
+                      : 'bg-[#F5F4F0] dark:bg-[#1A211E] border-black/[0.06] dark:border-white/[0.08]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2.5">
-                    <span className="font-semibold text-xs text-[var(--sabana-ink)]">{item.name}</span>
-                    <span className="text-xs font-medium text-[var(--sabana-muted)] tabular-nums">
+                    <span className="font-semibold text-[12.5px] text-[#141414] dark:text-[#F4F2EC]">{item.name}</span>
+                    <span className="text-[11.5px] font-medium text-[#6E6A63] dark:text-[#8E9893] tabular-nums">
                       Total: {item.totalQty} unit
                     </span>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-xs">
-                    <div className="p-2.5 rounded-[8px] glass-emerald-tint space-y-1">
-                      <label className="text-[10px] font-medium text-[var(--sabana-growth)] block">
+                    <div className="p-2.5 rounded-[12px] bg-[#666533]/12 dark:bg-[#666533]/22 border border-[#666533]/25 space-y-1">
+                      <label className="text-[10.5px] font-semibold text-[#4A4923] dark:text-[#E7E1CE] block">
                         Baik (Ready)
                       </label>
                       <input
@@ -185,12 +185,12 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
                         onChange={(e) =>
                           handleUpdateItemCondition(itemKey(item), 'goodQty', parseInt(e.target.value) || 0)
                         }
-                        className="w-full px-2 py-1 bg-[var(--sabana-surface-muted)] rounded-[6px] border border-[var(--sabana-border-strong)] text-center font-semibold tabular-nums text-xs text-[var(--sabana-ink)] focus:outline-none focus:border-[var(--sabana-growth)]"
+                        className="w-full h-8 px-2 bg-[#FFFFFF] dark:bg-[#131815] rounded-[8px] border border-[#666533]/30 text-center font-semibold tabular-nums text-[12.5px] text-[#141414] dark:text-[#F4F2EC] focus:outline-none focus:border-[#666533]"
                       />
                     </div>
 
-                    <div className="p-2.5 rounded-[8px] glass-amber-tint space-y-1">
-                      <label className="text-[10px] font-medium text-[var(--sabana-amber)] block">
+                    <div className="p-2.5 rounded-[12px] bg-[#90A29E]/18 dark:bg-[#90A29E]/16 border border-[#90A29E]/35 space-y-1">
+                      <label className="text-[10.5px] font-semibold text-[#39423D] dark:text-[#D5DFDC] block">
                         Kotor (Cuci)
                       </label>
                       <input
@@ -201,12 +201,12 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
                         onChange={(e) =>
                           handleUpdateItemCondition(itemKey(item), 'dirtyQty', parseInt(e.target.value) || 0)
                         }
-                        className="w-full px-2 py-1 bg-[var(--sabana-surface-muted)] rounded-[6px] border border-[var(--sabana-amber)]/35 text-center font-semibold tabular-nums text-xs text-[var(--sabana-ink)] focus:outline-none focus:border-[var(--sabana-amber)]"
+                        className="w-full h-8 px-2 bg-[#FFFFFF] dark:bg-[#131815] rounded-[8px] border border-[#90A29E]/45 text-center font-semibold tabular-nums text-[12.5px] text-[#141414] dark:text-[#F4F2EC] focus:outline-none focus:border-[#39423D]"
                       />
                     </div>
 
-                    <div className="p-2.5 rounded-[8px] glass-crimson-tint space-y-1">
-                      <label className="text-[10px] font-medium text-[var(--sabana-crimson)] block">
+                    <div className="p-2.5 rounded-[12px] bg-[#5A402D]/12 dark:bg-[#5A402D]/24 border border-[#5A402D]/25 space-y-1">
+                      <label className="text-[10.5px] font-semibold text-[#5A402D] dark:text-[#E7E1CE] block">
                         Rusak (Servis)
                       </label>
                       <input
@@ -217,14 +217,14 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
                         onChange={(e) =>
                           handleUpdateItemCondition(itemKey(item), 'damagedQty', parseInt(e.target.value) || 0)
                         }
-                        className="w-full px-2 py-1 bg-[var(--sabana-surface-muted)] rounded-[6px] border border-[var(--sabana-crimson)]/35 text-center font-semibold tabular-nums text-xs text-[var(--sabana-ink)] focus:outline-none focus:border-[var(--sabana-crimson)]"
+                        className="w-full h-8 px-2 bg-[#FFFFFF] dark:bg-[#131815] rounded-[8px] border border-[#5A402D]/35 text-center font-semibold tabular-nums text-[12.5px] text-[#141414] dark:text-[#F4F2EC] focus:outline-none focus:border-[#5A402D]"
                       />
                     </div>
                   </div>
 
                   {isMismatch && (
-                    <div className="mt-2 text-[11px] text-[var(--sabana-crimson)] font-medium flex items-center gap-1 tabular-nums">
-                      <AlertTriangle className="w-3.5 h-3.5 stroke-[1.5]" />
+                    <div className="mt-2 text-[11px] text-[#B91C1C] dark:text-[#FCA5A5] font-medium flex items-center gap-1 tabular-nums">
+                      <AlertTriangle className="w-3.5 h-3.5 stroke-[1.8]" />
                       <span>
                         Jumlah rincian ({currentSum}) harus sama dengan total sewa ({item.totalQty})
                       </span>
@@ -235,29 +235,29 @@ export const ReturnConditionModal: React.FC<ReturnConditionModalProps> = ({
             })}
           </div>
 
-          <div className="p-3 bg-[var(--sabana-surface-muted)] border border-[var(--sabana-border)] rounded-[10px] text-[11px] text-[var(--sabana-ink-secondary)] leading-relaxed">
-            <div className="font-semibold text-[var(--sabana-ink)] mb-0.5">Aturan distribusi stok</div>
+          <div className="p-3 bg-[#ECE7DA]/75 dark:bg-[#1A211E] border border-black/[0.06] dark:border-white/[0.08] rounded-[16px] text-[11.5px] text-[#57534E] dark:text-[#A9B5AF] leading-relaxed">
+            <div className="font-semibold text-[#141414] dark:text-[#F4F2EC] mb-0.5">Aturan distribusi stok</div>
             <p>
               Unit baik langsung kembali ke stok Ready. Unit kotor masuk antrean pencucian dan unit rusak masuk daftar perbaikan.
             </p>
           </div>
 
-          <div className="pt-2 flex justify-end gap-2">
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="min-h-[38px] px-4 py-2 rounded-[8px] glass-card text-[var(--sabana-ink-secondary)] font-medium text-xs hover:bg-[var(--sabana-surface-muted)] transition-colors cursor-pointer disabled:opacity-50"
+              className="apple-pressable min-h-[42px] px-4 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#141414] dark:text-[#F4F2EC] font-semibold text-[12.5px] transition-colors cursor-pointer disabled:opacity-50"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={!isValid || isSubmitting}
-              className="min-h-[38px] px-4 py-2 rounded-[8px] bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-50 text-[var(--sabana-on-primary)] border border-transparent font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="apple-pressable min-h-[42px] px-4 rounded-full bg-[#2E1F14] hover:bg-[#3B281A] dark:bg-[#E7E1CE] dark:hover:bg-[#EFEBE0] disabled:opacity-50 text-[#F7F5EE] dark:text-[#2E1F14] font-semibold text-[12.5px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <CheckCircle2 className="w-4 h-4 stroke-[1.5]" />
-              <span>{isSubmitting ? 'Menyimpan...' : 'Selesaikan Pengembalian'}</span>
+              <CheckCircle2 className="w-4 h-4 stroke-[2]" />
+              <span>{isSubmitting ? 'Menyimpan...' : 'Selesaikan'}</span>
             </button>
           </div>
         </form>

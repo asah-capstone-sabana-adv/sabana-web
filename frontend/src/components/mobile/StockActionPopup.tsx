@@ -335,12 +335,12 @@ export const StockActionPopup: React.FC<StockActionPopupProps> = ({
   const toneTokens = anim ? STOCK_TONE_TOKENS[anim.spec.tone] : null;
 
   const cardClass = isDark
-    ? 'bg-[#112428]/96 border-white/14 text-[#EEF6F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_32px_rgba(0,0,0,0.45)]'
-    : 'bg-[#FFFFFF]/96 border-white/80 text-[#141414] shadow-[0_12px_30px_rgba(10,30,29,0.14)]';
+    ? 'bg-[#131815] border-white/12 text-[#F4F2EC] shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
+    : 'bg-[#FCFBF9] border-black/[0.08] text-[#141414] shadow-[0_12px_30px_rgba(46,31,20,0.14)]';
 
   const ticketClass = isDark
-    ? 'bg-white/[0.06] border-white/10 text-[#9FB3AF]'
-    : 'bg-[#F5F2EC] border-black/8 text-[#4A463F]';
+    ? 'bg-white/[0.08] border-white/10 text-[#E7E1CE]'
+    : 'bg-[#ECE7DA] border-black/[0.06] text-[#2E1F14]';
 
   return (
     <AnimatePresence initial={false}>
@@ -365,7 +365,7 @@ export const StockActionPopup: React.FC<StockActionPopupProps> = ({
               duration: reducedMotion ? 0.16 : 0.26,
               ease: STOCK_ANIM_EASE,
             }}
-            className={`relative w-full max-w-[264px] overflow-hidden rounded-[20px] border backdrop-blur-xl px-5 py-4 text-center space-y-2.5 ${cardClass}`}
+            className={`relative w-full max-w-[264px] overflow-hidden rounded-[24px] border px-5 py-4 text-center space-y-2.5 ${cardClass}`}
           >
             <div className="flex justify-center">
               <StockSceneSvg
