@@ -246,7 +246,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
   const isDarkApple = variant === 'apple-ios-dark';
 
   const miniBars = useMemo(() => {
-    const recent = chartRows.slice(-21);
+    const recent = chartRows.slice(-30);
     const maxRev = Math.max(1, ...recent.map((row) => row.pendapatan));
     const sorted = [...recent].map((row) => row.pendapatan).sort((a, b) => b - a);
     const hotThreshold = sorted.length >= 3 ? sorted[2] : sorted[0] ?? 1;
@@ -466,7 +466,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
       {isAppleVariant ? (
         <>
           {/* HERO GRADIENT CARD GAYA MIRA BERANDA (Olive & Pine Soft-Melt + Inset 3 Metrik + Mini Bar Chart) */}
-          <div className="rounded-[26px] p-4 space-y-3.5 text-white sabana-hero-beranda">
+          <div className="rounded-[26px] pt-4 pb-3.5 px-3.5 space-y-4 text-white sabana-hero-beranda">
             {/* Baris Kontrol Atas */}
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-wrap">
@@ -509,9 +509,9 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
             </div>
 
             {/* Angka Besar Utama */}
-            <div className="text-center pt-0.5 pb-1 space-y-1">
+            <div className="text-center pt-2.5 pb-3 space-y-1.5">
               <div
-                className="font-display text-[36px] sm:text-[38px] font-bold tracking-[-0.03em] leading-none tabular-nums text-white"
+                className="font-display text-[40px] sm:text-[42px] font-bold tracking-[-0.03em] leading-none tabular-nums text-white"
                 title={r ? formatRupiah(r.pendapatan) : undefined}
               >
                 {r ? formatRupiahRingkas(r.pendapatan) : '—'}
@@ -534,11 +534,9 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
               </div>
             )}
 
-            {/* Kartu Putih Inset (3 Metrik + Mini Bar Chart gaya Mira) */}
+            {/* Kartu Liquid Glass Inset (3 Metrik + Mini Bar Chart gaya Mira) */}
             <div
-              className={`rounded-[20px] p-3.5 space-y-3 ${isDarkApple
-                ? 'bg-[#141917] text-[#F5F4F1] border border-white/10'
-                : 'bg-[#FFFFFF] text-[#141414] shadow-[0_6px_18px_rgba(10,30,28,0.12)]'
+              className={`rounded-[20px] p-4 space-y-3.5 sabana-hero-inset-glass ${isDarkApple ? 'text-[#F5F4F1]' : 'text-[#141414]'
                 }`}
             >
               {loading && !data ? (
@@ -580,7 +578,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
 
                   {miniBars.recent.length > 0 && (
                     <div className="space-y-1.5">
-                      <div className="flex items-end justify-between gap-[3px] h-[52px] px-1">
+                      <div className="flex items-end justify-between gap-[2.5px] h-[62px] px-1">
                         {miniBars.recent.map((row, idx) => {
                           const hasRev = row.pendapatan > 0;
                           const heightValue = hasRev
@@ -592,7 +590,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                               key={`${row.periode}-${idx}`}
                               title={`${row.label}: ${formatRupiah(row.pendapatan)}`}
                               style={{ height: heightValue }}
-                              className={`flex-1 max-w-[5px] rounded-t-full rounded-b-[2px] transition-all ${isPeak
+                              className={`flex-1 max-w-[4.5px] rounded-t-full rounded-b-[2px] transition-all ${isPeak
                                 ? isDarkApple
                                   ? 'bg-[#9BA02A]'
                                   : 'bg-[#5A402D]'

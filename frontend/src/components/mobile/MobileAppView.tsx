@@ -3322,9 +3322,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                           {/* Inset 3-Metric + Load Bar Sheet */}
                           <div
-                            className={`rounded-[20px] p-3.5 space-y-3 ${isAppleIosDark
-                              ? 'bg-[#0F1815] text-[#F5F7F6] border border-white/10'
-                              : 'bg-[#FCFBF9] text-[#141414]'
+                            className={`rounded-[20px] p-3.5 space-y-3 sabana-hero-inset-glass ${isAppleIosDark
+                              ? 'text-[#F5F7F6]'
+                              : 'text-[#141414]'
                               }`}
                           >
                             <div
@@ -4302,9 +4302,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                               {/* Inset 3-Metric + Proportion Bar Sheet */}
                               <div
-                                className={`rounded-[20px] p-3.5 space-y-3 ${isAppleIosDark
-                                  ? 'bg-[#121614] text-[#F5F7F6] border border-white/10'
-                                  : 'bg-[#FCFBF9] text-[#141414]'
+                                className={`rounded-[20px] p-3.5 space-y-3 sabana-hero-inset-glass ${isAppleIosDark
+                                  ? 'text-[#F5F7F6]'
+                                  : 'text-[#141414]'
                                   }`}
                               >
                                 <div
@@ -5641,9 +5641,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </div>
 
                                 <div
-                                  className={`rounded-[18px] p-3 grid grid-cols-3 divide-x text-center tabular-nums ${isAppleIosDark
-                                    ? 'bg-[#0F1815] text-[#F5F7F6] border border-white/10 divide-white/10'
-                                    : 'bg-[#FCFBF9] text-[#141414] divide-black/[0.06]'
+                                  className={`rounded-[18px] p-3 grid grid-cols-3 divide-x text-center tabular-nums sabana-hero-inset-glass ${isAppleIosDark
+                                    ? 'text-[#F5F7F6] divide-white/10'
+                                    : 'text-[#141414] divide-black/[0.06]'
                                     }`}
                                 >
                                   <div className="px-2">

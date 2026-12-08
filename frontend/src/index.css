@@ -231,6 +231,29 @@
     0 4px 14px rgba(0, 0, 0, 0.36);
 }
 
+/* Inset Kartu Liquid Glass di dalam Hero Card (Beranda, Pesanan, Stok, Pengaturan) */
+.sabana-hero-inset-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(250, 248, 243, 0.74) 55%, rgba(255, 255, 255, 0.82) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%) brightness(1.03);
+  backdrop-filter: blur(18px) saturate(165%) brightness(1.03);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.42),
+    0 8px 22px rgba(46, 31, 20, 0.14);
+}
+
+:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-inset-glass {
+  background: linear-gradient(180deg, rgba(22, 29, 26, 0.80) 0%, rgba(14, 19, 17, 0.72) 55%, rgba(20, 26, 23, 0.78) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%) brightness(1.05);
+  backdrop-filter: blur(20px) saturate(160%) brightness(1.05);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    inset 0 -1px 2px rgba(231, 225, 206, 0.08),
+    0 10px 26px rgba(0, 0, 0, 0.38);
+}
+
 /* Skeleton Mira: shimmer lembut, hemat GPU (hanya background-position) */
 .mira-skeleton {
   background-image: linear-gradient(90deg, rgba(20, 20, 20, 0.055) 0%, rgba(20, 20, 20, 0.11) 45%, rgba(20, 20, 20, 0.055) 90%);
