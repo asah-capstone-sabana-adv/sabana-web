@@ -89,7 +89,7 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
         </header>
 
         <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
-          <div className="h-[185px] sm:h-[210px] w-full rounded-[28px] sabana-hero-profil p-5 flex flex-col justify-end gap-2.5 shadow-[0_14px_32px_rgba(46,31,20,0.22)]">
+          <div className="h-[185px] sm:h-[210px] w-full rounded-[28px] sabana-hero-profil sabana-pattern-peaks p-5 flex flex-col justify-end gap-2.5 shadow-[0_14px_32px_rgba(46,31,20,0.22)]">
             <span className="block h-6 w-52 max-w-full rounded-full mira-skeleton mira-skeleton-on-color" />
             <span className="block h-3 w-36 rounded-full mira-skeleton mira-skeleton-on-color" />
             <span className="block h-9 w-28 mt-1 rounded-full mira-skeleton mira-skeleton-on-color" />

@@ -316,22 +316,22 @@
   pointer-events: none;
 }
 
-/* 1. Beranda: Pola Botani Rumput & Ilalang Sabana (#E7E1CE / #A7A88D) */
+/* 1. Beranda: Ukiran Tinta Puncak Gunung & Lautan Awan */
 .sabana-hero-beranda::before,
 .mira-hero-gradient::before {
-  background-image: url('/assets/patterns/hero-beranda-savanna.jpg');
-  background-repeat: repeat;
-  background-position: center top;
-  background-size: 270px 270px;
-  mix-blend-mode: screen;
-  opacity: 0.36;
-  -webkit-mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.92) 44%, rgba(0, 0, 0, 0.16) 88%, transparent 100%);
-  mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.92) 44%, rgba(0, 0, 0, 0.16) 88%, transparent 100%);
+  background-image: url('/assets/patterns/hero-profil-peaks.jpg');
+  background-repeat: no-repeat;
+  background-position: right 38%;
+  background-size: cover;
+  mix-blend-mode: normal;
+  opacity: 0.46;
+  -webkit-mask-image: linear-gradient(118deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.88) 46%, rgba(0, 0, 0, 0.42) 84%, transparent 100%);
+  mask-image: linear-gradient(118deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.88) 46%, rgba(0, 0, 0, 0.42) 84%, transparent 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-beranda::before,
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-hero-gradient::before {
-  opacity: 0.25;
+  opacity: 0.36;
 }
 
 /* 2. Pesanan: Ilustrasi Editorial Kontur Pegunungan Berlapis (Pine & Glacial Mist) */
@@ -368,8 +368,24 @@
   opacity: 0.21;
 }
 
-/* 4. Pengaturan / Profil & Katalog: Ukiran Tinta Puncak Gunung & Lautan Awan */
+/* 4. Pengaturan / Profil: Pola Botani Rumput & Ilalang Sabana (#E7E1CE / #A7A88D) */
 .sabana-hero-profil::before {
+  background-image: url('/assets/patterns/hero-beranda-savanna.jpg');
+  background-repeat: repeat;
+  background-position: center top;
+  background-size: 260px 260px;
+  mix-blend-mode: screen;
+  opacity: 0.36;
+  -webkit-mask-image: linear-gradient(125deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.90) 48%, rgba(0, 0, 0, 0.68) 100%);
+  mask-image: linear-gradient(125deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.90) 48%, rgba(0, 0, 0, 0.68) 100%);
+}
+
+:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-profil::before {
+  opacity: 0.26;
+}
+
+/* 5. Modifier Katalog Publik: Tetap memakai Ukiran Puncak Gunung & Lautan Awan */
+.sabana-hero-profil.sabana-pattern-peaks::before {
   background-image: url('/assets/patterns/hero-profil-peaks.jpg');
   background-repeat: no-repeat;
   background-position: right 45%;
@@ -380,7 +396,7 @@
   mask-image: linear-gradient(108deg, rgba(0, 0, 0, 0.20) 0%, rgba(0, 0, 0, 0.82) 48%, rgba(0, 0, 0, 0.95) 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-profil::before {
+:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-profil.sabana-pattern-peaks::before {
   opacity: 0.38;
 }
 

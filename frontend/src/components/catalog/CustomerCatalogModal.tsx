@@ -534,7 +534,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
             <div className="grid grid-cols-2 gap-3 items-stretch">
               {/* Kiri: Emerald Alpine Gradient Card */}
-              <div className="rounded-[24px] sabana-hero-profil text-[#FFFFFF] p-4 flex flex-col justify-between gap-3 shadow-[0_14px_32px_rgba(46,31,20,0.22)]">
+              <div className="rounded-[24px] sabana-hero-profil sabana-pattern-peaks text-[#FFFFFF] p-4 flex flex-col justify-between gap-3 shadow-[0_14px_32px_rgba(46,31,20,0.22)]">
                 <div>
                   <div className="font-editorial text-[24px] font-medium leading-tight text-[#FFFFFF]">
                     100% Terawat
