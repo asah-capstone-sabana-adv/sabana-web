@@ -282,6 +282,68 @@
   background-image: none;
 }
 
+/* ========================================================================= */
+/* PATTERN TEMATIK GUNUNG, OUTDOOR, & SABANA PADA HERO CARD                  */
+/* Memakai isolation: isolate + ::before z-index:-1 agar berada tepat di atas */
+/* gradasi hero dan selalu di belakang seluruh teks & kartu inset putih.     */
+/* ========================================================================= */
+.sabana-hero-beranda,
+.mira-hero-gradient,
+.sabana-hero-pesanan,
+.sabana-hero-stok,
+.mira-terracotta-gradient,
+.sabana-hero-profil {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.sabana-hero-beranda::before,
+.mira-hero-gradient::before,
+.sabana-hero-pesanan::before,
+.sabana-hero-stok::before,
+.mira-terracotta-gradient::before,
+.sabana-hero-profil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(175deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 56%, rgba(0, 0, 0, 0.06) 100%);
+  mask-image: linear-gradient(175deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 56%, rgba(0, 0, 0, 0.06) 100%);
+}
+
+/* 1. Beranda: Garis kontur topografi peta gunung & puncak sabana */
+.sabana-hero-beranda::before,
+.mira-hero-gradient::before {
+  background-size: 180px 180px;
+  opacity: 0.14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none'%3E%3Cpath d='M-10 42C24 22 48 64 88 38C122 16 148 54 190 36' stroke='%23E7E1CE' stroke-width='1.1'/%3E%3Cpath d='M-10 68C28 46 58 88 98 62C132 40 156 76 190 60' stroke='%23E7E1CE' stroke-width='0.95'/%3E%3Cpath d='M-10 120C20 98 54 134 94 112C130 92 158 126 190 108' stroke='%23E7E1CE' stroke-width='1'/%3E%3Cpath d='M16 156L44 112L66 144L84 124L110 156' stroke='%23E7E1CE' stroke-width='1.2' stroke-linejoin='round'/%3E%3Ccircle cx='140' cy='140' r='16' stroke='%23E7E1CE' stroke-width='0.9' stroke-dasharray='3 3'/%3E%3Cpath d='M140 128V152M128 140H152' stroke='%23E7E1CE' stroke-width='0.8'/%3E%3C/svg%3E");
+}
+
+/* 2. Pesanan: Tenda dome camping, pohon pinus gunung & jejak jalur pendakian */
+.sabana-hero-pesanan::before {
+  background-size: 160px 160px;
+  opacity: 0.13;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none'%3E%3Cpath d='M20 62L40 30L60 62H20Z' stroke='%23E7E1CE' stroke-width='1.25' stroke-linejoin='round'/%3E%3Cpath d='M40 30V62M34 62L40 48L46 62' stroke='%23E7E1CE' stroke-width='1'/%3E%3Cpath d='M118 58V44M106 44L118 24L130 44H106ZM110 34L118 20L126 34' stroke='%23E7E1CE' stroke-width='1.15' stroke-linejoin='round'/%3E%3Cpath d='M14 122C42 104 68 136 102 114C122 101 138 112 150 120' stroke='%23E7E1CE' stroke-width='1.1' stroke-dasharray='4 4' stroke-linecap='round'/%3E%3Ccircle cx='82' cy='24' r='2' fill='%23E7E1CE'/%3E%3Ccircle cx='140' cy='86' r='1.6' fill='%23E7E1CE'/%3E%3Ccircle cx='34' cy='94' r='1.5' fill='%23E7E1CE'/%3E%3C/svg%3E");
+}
+
+/* 3. Stok: Peralatan outdoor (carrier gunung, lentera camp, carabiner & kompor) */
+.sabana-hero-stok::before,
+.mira-terracotta-gradient::before {
+  background-size: 164px 164px;
+  opacity: 0.13;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='164' height='164' viewBox='0 0 164 164' fill='none'%3E%3Crect x='24' y='30' width='26' height='34' rx='8' stroke='%23E7E1CE' stroke-width='1.25'/%3E%3Cpath d='M30 30V24C30 21 33 19 37 19C41 19 44 21 44 24V30M24 44H50M31 52H43' stroke='%23E7E1CE' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M112 34H128L131 54H109L112 34Z' stroke='%23E7E1CE' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M115 34C115 28 125 28 125 34M120 40V48M107 54H133' stroke='%23E7E1CE' stroke-width='1.1' stroke-linecap='round'/%3E%3Crect x='28' y='108' width='18' height='28' rx='9' stroke='%23E7E1CE' stroke-width='1.2'/%3E%3Cpath d='M46 116V128' stroke='%23E7E1CE' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M104 128L120 104L136 128M112 128H128' stroke='%23E7E1CE' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* 4. Pengaturan / Profil: Siluet pegunungan sabana & padang rumput */
+.sabana-hero-profil::before {
+  background-size: 200px 140px;
+  opacity: 0.12;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='140' viewBox='0 0 200 140' fill='none'%3E%3Cpath d='M0 102L36 58L66 90L106 40L150 92L174 68L200 96' stroke='%23E7E1CE' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M0 124C44 108 92 128 138 112C166 102 184 114 200 118' stroke='%23E7E1CE' stroke-width='1'/%3E%3Cpath d='M36 58L44 74L32 72' stroke='%23E7E1CE' stroke-width='0.9'/%3E%3Ccircle cx='164' cy='28' r='10' stroke='%23E7E1CE' stroke-width='1' stroke-dasharray='2.5 2.5'/%3E%3C/svg%3E");
+}
+
 .mira-pill-gradient {
   background-color: #ECE7DA;
   background-image: none;
