@@ -289,9 +289,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   const handleSwipeNextTab = () => {
     if (activeTab === 'beranda') {
-      const nextSub = stepOrderedTab(BERANDA_SUB_TABS, berandaTab, 'next');
-      if (nextSub) {
-        setBerandaTab(nextSub);
+      if (berandaTab !== 'all') {
         return;
       }
     }
@@ -315,9 +313,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
   const handleSwipePrevTab = () => {
     if (activeTab === 'beranda') {
-      const prevSub = stepOrderedTab(BERANDA_SUB_TABS, berandaTab, 'prev');
-      if (prevSub) {
-        setBerandaTab(prevSub);
+      if (berandaTab !== 'all') {
+        setBerandaTab('all');
+        if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
     }
