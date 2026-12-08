@@ -6486,9 +6486,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 <nav
                   aria-label="Navigasi Utama Mobile"
                   className={`flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 ${isAppleIos
-                    ? isAppleIosDark
-                      ? 'bg-[#141917] border border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
-                      : 'bg-[#FFFFFF] border border-black/10 shadow-[0_12px_30px_rgba(20,20,20,0.12)]'
+                    ? 'sabana-liquid-nav'
                     : isMountainGlass
                       ? `mg-preserve-pine border backdrop-blur-xl ${isMountainGlassDark ? 'border-[#CEE8E5]/18' : 'border-white/16'} shadow-[0_16px_36px_rgba(6,20,20,0.4)]`
                       : 'bg-[#000000] shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
@@ -6519,12 +6517,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                         onClick={() => handleSelectBottomTab(id)}
                         aria-label={label}
                         aria-current={isActive ? 'page' : undefined}
-                        className={`apple-pressable relative h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${isActive
+                        className={`apple-pressable relative z-10 h-[46px] rounded-full flex items-center justify-center cursor-pointer transition-colors duration-200 ${isActive
                           ? 'flex-[1.95] px-2.5 gap-1.5'
                           : isAppleIos
                             ? isAppleIosDark
-                              ? 'flex-1 px-2 text-[#8E9893] hover:text-[#F5F7F6]'
-                              : 'flex-1 px-2 text-[#6E6E73] hover:text-[#141414]'
+                              ? 'flex-1 px-2 text-[#E7E1CE]/72 hover:text-[#FFFFFF]'
+                              : 'flex-1 px-2 text-[#2E1F14]/72 hover:text-[#2E1F14]'
                             : 'flex-1 px-2 text-[#F6F4F1]/75 hover:text-[#F6F4F1]'
                           }`}
                       >
@@ -6534,9 +6532,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             style={{ borderRadius: 9999 }}
                             transition={APPLE_SPRING_DEFAULT}
                             className={`absolute inset-0 will-change-transform ${isAppleIos
-                              ? isAppleIosDark
-                                ? 'bg-[#E7E1CE]'
-                                : 'bg-[#2E1F14]'
+                              ? 'sabana-liquid-pill'
                               : isMountainGlass
                                 ? 'mg-preserve-white'
                                 : isCardyDark
@@ -6554,8 +6550,8 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <span
                               className={`cardy-dark-preserve-badge mg-preserve-badge absolute -top-2 -right-2.5 min-w-[16px] h-[16px] px-1 bg-[#E63C3A] text-[#FFFFFF] text-[9px] leading-none font-bold rounded-full flex items-center justify-center tabular-nums ring-[1.5px] transition-colors duration-200 ${isAppleIos
                                 ? isAppleIosDark
-                                  ? 'ring-[#141414]'
-                                  : 'ring-[#FFFFFF]'
+                                  ? 'ring-[#18201D]/90'
+                                  : 'ring-white/80'
                                 : isMountainGlass
                                   ? 'ring-[#0A2221]'
                                   : 'ring-[#000000]'
@@ -6593,9 +6589,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                 aria-label="Buka Asisten Sabana AI"
                 title="Asisten Sabana AI"
                 className={`group apple-pressable w-[58px] h-[58px] rounded-full flex items-center justify-center transition-[transform,filter] cursor-pointer shrink-0 ${isAppleIos
-                  ? isAppleIosDark
-                    ? 'shadow-[0_14px_34px_rgba(0,0,0,0.55)]'
-                    : 'shadow-[0_12px_30px_rgba(20,20,20,0.16)]'
+                  ? 'sabana-liquid-fab-dock p-[3.5px]'
                   : isMountainGlass
                     ? 'shadow-[0_12px_28px_rgba(6,20,20,0.36)]'
                     : 'shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
