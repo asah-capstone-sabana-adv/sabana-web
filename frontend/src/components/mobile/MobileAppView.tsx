@@ -1711,7 +1711,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               onOpenDetail={() => setBerandaTab('insight')}
                             />
 
-                            {/* 3. BANNER PROGRES STOK PALET SABANA (#2E1F14 -> #5A402D) */}
+                            {/* 3. BANNER PROGRES STOK PALET SABANA (#39423D -> #90A29E) */}
                             <button
                               type="button"
                               onClick={() => setBerandaTab('master')}

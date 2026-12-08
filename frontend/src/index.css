@@ -357,15 +357,19 @@
     linear-gradient(155deg, #22170F 0%, #2D3530 54%, #4B4B26 100%);
 }
 
-/* Banner Ketersediaan Stok solid tegas palet Sabana (#5A402D Saddle Timber) */
+/* Banner Ketersediaan Stok: gradasi Pine Slate -> Glacial Mist palet Sabana */
 .sabana-earth-solid-gradient {
-  background-color: #5A402D;
-  background-image: none;
+  background-color: #39423D;
+  background-image:
+    radial-gradient(ellipse 68% 95% at 92% 50%, rgba(144, 162, 158, 0.42) 0%, transparent 72%),
+    linear-gradient(128deg, #2B332F 0%, #39423D 46%, #5B6F6B 82%, #7D918D 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-earth-solid-gradient {
-  background-color: #3E2C1E;
-  background-image: none;
+  background-color: #212A26;
+  background-image:
+    radial-gradient(ellipse 68% 95% at 92% 50%, rgba(144, 162, 158, 0.24) 0%, transparent 72%),
+    linear-gradient(128deg, #1A221F 0%, #2B3531 50%, #435450 100%);
 }
 
 /* ========================================================================= */
