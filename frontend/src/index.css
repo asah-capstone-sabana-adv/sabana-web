@@ -436,18 +436,18 @@
 
 /* 4. Pengaturan / Profil: Pola Padang Sabana Berlapis Palet Sabana */
 .sabana-hero-profil::before {
-  background-image: url('/assets/patterns/hero-beranda-savanna.jpg');
+  background-image: url('/assets/patterns/hero-profil-meadow.jpg');
   background-repeat: repeat;
   background-position: right center;
-  background-size: 320px 320px;
+  background-size: 300px 300px;
   mix-blend-mode: normal;
-  opacity: 0.42;
+  opacity: 0.48;
   -webkit-mask-image: linear-gradient(112deg, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.84) 52%, rgba(0, 0, 0, 0.94) 100%);
   mask-image: linear-gradient(112deg, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.84) 52%, rgba(0, 0, 0, 0.94) 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-profil::before {
-  opacity: 0.32;
+  opacity: 0.36;
 }
 
 /* 5. Modifier Katalog Publik: Tetap memakai Ukiran Puncak Gunung & Lautan Awan */
