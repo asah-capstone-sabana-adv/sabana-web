@@ -543,9 +543,9 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                 <div className="h-[104px] animate-pulse rounded-[12px] bg-black/5 dark:bg-white/5" />
               ) : data && r && s ? (
                 <>
-                  <div className={`grid grid-cols-3 divide-x text-center tabular-nums ${isDarkApple ? 'divide-white/10' : 'divide-black/[0.07]'}`}>
+                  <div className={`grid grid-cols-3 divide-x text-center tabular-nums ${isDarkApple ? 'divide-white/15' : 'divide-[#2E1F14]/12'}`}>
                     <div className="flex flex-col items-center justify-start px-1 text-center">
-                      <div className={`h-4 inline-flex items-center justify-center text-[10.5px] font-medium leading-none ${c.muted}`}>
+                      <div className={`h-4 inline-flex items-center justify-center text-[10.5px] font-medium leading-none ${isDarkApple ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'}`}>
                         Pesanan
                       </div>
                       <div className={`text-[15.5px] font-bold leading-tight mt-1 ${c.primary}`}>
@@ -558,7 +558,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                       disabled={!onOpenStockMaster}
                       className={`flex flex-col items-center justify-start px-1 text-center ${onOpenStockMaster ? 'cursor-pointer hover:opacity-75 transition-opacity' : 'cursor-default'}`}
                     >
-                      <div className={`h-4 inline-flex items-center justify-center gap-0.5 text-[10.5px] font-medium leading-none ${c.muted}`}>
+                      <div className={`h-4 inline-flex items-center justify-center gap-0.5 text-[10.5px] font-medium leading-none ${isDarkApple ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'}`}>
                         <span>Stok disewa</span>
                         {onOpenStockMaster && <ChevronRight className="w-3 h-3 shrink-0" />}
                       </div>
@@ -567,7 +567,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                       </div>
                     </button>
                     <div className="flex flex-col items-center justify-start px-1 text-center">
-                      <div className={`h-4 inline-flex items-center justify-center text-[10.5px] font-medium leading-none ${c.muted}`}>
+                      <div className={`h-4 inline-flex items-center justify-center text-[10.5px] font-medium leading-none ${isDarkApple ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'}`}>
                         Unit disewa
                       </div>
                       <div className={`text-[15.5px] font-bold leading-tight mt-1 ${c.primary}`}>
@@ -595,21 +595,21 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                                   ? 'bg-[#9BA02A]'
                                   : 'bg-[#5A402D]'
                                 : isDarkApple
-                                  ? 'bg-[#A7A88D]/35'
-                                  : 'bg-[#666533]/35'
+                                  ? 'bg-[#E7E1CE]/44'
+                                  : 'bg-[#39423D]/48'
                                 }`}
                             />
                           );
                         })}
                       </div>
                       <div className="flex items-center justify-between text-[10px] tabular-nums">
-                        <span className={c.muted}>{miniBars.recent[0]?.label}</span>
+                        <span className={isDarkApple ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'}>{miniBars.recent[0]?.label}</span>
                         {miniBars.recent[miniBars.peakIdx]?.pendapatan > 0 && (
                           <span className={`font-semibold ${isDarkApple ? 'text-[#E7E1CE]' : 'text-[#5A402D]'}`}>
                             Puncak: {miniBars.recent[miniBars.peakIdx]?.label}
                           </span>
                         )}
-                        <span className={c.muted}>{miniBars.recent[miniBars.recent.length - 1]?.label}</span>
+                        <span className={isDarkApple ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'}>{miniBars.recent[miniBars.recent.length - 1]?.label}</span>
                       </div>
                     </div>
                   )}

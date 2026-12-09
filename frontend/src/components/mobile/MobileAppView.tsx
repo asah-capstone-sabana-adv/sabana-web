@@ -1749,33 +1749,33 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <div className="grid grid-cols-4 gap-2">
                                   <button
                                     type="button"
+                                    aria-label="Catat Pesanan"
+                                    title="Catat Pesanan"
                                     onClick={() => openQuickOrder('ai-extract')}
-                                    className={`apple-pressable rounded-[18px] py-2.5 px-1.5 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
+                                    className={`apple-pressable rounded-[18px] py-3 px-1.5 flex flex-col items-center justify-center gap-2 border cursor-pointer transition-colors ${isAppleIosDark
                                       ? 'bg-[#141917] border-white/[0.08] text-[#F5F4F1] hover:bg-[#1C2320]'
                                       : 'bg-[#FFFFFF] border-black/[0.06] text-[#141414] hover:bg-[#FAF9F7] shadow-[0_2px_8px_rgba(20,20,20,0.03)]'
                                       }`}
                                   >
-                                    <Plus className="w-4 h-4 stroke-[2]" />
-                                    <span className="text-[10.5px] font-semibold leading-[1.2] text-center">
+                                    <Plus className="w-[21px] h-[21px] stroke-[1.85]" />
+                                    <span className="text-[11.5px] font-semibold leading-none whitespace-nowrap">
                                       Catat
-                                      <br />
-                                      Pesanan
                                     </span>
                                   </button>
 
                                   <button
                                     type="button"
+                                    aria-label="Rekap Harian"
+                                    title="Rekap Harian"
                                     onClick={() => setBerandaTab('rekap')}
-                                    className={`apple-pressable relative rounded-[18px] py-2.5 px-1.5 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
+                                    className={`apple-pressable relative rounded-[18px] py-3 px-1.5 flex flex-col items-center justify-center gap-2 border cursor-pointer transition-colors ${isAppleIosDark
                                       ? 'bg-[#141917] border-white/[0.08] text-[#F5F4F1] hover:bg-[#1C2320]'
                                       : 'bg-[#FFFFFF] border-black/[0.06] text-[#141414] hover:bg-[#FAF9F7] shadow-[0_2px_8px_rgba(20,20,20,0.03)]'
                                       }`}
                                   >
-                                    <Calendar className="w-4 h-4 stroke-[2]" />
-                                    <span className="text-[10.5px] font-semibold leading-[1.2] text-center">
+                                    <Calendar className="w-[21px] h-[21px] stroke-[1.85]" />
+                                    <span className="text-[11.5px] font-semibold leading-none whitespace-nowrap">
                                       Rekap
-                                      <br />
-                                      Harian
                                     </span>
                                     {dailyRecap.terlambat.length > 0 && (
                                       <span className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#C22D2D] text-white text-[9px] font-bold tabular-nums flex items-center justify-center">
@@ -1786,33 +1786,33 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                                   <button
                                     type="button"
+                                    aria-label="Master Stok"
+                                    title="Master Stok"
                                     onClick={() => setBerandaTab('master')}
-                                    className={`apple-pressable rounded-[18px] py-2.5 px-1.5 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
+                                    className={`apple-pressable rounded-[18px] py-3 px-1.5 flex flex-col items-center justify-center gap-2 border cursor-pointer transition-colors ${isAppleIosDark
                                       ? 'bg-[#141917] border-white/[0.08] text-[#F5F4F1] hover:bg-[#1C2320]'
                                       : 'bg-[#FFFFFF] border-black/[0.06] text-[#141414] hover:bg-[#FAF9F7] shadow-[0_2px_8px_rgba(20,20,20,0.03)]'
                                       }`}
                                   >
-                                    <Package className="w-4 h-4 stroke-[2]" />
-                                    <span className="text-[10.5px] font-semibold leading-[1.2] text-center">
+                                    <Package className="w-[21px] h-[21px] stroke-[1.85]" />
+                                    <span className="text-[11.5px] font-semibold leading-none whitespace-nowrap">
                                       Master
-                                      <br />
-                                      Stok
                                     </span>
                                   </button>
 
                                   <button
                                     type="button"
+                                    aria-label="Insight Bisnis"
+                                    title="Insight Bisnis"
                                     onClick={() => setBerandaTab('insight')}
-                                    className={`apple-pressable rounded-[18px] py-2.5 px-1.5 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
+                                    className={`apple-pressable rounded-[18px] py-3 px-1.5 flex flex-col items-center justify-center gap-2 border cursor-pointer transition-colors ${isAppleIosDark
                                       ? 'bg-[#141917] border-white/[0.08] text-[#F5F4F1] hover:bg-[#1C2320]'
                                       : 'bg-[#FFFFFF] border-black/[0.06] text-[#141414] hover:bg-[#FAF9F7] shadow-[0_2px_8px_rgba(20,20,20,0.03)]'
                                       }`}
                                   >
-                                    <Sparkles className="w-4 h-4 stroke-[2]" />
-                                    <span className="text-[10.5px] font-semibold leading-[1.2] text-center">
+                                    <Sparkles className="w-[21px] h-[21px] stroke-[1.85]" />
+                                    <span className="text-[11.5px] font-semibold leading-none whitespace-nowrap">
                                       Insight
-                                      <br />
-                                      Bisnis
                                     </span>
                                   </button>
                                 </div>
@@ -3350,13 +3350,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <button
                               type="button"
                               onClick={() => setIsOrderFilterOpen(true)}
-                              className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                              className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
                                 ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
                                 : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
                                 }`}
                             >
-                              <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
-                              <span className="text-[11px] font-semibold leading-tight text-center">Filter</span>
+                              <SlidersHorizontal className="w-[19px] h-[19px] stroke-[1.9]" />
+                              <span className="text-[11px] font-semibold leading-tight text-center whitespace-nowrap">Filter</span>
                               {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && (
                                 <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#A86B3C]" />
                               )}
@@ -3368,25 +3368,25 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 setActiveTab('beranda');
                                 setBerandaTab('rekap');
                               }}
-                              className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                              className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
                                 ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
                                 : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
                                 }`}
                             >
-                              <Calendar className="w-4 h-4 stroke-[2]" />
-                              <span className="text-[11px] font-semibold leading-tight text-center">Rekap Pesanan</span>
+                              <Calendar className="w-[19px] h-[19px] stroke-[1.9]" />
+                              <span className="text-[11px] font-semibold leading-tight text-center whitespace-nowrap">Rekap Pesanan</span>
                             </button>
 
                             <button
                               type="button"
                               onClick={() => openQuickOrder('ai-extract')}
-                              className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                              className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
                                 ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
                                 : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
                                 }`}
                             >
-                              <Plus className="w-4 h-4 stroke-[2.2]" />
-                              <span className="text-[11px] font-semibold leading-tight text-center">Pesanan Baru</span>
+                              <Plus className="w-[19px] h-[19px] stroke-[2.1]" />
+                              <span className="text-[11px] font-semibold leading-tight text-center whitespace-nowrap">Pesanan Baru</span>
                             </button>
                           </div>
                         </div>
@@ -4318,13 +4318,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setIsStockFilterOpen(true)}
-                                  className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                                  className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
                                     ? 'bg-[#1B1612]/95 hover:bg-[#251E19] text-[#F5F7F6] border-white/12'
                                     : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(92,48,18,0.16)]'
                                     }`}
                                 >
-                                  <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
-                                  <span className="text-[11px] font-semibold leading-tight text-center">Filter</span>
+                                  <SlidersHorizontal className="w-[19px] h-[19px] stroke-[1.9]" />
+                                  <span className="text-[11px] font-semibold leading-tight text-center whitespace-nowrap">Filter</span>
                                   {selectedCategory !== null && (
                                     <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#A86B3C]" />
                                   )}
@@ -4336,13 +4336,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     setActiveTab('beranda');
                                     setBerandaTab('master');
                                   }}
-                                  className={`apple-pressable rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                                  className={`apple-pressable rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
                                     ? 'bg-[#1B1612]/95 hover:bg-[#251E19] text-[#F5F7F6] border-white/12'
                                     : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(92,48,18,0.16)]'
                                     }`}
                                 >
-                                  <Layers className="w-4 h-4 stroke-[2]" />
-                                  <span className="text-[11px] font-semibold leading-tight text-center">Master Stok</span>
+                                  <Layers className="w-[19px] h-[19px] stroke-[1.9]" />
+                                  <span className="text-[11px] font-semibold leading-tight text-center whitespace-nowrap">Master Stok</span>
                                 </button>
 
                                 <button
@@ -4354,13 +4354,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                       setSelectedCategory(null);
                                     }
                                   }}
-                                  className={`apple-pressable rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                                  className={`apple-pressable rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
                                     ? 'bg-[#1B1612]/95 hover:bg-[#251E19] text-[#F5F7F6] border-white/12'
                                     : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(92,48,18,0.16)]'
                                     }`}
                                 >
-                                  <Plus className="w-4 h-4 stroke-[2.2]" />
-                                  <span className="text-[11px] font-semibold leading-tight text-center">Stok Baru</span>
+                                  <Plus className="w-[19px] h-[19px] stroke-[2.1]" />
+                                  <span className="text-[11px] font-semibold leading-tight text-center whitespace-nowrap">Stok Baru</span>
                                 </button>
                               </div>
                             </div>

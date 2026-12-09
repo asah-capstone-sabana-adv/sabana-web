@@ -233,24 +233,24 @@
 
 /* Inset Kartu Liquid Glass di dalam Hero Card (Beranda, Pesanan, Stok, Pengaturan) */
 .sabana-hero-inset-glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(250, 248, 243, 0.74) 55%, rgba(255, 255, 255, 0.82) 100%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%) brightness(1.03);
-  backdrop-filter: blur(18px) saturate(165%) brightness(1.03);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(250, 248, 243, 0.44) 55%, rgba(255, 255, 255, 0.52) 100%);
+  -webkit-backdrop-filter: blur(6px) saturate(145%) brightness(1.04);
+  backdrop-filter: blur(6px) saturate(145%) brightness(1.04);
+  border: 1px solid rgba(255, 255, 255, 0.76);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.42),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.34),
     0 8px 22px rgba(46, 31, 20, 0.14);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-inset-glass {
-  background: linear-gradient(180deg, rgba(22, 29, 26, 0.80) 0%, rgba(14, 19, 17, 0.72) 55%, rgba(20, 26, 23, 0.78) 100%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%) brightness(1.05);
-  backdrop-filter: blur(20px) saturate(160%) brightness(1.05);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(18, 25, 22, 0.54) 0%, rgba(11, 16, 14, 0.44) 55%, rgba(16, 22, 19, 0.52) 100%);
+  -webkit-backdrop-filter: blur(7px) saturate(145%) brightness(1.06);
+  backdrop-filter: blur(7px) saturate(145%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.20);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.24),
-    inset 0 -1px 2px rgba(231, 225, 206, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.26),
+    inset 0 -1px 2px rgba(231, 225, 206, 0.10),
     0 10px 26px rgba(0, 0, 0, 0.38);
 }
 
@@ -410,17 +410,17 @@
 .mira-hero-gradient::before {
   background-image: url('/assets/patterns/hero-profil-peaks.jpg');
   background-repeat: no-repeat;
-  background-position: right 38%;
+  background-position: right 48%;
   background-size: cover;
   mix-blend-mode: normal;
-  opacity: 0.46;
-  -webkit-mask-image: linear-gradient(118deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.88) 46%, rgba(0, 0, 0, 0.42) 84%, transparent 100%);
-  mask-image: linear-gradient(118deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.88) 46%, rgba(0, 0, 0, 0.42) 84%, transparent 100%);
+  opacity: 0.62;
+  -webkit-mask-image: linear-gradient(122deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.94) 40%, rgba(0, 0, 0, 0.86) 80%, rgba(0, 0, 0, 0.68) 100%);
+  mask-image: linear-gradient(122deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.94) 40%, rgba(0, 0, 0, 0.86) 80%, rgba(0, 0, 0, 0.68) 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-beranda::before,
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-hero-gradient::before {
-  opacity: 0.36;
+  opacity: 0.48;
 }
 
 /* 2. Pesanan: Ilustrasi Editorial Kontur Pegunungan Berlapis (Pine & Glacial Mist) */
@@ -430,13 +430,13 @@
   background-position: right 42%;
   background-size: cover;
   mix-blend-mode: normal;
-  opacity: 0.46;
-  -webkit-mask-image: linear-gradient(122deg, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.88) 48%, rgba(0, 0, 0, 0.52) 84%, rgba(0, 0, 0, 0.10) 100%);
-  mask-image: linear-gradient(122deg, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.88) 48%, rgba(0, 0, 0, 0.52) 84%, rgba(0, 0, 0, 0.10) 100%);
+  opacity: 0.56;
+  -webkit-mask-image: linear-gradient(122deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.92) 44%, rgba(0, 0, 0, 0.80) 82%, rgba(0, 0, 0, 0.58) 100%);
+  mask-image: linear-gradient(122deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.92) 44%, rgba(0, 0, 0, 0.80) 82%, rgba(0, 0, 0, 0.58) 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-pesanan::before {
-  opacity: 0.36;
+  opacity: 0.42;
 }
 
 /* 3. Stok: Pola Teknis Mono-Line Perlengkapan Camping Gunung Indonesia */
@@ -447,14 +447,14 @@
   background-position: center top;
   background-size: 280px 280px;
   mix-blend-mode: screen;
-  opacity: 0.28;
-  -webkit-mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.40) 0%, rgba(0, 0, 0, 0.92) 46%, rgba(0, 0, 0, 0.16) 90%, transparent 100%);
-  mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.40) 0%, rgba(0, 0, 0, 0.92) 46%, rgba(0, 0, 0, 0.16) 90%, transparent 100%);
+  opacity: 0.34;
+  -webkit-mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.94) 46%, rgba(0, 0, 0, 0.65) 88%, rgba(0, 0, 0, 0.44) 100%);
+  mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.94) 46%, rgba(0, 0, 0, 0.65) 88%, rgba(0, 0, 0, 0.44) 100%);
 }
 
 :where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-stok::before,
 :where([data-theme="dark"], .apple-ios-dark-scope) .mira-terracotta-gradient::before {
-  opacity: 0.21;
+  opacity: 0.25;
 }
 
 /* 4. Pengaturan / Profil: Pola Padang Sabana Berlapis Palet Sabana */
