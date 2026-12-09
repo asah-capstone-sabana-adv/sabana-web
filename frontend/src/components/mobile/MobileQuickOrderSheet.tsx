@@ -216,6 +216,12 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
   const aiSecondaryButtonClass = isDark
     ? 'bg-white/8 border border-white/12 text-[#C8D4CB] hover:bg-white/14'
     : 'bg-white/75 border border-black/10 text-[#57534E] hover:bg-white';
+  const walkInInputClass = isDark
+    ? 'w-full min-w-0 max-w-full h-10 px-3 rounded-[12px] bg-[#1C2320] border border-white/12 focus:bg-[#232C28] focus:outline-none focus:border-[#34D399] text-[13px] text-[#F5F4F1] placeholder-[#8E9893]'
+    : 'w-full min-w-0 max-w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]';
+  const walkInPrimaryBtnClass = isDark
+    ? 'bg-[#E7E1CE] hover:brightness-95 text-[#09110F]'
+    : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]';
   const showFormatWarning = shouldShowChatFormatWarning({
     hasExtracted,
     manualFromFailure: aiDraftMeta.manualFromFailure,
@@ -1362,10 +1368,14 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                   >
                     <span
                       className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center transition-colors ${isDone
-                        ? 'bg-[#141414] text-[#FFFFFF]'
+                        ? isDark
+                          ? 'bg-[#E7E1CE] text-[#09110F]'
+                          : 'bg-[#141414] text-[#FFFFFF]'
                         : isCurrent
                           ? 'bg-[#E63C3A] text-[#FFFFFF] shadow-[0_2px_8px_rgba(230,60,58,0.28)]'
-                          : 'bg-[#EFECE6] text-[#78716C]'
+                          : isDark
+                            ? 'bg-[#1C2320] text-[#9CA6A1]'
+                            : 'bg-[#EFECE6] text-[#78716C]'
                         }`}
                     >
                       {isDone ? <CheckCircle2 className="w-3.5 h-3.5" /> : step}
@@ -1417,7 +1427,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         setWalkInDraft({ ...walkInDraft, customerName: e.target.value })
                       }
                       placeholder="Nama lengkap..."
-                      className="w-full min-w-0 max-w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
+                      className={walkInInputClass}
                     />
                   </div>
                   <div className="col-span-2 min-w-0">
@@ -1432,7 +1442,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         setWalkInDraft({ ...walkInDraft, customerPhone: e.target.value })
                       }
                       placeholder="0812-xxxx-xxxx"
-                      className="w-full min-w-0 max-w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C] tabular-nums"
+                      className={`${walkInInputClass} tabular-nums`}
                     />
                   </div>
                   <div className="min-w-0">
@@ -1446,7 +1456,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       onChange={(e) =>
                         setWalkInDraft({ ...walkInDraft, pickupDate: e.target.value })
                       }
-                      className="w-full min-w-0 max-w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
+                      className={`${walkInInputClass} px-2.5 text-[12px] tabular-nums`}
                     />
                   </div>
                   <div className="min-w-0">
@@ -1460,7 +1470,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       onChange={(e) =>
                         setWalkInDraft({ ...walkInDraft, returnDate: e.target.value })
                       }
-                      className="w-full min-w-0 max-w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12px] text-[#141414] tabular-nums"
+                      className={`${walkInInputClass} px-2.5 text-[12px] tabular-nums`}
                     />
                   </div>
                   <div className="min-w-0">
@@ -1475,7 +1485,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         setWalkInDraft({ ...walkInDraft, customerOrigin: e.target.value })
                       }
                       placeholder="Contoh: Sleman"
-                      className="w-full min-w-0 max-w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
+                      className={walkInInputClass}
                     />
                   </div>
                   <div className="min-w-0">
@@ -1491,7 +1501,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                           paymentMethod: (e.target.value || undefined) as BookingDraft['paymentMethod'],
                         })
                       }
-                      className="w-full min-w-0 max-w-full h-10 px-2.5 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12.5px] text-[#141414]"
+                      className={`${walkInInputClass} px-2.5 text-[12.5px]`}
                     >
                       <option value="">Pilih...</option>
                       <option value="Tunai">Tunai</option>
@@ -1512,7 +1522,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                           guaranteeType: (e.target.value || undefined) as BookingDraft['guaranteeType'],
                         })
                       }
-                      className="w-full min-w-0 max-w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[12.5px] text-[#141414]"
+                      className={`${walkInInputClass} text-[12.5px]`}
                     >
                       <option value="">Pilih saat serah terima...</option>
                       <option value="KTP">KTP Asli</option>
@@ -1533,7 +1543,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         setWalkInDraft({ ...walkInDraft, notes: e.target.value })
                       }
                       placeholder="Opsional..."
-                      className="w-full min-w-0 max-w-full h-10 px-3 rounded-[12px] bg-[#F4F1EB] border border-black/8 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#141414] text-[13px] text-[#141414] placeholder-[#78716C]"
+                      className={walkInInputClass}
                     />
                   </div>
                 </div>
@@ -1560,10 +1570,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                   }
                   setWalkInStep(2);
                 }}
-                className="w-full min-h-[46px] px-5 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-[0_8px_20px_rgba(20,20,20,0.14)]"
+                className={`w-full min-h-[46px] px-5 rounded-full ${walkInPrimaryBtnClass} text-[13px] font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-[0_8px_20px_rgba(20,20,20,0.14)]`}
               >
                 <span>Lanjut Pilih Item</span>
-                <ArrowRight className="w-4 h-4 text-[#FF6B68]" />
+                <ArrowRight className={`w-4 h-4 ${isDark ? 'text-[#09110F]' : 'text-[#FF6B68]'}`} />
               </button>
             </div>
           )}
@@ -1578,7 +1588,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                     <Package className="w-4 h-4 text-[#E63C3A]" />
                     <span>2. Pilih Peralatan Sewa</span>
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FCEAE9] text-[#E63C3A] text-[11px] font-bold tabular-nums">
+                  <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${isDark ? 'bg-[#F87171]/15 text-[#FCA5A5]' : 'bg-[#FCEAE9] text-[#E63C3A]'}`}>
                     {walkInDraft.items.length} dipilih
                   </span>
                 </div>
@@ -1626,7 +1636,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                             type="button"
                             disabled={stock.stockReady === 0}
                             onClick={() => handleAddEquipment(stock, activeVar)}
-                            className="px-3 py-1.5 rounded-full bg-[#141414] hover:bg-[#262626] disabled:opacity-40 text-[#FFFFFF] text-[11px] font-semibold shrink-0 cursor-pointer transition-colors"
+                            className={`px-3 py-1.5 rounded-full ${walkInPrimaryBtnClass} disabled:opacity-40 text-[11px] font-semibold shrink-0 cursor-pointer transition-colors`}
                           >
                             {stock.stockReady > 0 ? '+ Pilih' : 'Habis'}
                           </button>
@@ -1644,7 +1654,9 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                                   }))
                                 }
                                 className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border cursor-pointer transition-colors ${activeVar === v
-                                  ? 'bg-[#FCEAE9] text-[#E63C3A] border-[#E63C3A]/40'
+                                  ? isDark
+                                    ? 'bg-[#F87171]/15 text-[#FCA5A5] border-[#F87171]/35'
+                                    : 'bg-[#FCEAE9] text-[#E63C3A] border-[#E63C3A]/40'
                                   : 'bg-[#FFFFFF] text-[#57534E] border-black/8'
                                   }`}
                               >
@@ -1741,10 +1753,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                     }
                     setWalkInStep(3);
                   }}
-                  className="min-h-[46px] px-5 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-[0_8px_20px_rgba(20,20,20,0.14)]"
+                  className={`min-h-[46px] px-5 rounded-full ${walkInPrimaryBtnClass} text-[13px] font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-[0_8px_20px_rgba(20,20,20,0.14)]`}
                 >
                   <span>Lanjut Konfirmasi</span>
-                  <ArrowRight className="w-4 h-4 text-[#FF6B68]" />
+                  <ArrowRight className={`w-4 h-4 ${isDark ? 'text-[#09110F]' : 'text-[#FF6B68]'}`} />
                 </button>
               </div>
             </div>
@@ -1838,7 +1850,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                 </div>
 
                 {/* Total Sewa */}
-                <div className="rounded-[14px] bg-[#FCEAE9]/60 border border-[#E63C3A]/20 px-3.5 py-3 flex items-center justify-between">
+                <div className={`rounded-[14px] px-3.5 py-3 flex items-center justify-between border ${isDark ? 'bg-[#F87171]/12 border-[#F87171]/25' : 'bg-[#FCEAE9]/60 border-[#E63C3A]/20'}`}>
                   <span className="text-[13px] font-semibold text-[#141414] tabular-nums">
                     Total Sewa ({rentalDays} Hari)
                   </span>
@@ -1869,10 +1881,10 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                   <button
                     type="button"
                     onClick={handleSaveBooking}
-                    className="min-h-[42px] px-4 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                    className={`min-h-[42px] px-4 rounded-full ${walkInPrimaryBtnClass} text-[13px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors`}
                   >
                     <span>Simpan Booking</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#FF6B68] shrink-0" />
+                    <ArrowRight className={`w-3.5 h-3.5 shrink-0 ${isDark ? 'text-[#09110F]' : 'text-[#FF6B68]'}`} />
                   </button>
                 </div>
               </div>

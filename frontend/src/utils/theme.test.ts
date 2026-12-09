@@ -26,16 +26,16 @@ test('resolveTheme respects explicit light/dark and resolves system preference',
   assert.equal(resolveTheme('system', false), 'light');
 });
 
-test('normalizeStylePreset defaults unknown values to apple-ios and migrates legacy presets', () => {
-  assert.equal(normalizeStylePreset(undefined), 'apple-ios');
-  assert.equal(normalizeStylePreset(null), 'apple-ios');
-  assert.equal(normalizeStylePreset('unknown'), 'apple-ios');
+test('normalizeStylePreset defaults unknown values to apple-ios-dark and migrates legacy presets', () => {
+  assert.equal(normalizeStylePreset(undefined), 'apple-ios-dark');
+  assert.equal(normalizeStylePreset(null), 'apple-ios-dark');
+  assert.equal(normalizeStylePreset('unknown'), 'apple-ios-dark');
   assert.equal(normalizeStylePreset('apple-ios'), 'apple-ios');
   assert.equal(normalizeStylePreset('apple-ios-dark'), 'apple-ios-dark');
-  assert.equal(normalizeStylePreset('hiking-dark'), 'apple-ios');
-  assert.equal(normalizeStylePreset('cardy-light'), 'apple-ios');
-  assert.equal(normalizeStylePreset('cardy-dark'), 'apple-ios');
-  assert.equal(normalizeStylePreset('forest-light'), 'apple-ios');
+  assert.equal(normalizeStylePreset('hiking-dark'), 'apple-ios-dark');
+  assert.equal(normalizeStylePreset('cardy-light'), 'apple-ios-dark');
+  assert.equal(normalizeStylePreset('cardy-dark'), 'apple-ios-dark');
+  assert.equal(normalizeStylePreset('forest-light'), 'apple-ios-dark');
   assert.equal(normalizeStylePreset('mountain-glass'), 'apple-ios');
   assert.equal(normalizeStylePreset('mountain-glass-dark'), 'apple-ios-dark');
 });

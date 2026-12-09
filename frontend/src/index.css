@@ -672,9 +672,13 @@
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#E4DED2\],
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#EAE4D8\],
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#ECE7DD\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#E6EFE8\] {
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#E6EFE8\],
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#F4F1EB\],
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#EFECE6\],
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#FAF9F7\],
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#F8F7F4\] {
   background-color: #1C2320 !important;
-  border-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#141414\],
@@ -686,8 +690,31 @@
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#57534E\],
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#6E6A63\],
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#706F6C\],
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#78716C\],
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#5C5B58\] {
-  color: #8E8E93 !important;
+  color: #9CA6A1 !important;
+}
+
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .border-black\/8,
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .border-black\/10,
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .border-black\/15,
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .divide-black\/8 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope input,
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope textarea,
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope select {
+  color-scheme: dark;
+}
+
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope select option {
+  background-color: #141917;
+  color: #F5F4F1;
+}
+
+:root[data-style="apple-ios-dark"] .apple-ios-dark-scope input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.92);
 }
 
 @layer base {

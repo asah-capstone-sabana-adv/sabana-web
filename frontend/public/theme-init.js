@@ -5,9 +5,11 @@
       'apple-ios-dark',
     ];
     var rawStyle = localStorage.getItem('sabana_style_preset');
-    var stylePreset = 'apple-ios';
+    var stylePreset = 'apple-ios-dark';
     if (rawStyle && validStyles.indexOf(rawStyle) !== -1) {
       stylePreset = rawStyle;
+    } else if (rawStyle === 'mountain-glass') {
+      stylePreset = 'apple-ios';
     } else if (rawStyle === 'mountain-glass-dark') {
       stylePreset = 'apple-ios-dark';
     }
