@@ -33,6 +33,8 @@ import {
   ReceiptText,
   Pencil,
   Download,
+  FileText,
+  FileSpreadsheet,
   Settings,
   Cookie,
   SlidersHorizontal,
@@ -63,6 +65,7 @@ import {
 } from '../../utils/pwa';
 import { updateSessionUserName } from '../../utils/authSession';
 import { sortOrdersByLatestActivity } from '../../utils/dashboardLogic';
+import { createOrdersExcelBlob, createOrdersPdfBlob, triggerBlobDownload } from '../../utils/orderExport';
 import { APPLE_SPRING_DEFAULT, useDraggableSheet } from '../../utils/appleMotion';
 import { authApi, dashboardApi, exportsApi, ordersApi, type DashboardSummaryDTO } from '../../api';
 import { isMockOrders } from '../../api/env';
@@ -232,28 +235,38 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     });
   };
   const [berandaTab, setBerandaTab] = useState<'all' | 'master' | 'insight' | 'rekap'>('all');
-  const [isExportingDs, setIsExportingDs] = useState(false);
+  const [exportingFormat, setExportingFormat] = useState<'pdf' | 'xlsx' | null>(null);
   const [dsExportFeedback, setDsExportFeedback] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
 
-  const handleDownloadDsExport = async () => {
-    if (isExportingDs) return;
-    setIsExportingDs(true);
+  const handleDownloadDsExport = async (format: 'pdf' | 'xlsx') => {
+    if (exportingFormat !== null) return;
+    setExportingFormat(format);
     setDsExportFeedback(null);
     try {
       const res = await exportsApi.exportOrders();
-      const blob = new Blob([JSON.stringify(res, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `sabana-orders-export-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      setDsExportFeedback({
-        kind: 'success',
-        message: `${res.meta.total_records} pesanan anonim berhasil diunduh dari server.`,
+      const equipmentNameById = new Map<number, string>();
+      equipmentList.forEach((eq) => {
+        const numId = Number(eq.id);
+        if (Number.isFinite(numId) && numId > 0) {
+          equipmentNameById.set(numId, eq.name);
+        }
       });
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      if (format === 'pdf') {
+        const blob = createOrdersPdfBlob(res, { equipmentNameById });
+        triggerBlobDownload(blob, `sabana-laporan-pesanan-${dateStamp}.pdf`);
+        setDsExportFeedback({
+          kind: 'success',
+          message: `Laporan PDF (${res.meta.total_records} pesanan) berhasil diunduh.`,
+        });
+      } else {
+        const blob = createOrdersExcelBlob(res, { equipmentNameById });
+        triggerBlobDownload(blob, `sabana-laporan-pesanan-${dateStamp}.xlsx`);
+        setDsExportFeedback({
+          kind: 'success',
+          message: `File Excel (${res.meta.total_records} pesanan) berhasil diunduh.`,
+        });
+      }
     } catch (err) {
       const msg =
         err instanceof Error && err.message
@@ -261,7 +274,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
           : 'Gagal mengekspor data pesanan dari server.';
       setDsExportFeedback({ kind: 'error', message: msg });
     } finally {
-      setIsExportingDs(false);
+      setExportingFormat(null);
     }
   };
 
@@ -2337,7 +2350,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             <DsBusinessInsightPanel compact cardy={isCardy} variant={chartVariant} />
 
                             <div
-                              className={`rounded-[24px] border p-4 space-y-2.5 ${isAppleIos
+                              className={`rounded-[24px] border p-4 space-y-3 ${isAppleIos
                                 ? isAppleIosDark
                                   ? 'mira-ambient-card border-white/[0.08] text-[#F5F4F1] shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
                                   : 'mira-ambient-card border-black/[0.06] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.04)]'
@@ -2348,32 +2361,50 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   : 'bg-[var(--sabana-surface)] border-[var(--sabana-border)] text-[var(--sabana-ink)]'
                                 }`}
                             >
-                              <div className="flex items-center justify-between gap-3">
-                                <div className="min-w-0">
-                                  <div className="font-editorial text-[17px] font-medium">
-                                    Ekspor Dataset Pesanan Anonim (DS)
-                                  </div>
-                                  <p className="text-[11px] text-[var(--sabana-muted)] mt-0.5">
-                                    Mengambil data pesanan tanpa nama/WhatsApp langsung dari Backend (`GET /api/v1/exports/orders`).
-                                  </p>
+                              <div className="min-w-0">
+                                <div className="font-editorial text-[17px] font-medium">
+                                  Ekspor Laporan Pesanan
                                 </div>
+                                <p className="text-[11.5px] text-[var(--sabana-muted)] mt-0.5 leading-relaxed">
+                                  Unduh ringkasan &amp; daftar pesanan anonim siap cetak (PDF) atau olah data (Excel).
+                                </p>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2.5">
                                 <button
                                   type="button"
-                                  onClick={handleDownloadDsExport}
-                                  disabled={isExportingDs}
-                                  className={`apple-pressable shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11.5px] font-bold cursor-pointer transition-colors disabled:opacity-60 ${isAppleIos
+                                  onClick={() => handleDownloadDsExport('pdf')}
+                                  disabled={exportingFormat !== null}
+                                  className={`apple-pressable inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full text-[11.5px] font-bold cursor-pointer transition-colors disabled:opacity-60 ${isAppleIos
                                     ? isAppleIosDark
-                                      ? 'bg-[#F5F4F1] text-[#141414] hover:opacity-90'
+                                      ? 'bg-[#F5F4F1] text-[#09110F] hover:opacity-90'
                                       : 'bg-[#141414] text-[#FFFFFF] hover:bg-[#2A2A2A]'
                                     : 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] hover:opacity-90'
                                     }`}
                                 >
-                                  {isExportingDs ? (
+                                  {exportingFormat === 'pdf' ? (
                                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                                   ) : (
-                                    <Download className="w-3.5 h-3.5" />
+                                    <FileText className="w-3.5 h-3.5" />
                                   )}
-                                  <span>{isExportingDs ? 'Mengunduh...' : 'Unduh JSON'}</span>
+                                  <span>{exportingFormat === 'pdf' ? 'Membuat PDF...' : 'Unduh PDF'}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDownloadDsExport('xlsx')}
+                                  disabled={exportingFormat !== null}
+                                  className={`apple-pressable inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full text-[11.5px] font-bold border cursor-pointer transition-colors disabled:opacity-60 ${isAppleIos
+                                    ? isAppleIosDark
+                                      ? 'bg-white/[0.08] text-[#F5F4F1] border-white/[0.12] hover:bg-white/[0.14]'
+                                      : 'bg-[#F5F4F1] text-[#141414] border-black/[0.08] hover:bg-[#EAE7E0]'
+                                    : 'bg-[var(--sabana-surface-soft)] text-[var(--sabana-ink)] border-[var(--sabana-border)] hover:opacity-90'
+                                    }`}
+                                >
+                                  {exportingFormat === 'xlsx' ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  ) : (
+                                    <FileSpreadsheet className="w-3.5 h-3.5" />
+                                  )}
+                                  <span>{exportingFormat === 'xlsx' ? 'Membuat Excel...' : 'Unduh Excel'}</span>
                                 </button>
                               </div>
                               {dsExportFeedback && (
