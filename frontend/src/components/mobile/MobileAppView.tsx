@@ -909,9 +909,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     ? isMountainGlassDark
                       ? 'bg-[#0B1C1E]/75 backdrop-blur-md border-b border-white/15'
                       : 'bg-white/20 backdrop-blur-md border-b border-white/35'
-                    : 'bg-[#F5F3EE]/95 backdrop-blur-md border-b border-black/8'
+                    : isAppleIosDark
+                      ? 'bg-[#09110F]/90 backdrop-blur-md border-b border-white/10'
+                      : 'bg-[#F5F3EE]/95 backdrop-blur-md border-b border-black/8'
                   : isCardyProfil || isCardy
-                    ? 'bg-[#F6F4F1]/75 backdrop-blur-xl border-b border-black/8 sticky top-0'
+                    ? isAppleIosDark
+                      ? 'bg-[#09110F]/80 backdrop-blur-xl border-b border-white/10 sticky top-0'
+                      : 'bg-[#F6F4F1]/75 backdrop-blur-xl border-b border-black/8 sticky top-0'
                     : 'bg-[var(--sabana-bg)]/85 backdrop-blur-xl border-b border-[var(--sabana-border)] sticky top-0'
               }`}
           >
@@ -1080,7 +1084,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     onClick={() => setIsQuickOrderOpen(false)}
                     aria-label="Kembali dari Tambah Pesanan"
                     className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isCardy
-                      ? 'bg-[#FFFFFF] border border-black/8 text-[#141414] hover:bg-[#FAF8F5] shadow-[0_2px_6px_rgba(0,0,0,0.04)]'
+                      ? isAppleIosDark
+                        ? 'bg-[#141917] border border-white/10 text-[#F5F4F1] hover:bg-[#1C2320]'
+                        : 'bg-[#FFFFFF] border border-black/8 text-[#141414] hover:bg-[#FAF8F5] shadow-[0_2px_6px_rgba(0,0,0,0.04)]'
                       : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[var(--sabana-ink)]'
                       }`}
                   >
@@ -1112,7 +1118,9 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     aria-label="Kosongkan draf Tambah Pesanan"
                     title="Kosongkan draf"
                     className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isCardy
-                      ? 'bg-[#FFFFFF] border border-black/8 text-[#57534E] hover:text-[#E63C3A] shadow-[0_2px_6px_rgba(0,0,0,0.04)]'
+                      ? isAppleIosDark
+                        ? 'bg-[#141917] border border-white/10 text-[#9CA6A1] hover:text-[#F87171]'
+                        : 'bg-[#FFFFFF] border border-black/8 text-[#57534E] hover:text-[#E63C3A] shadow-[0_2px_6px_rgba(0,0,0,0.04)]'
                       : 'bg-[var(--sabana-surface)] border border-[var(--sabana-border)] text-[var(--sabana-ink-secondary)] hover:text-[#E63C3A]'
                       }`}
                   >
