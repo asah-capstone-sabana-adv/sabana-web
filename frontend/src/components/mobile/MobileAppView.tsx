@@ -3277,58 +3277,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             </span>
                           </div>
 
-                          {/* 3 Rounded Action Tiles (ala Mira Goal Card) */}
-                          <div className="grid grid-cols-3 gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setIsOrderFilterOpen(true)}
-                              className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
-                                ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
-                                : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
-                                }`}
-                            >
-                              <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
-                              <span className="text-[11px] font-semibold leading-tight text-center">Filter</span>
-                              {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && (
-                                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#A86B3C]" />
-                              )}
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveTab('beranda');
-                                setBerandaTab('rekap');
-                              }}
-                              className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
-                                ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
-                                : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
-                                }`}
-                            >
-                              <Calendar className="w-4 h-4 stroke-[2]" />
-                              <span className="text-[11px] font-semibold leading-tight text-center">Rekap Pesanan</span>
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => openQuickOrder('ai-extract')}
-                              className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
-                                ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
-                                : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
-                                }`}
-                            >
-                              <span
-                                className={`w-[18px] h-[18px] rounded-full flex items-center justify-center ${isAppleIosDark
-                                  ? 'bg-[#E7E1CE] text-[#2E1F14]'
-                                  : 'bg-[#2E1F14] text-[#FFFFFF]'
-                                  }`}
-                              >
-                                <Plus className="w-3 h-3 stroke-[2.6]" />
-                              </span>
-                              <span className="text-[11px] font-semibold leading-tight text-center">Pesanan Baru</span>
-                            </button>
-                          </div>
-
                           {/* Inset 3-Metric + Load Bar Sheet */}
                           <div
                             className={`rounded-[20px] p-3.5 space-y-3 sabana-hero-inset-glass ${isAppleIosDark
@@ -3395,6 +3343,51 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 })}
                               </div>
                             </div>
+                          </div>
+
+                          {/* 3 Rounded Action Tiles (ala Mira Goal Card) */}
+                          <div className="grid grid-cols-3 gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setIsOrderFilterOpen(true)}
+                              className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                                ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
+                                : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
+                                }`}
+                            >
+                              <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
+                              <span className="text-[11px] font-semibold leading-tight text-center">Filter</span>
+                              {(orderDateRange !== 'all' || orderSourceFilter !== 'all') && (
+                                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#A86B3C]" />
+                              )}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveTab('beranda');
+                                setBerandaTab('rekap');
+                              }}
+                              className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                                ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
+                                : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
+                                }`}
+                            >
+                              <Calendar className="w-4 h-4 stroke-[2]" />
+                              <span className="text-[11px] font-semibold leading-tight text-center">Rekap Pesanan</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => openQuickOrder('ai-extract')}
+                              className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                                ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
+                                : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
+                                }`}
+                            >
+                              <Plus className="w-4 h-4 stroke-[2.2]" />
+                              <span className="text-[11px] font-semibold leading-tight text-center">Pesanan Baru</span>
+                            </button>
                           </div>
                         </div>
                       ) : (
@@ -4251,64 +4244,6 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                 </div>
                               </div>
 
-                              {/* 3 White Rounded Action Tiles (ala Mira Goal Card: Filter kiri, Master tengah, + Aksi kanan) */}
-                              <div className="grid grid-cols-3 gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => setIsStockFilterOpen(true)}
-                                  className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
-                                    ? 'bg-[#1B1612]/95 hover:bg-[#251E19] text-[#F5F7F6] border-white/12'
-                                    : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(92,48,18,0.16)]'
-                                    }`}
-                                >
-                                  <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
-                                  <span className="text-[11px] font-semibold leading-tight text-center">Filter</span>
-                                  {selectedCategory !== null && (
-                                    <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#A86B3C]" />
-                                  )}
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setActiveTab('beranda');
-                                    setBerandaTab('master');
-                                  }}
-                                  className={`apple-pressable rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
-                                    ? 'bg-[#1B1612]/95 hover:bg-[#251E19] text-[#F5F7F6] border-white/12'
-                                    : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(92,48,18,0.16)]'
-                                    }`}
-                                >
-                                  <Layers className="w-4 h-4 stroke-[2]" />
-                                  <span className="text-[11px] font-semibold leading-tight text-center">Master Stok</span>
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (onOpenAddModal) {
-                                      onOpenAddModal();
-                                    } else {
-                                      setSelectedCategory(null);
-                                    }
-                                  }}
-                                  className={`apple-pressable rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
-                                    ? 'bg-[#1B1612]/95 hover:bg-[#251E19] text-[#F5F7F6] border-white/12'
-                                    : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(92,48,18,0.16)]'
-                                    }`}
-                                >
-                                  <span
-                                    className={`w-[18px] h-[18px] rounded-full flex items-center justify-center ${isAppleIosDark
-                                      ? 'bg-[#E7E1CE] text-[#2E1F14]'
-                                      : 'bg-[#2E1F14] text-[#FFFFFF]'
-                                      }`}
-                                  >
-                                    <Plus className="w-3 h-3 stroke-[2.6]" />
-                                  </span>
-                                  <span className="text-[11px] font-semibold leading-tight text-center">Stok Baru</span>
-                                </button>
-                              </div>
-
                               {/* Inset 3-Metric + Proportion Bar Sheet */}
                               <div
                                 className={`rounded-[20px] p-3.5 space-y-3 sabana-hero-inset-glass ${isAppleIosDark
@@ -4376,6 +4311,57 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     />
                                   )}
                                 </div>
+                              </div>
+
+                              {/* 3 White Rounded Action Tiles (ala Mira Goal Card: Filter kiri, Master tengah, + Aksi kanan) */}
+                              <div className="grid grid-cols-3 gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setIsStockFilterOpen(true)}
+                                  className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                                    ? 'bg-[#1B1612]/95 hover:bg-[#251E19] text-[#F5F7F6] border-white/12'
+                                    : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(92,48,18,0.16)]'
+                                    }`}
+                                >
+                                  <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
+                                  <span className="text-[11px] font-semibold leading-tight text-center">Filter</span>
+                                  {selectedCategory !== null && (
+                                    <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#A86B3C]" />
+                                  )}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveTab('beranda');
+                                    setBerandaTab('master');
+                                  }}
+                                  className={`apple-pressable rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                                    ? 'bg-[#1B1612]/95 hover:bg-[#251E19] text-[#F5F7F6] border-white/12'
+                                    : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(92,48,18,0.16)]'
+                                    }`}
+                                >
+                                  <Layers className="w-4 h-4 stroke-[2]" />
+                                  <span className="text-[11px] font-semibold leading-tight text-center">Master Stok</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (onOpenAddModal) {
+                                      onOpenAddModal();
+                                    } else {
+                                      setSelectedCategory(null);
+                                    }
+                                  }}
+                                  className={`apple-pressable rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 border cursor-pointer transition-colors ${isAppleIosDark
+                                    ? 'bg-[#1B1612]/95 hover:bg-[#251E19] text-[#F5F7F6] border-white/12'
+                                    : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(92,48,18,0.16)]'
+                                    }`}
+                                >
+                                  <Plus className="w-4 h-4 stroke-[2.2]" />
+                                  <span className="text-[11px] font-semibold leading-tight text-center">Stok Baru</span>
+                                </button>
                               </div>
                             </div>
                           ) : (
