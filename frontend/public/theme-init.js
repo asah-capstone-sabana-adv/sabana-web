@@ -4,9 +4,14 @@
       'apple-ios',
       'apple-ios-dark',
     ];
+    var darkMigrated = localStorage.getItem('sabana_default_dark_v1') === '1';
     var rawStyle = localStorage.getItem('sabana_style_preset');
     var stylePreset = 'apple-ios-dark';
-    if (rawStyle && validStyles.indexOf(rawStyle) !== -1) {
+    if (!darkMigrated) {
+      localStorage.setItem('sabana_style_preset', 'apple-ios-dark');
+      localStorage.setItem('sabana_theme', 'dark');
+      localStorage.setItem('sabana_default_dark_v1', '1');
+    } else if (rawStyle && validStyles.indexOf(rawStyle) !== -1) {
       stylePreset = rawStyle;
     } else if (rawStyle === 'mountain-glass') {
       stylePreset = 'apple-ios';

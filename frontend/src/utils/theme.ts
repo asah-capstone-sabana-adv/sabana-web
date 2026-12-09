@@ -9,6 +9,7 @@ export type StyleFamily = 'apple-ios' | 'mountain-glass';
 
 export const THEME_STORAGE_KEY = 'sabana_theme';
 export const STYLE_STORAGE_KEY = 'sabana_style_preset';
+export const DARK_DEFAULT_MIGRATION_KEY = 'sabana_default_dark_v1';
 
 export function isAppleIosPreset(preset: StylePreset): boolean {
   return preset === 'apple-ios' || preset === 'apple-ios-dark';
@@ -53,6 +54,12 @@ export function normalizeStylePreset(raw: string | null | undefined): StylePrese
 export function readStylePreset(): StylePreset {
   if (typeof window === 'undefined') return 'apple-ios-dark';
   try {
+    if (window.localStorage.getItem(DARK_DEFAULT_MIGRATION_KEY) !== '1') {
+      window.localStorage.setItem(STYLE_STORAGE_KEY, 'apple-ios-dark');
+      window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+      window.localStorage.setItem(DARK_DEFAULT_MIGRATION_KEY, '1');
+      return 'apple-ios-dark';
+    }
     return normalizeStylePreset(window.localStorage.getItem(STYLE_STORAGE_KEY));
   } catch {
     return 'apple-ios-dark';
