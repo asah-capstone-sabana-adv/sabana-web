@@ -1,7 +1,15 @@
+const https = require('https');
 const axios = require('axios');
 const env = require('../config/env');
 const { pool } = require('../config/database');
+const { AppError } = require('../utils/response');
 const operationalService = require('./operational.service');
+
+// Paksa IPv4 untuk menghindari bug Happy Eyeballs (autoSelectFamily 250ms + IPv6 ENETUNREACH) di Node 20+ pada Render
+const telegramHttpsAgent = new https.Agent({
+  family: 4,
+  keepAlive: true,
+});
 
 const escapeHtml = (value) =>
   String(value ?? '')
@@ -29,22 +37,32 @@ const sendTelegramMessage = async (htmlText) => {
     return { sent: false, reason: 'NOT_CONFIGURED' };
   }
 
-  const url = `https://api.telegram.org/bot${env.telegram.botToken.trim()}/sendMessage`;
-  const response = await axios.post(
-    url,
-    {
-      chat_id: String(env.telegram.chatId).trim(),
-      text: htmlText,
-      parse_mode: 'HTML',
-      disable_web_page_preview: true,
-    },
-    { timeout: 8000 }
-  );
+  const cleanToken = env.telegram.botToken.trim().replace(/^bot/i, '');
+  const url = `https://api.telegram.org/bot${cleanToken}/sendMessage`;
 
-  return {
-    sent: Boolean(response.data?.ok),
-    message_id: response.data?.result?.message_id ?? null,
-  };
+  try {
+    const response = await axios.post(
+      url,
+      {
+        chat_id: String(env.telegram.chatId).trim(),
+        text: htmlText,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true,
+      },
+      {
+        timeout: 15000,
+        httpsAgent: telegramHttpsAgent,
+      }
+    );
+
+    return {
+      sent: Boolean(response.data?.ok),
+      message_id: response.data?.result?.message_id ?? null,
+    };
+  } catch (err) {
+    const detail = err.response?.data?.description || err.code || err.message || 'Unknown Telegram error';
+    throw new AppError(502, `Gagal mengirim pesan ke Telegram: ${detail}`, 'TELEGRAM_DELIVERY_FAILED');
+  }
 };
 
 const buildPublicOrderMessage = (order) => {
