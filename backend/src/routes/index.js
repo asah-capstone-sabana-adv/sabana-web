@@ -15,6 +15,7 @@ const exportRoutes = require('./export.routes');
 const insightRoutes = require('./insight.routes');
 const dashboardRoutes = require('./dashboard.routes');
 const publicRoutes = require('./public.routes');
+const telegramRoutes = require('./telegram.routes');
 
 // Pasang rute dasar
 router.use('/', healthRoutes);
@@ -33,5 +34,6 @@ router.use('/exports', exportRoutes);
 router.use('/insights', insightRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/public', publicRoutes);
+router.use('/integrations/telegram', telegramRoutes);
 
 module.exports = router;
