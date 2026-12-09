@@ -30,6 +30,9 @@ export default defineConfig({
           if (id.includes('node_modules/axios')) {
             return 'network-vendor';
           }
+          if (id.includes('src/utils/orderExport')) {
+            return 'order-export';
+          }
           if (id.includes('src/components/mobile/') && !id.includes('MobileQuickOrderSheet')) {
             return 'mobile-view';
           }

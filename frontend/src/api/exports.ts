@@ -1,5 +1,6 @@
 import { apiClient } from './client';
 import { isMockOrders } from './env';
+import { ordersApi } from './orders';
 
 export interface ExportedOrderItemDTO {
   id_alat: number;
@@ -53,7 +54,6 @@ export const exportsApi = {
    */
   async exportOrders(filter: ExportOrdersFilter = {}): Promise<ExportOrdersResponseDTO> {
     if (isMockOrders()) {
-      const { ordersApi } = await import('./orders');
       const orders = await ordersApi.getOrders();
       const exported: ExportedOrderDTO[] = orders.map((o) => {
         const mappedItems: ExportedOrderItemDTO[] = o.items.map((it) => ({

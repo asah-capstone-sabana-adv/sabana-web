@@ -65,7 +65,6 @@ import {
 } from '../../utils/pwa';
 import { updateSessionUserName } from '../../utils/authSession';
 import { sortOrdersByLatestActivity } from '../../utils/dashboardLogic';
-import { createOrdersExcelBlob, createOrdersPdfBlob, triggerBlobDownload } from '../../utils/orderExport';
 import { APPLE_SPRING_DEFAULT, useDraggableSheet } from '../../utils/appleMotion';
 import { authApi, dashboardApi, exportsApi, ordersApi, type DashboardSummaryDTO } from '../../api';
 import { isMockOrders } from '../../api/env';
@@ -227,6 +226,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const handleSelectBottomTab = (id: 'beranda' | 'pesanan' | 'stok' | 'profil') => {
     setOptimisticNavTab(id);
     setIsQuickOrderOpen(false);
+    setBerandaReturnTab('beranda');
     if (id === 'beranda') {
       setBerandaTab('all');
     }
@@ -235,15 +235,39 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
     });
   };
   const [berandaTab, setBerandaTab] = useState<'all' | 'master' | 'insight' | 'rekap'>('all');
+  const [berandaReturnTab, setBerandaReturnTab] = useState<'beranda' | 'pesanan' | 'stok'>('beranda');
   const [exportingFormat, setExportingFormat] = useState<'pdf' | 'xlsx' | null>(null);
   const [dsExportFeedback, setDsExportFeedback] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
+
+  const openBerandaSubTab = (
+    sub: 'master' | 'insight' | 'rekap',
+    fromTab: 'beranda' | 'pesanan' | 'stok' = 'beranda'
+  ) => {
+    setBerandaReturnTab(fromTab);
+    setBerandaTab(sub);
+    setActiveTab('beranda');
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const closeBerandaSubTab = () => {
+    const returnTarget = berandaReturnTab;
+    setBerandaTab('all');
+    setBerandaReturnTab('beranda');
+    if (returnTarget !== 'beranda') {
+      setActiveTab(returnTarget);
+    }
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleDownloadDsExport = async (format: 'pdf' | 'xlsx') => {
     if (exportingFormat !== null) return;
     setExportingFormat(format);
     setDsExportFeedback(null);
     try {
-      const res = await exportsApi.exportOrders();
+      const [res, exportModule] = await Promise.all([
+        exportsApi.exportOrders(),
+        import('../../utils/orderExport'),
+      ]);
       const equipmentNameById = new Map<number, string>();
       equipmentList.forEach((eq) => {
         const numId = Number(eq.id);
@@ -253,15 +277,15 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
       });
       const dateStamp = new Date().toISOString().slice(0, 10);
       if (format === 'pdf') {
-        const blob = createOrdersPdfBlob(res, { equipmentNameById });
-        triggerBlobDownload(blob, `sabana-laporan-pesanan-${dateStamp}.pdf`);
+        const blob = exportModule.createOrdersPdfBlob(res, { equipmentNameById });
+        exportModule.triggerBlobDownload(blob, `sabana-laporan-pesanan-${dateStamp}.pdf`);
         setDsExportFeedback({
           kind: 'success',
           message: `Laporan PDF (${res.meta.total_records} pesanan) berhasil diunduh.`,
         });
       } else {
-        const blob = createOrdersExcelBlob(res, { equipmentNameById });
-        triggerBlobDownload(blob, `sabana-laporan-pesanan-${dateStamp}.xlsx`);
+        const blob = exportModule.createOrdersExcelBlob(res, { equipmentNameById });
+        exportModule.triggerBlobDownload(blob, `sabana-laporan-pesanan-${dateStamp}.xlsx`);
         setDsExportFeedback({
           kind: 'success',
           message: `File Excel (${res.meta.total_records} pesanan) berhasil diunduh.`,
@@ -327,8 +351,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
   const handleSwipePrevTab = () => {
     if (activeTab === 'beranda') {
       if (berandaTab !== 'all') {
-        setBerandaTab('all');
-        if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+        closeBerandaSubTab();
         return;
       }
     }
@@ -1163,11 +1186,17 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     <div className="flex justify-start">
                       <button
                         type="button"
-                        onClick={() => setBerandaTab('all')}
+                        onClick={closeBerandaSubTab}
                         className="apple-pressable inline-flex items-center gap-0.5 text-[13.5px] font-semibold text-[var(--sabana-primary)] hover:opacity-75 transition-opacity cursor-pointer"
                       >
                         <ChevronLeft className="w-4 h-4 -ml-1" />
-                        <span>Beranda</span>
+                        <span>
+                          {berandaReturnTab === 'pesanan'
+                            ? 'Pesanan'
+                            : berandaReturnTab === 'stok'
+                              ? 'Stok'
+                              : 'Beranda'}
+                        </span>
                       </button>
                     </div>
                     <div className="font-editorial text-[17px] font-medium tracking-[-0.01em] text-[var(--sabana-ink)] text-center truncate">
@@ -1232,14 +1261,20 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     <div className="w-full pb-2 flex items-center justify-between gap-2">
                       <button
                         type="button"
-                        onClick={() => setBerandaTab('all')}
+                        onClick={closeBerandaSubTab}
                         className={`inline-flex items-center gap-1 text-[13px] font-semibold cursor-pointer transition-opacity hover:opacity-75 ${isMountainGlass
                           ? 'mg-on-backdrop'
                           : 'text-[var(--sabana-primary)]'
                           }`}
                       >
                         <ChevronLeft className="w-4 h-4 -ml-1" />
-                        <span>Beranda</span>
+                        <span>
+                          {berandaReturnTab === 'pesanan'
+                            ? 'Pesanan'
+                            : berandaReturnTab === 'stok'
+                              ? 'Stok'
+                              : 'Beranda'}
+                        </span>
                       </button>
                       <span className={`text-[12.5px] font-bold ${isMountainGlass ? 'mg-on-backdrop' : 'text-[#141414]'}`}>
                         {berandaTab === 'master'
@@ -2889,7 +2924,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                             className={`py-2 px-1 rounded-[14px] flex flex-col items-center justify-center transition-colors cursor-pointer ${day.isSelected
                                               ? isAppleIos
                                                 ? isAppleIosDark
-                                                  ? 'bg-[#F5F4F1] text-[#141414]'
+                                                  ? 'bg-[#F5F4F1] text-[#09110F]'
                                                   : 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)]'
                                                 : 'bg-[#E63C3A] text-[#FFFFFF]'
                                               : isAppleIos
@@ -3088,7 +3123,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                             ? isLate
                                               ? 'bg-[#D9382E] text-[#FFFFFF] font-semibold'
                                               : isAppleIosDark
-                                                ? 'bg-[#F5F4F1] text-[#141414] font-semibold'
+                                                ? 'bg-[#F5F4F1] text-[#09110F] font-semibold'
                                                 : 'bg-[var(--sabana-primary)] text-[var(--sabana-on-primary)] font-semibold'
                                             : isMountainGlass
                                               ? isMountainGlassDark
@@ -3316,7 +3351,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                               }`}
                           >
                             <div
-                              className={`grid grid-cols-3 divide-x text-center tabular-nums ${isAppleIosDark ? 'divide-white/10' : 'divide-black/[0.06]'
+                              className={`grid grid-cols-3 divide-x text-center tabular-nums ${isAppleIosDark ? 'divide-white/15' : 'divide-[#2E1F14]/12'
                                 }`}
                             >
                               {(
@@ -3331,7 +3366,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     {metric.count}
                                   </div>
                                   <div
-                                    className={`text-[11px] font-medium mt-0.5 ${isAppleIosDark ? 'text-[#8E9893]' : 'text-[#6E6A63]'
+                                    className={`text-[11px] font-medium mt-0.5 ${isAppleIosDark ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'
                                       }`}
                                   >
                                     {metric.label}
@@ -3341,11 +3376,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                             </div>
 
                             <div
-                              className={`pt-2.5 border-t flex items-center justify-between gap-3 ${isAppleIosDark ? 'border-white/10' : 'border-black/[0.06]'
+                              className={`pt-2.5 border-t flex items-center justify-between gap-3 ${isAppleIosDark ? 'border-white/15' : 'border-[#2E1F14]/12'
                                 }`}
                             >
                               <span
-                                className={`text-[11px] font-medium ${isAppleIosDark ? 'text-[#8E9893]' : 'text-[#6E6A63]'
+                                className={`text-[11px] font-medium ${isAppleIosDark ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'
                                   }`}
                               >
                                 Beban antrean
@@ -3395,10 +3430,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                             <button
                               type="button"
-                              onClick={() => {
-                                setActiveTab('beranda');
-                                setBerandaTab('rekap');
-                              }}
+                              onClick={() => openBerandaSubTab('rekap', 'pesanan')}
                               className={`apple-pressable relative rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
                                 ? 'bg-[#121E1B]/95 hover:bg-[#192925] text-[#F5F7F6] border-white/12'
                                 : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(13,43,42,0.12)]'
@@ -4283,14 +4315,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                   }`}
                               >
                                 <div
-                                  className={`grid grid-cols-3 divide-x text-center tabular-nums ${isAppleIosDark ? 'divide-white/10' : 'divide-black/[0.06]'
+                                  className={`grid grid-cols-3 divide-x text-center tabular-nums ${isAppleIosDark ? 'divide-white/15' : 'divide-[#2E1F14]/12'
                                     }`}
                                 >
                                   <div className="px-2">
                                     <div className="font-display text-[20px] font-bold leading-tight">
                                       {totalReadyUnits}
                                     </div>
-                                    <div className={`text-[11px] font-medium mt-0.5 ${isAppleIosDark ? 'text-[#8E9893]' : 'text-[#6E6A63]'}`}>
+                                    <div className={`text-[11px] font-medium mt-0.5 ${isAppleIosDark ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'}`}>
                                       Siap Sewa
                                     </div>
                                   </div>
@@ -4298,7 +4330,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     <div className="font-display text-[20px] font-bold leading-tight">
                                       {totalOutUnits}
                                     </div>
-                                    <div className={`text-[11px] font-medium mt-0.5 ${isAppleIosDark ? 'text-[#8E9893]' : 'text-[#6E6A63]'}`}>
+                                    <div className={`text-[11px] font-medium mt-0.5 ${isAppleIosDark ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'}`}>
                                       Di Luar
                                     </div>
                                   </div>
@@ -4313,7 +4345,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     >
                                       {totalCareUnits}
                                     </div>
-                                    <div className={`text-[11px] font-medium mt-0.5 ${isAppleIosDark ? 'text-[#8E9893]' : 'text-[#6E6A63]'}`}>
+                                    <div className={`text-[11px] font-medium mt-0.5 ${isAppleIosDark ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'}`}>
                                       Perawatan
                                     </div>
                                   </div>
@@ -4363,10 +4395,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    setActiveTab('beranda');
-                                    setBerandaTab('master');
-                                  }}
+                                  onClick={() => openBerandaSubTab('master', 'stok')}
                                   className={`apple-pressable rounded-[16px] py-2.5 px-2 flex flex-col items-center justify-center gap-1.5 border cursor-pointer transition-colors ${isAppleIosDark
                                     ? 'bg-[#1B1612]/95 hover:bg-[#251E19] text-[#F5F7F6] border-white/12'
                                     : 'bg-[#FCFBF9] hover:bg-white text-[#141414] border-white/75 shadow-[0_4px_12px_rgba(92,48,18,0.16)]'
@@ -5668,12 +5697,12 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
 
                                 <div
                                   className={`rounded-[18px] p-3 grid grid-cols-3 divide-x text-center tabular-nums sabana-hero-inset-glass ${isAppleIosDark
-                                    ? 'text-[#F5F7F6] divide-white/10'
-                                    : 'text-[#141414] divide-black/[0.06]'
+                                    ? 'text-[#F5F7F6] divide-white/15'
+                                    : 'text-[#141414] divide-[#2E1F14]/12'
                                     }`}
                                 >
                                   <div className="px-2">
-                                    <div className={`text-[10px] font-medium ${isAppleIosDark ? 'text-[#8E9893]' : 'text-[#6E6A63]'}`}>
+                                    <div className={`text-[10px] font-medium ${isAppleIosDark ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'}`}>
                                       Peran
                                     </div>
                                     <div className="text-[12.5px] font-bold truncate mt-0.5">
@@ -5681,7 +5710,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     </div>
                                   </div>
                                   <div className="px-2">
-                                    <div className={`text-[10px] font-medium ${isAppleIosDark ? 'text-[#8E9893]' : 'text-[#6E6A63]'}`}>
+                                    <div className={`text-[10px] font-medium ${isAppleIosDark ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'}`}>
                                       Gudang
                                     </div>
                                     <div className="text-[12.5px] font-bold truncate mt-0.5">
@@ -5689,11 +5718,11 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     </div>
                                   </div>
                                   <div className="px-2">
-                                    <div className={`text-[10px] font-medium ${isAppleIosDark ? 'text-[#8E9893]' : 'text-[#6E6A63]'}`}>
+                                    <div className={`text-[10px] font-medium ${isAppleIosDark ? 'text-[#E7E1CE]/85' : 'text-[#2E1F14]/78'}`}>
                                       Mode
                                     </div>
                                     <div
-                                      className={`text-[12.5px] font-bold truncate mt-0.5 ${isAppleIosDark ? 'text-[#34D399]' : 'text-[#1F7A72]'
+                                      className={`text-[12.5px] font-bold truncate mt-0.5 ${isAppleIosDark ? 'text-[#C8CB74]' : 'text-[#39423D]'
                                         }`}
                                     >
                                       {isDarkPreset ? 'Gelap' : 'Terang'}
@@ -6274,26 +6303,52 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                           {/* Aplikasi PWA */}
                           {(isStandalonePwa || canInstallPwa || isIosSafari) && (
                             <div
-                              className={`rounded-[22px] overflow-hidden text-[13px] border ${isCardy
-                                ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
-                                : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
+                              className={`rounded-[22px] overflow-hidden text-[13px] border ${isAppleIos
+                                ? isAppleIosDark
+                                  ? 'bg-[#141917] text-[#F5F7F6] border-white/[0.08]'
+                                  : 'bg-[#FFFFFF] text-[#141414] border-black/8'
+                                : isCardy
+                                  ? 'bg-[#FFFFFF] text-[#000000] border-black/8'
+                                  : 'bg-[#F4F6F3] text-[#111B14] border-[#D2DFD6]'
                                 }`}
                             >
                               <div className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-2.5 min-w-0">
                                   <span
-                                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isCardy
-                                      ? 'bg-[#E4DED2] text-[#000000]'
-                                      : 'bg-[#E6EFE8] text-[#2F5941]'
+                                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isAppleIos
+                                      ? isAppleIosDark
+                                        ? 'bg-white/10 text-[#F5F7F6]'
+                                        : 'bg-[#F5F4F1] text-[#141414]'
+                                      : isCardy
+                                        ? 'bg-[#E4DED2] text-[#000000]'
+                                        : 'bg-[#E6EFE8] text-[#2F5941]'
                                       }`}
                                   >
                                     <Download className="w-4 h-4 stroke-[1.8]" />
                                   </span>
                                   <div className="min-w-0">
-                                    <div className={`font-semibold ${isCardy ? 'text-[#000000]' : 'text-[#111B14]'}`}>
+                                    <div
+                                      className={`font-semibold ${isAppleIos
+                                        ? isAppleIosDark
+                                          ? 'text-[#F5F7F6]'
+                                          : 'text-[#141414]'
+                                        : isCardy
+                                          ? 'text-[#000000]'
+                                          : 'text-[#111B14]'
+                                        }`}
+                                    >
                                       Aplikasi PWA
                                     </div>
-                                    <div className={`text-[11px] truncate ${isCardy ? 'text-[#6E6A63]' : 'text-[#586B5E]'}`}>
+                                    <div
+                                      className={`text-[11px] truncate ${isAppleIos
+                                        ? isAppleIosDark
+                                          ? 'text-[#8E9893]'
+                                          : 'text-[#6E6A63]'
+                                        : isCardy
+                                          ? 'text-[#6E6A63]'
+                                          : 'text-[#586B5E]'
+                                        }`}
+                                    >
                                       {isStandalonePwa
                                         ? 'Terpasang sebagai aplikasi'
                                         : canInstallPwa
@@ -6311,9 +6366,13 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                         onShowToast?.('success', 'Sabana Adventure berhasil dipasang!');
                                       }
                                     }}
-                                    className={`min-h-[34px] px-3.5 rounded-full text-xs font-semibold cursor-pointer transition-colors shrink-0 ${isCardy
-                                      ? 'bg-[#000000] hover:bg-[#F95C4B] text-[#FFFFFF]'
-                                      : 'bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3]'
+                                    className={`min-h-[34px] px-3.5 rounded-full text-xs font-semibold cursor-pointer transition-colors shrink-0 ${isAppleIos
+                                      ? isAppleIosDark
+                                        ? 'bg-[#F5F4F1] hover:opacity-90 text-[#09110F]'
+                                        : 'bg-[#141414] hover:bg-[#2A2A2A] text-[#FFFFFF]'
+                                      : isCardy
+                                        ? 'bg-[#000000] hover:bg-[#F95C4B] text-[#FFFFFF]'
+                                        : 'bg-[#111B14] hover:bg-[#3D6F52] text-[#F4F6F3]'
                                       }`}
                                   >
                                     Pasang

@@ -19,18 +19,9 @@
   letter-spacing: 0.06em;
 }
 
-.font-trailora-display {
-  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-  letter-spacing: -0.03em;
-}
-
 .font-dotmatrix {
-  font-family: 'Doto', 'Outfit', sans-serif;
-  font-variation-settings: "ROND" 100;
-}
-
-.font-trailora-script {
-  font-family: 'Caveat', cursive;
+  font-family: 'Geist', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .font-editorial {
@@ -1198,10 +1189,6 @@
   --sabana-gray: #6E6E73;
 }
 
-.font-michroma {
-  font-family: 'Michroma', 'Outfit', sans-serif;
-}
-
 :root[data-style="apple-ios-dark"] {
   --sabana-primary: #34D399;
   --sabana-primary-hover: #6EE7B7;
@@ -1230,7 +1217,7 @@
 }
 
 :root[data-style="apple-ios"] .apple-ios-scope {
-  font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: #F5F4F1;
   background-image:
     radial-gradient(circle at 92% 4%, rgba(31, 122, 114, 0.13) 0%, transparent 46%),
@@ -1239,7 +1226,7 @@
 
 :root[data-style="apple-ios-dark"] .apple-ios-dark-scope {
   color-scheme: dark;
-  font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: #09110F;
   background-image:
     radial-gradient(circle at 90% 6%, rgba(45, 212, 191, 0.14) 0%, transparent 46%),
@@ -1318,7 +1305,7 @@
     overscroll-behavior: none;
     background-color: var(--sabana-bg);
     color: var(--sabana-ink);
-    font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -1333,21 +1320,30 @@
   h2,
   h3,
   .font-display {
-    font-family: 'Geist', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     letter-spacing: -0.025em;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   button:focus:not(:focus-visible),
+  a:focus:not(:focus-visible),
   input:focus:not(:focus-visible),
   select:focus:not(:focus-visible),
-  textarea:focus:not(:focus-visible) {
+  textarea:focus:not(:focus-visible),
+  [role="button"]:focus:not(:focus-visible),
+  [tabindex]:not([tabindex="-1"]):focus:not(:focus-visible) {
     outline: none;
   }
 
-  button:focus-visible {
-    outline: 1.5px solid var(--sabana-primary);
-    outline-offset: 1px;
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role="button"]:focus-visible,
+  [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 2px solid var(--sabana-primary);
+    outline-offset: 2px;
   }
 }
 
@@ -1820,7 +1816,7 @@
 /* ORBIX-INSPIRED TYPOGRAPHY, MOTION & LAYERED SHADOWS                       */
 /* ========================================================================= */
 .font-serif-accent {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: 'Newsreader', Georgia, serif;
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.01em;
