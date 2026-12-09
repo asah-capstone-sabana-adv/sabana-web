@@ -53,5 +53,12 @@ module.exports = {
   aiService: {
     url: aiServiceUrl,
     apiKey: aiApiKey
+  },
+
+  // Integrasi Kanal Notifikasi UMKM (Telegram Bot)
+  telegram: {
+    botToken: process.env.TELEGRAM_BOT_TOKEN || '',
+    chatId: process.env.TELEGRAM_CHAT_ID || '',
+    cronSecret: process.env.TELEGRAM_CRON_SECRET || ''
   }
 };

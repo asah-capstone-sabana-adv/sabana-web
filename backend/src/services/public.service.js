@@ -1,5 +1,6 @@
 const { pool } = require('../config/database');
 const orderService = require('./order.service');
+const telegramService = require('./telegram.service');
 
 const getPublicItems = async ({ page = 1, limit = 20, category }) => {
   let hasActiveCol = false;
@@ -93,6 +94,9 @@ const createPublicOrder = async (payload) => {
     },
     { username: 'pelanggan_online' }
   );
+
+  // Kirim notifikasi Telegram secara non-blocking agar tidak menghambat respons pelanggan
+  void telegramService.notifyNewPublicOrder(fullOrder);
 
   return {
     id_pesanan: fullOrder.id_pesanan || fullOrder.id,
