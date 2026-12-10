@@ -133,8 +133,8 @@ export default function App() {
   }, []);
 
   const resetToDefaultWinterTheme = () => {
-    saveStylePreset('apple-ios');
-    applyStylePreset('apple-ios');
+    saveStylePreset('apple-ios-dark');
+    applyStylePreset('apple-ios-dark');
     resetAdminBackground();
   };
 

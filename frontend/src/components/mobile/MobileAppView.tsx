@@ -4725,7 +4725,7 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                                     setOrderFilter('Semua');
                                     setStockSearchQuery('');
                                     setSelectedCategory(null);
-                                    handleSelectStyle('apple-ios');
+                                    handleSelectStyle('apple-ios-dark');
                                     resetPwaInstallPromptPreference();
                                     onShowToast?.('success', 'Preferensi lokal & filter berhasil direset.');
                                   }}
