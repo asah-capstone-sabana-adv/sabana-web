@@ -28,6 +28,7 @@ Antarmuka Sabana Adventure dirancang dengan pendekatan **Mobile-First Unified La
 4. **Fokus Visualisasi DS Sesuai Ruang Lingkup**:
    - Halaman **Overview** menampilkan ringkasan stok real-time dan kartu accordion **`PREDIKSI 4 MINGGU`** (DS), sementara tab **Insight Bisnis** menyajikan data murni dari tim Data Science (grafik 4 minggu, rekap historis, rekomendasi) dengan label **`Data Sintetis · Prediksi`** serta daftar keterbatasan data.
    - Tab **Insight Bisnis** dibuka oleh **Dasbor Pemantauan** (`DsMonitoringDashboard`): jumlah pesanan, pendapatan, alat terlaris, persentase stok sedang disewa, tren pendapatan vs pengeluaran, dan rekap keuangan dengan filter tanggal dan kategori. Angka dihitung langsung dari basis data lewat `GET /api/v1/dashboard/summary` dan dimuat ulang tiap menit. Definisi angka: `sabana-data/docs/integrasi_dasbor.md`.
+   - Tombol **PDF** di dasbor mengunduh **Laporan Keuangan Sewa** (rekap pendapatan dan pengeluaran) untuk filter yang sedang aktif: ringkasan, grafik, rincian per periode, pendapatan per kategori, pengeluaran per jenis dan per kategori, serta daftar transaksi pengeluaran. Dibuat di backend dengan `pdfkit` lewat `GET /api/v1/dashboard/financial-report.pdf` (parameter sama dengan `/dashboard/summary`).
 
 ## Struktur
 

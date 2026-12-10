@@ -1,5 +1,7 @@
 import { apiClient } from './client';
 import { isMockOrders } from './env';
+import { ApiRequestError } from './errors';
+import { filenameFromContentDisposition } from '../utils/downloadFile';
 
 /**
  * Kontrak GET /api/v1/dashboard/summary (Dasbor Pemantauan Bisnis, fitur DS 4).
@@ -125,4 +127,43 @@ export const dashboardApi = {
     const res = await apiClient.get<{ data: DashboardSummaryDTO }>('/dashboard/summary', { params });
     return { data: res.data.data, isDemo: false };
   },
+
+  /**
+   * Unduh Laporan Keuangan Sewa (rekap pendapatan dan pengeluaran) dalam PDF untuk filter yang sama
+   * dengan dasbor. Tidak tersedia di mode demo karena laporan dihitung dari basis data.
+   */
+  async downloadFinancialReport(filter: DashboardFilter = {}): Promise<FinancialReportFile> {
+    if (isMockOrders()) {
+      throw new Error('Unduh PDF hanya tersedia saat terhubung ke basis data, bukan di mode demo.');
+    }
+
+    const params: Record<string, string | number> = {};
+    if (filter.start) params.start = filter.start;
+    if (filter.end) params.end = filter.end;
+    if (filter.categoryId) params.category_id = filter.categoryId;
+
+    try {
+      const res = await apiClient.get<Blob>('/dashboard/financial-report.pdf', {
+        params,
+        responseType: 'blob',
+        headers: { Accept: 'application/pdf' },
+        timeout: 90000,
+      });
+      const header = res.headers['content-disposition'] as string | undefined;
+      const fallback = `laporan-keuangan-sabana_${filter.start ?? 'periode'}_${filter.end ?? 'ini'}.pdf`;
+      return { blob: res.data, filename: filenameFromContentDisposition(header) ?? fallback };
+    } catch (err) {
+      // Badan galat berupa Blob, jadi pesan server tidak terbaca; beri pesan menurut status.
+      const status = err instanceof ApiRequestError ? err.status : undefined;
+      if (status === 422) throw new Error('Filter tanggal tidak valid. Periksa rentang tanggal lalu coba lagi.');
+      if (status === 404) throw new Error('Kategori yang dipilih tidak ditemukan.');
+      if (status === 401) throw new Error('Sesi berakhir. Silakan masuk kembali.');
+      throw new Error('Gagal membuat laporan PDF. Coba lagi beberapa saat lagi.');
+    }
+  },
 };
+
+export interface FinancialReportFile {
+  blob: Blob;
+  filename: string;
+}

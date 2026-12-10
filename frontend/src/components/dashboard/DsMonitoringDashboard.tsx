@@ -16,6 +16,7 @@ import {
   CalendarRange,
   ChevronDown,
   ChevronRight,
+  FileDown,
   Info,
   Minus,
   Package,
@@ -27,6 +28,7 @@ import {
 } from 'lucide-react';
 import { dashboardApi, type DashboardSummaryDTO } from '../../api';
 import { formatRupiah } from '../../utils/rentalAuth';
+import { saveBlobAsFile } from '../../utils/downloadFile';
 import {
   DASHBOARD_PRESETS,
   type DashboardPreset,
@@ -165,7 +167,23 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const requestId = useRef(0);
+
+  // Laporan PDF rekap pendapatan dan pengeluaran untuk filter yang sedang aktif.
+  const downloadPdf = useCallback(async () => {
+    setDownloading(true);
+    setDownloadError(null);
+    try {
+      const file = await dashboardApi.downloadFinancialReport({ start: range.start, end: range.end, categoryId });
+      saveBlobAsFile(file.blob, file.filename);
+    } catch (err) {
+      setDownloadError(err instanceof Error && err.message ? err.message : 'Gagal mengunduh laporan PDF.');
+    } finally {
+      setDownloading(false);
+    }
+  }, [range.start, range.end, categoryId]);
 
   const load = useCallback(
     async (silent = false) => {
@@ -498,6 +516,17 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                 </button>
                 <button
                   type="button"
+                  onClick={() => void downloadPdf()}
+                  disabled={downloading}
+                  aria-label="Unduh laporan keuangan PDF"
+                  title="Unduh laporan pendapatan dan pengeluaran (PDF)"
+                  className="inline-flex items-center gap-1 px-2.5 h-8 rounded-full text-[11px] font-semibold bg-white/16 hover:bg-white/24 text-white cursor-pointer disabled:opacity-60 transition-colors"
+                >
+                  <FileDown className={`w-3.5 h-3.5 ${downloading ? 'animate-pulse' : ''}`} />
+                  <span>{downloading ? 'Menyiapkan…' : 'PDF'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => void load()}
                   disabled={loading}
                   aria-label="Muat ulang dasbor"
@@ -507,6 +536,12 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                 </button>
               </div>
             </div>
+
+            {downloadError && (
+              <p role="alert" className="text-[11px] font-medium text-white bg-black/20 rounded-xl px-3 py-2">
+                {downloadError}
+              </p>
+            )}
 
             {/* Angka Besar Utama */}
             <div className="text-center pt-2.5 pb-3 space-y-1.5">
@@ -694,16 +729,34 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                   : 'Memuat…'}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => void load()}
-              disabled={loading}
-              aria-label="Muat ulang dasbor"
-              className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50 ${c.chip}`}
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => void downloadPdf()}
+                disabled={downloading}
+                aria-label="Unduh laporan keuangan PDF"
+                title="Unduh laporan pendapatan dan pengeluaran (PDF)"
+                className={`inline-flex items-center gap-1.5 px-3 h-9 rounded-full text-[11.5px] font-semibold cursor-pointer disabled:opacity-60 ${c.chip}`}
+              >
+                <FileDown className={`w-4 h-4 ${downloading ? 'animate-pulse' : ''}`} />
+                <span>{downloading ? 'Menyiapkan…' : 'PDF'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void load()}
+                disabled={loading}
+                aria-label="Muat ulang dasbor"
+                className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50 ${c.chip}`}
+              >
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
           </div>
+          {downloadError && (
+            <p role="alert" className="text-[11.5px] font-medium text-[#B42318] bg-[#FEE4E2] rounded-xl px-3 py-2">
+              {downloadError}
+            </p>
+          )}
 
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">

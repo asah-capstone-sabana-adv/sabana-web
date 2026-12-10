@@ -8,5 +8,10 @@ const { getDashboardSummarySchema } = require('../validations/dashboard.validati
 router.use(authenticate);
 
 router.get('/summary', validate(getDashboardSummarySchema), dashboardController.getDashboardSummary);
+router.get(
+  '/financial-report.pdf',
+  validate(getDashboardSummarySchema),
+  dashboardController.getFinancialReportPdf
+);
 
 module.exports = router;

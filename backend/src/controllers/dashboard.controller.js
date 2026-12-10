@@ -1,4 +1,6 @@
 const dashboardService = require('../services/dashboard.service');
+const financialReportService = require('../services/financialReport.service');
+const { renderFinancialReportPdf } = require('../utils/financialReportPdf');
 const cache = require('../utils/cache');
 
 // Prefix `insights:` ikut dibersihkan invalidateInsightCache() setiap kali pesanan berubah,
@@ -27,6 +29,29 @@ const getDashboardSummary = async (req, res, next) => {
   }
 };
 
+/**
+ * Laporan Keuangan Sewa (rekap pendapatan dan pengeluaran) sebagai PDF unduhan.
+ * Memakai filter yang sama dengan /dashboard/summary; tidak di-cache karena berisi waktu cetak.
+ */
+const getFinancialReportPdf = async (req, res, next) => {
+  try {
+    const report = await financialReportService.getFinancialReport(req.query);
+    const pdf = await renderFinancialReportPdf(report);
+    const filename = financialReportService.buildReportFilename(report.filter);
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Content-Length': pdf.length,
+      'Cache-Control': 'private, no-store',
+      'Access-Control-Expose-Headers': 'Content-Disposition',
+    });
+    return res.status(200).send(pdf);
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getDashboardSummary,
+  getFinancialReportPdf,
 };
