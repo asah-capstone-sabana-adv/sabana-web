@@ -341,14 +341,24 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           </div>
 
           <div className="flex items-center justify-between pt-0.5">
-            <label className="flex items-center gap-2 cursor-pointer select-none min-h-[36px]">
+            <label className="flex items-center gap-2.5 cursor-pointer select-none min-h-[36px]">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded-[4px] border-white/30 bg-white/10 accent-[#FFFFFF] cursor-pointer"
+                className="sr-only peer"
               />
-              <span className="text-[13px] text-[#F6F4F1]/80">Ingat sesi</span>
+              <span
+                aria-hidden="true"
+                className={`w-[18px] h-[18px] rounded-[5px] border-[1.5px] flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-[#E7E1CE] peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-black/40 ${
+                  rememberMe
+                    ? 'bg-[#E7E1CE] border-[#E7E1CE] text-[#09110F] shadow-[0_2px_8px_rgba(0,0,0,0.35)]'
+                    : 'bg-black/35 border-white/75 backdrop-blur-sm'
+                }`}
+              >
+                {rememberMe && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+              </span>
+              <span className="text-[13px] font-medium text-[#F6F4F1]/95">Ingat sesi</span>
             </label>
 
             <button
