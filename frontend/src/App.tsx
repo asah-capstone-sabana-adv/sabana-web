@@ -154,6 +154,13 @@ export default function App() {
     };
   }, []);
 
+  // Login selalu tampil gelap agar panel visual & form konsisten saat boot tanpa sesi.
+  useEffect(() => {
+    if (currentView === 'login') {
+      applyStylePreset('apple-ios-dark');
+    }
+  }, [currentView]);
+
   // Snap iOS PWA viewport back to y=0 after Face ID / Autofill dismisses
   useEffect(() => {
     if (currentView !== 'login' || typeof window === 'undefined') return;

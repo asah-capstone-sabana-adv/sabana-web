@@ -127,6 +127,14 @@ export function saveThemePreference(preference: ThemePreference): void {
   }
 }
 
+export function syncThemeColor(resolved: ResolvedTheme): void {
+  if (typeof document === 'undefined') return;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta instanceof HTMLMetaElement) {
+    meta.setAttribute('content', resolved === 'dark' ? '#09110F' : '#F2F5F2');
+  }
+}
+
 export function applyThemePreference(preference: ThemePreference): ResolvedTheme {
   const resolved = resolveTheme(preference, getSystemPrefersDark());
   if (typeof document !== 'undefined') {
@@ -134,6 +142,7 @@ export function applyThemePreference(preference: ThemePreference): ResolvedTheme
     root.dataset.theme = resolved;
     root.classList.toggle('dark', resolved === 'dark');
     root.style.colorScheme = resolved;
+    syncThemeColor(resolved);
   }
   return resolved;
 }

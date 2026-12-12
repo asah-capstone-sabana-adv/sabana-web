@@ -29,6 +29,11 @@
     if (isDark) document.documentElement.classList.add('dark');
     else document.documentElement.classList.remove('dark');
     document.documentElement.style.colorScheme = resolved;
+
+    var themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', isDark ? '#09110F' : '#F2F5F2');
+    }
   } catch (e) {
     // Ignore storage access errors in restricted contexts
   }

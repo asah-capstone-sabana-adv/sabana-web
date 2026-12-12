@@ -172,7 +172,7 @@ export const PwaInstallPromptSheet: React.FC<PwaInstallPromptSheetProps> = ({
   const [activeStyle, setActiveStyle] = useState<StylePreset>(() =>
     typeof document !== 'undefined'
       ? normalizeStylePreset(document.documentElement.dataset.style)
-      : 'mountain-glass'
+      : 'apple-ios-dark'
   );
 
   const platform: PwaPlatform =

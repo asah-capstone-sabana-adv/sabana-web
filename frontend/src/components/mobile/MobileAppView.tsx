@@ -1185,10 +1185,14 @@ export const MobileAppView: React.FC<MobileAppViewProps> = ({
                     : 'default'
               }
               className={`rounded-[16px] shadow-[0_14px_34px_rgba(20,20,20,0.22)] backdrop-blur-xl font-medium ${toast.type === 'error'
-                ? '!bg-[#FEF2F2]/96 !text-[#991B1B] !border-[#FCA5A5] [&>svg]:!text-[#DC2626]'
+                ? isAppleIosDark
+                  ? '!bg-[#2A1417]/96 !text-[#FEE2E2] !border-[#7F3A3F] [&>svg]:!text-[#FCA5A5] [&_[data-slot=alert-description]]:!text-[#FECACA]'
+                  : '!bg-[#FEF2F2]/96 !text-[#991B1B] !border-[#FCA5A5] [&>svg]:!text-[#DC2626] [&_[data-slot=alert-description]]:!text-[#7F1D1D]/90'
                 : toast.type === 'success'
-                  ? '!bg-[#ECFDF5]/96 !text-[#065F46] !border-[#6EE7B7] [&>svg]:!text-[#059669]'
-                  : '!bg-[#141414]/95 !text-[#FFFFFF] !border-white/15 [&>svg]:!text-[#FF6B68]'
+                  ? isAppleIosDark
+                    ? '!bg-[#10261B]/96 !text-[#DCFCE7] !border-[#2E6B4A] [&>svg]:!text-[#6EE7B7] [&_[data-slot=alert-description]]:!text-[#BBF7D0]'
+                    : '!bg-[#ECFDF5]/96 !text-[#065F46] !border-[#6EE7B7] [&>svg]:!text-[#059669] [&_[data-slot=alert-description]]:!text-[#065F46]/90'
+                  : '!bg-[#141414]/95 !text-[#FFFFFF] !border-white/15 [&>svg]:!text-[#FF6B68] [&_[data-slot=alert-description]]:!text-white/80'
                 }`}
             >
               {toast.type === 'loading' && <Loader2 className="animate-spin" />}
