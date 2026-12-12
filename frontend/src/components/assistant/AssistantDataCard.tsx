@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Clock, Layers, Package, Calendar, Info } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Clock, Layers, Package, Calendar, Info, Sunrise } from 'lucide-react';
 import type { AssistantDataCard as AssistantDataCardData, AssistantFunction } from '../../types/assistant';
 
 interface AssistantDataCardProps {
@@ -33,6 +33,22 @@ const FUNCTION_META: Record<
     navLabel: 'Lihat semua di Pesanan',
     target: 'pesanan',
   },
+  daftar_anomali: {
+    label: 'Anomali',
+    navLabel: 'Lihat semua di Pesanan',
+    target: 'pesanan',
+  },
+  briefing: {
+    label: 'Briefing Pagi',
+    navLabel: 'Lihat Rekap Lengkap',
+    target: 'rekap',
+  },
+};
+
+const FALLBACK_META: (typeof FUNCTION_META)[AssistantFunction] = {
+  label: 'Data Asisten',
+  navLabel: 'Lihat detail',
+  target: 'pesanan',
 };
 
 function renderFunctionIcon(fn: AssistantFunction) {
@@ -45,6 +61,12 @@ function renderFunctionIcon(fn: AssistantFunction) {
       return <Calendar className="w-3.5 h-3.5" />;
     case 'cari_pesanan':
       return <Package className="w-3.5 h-3.5" />;
+    case 'daftar_anomali':
+      return <AlertTriangle className="w-3.5 h-3.5" />;
+    case 'briefing':
+      return <Sunrise className="w-3.5 h-3.5" />;
+    default:
+      return <Info className="w-3.5 h-3.5" />;
   }
 }
 
@@ -67,7 +89,7 @@ export const AssistantDataCard: React.FC<AssistantDataCardProps> = ({
   isDark = false,
   onNavigateTarget,
 }) => {
-  const meta = FUNCTION_META[card.function];
+  const meta = FUNCTION_META[card.function] ?? FALLBACK_META;
 
   const surfaceClass = isMountainGlass
     ? isDark

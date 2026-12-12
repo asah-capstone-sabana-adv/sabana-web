@@ -5,7 +5,9 @@ export type AssistantFunction =
   | 'cari_stok'
   | 'info_alat'
   | 'rekap_harian'
-  | 'cari_pesanan';
+  | 'cari_pesanan'
+  | 'daftar_anomali'
+  | 'briefing';
 
 export type AssistantStatus = 'answered' | 'clarify' | 'rejected' | 'error';
 
