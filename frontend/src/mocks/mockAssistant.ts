@@ -1,5 +1,6 @@
 import { formatRupiah } from '../utils/rentalAuth';
 import type {
+  AssistantAnsweredBy,
   AssistantAskResponse,
   AssistantDataRow,
   AssistantFunction,
@@ -285,11 +286,231 @@ function formatOrderItemsSummary(order: OrderRecord): string {
     : shown.join(', ');
 }
 
+function countDaysBetween(startIso: string, endIso: string): number {
+  const start = Date.parse(`${startIso}T00:00:00Z`);
+  const end = Date.parse(`${endIso}T00:00:00Z`);
+  if (Number.isNaN(start) || Number.isNaN(end)) return 1;
+  return Math.max(1, Math.round((end - start) / 86_400_000));
+}
+
+interface AnomalyEntry {
+  orderId?: string;
+  row: AssistantDataRow;
+  severity: number;
+}
+
+function buildAnomalyEntries(
+  orders: OrderRecord[],
+  stocks: DetailedStockItem[],
+  today: string
+): AnomalyEntry[] {
+  const entries: AnomalyEntry[] = [];
+
+  for (const order of orders) {
+    if (order.status === 'Diambil' && (order.isOverdue || order.returnDate < today)) {
+      const days = countDaysBetween(order.returnDate || today, today);
+      entries.push({
+        orderId: order.id,
+        row: {
+          label: order.receiptCode,
+          value: `terlambat ${days} hari`,
+          tone: 'danger',
+        },
+        severity: 10_000 + days,
+      });
+      continue;
+    }
+
+    if (
+      (order.status === 'Diajukan' || order.status === 'Disiapkan') &&
+      order.pickupDate < today
+    ) {
+      const days = countDaysBetween(order.pickupDate, today);
+      entries.push({
+        orderId: order.id,
+        row: {
+          label: order.receiptCode,
+          value: `jadwal ambil terlewat ${days} hari`,
+          tone: 'warning',
+        },
+        severity: 8_000 + days,
+      });
+    }
+  }
+
+  for (const stock of stocks) {
+    if (stock.isActive === false) continue;
+    const occupied =
+      stock.stockReady +
+      stock.stockPrepared +
+      stock.stockInUse +
+      stock.stockDirty +
+      stock.stockWashing +
+      stock.stockDamaged +
+      stock.stockRepairing +
+      (stock.stockDiscarded || 0);
+    if (occupied > stock.totalStock) {
+      entries.push({
+        row: {
+          label: stock.name,
+          value: `kondisi tercatat ${occupied} unit, melebihi total ${stock.totalStock}`,
+          tone: 'danger',
+        },
+        severity: 5_000 + (occupied - stock.totalStock),
+      });
+    }
+  }
+
+  return entries.sort((a, b) => b.severity - a.severity);
+}
+
+function buildBriefingRecapRows(
+  orders: OrderRecord[],
+  today: string,
+  excludedOrderIds: Set<string>
+): { rows: AssistantDataRow[]; pickupCount: number; returnCount: number } {
+  const pickupOrders = orders.filter(
+    (order) =>
+      (order.status === 'Diajukan' || order.status === 'Disiapkan') &&
+      order.pickupDate === today &&
+      !excludedOrderIds.has(order.id)
+  );
+  const returnOrders = orders.filter(
+    (order) =>
+      order.status === 'Diambil' &&
+      order.returnDate === today &&
+      !excludedOrderIds.has(order.id)
+  );
+
+  const rows: AssistantDataRow[] = [
+    ...pickupOrders.map((order) => ({
+      label: `${order.receiptCode} · ${maskCustomerName(order.customerName)}`,
+      value: `${order.status === 'Disiapkan' ? 'siap diambil' : 'perlu disiapkan'} hari ini · ${formatOrderItemsSummary(order)}`,
+      tone: 'warning' as const,
+    })),
+    ...returnOrders.map((order) => ({
+      label: `${order.receiptCode} · ${maskCustomerName(order.customerName)}`,
+      value: `jadwal kembali hari ini · ${formatOrderItemsSummary(order)}`,
+      tone: 'default' as const,
+    })),
+  ];
+
+  return {
+    rows,
+    pickupCount: pickupOrders.length,
+    returnCount: returnOrders.length,
+  };
+}
+
+function handleDaftarAnomali(
+  orders: OrderRecord[],
+  stocks: DetailedStockItem[],
+  today: string,
+  asOf: string
+): AssistantAskResponse {
+  const entries = buildAnomalyEntries(orders, stocks, today);
+  const rows = entries.slice(0, MAX_CARD_ROWS).map((entry) => entry.row);
+
+  if (entries.length === 0) {
+    return baseResponse({
+      status: 'answered',
+      answer: 'Tidak ada yang perlu dicek hari ini.',
+      data: {
+        function: 'daftar_anomali',
+        as_of: asOf,
+        rows: [],
+        total_rows: 0,
+        truncated: false,
+      },
+      options: [],
+      func: 'daftar_anomali',
+      answeredBy: 'template',
+    });
+  }
+
+  const highlights = entries
+    .slice(0, 3)
+    .map((entry) => `${entry.row.label}: ${entry.row.value}`)
+    .join('; ');
+
+  return baseResponse({
+    status: 'answered',
+    answer: `Ada ${entries.length} hal yang perlu dicek. ${highlights}.`,
+    data: {
+      function: 'daftar_anomali',
+      as_of: asOf,
+      rows,
+      total_rows: entries.length,
+      truncated: entries.length > MAX_CARD_ROWS,
+    },
+    options: [],
+    func: 'daftar_anomali',
+    answeredBy: 'template',
+  });
+}
+
+function handleBriefing(
+  orders: OrderRecord[],
+  stocks: DetailedStockItem[],
+  today: string,
+  asOf: string
+): AssistantAskResponse {
+  const anomalyEntries = buildAnomalyEntries(orders, stocks, today);
+  const anomalyOrderIds = new Set(
+    anomalyEntries
+      .map((entry) => entry.orderId)
+      .filter((orderId): orderId is string => Boolean(orderId))
+  );
+  const recap = buildBriefingRecapRows(orders, today, anomalyOrderIds);
+  const combinedRows = [
+    ...anomalyEntries.map((entry) => entry.row),
+    ...recap.rows,
+  ];
+
+  if (combinedRows.length === 0) {
+    return baseResponse({
+      status: 'answered',
+      answer: 'Tidak ada yang perlu dicek hari ini.',
+      data: {
+        function: 'briefing',
+        as_of: asOf,
+        rows: [],
+        total_rows: 0,
+        truncated: false,
+      },
+      options: [],
+      func: 'briefing',
+      answeredBy: 'template',
+    });
+  }
+
+  const answer =
+    anomalyEntries.length === 0
+      ? `Briefing pagi: tidak ada anomali. ${recap.pickupCount} jadwal ambil dan ${recap.returnCount} jadwal kembali hari ini.`
+      : `Briefing pagi: ${anomalyEntries.length} hal perlu dicek, ${recap.pickupCount} jadwal ambil, dan ${recap.returnCount} jadwal kembali hari ini.`;
+
+  return baseResponse({
+    status: 'answered',
+    answer,
+    data: {
+      function: 'briefing',
+      as_of: asOf,
+      rows: combinedRows.slice(0, MAX_CARD_ROWS),
+      total_rows: combinedRows.length,
+      truncated: combinedRows.length > MAX_CARD_ROWS,
+    },
+    options: [],
+    func: 'briefing',
+    answeredBy: 'template',
+  });
+}
+
 function baseResponse(
   params: Omit<AssistantAskResponse, 'meta'> & {
     func: AssistantFunction | null;
     args?: Record<string, unknown>;
     confidence?: number | null;
+    answeredBy?: AssistantAnsweredBy;
   }
 ): AssistantAskResponse {
   return {
@@ -301,7 +522,7 @@ function baseResponse(
       request_id: makeRequestId(),
       function: params.func,
       args: params.args || {},
-      answered_by: 'mock-local',
+      answered_by: params.answeredBy ?? 'mock-local',
       router_confidence: params.confidence ?? null,
     },
   };
@@ -689,6 +910,18 @@ export function askMockAssistant(
   }
 
   const normalized = normalizeQueryText(question);
+
+  const hasBriefingCue = /\b(briefing|ringkasan pagi)\b/.test(normalized);
+  const hasAnomalyCue = /\b(anomali|janggal|tidak beres|ada masalah|masalah apa|perlu dicek)\b/.test(
+    normalized
+  );
+
+  if (hasBriefingCue) {
+    return handleBriefing(context.orders, context.stocks, today, asOf);
+  }
+  if (hasAnomalyCue) {
+    return handleDaftarAnomali(context.orders, context.stocks, today, asOf);
+  }
 
   const hasInfoCue = /\b(harga|tarif|biaya|kapasitas|kategori|spesifikasi|paket 3|3h2m|2h1m|info)\b/.test(
     normalized

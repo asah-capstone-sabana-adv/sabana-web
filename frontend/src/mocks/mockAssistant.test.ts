@@ -297,6 +297,59 @@ test('rekap_harian prioritizes overdue orders, truncates to 5 rows, and masks PI
   assert.equal(serialized.includes('081234567890'), false);
 });
 
+test('daftar_anomali prioritizes overdue orders and uses template metadata', () => {
+  const res = askMockAssistant('ada yang janggal hari ini?', {
+    stocks: sampleStocks,
+    orders: sampleOrders,
+    today: '2026-12-02',
+  });
+
+  assert.equal(res.status, 'answered');
+  assert.equal(res.meta.function, 'daftar_anomali');
+  assert.equal(res.meta.answered_by, 'template');
+  assert.equal(res.meta.router_confidence, null);
+  assert.ok(res.data);
+  assert.equal(res.data.rows.length, 1);
+  assert.equal(res.data.rows[0].label, 'ORD-202612-001');
+  assert.match(res.data.rows[0].value, /terlambat 1 hari/);
+  assert.equal(JSON.stringify(res).includes('081234567890'), false);
+});
+
+test('briefing puts anomalies first and avoids duplicating recap orders', () => {
+  const res = askMockAssistant('Briefing pagi', {
+    stocks: sampleStocks,
+    orders: sampleOrders,
+    today: '2026-12-02',
+  });
+
+  assert.equal(res.status, 'answered');
+  assert.equal(res.meta.function, 'briefing');
+  assert.equal(res.meta.answered_by, 'template');
+  assert.equal(res.meta.router_confidence, null);
+  assert.ok(res.data);
+  assert.equal(res.data.rows[0].label, 'ORD-202612-001');
+  assert.equal(res.data.rows.length, 5);
+  assert.equal(res.data.total_rows, 6);
+  assert.equal(res.data.truncated, true);
+  const labels = res.data.rows.map((row) => row.label);
+  assert.equal(new Set(labels).size, labels.length);
+  assert.ok(labels.some((label) => label.includes('ORD-202612-002')));
+});
+
+test('briefing returns the empty-state sentence when nothing needs attention', () => {
+  const res = askMockAssistant('briefing pagi', {
+    stocks: [],
+    orders: [],
+    today: '2026-12-02',
+  });
+
+  assert.equal(res.status, 'answered');
+  assert.equal(res.answer, 'Tidak ada yang perlu dicek hari ini.');
+  assert.ok(res.data);
+  assert.equal(res.data.rows.length, 0);
+  assert.equal(res.data.total_rows, 0);
+});
+
 test('cari_pesanan finds by customer name and includes masked name & collateral status without phone', () => {
   const res = askMockAssistant('cek pesanan atas nama rani jaminannya apa?', {
     stocks: sampleStocks,

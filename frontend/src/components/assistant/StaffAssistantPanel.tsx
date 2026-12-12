@@ -60,6 +60,7 @@ const BENTO_ACTIONS = [
 ];
 
 const QUICK_PROMPTS: Array<{ label: string; query: string }> = [
+  { label: 'Briefing pagi', query: 'Briefing pagi' },
   { label: 'Tarif carrier 60L & hammock', query: 'Harga sewa carrier 60L dan hammock berapa?' },
   { label: 'Pesanan diambil & jaminan', query: 'Cari pesanan status diambil & jaminannya' },
   { label: 'Stok tenda 2 orang & matras', query: 'Stok tenda 2 orang dan matras berapa?' },
