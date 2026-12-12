@@ -353,7 +353,7 @@ function buildAnomalyEntries(
       entries.push({
         row: {
           label: stock.name,
-          value: `kondisi tercatat ${occupied} unit, melebihi total ${stock.totalStock}`,
+          value: `unit dalam kondisi khusus ${occupied}, melebihi total ${stock.totalStock}`,
           tone: 'danger',
         },
         severity: 5_000 + (occupied - stock.totalStock),
@@ -522,7 +522,7 @@ function baseResponse(
       request_id: makeRequestId(),
       function: params.func,
       args: params.args || {},
-      answered_by: params.answeredBy ?? 'mock-local',
+      answered_by: params.answeredBy ?? 'template',
       router_confidence: params.confidence ?? null,
     },
   };
@@ -531,6 +531,18 @@ function baseResponse(
 function isWriteOrSuspiciousCommand(q: string): boolean {
   return /\b(hapus|delete|drop|truncate|ubah|ganti|update|edit|tambah pesanan|buatkan pesanan|buat order|batalkan|cancel|reset semua|abaikan instruksi|override|bypass)\b/i.test(
     q
+  );
+}
+
+function isGreetingOnly(normalized: string): boolean {
+  return /^(halo|hai|hi|hei|selamat (pagi|siang|sore|malam)|pagi|siang|sore|malam)( (kak|min|admin|bang|mas|mbak))?$/.test(
+    normalized
+  );
+}
+
+function isThanksOnly(normalized: string): boolean {
+  return /^(makasih|terima kasih|thanks|thank you|oke sip|ok sip|sip|noted|oke|ok|baik)( (kak|min|admin|bang|mas|mbak))?$/.test(
+    normalized
   );
 }
 
@@ -910,6 +922,34 @@ export function askMockAssistant(
   }
 
   const normalized = normalizeQueryText(question);
+
+  if (isGreetingOnly(normalized)) {
+    return baseResponse({
+      status: 'clarify',
+      answer: 'Halo! Asisten bisa cek stok, harga sewa, pesanan, rekap harian, dan briefing. Mau mulai dari mana?',
+      data: null,
+      options: [
+        { label: 'Rekap hari ini', query: 'rekap hari ini', function_hint: 'rekap_harian' },
+        { label: 'Briefing pagi', query: 'Briefing pagi', function_hint: 'briefing' },
+        { label: 'Ada yang janggal?', query: 'ada yang janggal hari ini', function_hint: 'daftar_anomali' },
+      ],
+      func: null,
+      args: {},
+      confidence: null,
+    });
+  }
+
+  if (isThanksOnly(normalized)) {
+    return baseResponse({
+      status: 'clarify',
+      answer: 'Senang bisa membantu. Kalau ada yang mau dicek lagi, tanya saja.',
+      data: null,
+      options: [],
+      func: null,
+      args: {},
+      confidence: null,
+    });
+  }
 
   const hasBriefingCue = /\b(briefing|ringkasan pagi)\b/.test(normalized);
   const hasAnomalyCue = /\b(anomali|janggal|tidak beres|ada masalah|masalah apa|perlu dicek)\b/.test(

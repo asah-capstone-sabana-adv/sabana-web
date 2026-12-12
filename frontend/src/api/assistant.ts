@@ -84,7 +84,7 @@ export const assistantApi = {
           request_id: createRequestId(),
           function: null,
           args: {},
-          answered_by: 'mock-local',
+          answered_by: 'template',
           router_confidence: null,
         },
       };
@@ -101,7 +101,7 @@ export const assistantApi = {
           request_id: createRequestId(),
           function: null,
           args: { redirect: 'quick-order', char_count: trimmed.length },
-          answered_by: 'mock-local',
+          answered_by: 'template',
           router_confidence: null,
         },
       };
@@ -143,7 +143,10 @@ export const assistantApi = {
           : res.data?.data;
 
       if (payload && payload.status && typeof payload.answer === 'string') {
-        return payload;
+        return {
+          ...payload,
+          options: Array.isArray(payload.options) ? payload.options : [],
+        };
       }
 
       const headerReqId = res.headers?.['x-request-id'];

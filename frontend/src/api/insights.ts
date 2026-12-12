@@ -95,16 +95,42 @@ interface BusinessInsightResponseDTO {
 
 const MOCK_FORECAST: DsForecastData = {
   skema_versi: 1,
-  dibuat_pada: '2026-11-24T12:44:22.579593+07:00',
+  dibuat_pada: '2026-12-02T21:43:21.003639+07:00',
   sumber_data: 'sintetis',
   model_unit: 'Huber (kalender + level)',
   model_pendapatan: 'Huber (kalender + level)',
+  metrik_holdout: [
+    {
+      Model: 'Huber (kalender + level)',
+      'MAE (Rp)': 189428,
+      'MAPE (%)': 22.6,
+      'Bias (Rp)': -14849,
+      MASE: 0.705,
+      Peringkat: 1,
+    },
+    {
+      Model: 'Ridge (kalender + level)',
+      'MAE (Rp)': 207948,
+      'MAPE (%)': 25.9,
+      'Bias (Rp)': 40859,
+      MASE: 0.773,
+      Peringkat: 2,
+    },
+    {
+      Model: 'Seasonal Naive (t-52)',
+      'MAE (Rp)': 244333,
+      'MAPE (%)': 29.2,
+      'Bias (Rp)': -5667,
+      MASE: 1.0,
+      Peringkat: 3,
+    },
+  ],
   minggu: [
     {
       minggu: '2026-11-02',
       unit: 41,
       unit_bawah: 20,
-      unit_atas: 56,
+      unit_atas: 57,
       pendapatan: 624240,
       pendapatan_bawah: 283699,
       pendapatan_atas: 1165225,
@@ -112,8 +138,8 @@ const MOCK_FORECAST: DsForecastData = {
     {
       minggu: '2026-11-09',
       unit: 41,
-      unit_bawah: 18,
-      unit_atas: 54,
+      unit_bawah: 17,
+      unit_atas: 56,
       pendapatan: 613361,
       pendapatan_bawah: 272820,
       pendapatan_atas: 1154346,
@@ -121,8 +147,8 @@ const MOCK_FORECAST: DsForecastData = {
     {
       minggu: '2026-11-16',
       unit: 40,
-      unit_bawah: 17,
-      unit_atas: 53,
+      unit_bawah: 15,
+      unit_atas: 54,
       pendapatan: 613188,
       pendapatan_bawah: 272647,
       pendapatan_atas: 1154173,
@@ -130,8 +156,8 @@ const MOCK_FORECAST: DsForecastData = {
     {
       minggu: '2026-11-23',
       unit: 38,
-      unit_bawah: 15,
-      unit_atas: 51,
+      unit_bawah: 13,
+      unit_atas: 53,
       pendapatan: 597510,
       pendapatan_bawah: 256969,
       pendapatan_atas: 1138495,
@@ -139,7 +165,8 @@ const MOCK_FORECAST: DsForecastData = {
   ],
   catatan: [
     'Seluruh angka berasal dari transaksi sintetis, bukan nota riil.',
-    'Interval 90% dihitung dari kuantil residual holdout, bukan asumsi normal.',
+    'Interval unit 90% dihitung dari kuantil residual pekan development, bukan asumsi normal.',
+    'Model final dipilih sebelum holdout (Huber, lebih tahan terhadap pekan ekstrem). Evaluasi holdout bersifat ex-ante.',
     'Pendapatan adalah nilai sewa, tanpa denda dan tanpa pengeluaran.',
   ],
 };
@@ -158,6 +185,17 @@ const MOCK_REVENUE_RECAP: DsRevenueRecapData = {
     unit_disewa: 7705,
     pelanggan_unik: 399,
     rata_nilai_pesanan: 47239.31,
+  },
+  pesanan_sah_non_batal: {
+    jumlah: 2461,
+    pendapatan: 116229500,
+    unit_disewa: 7723,
+    pelanggan_unik: 399,
+    rata_nilai_pesanan: 47228.57,
+  },
+  pesanan_batal: {
+    jumlah: 104,
+    nilai_dikeluarkan: 4885500,
   },
   kategori_teratas: 'Tenda',
   alat_teratas: {

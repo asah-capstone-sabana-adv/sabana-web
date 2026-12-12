@@ -11,7 +11,7 @@ export type AssistantFunction =
 
 export type AssistantStatus = 'answered' | 'clarify' | 'rejected' | 'error';
 
-export type AssistantAnsweredBy = 'template' | 'llm' | 'mock-local';
+export type AssistantAnsweredBy = 'template' | 'llm';
 
 export type AssistantRowTone = 'default' | 'warning' | 'danger' | 'success';
 
@@ -32,7 +32,7 @@ export interface AssistantDataCard {
 export interface AssistantOption {
   label: string;
   query: string;
-  function_hint?: AssistantFunction;
+  function_hint?: AssistantFunction | null;
 }
 
 export interface AssistantMeta {

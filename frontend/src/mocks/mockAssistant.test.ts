@@ -308,6 +308,7 @@ test('daftar_anomali prioritizes overdue orders and uses template metadata', () 
   assert.equal(res.meta.function, 'daftar_anomali');
   assert.equal(res.meta.answered_by, 'template');
   assert.equal(res.meta.router_confidence, null);
+  assert.deepEqual(res.meta.args, {});
   assert.ok(res.data);
   assert.equal(res.data.rows.length, 1);
   assert.equal(res.data.rows[0].label, 'ORD-202612-001');
@@ -326,6 +327,7 @@ test('briefing puts anomalies first and avoids duplicating recap orders', () => 
   assert.equal(res.meta.function, 'briefing');
   assert.equal(res.meta.answered_by, 'template');
   assert.equal(res.meta.router_confidence, null);
+  assert.deepEqual(res.meta.args, {});
   assert.ok(res.data);
   assert.equal(res.data.rows[0].label, 'ORD-202612-001');
   assert.equal(res.data.rows.length, 5);
@@ -334,6 +336,80 @@ test('briefing puts anomalies first and avoids duplicating recap orders', () => 
   const labels = res.data.rows.map((row) => row.label);
   assert.equal(new Set(labels).size, labels.length);
   assert.ok(labels.some((label) => label.includes('ORD-202612-002')));
+});
+
+test('daftar_anomali covers stale pickups and stock over-capacity', () => {
+  const stocksWithMismatch = sampleStocks.map((stock) =>
+    stock.id === 'TND-03' ? { ...stock, totalStock: 9 } : stock
+  );
+  const staleOrder: OrderRecord = {
+    ...sampleOrders[2],
+    id: 'ord-stale',
+    receiptCode: 'ORD-202612-099',
+    pickupDate: '2026-12-01',
+  };
+
+  const res = askMockAssistant('ada yang janggal hari ini?', {
+    stocks: stocksWithMismatch,
+    orders: [...sampleOrders, staleOrder],
+    today: '2026-12-02',
+  });
+
+  assert.equal(res.status, 'answered');
+  assert.equal(res.meta.function, 'daftar_anomali');
+  assert.ok(res.data);
+  assert.equal(res.data.rows.length, 3);
+  assert.equal(res.data.rows[0].label, 'ORD-202612-001');
+  assert.match(res.data.rows[0].value, /terlambat 1 hari/);
+  assert.equal(res.data.rows[1].label, 'ORD-202612-099');
+  assert.match(res.data.rows[1].value, /jadwal ambil terlewat 1 hari/);
+  assert.equal(res.data.rows[2].label, 'Tenda Dome 4 Orang');
+  assert.equal(res.data.rows[2].value, 'unit dalam kondisi khusus 10, melebihi total 9');
+});
+
+test('greeting returns clarify with contract starter options', () => {
+  const res = askMockAssistant('pagi kak', {
+    stocks: sampleStocks,
+    orders: sampleOrders,
+    today: '2026-12-02',
+  });
+
+  assert.equal(res.status, 'clarify');
+  assert.equal(res.meta.function, null);
+  assert.equal(res.meta.answered_by, 'template');
+  assert.equal(res.meta.router_confidence, null);
+  assert.deepEqual(res.meta.args, {});
+  assert.deepEqual(
+    res.options.map((option) => option.label),
+    ['Rekap hari ini', 'Briefing pagi', 'Ada yang janggal?']
+  );
+});
+
+test('thanks returns clarify without options', () => {
+  const res = askMockAssistant('makasih kak', {
+    stocks: sampleStocks,
+    orders: sampleOrders,
+    today: '2026-12-02',
+  });
+
+  assert.equal(res.status, 'clarify');
+  assert.equal(res.meta.function, null);
+  assert.equal(res.meta.answered_by, 'template');
+  assert.equal(res.meta.router_confidence, null);
+  assert.deepEqual(res.meta.args, {});
+  assert.equal(res.options.length, 0);
+});
+
+test('greeting with a real question still routes to the right function', () => {
+  const res = askMockAssistant('halo, stok tenda berapa?', {
+    stocks: sampleStocks,
+    orders: sampleOrders,
+    today: '2026-12-02',
+  });
+
+  assert.equal(res.status, 'answered');
+  assert.equal(res.meta.function, 'cari_stok');
+  assert.equal(res.meta.answered_by, 'template');
 });
 
 test('briefing returns the empty-state sentence when nothing needs attention', () => {
