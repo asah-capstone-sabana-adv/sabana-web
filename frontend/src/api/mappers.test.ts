@@ -289,3 +289,22 @@ test('toChatDraftResult marks empty draft as low, preserves null quantity, flags
     { itemId: 'TND-03', name: 'Tenda Kapasitas 2', confidence: 0.4 },
   ]);
 });
+
+test('toChatDraftResult maps customer_city to customerOrigin and translates AI warning codes', () => {
+  const result = toChatDraftResult({
+    draft: {
+      customer_name: 'Rudi Hartono',
+      customer_phone: '08784156268',
+      customer_city: 'Solo',
+      warnings: ['LLM_SKIPPED', 'ITEMS_NOT_EXTRACTED', 'Peringatan kustom'],
+      items: [],
+    },
+  });
+
+  assert.equal(result.customerOrigin, 'Solo');
+  assert.deepEqual(result.warnings, [
+    'Chat tidak terbaca otomatis, cek manual',
+    'Barang belum terbaca dari chat',
+    'Peringatan kustom',
+  ]);
+});

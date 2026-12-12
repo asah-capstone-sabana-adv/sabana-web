@@ -436,12 +436,19 @@ export function toStockSummary(summary: StockSummaryDataDTO) {
   };
 }
 
+const CHAT_WARNING_LABELS: Record<string, string> = {
+  LLM_SKIPPED: 'Chat tidak terbaca otomatis, cek manual',
+  ITEMS_NOT_EXTRACTED: 'Barang belum terbaca dari chat',
+};
+
 export function toChatDraftResult(
   dto: ChatExtractionDataDTO,
   fallbackRequestId?: string
 ): ChatDraftResult {
   const draft = dto.draft;
-  const warnings = Array.isArray(draft.warnings) ? draft.warnings : [];
+  const warnings = Array.isArray(draft.warnings)
+    ? draft.warnings.map((warn) => CHAT_WARNING_LABELS[warn] ?? warn)
+    : [];
   const mappedItems = draft.items.map((item) => {
     const flags = Array.isArray(item.flags) ? item.flags : [];
     const candidates = Array.isArray(item.candidates)
@@ -483,6 +490,7 @@ export function toChatDraftResult(
   return {
     customerName: draft.customer_name || undefined,
     customerPhone: draft.customer_phone || undefined,
+    customerOrigin: draft.customer_city || undefined,
     pickupDate: draft.pickup_date || undefined,
     returnDate: draft.return_date || undefined,
     mentionedDurationDays: draft.mentioned_duration_days || undefined,

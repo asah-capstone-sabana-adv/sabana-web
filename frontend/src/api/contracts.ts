@@ -277,6 +277,7 @@ export interface ChatExtractedItemDTO {
 export interface ChatOrderDraftDTO {
   customer_name?: string | null;
   customer_phone?: string | null;
+  customer_city?: string | null;
   pickup_date?: string | null;
   return_date?: string | null;
   mentioned_duration_days?: number | null;
