@@ -1,4 +1,5 @@
 import type { LoginResult, StaffUser } from '../types/auth';
+import { ASSISTANT_HISTORY_STORAGE_KEY } from './assistantHistory';
 
 const TOKEN_KEY = 'sabana_auth_token';
 const USER_KEY = 'sabana_current_user';
@@ -120,6 +121,7 @@ export function clearSession(): void {
     storage.removeItem(TOKEN_KEY);
     storage.removeItem(USER_KEY);
     storage.removeItem(EXPIRES_KEY);
+    storage.removeItem(ASSISTANT_HISTORY_STORAGE_KEY);
   }
 }
 

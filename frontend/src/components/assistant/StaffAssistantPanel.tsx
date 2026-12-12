@@ -26,6 +26,12 @@ import type {
 import type { DetailedStockItem } from '../../types/inventory';
 import type { OrderRecord } from '../../types/order';
 import { APPLE_SPRING_DEFAULT, triggerHaptic } from '../../utils/appleMotion';
+import {
+  clearAssistantHistory,
+  loadAssistantHistory,
+  saveAssistantHistory,
+} from '../../utils/assistantHistory';
+import { readSession } from '../../utils/authSession';
 import { AssistantDataCard } from './AssistantDataCard';
 import { SabanaAiOrb } from './SabanaAiOrb';
 
@@ -92,13 +98,20 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
   onOpenQuickOrder,
 }) => {
   const prefersReduced = useReducedMotion();
-  const [messages, setMessages] = useState<AssistantMessage[]>([]);
+  const historyScope = readSession()?.user.username || staffName || 'default';
+  const [messages, setMessages] = useState<AssistantMessage[]>(() =>
+    loadAssistantHistory(historyScope)
+  );
   const [inputValue, setInputValue] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showQuickDrawer, setShowQuickDrawer] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    saveAssistantHistory(messages, historyScope);
+  }, [messages, historyScope]);
 
   useEffect(() => {
     // Jangan scroll saat sheet baru dibuka (belum ada pesan) agar tidak berebut frame dengan animasi masuk.
@@ -252,6 +265,7 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
               onClick={() => {
                 triggerHaptic(8);
                 setMessages([]);
+                clearAssistantHistory();
               }}
               aria-label="Bersihkan riwayat percakapan asisten"
               title="Mulai obrolan baru"
