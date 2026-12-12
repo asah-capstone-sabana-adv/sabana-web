@@ -65,3 +65,14 @@ test('orderService.getOrders performs case-insensitive search on id_pesanan and 
     pool.query = originalQuery;
   }
 });
+
+test('orderService.resolveChangedBy prefers username, falls back to email or id from JWT payload', () => {
+  assert.equal(
+    orderService.resolveChangedBy({ id: 7, email: 'kasir2@sabana.id', role: 'PEGAWAI' }),
+    'kasir2@sabana.id'
+  );
+  assert.equal(orderService.resolveChangedBy({ id: 9, role: 'PEGAWAI' }), '9');
+  assert.equal(orderService.resolveChangedBy({ username: 'admin_toko', email: 'a@b.c' }), 'admin_toko');
+  assert.equal(orderService.resolveChangedBy(null), 'pegawai1');
+  assert.equal(orderService.resolveChangedBy({ email: 'a'.repeat(70) }).length, 50);
+});

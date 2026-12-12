@@ -199,6 +199,14 @@ const validateOrderItemsAndDates = async (connection, pickupDate, returnDate, it
   return dbItemMap;
 };
 
+const resolveChangedBy = (user) => {
+  const raw =
+    user?.username ||
+    user?.email ||
+    (user?.id !== undefined && user?.id !== null ? String(user.id) : 'pegawai1');
+  return String(raw).trim().slice(0, 50) || 'pegawai1';
+};
+
 const getOrders = async ({
   page = 1,
   limit = 20,
@@ -669,7 +677,7 @@ const createOrder = async (payload, user = {}) => {
       );
     }
 
-    const changedBy = user.username || 'pegawai1';
+    const changedBy = resolveChangedBy(user);
     const initNote =
       source === 'OFFLINE_WALKIN'
         ? 'Pesanan dibuat via walk-in'
@@ -898,7 +906,7 @@ const updateOrderStatus = async (orderId, payload, user = {}) => {
       orderId,
     ]);
 
-    const changedBy = user.username || 'pegawai1';
+    const changedBy = resolveChangedBy(user);
     await connection.query(
       'INSERT INTO riwayat_status (id_pesanan, status, changed_by, note) VALUES (?, ?, ?, ?)',
       [orderId, newStatus, changedBy, payload.note || null]
@@ -1007,4 +1015,5 @@ module.exports = {
   updateOrderStatus,
   recordItemConditions,
   calculateRentalDays,
+  resolveChangedBy,
 };
