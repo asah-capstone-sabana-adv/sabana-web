@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, ArrowRight, Clock, Layers, Package, Calendar, Info, Sunrise } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Clock, Layers, Package, Calendar, Info, Sunrise, Wrench } from 'lucide-react';
 import type { AssistantDataCard as AssistantDataCardData, AssistantFunction } from '../../types/assistant';
 
 interface AssistantDataCardProps {
@@ -43,6 +43,11 @@ const FUNCTION_META: Record<
     navLabel: 'Lihat Rekap Lengkap',
     target: 'rekap',
   },
+  kondisi_stok: {
+    label: 'Kondisi Stok',
+    navLabel: 'Lihat semua di Stok',
+    target: 'stok',
+  },
 };
 
 const FALLBACK_META: (typeof FUNCTION_META)[AssistantFunction] = {
@@ -65,6 +70,8 @@ function renderFunctionIcon(fn: AssistantFunction) {
       return <AlertTriangle className="w-3.5 h-3.5" />;
     case 'briefing':
       return <Sunrise className="w-3.5 h-3.5" />;
+    case 'kondisi_stok':
+      return <Wrench className="w-3.5 h-3.5" />;
     default:
       return <Info className="w-3.5 h-3.5" />;
   }

@@ -7,7 +7,8 @@ export type AssistantFunction =
   | 'rekap_harian'
   | 'cari_pesanan'
   | 'daftar_anomali'
-  | 'briefing';
+  | 'briefing'
+  | 'kondisi_stok';
 
 export type AssistantStatus = 'answered' | 'clarify' | 'rejected' | 'error';
 
