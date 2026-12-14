@@ -297,73 +297,77 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
               </h2>
             </div>
 
-            {/* 2-Column Bento Quick Actions + Compact Prompt Chips */}
+            {/* Quick Actions + Compact Prompt Chips */}
             <div className="space-y-3 mt-auto">
-              <div className="grid grid-cols-2 gap-2.5">
-                {BENTO_ACTIONS.map((item) => {
+              <div className={`rounded-[20px] border overflow-hidden ${cardSurface}`}>
+                {BENTO_ACTIONS.map((item, idx) => {
                   const Icon = item.icon;
                   return (
                     <button
                       key={item.title}
                       type="button"
                       onClick={() => void submitQuestion(item.query)}
-                      className={`apple-pressable rounded-[20px] border p-3.5 text-left flex flex-col justify-between gap-3 transition-colors cursor-pointer ${cardSurface}`}
+                      className={`apple-pressable w-full px-3.5 py-3 flex items-center gap-3 text-left transition-colors cursor-pointer ${
+                        idx > 0 ? `border-t ${isDark ? 'border-white/8' : 'border-black/[0.06]'}` : ''
+                      } ${isDark ? 'hover:bg-white/5' : 'hover:bg-black/[0.02]'}`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${
-                            item.tone === 'emerald'
-                              ? isDark
-                                ? 'bg-[#2DD4BF]/16 text-[#2DD4BF]'
-                                : 'bg-[#1F7A72]/14 text-[#1F7A72]'
-                              : isDark
-                                ? 'bg-[#F87171]/16 text-[#F87171]'
-                                : 'bg-[#E63C3A]/12 text-[#D93829]'
-                          }`}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </span>
-                        <ArrowRight className={`w-3.5 h-3.5 shrink-0 ${mutedText}`} />
-                      </div>
-                      <div>
-                        <div className="text-[13px] font-bold leading-snug tracking-[-0.01em]">
+                      <span
+                        className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 ${
+                          item.tone === 'emerald'
+                            ? isDark
+                              ? 'bg-[#2DD4BF]/16 text-[#2DD4BF]'
+                              : 'bg-[#1F7A72]/14 text-[#1F7A72]'
+                            : isDark
+                              ? 'bg-[#F87171]/16 text-[#F87171]'
+                              : 'bg-[#E63C3A]/12 text-[#D93829]'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-[13px] font-bold leading-snug tracking-[-0.01em]">
                           {item.title}
-                        </div>
-                        <p className={`text-[11px] leading-snug mt-1 ${mutedText}`}>
+                        </span>
+                        <span className={`block text-[11px] leading-snug mt-0.5 ${mutedText}`}>
                           {item.desc}
-                        </p>
-                      </div>
+                        </span>
+                      </span>
+                      <ArrowRight className={`w-3.5 h-3.5 shrink-0 ${mutedText}`} />
                     </button>
                   );
                 })}
-              </div>
 
-              {onOpenQuickOrder && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic(8);
-                    onOpenQuickOrder();
-                  }}
-                  className={`apple-pressable w-full rounded-[18px] border px-3.5 py-3 flex items-center gap-3 text-left transition-colors cursor-pointer ${cardSurface}`}
-                >
-                  <span
-                    className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 ${isDark ? 'bg-[#2DD4BF]/16 text-[#2DD4BF]' : 'bg-[#1F7A72]/14 text-[#1F7A72]'
-                      }`}
+                {onOpenQuickOrder && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(8);
+                      onOpenQuickOrder();
+                    }}
+                    className={`apple-pressable w-full px-3.5 py-3 flex items-center gap-3 text-left transition-colors cursor-pointer border-t ${
+                      isDark
+                        ? 'border-white/8 hover:bg-white/5'
+                        : 'border-black/[0.06] hover:bg-black/[0.02]'
+                    }`}
                   >
-                    <MessageSquarePlus className="w-4 h-4" />
-                  </span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-[13px] font-bold leading-snug">
-                      Catat Pesanan dari Chat WA
+                    <span
+                      className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 ${isDark ? 'bg-[#2DD4BF]/16 text-[#2DD4BF]' : 'bg-[#1F7A72]/14 text-[#1F7A72]'
+                        }`}
+                    >
+                      <MessageSquarePlus className="w-4 h-4" />
                     </span>
-                    <span className={`block text-[11px] leading-snug mt-0.5 ${mutedText}`}>
-                      Tempel chat pelanggan, AI susun drafnya
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[13px] font-bold leading-snug">
+                        Catat Pesanan dari Chat WA
+                      </span>
+                      <span className={`block text-[11px] leading-snug mt-0.5 ${mutedText}`}>
+                        Tempel chat pelanggan, AI susun drafnya
+                      </span>
                     </span>
-                  </span>
-                  <ArrowRight className={`w-3.5 h-3.5 shrink-0 ${mutedText}`} />
-                </button>
-              )}
+                    <ArrowRight className={`w-3.5 h-3.5 shrink-0 ${mutedText}`} />
+                  </button>
+                )}
+              </div>
 
               <div className="flex flex-wrap gap-2">
                 {QUICK_PROMPTS.slice(0, 2).map((chip) => (
@@ -515,7 +519,7 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                   )}
 
                   {status === 'answered' && (
-                    <div className="mt-2.5 pt-2 border-t border-black/6 dark:border-white/10 flex items-center justify-between gap-2">
+                    <div className="mt-2.5 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
@@ -609,7 +613,7 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
               transition={APPLE_SPRING_DEFAULT}
               style={{ transformOrigin: 'bottom left' }}
-              className={`mb-2 rounded-[20px] border p-2.5 flex flex-wrap gap-1.5 ${cardSurface}`}
+              className="mb-2 px-0.5 flex flex-wrap gap-1.5"
             >
               {QUICK_PROMPTS.map((chip) => (
                 <button
@@ -637,10 +641,10 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
             </span>
           </span>
           <span
-            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+            className={`text-[10.5px] font-semibold tabular-nums ${
               isDark
-                ? 'bg-[#666533]/25 text-[#E7E1CE]'
-                : 'bg-[#666533]/14 text-[#39423D]'
+                ? 'text-[#A7A88D]'
+                : 'text-[#575550]'
             }`}
           >
             {stocks.length} stok · {orders.length} pesanan
