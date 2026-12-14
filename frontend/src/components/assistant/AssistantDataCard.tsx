@@ -98,14 +98,6 @@ export const AssistantDataCard: React.FC<AssistantDataCardProps> = ({
 }) => {
   const meta = FUNCTION_META[card.function] ?? FALLBACK_META;
 
-  const surfaceClass = isMountainGlass
-    ? isDark
-      ? 'bg-[#0F2426]/85 border-white/14 text-[#EEF6F5]'
-      : 'bg-[#FFFFFF]/80 border-white/70 text-[#0D2423]'
-    : isDark
-      ? 'bg-[#1D211D] border-white/12 text-[#F4F2EE]'
-      : 'bg-[#FFFFFF] border-black/8 text-[#141414] shadow-[0_6px_18px_rgba(20,20,20,0.05)]';
-
   const mutedClass = isMountainGlass
     ? isDark
       ? 'text-[#9EC5C1]'
@@ -123,8 +115,8 @@ export const AssistantDataCard: React.FC<AssistantDataCardProps> = ({
       : 'border-black/8';
 
   return (
-    <div className={`mt-2.5 rounded-[18px] border overflow-hidden ${surfaceClass}`}>
-      <div className={`px-3.5 py-2.5 border-b flex items-center justify-between gap-2 ${dividerClass}`}>
+    <div className={`mt-3 border-t ${dividerClass}`}>
+      <div className="pt-2.5 pb-1 flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-tight">
           <span className="text-[#E63C3A] dark:text-[#F95C4B]">
             {renderFunctionIcon(card.function)}
@@ -152,7 +144,7 @@ export const AssistantDataCard: React.FC<AssistantDataCardProps> = ({
             return (
               <div
                 key={`${row.label}-${idx}`}
-                className="px-3.5 py-2.5 flex flex-col gap-0.5"
+                className="py-2 flex flex-col gap-0.5"
               >
                 <span className="text-[12px] font-semibold leading-snug">
                   {row.label}
@@ -165,7 +157,7 @@ export const AssistantDataCard: React.FC<AssistantDataCardProps> = ({
           })}
         </div>
       ) : (
-        <div className={`px-3.5 py-3 text-[11.5px] ${mutedClass}`}>
+        <div className={`py-2 text-[11.5px] ${mutedClass}`}>
           Tidak ada baris rincian untuk ditampilkan.
         </div>
       )}
@@ -174,14 +166,14 @@ export const AssistantDataCard: React.FC<AssistantDataCardProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTarget(meta.target)}
-          className={`w-full px-3.5 py-2.5 border-t flex items-center justify-between text-[11.5px] font-semibold transition-colors cursor-pointer ${dividerClass} ${
+          className={`w-full mt-1 pt-2 border-t flex items-center justify-between text-[11.5px] font-semibold transition-opacity cursor-pointer hover:opacity-70 ${dividerClass} ${
             isMountainGlass
               ? isDark
-                ? 'hover:bg-white/8 text-[#9FE6D8]'
-                : 'hover:bg-white/50 text-[#0D2B2A]'
+                ? 'text-[#9FE6D8]'
+                : 'text-[#0D2B2A]'
               : isDark
-                ? 'hover:bg-white/6 text-[#F4F2EE]'
-                : 'hover:bg-[#FAF8F5] text-[#141414]'
+                ? 'text-[#F4F2EE]'
+                : 'text-[#141414]'
           }`}
         >
           <span>

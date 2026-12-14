@@ -200,11 +200,9 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
 
   const aiCanvasClass = isDark ? 'sabana-ai-canvas-dark' : 'sabana-ai-canvas';
   const aiCardClass = isDark
-    ? 'mira-ambient-card border border-white/10 text-[#F5F4F1] shadow-[0_10px_28px_rgba(0,0,0,0.28)]'
-    : 'mira-ambient-card border border-black/[0.07] text-[#141414] shadow-[0_6px_18px_rgba(20,20,20,0.05)]';
-  const aiInnerCardClass = isDark
-    ? 'bg-white/[0.04] border border-white/10'
-    : 'bg-white/55 border border-black/[0.07]';
+    ? 'mira-ambient-card border border-white/10 text-[#F5F4F1]'
+    : 'mira-ambient-card border border-black/[0.07] text-[#141414]';
+  const aiDividerClass = isDark ? 'border-white/10' : 'border-black/[0.06]';
   const aiFieldClass = isDark
     ? 'bg-white/[0.04] border-white/12 text-[#F5F4F1] placeholder-[#8E9893] focus:bg-[#18211E] focus:border-[#34D399]'
     : 'bg-white/70 border-black/[0.08] text-[#141414] placeholder-[#6E6A63] focus:bg-[#FFFFFF] focus:border-[#1F7A72]';
@@ -656,10 +654,12 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                               setRawChatInput(sample.text);
                               onShowToast?.('success', `Contoh "${sample.label}" dimuat.`);
                             }}
-                            className={`min-w-[160px] max-w-[245px] rounded-[16px] px-3.5 py-2.5 text-left transition-all cursor-pointer border shrink-0 ${isSampleActive
-                              ? `mira-pill-gradient border-[#1F7A72]/40 shadow-[0_2px_10px_rgba(31,122,114,0.10)] ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'
+                            className={`min-w-[160px] max-w-[245px] rounded-[14px] px-3.5 py-2.5 text-left transition-colors cursor-pointer border shrink-0 ${isSampleActive
+                              ? `mira-pill-gradient border-[#1F7A72]/40 ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'
                               }`
-                              : `${aiCardClass} ${isDark ? 'hover:border-white/20' : 'hover:border-black/20'}`
+                              : isDark
+                                ? 'bg-transparent border-white/12 hover:border-white/25 text-[#F5F4F1]'
+                                : 'bg-transparent border-black/10 hover:border-black/20 text-[#141414]'
                               }`}
                           >
                             <div className="text-[12.5px] font-bold whitespace-nowrap truncate">
@@ -686,10 +686,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       setRawChatInput(e.target.value);
                     }}
                     placeholder="Tempel atau ketik chat WhatsApp pelanggan di sini..."
-                    className={`w-full min-h-[168px] rounded-[20px] px-4 py-3.5 text-[14px] shadow-[0_6px_18px_rgba(20,20,20,0.05)] focus:outline-none resize-none leading-[1.6] max-h-[260px] overflow-y-auto ${aiCardClass} ${isDark
-                      ? 'placeholder-[#8E9893] focus:border-[#34D399]'
-                      : 'placeholder-[#6E6A63] focus:border-[#1F7A72]'
-                      }`}
+                    className={`w-full min-h-[168px] rounded-[18px] border px-4 py-3.5 text-[14px] focus:outline-none resize-none leading-[1.6] max-h-[260px] overflow-y-auto ${aiFieldClass}`}
                   />
 
                   {aiFailure && (
@@ -771,11 +768,11 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
             {hasExtracted && !isAiProcessing && (
               <div className="space-y-3.5 sabana-ai-bubble-in">
                 {rawChatInput.trim() && (
-                  <div className={`rounded-[16px] overflow-hidden ${aiCardClass}`}>
+                  <div className={`border-y ${aiDividerClass}`}>
                     <button
                       type="button"
                       onClick={() => setShowRawChatRef((prev) => !prev)}
-                      className={`w-full px-3.5 py-2 flex items-center justify-between gap-2 text-[11.5px] font-semibold cursor-pointer ${isDark ? 'text-[#C8D4CB]' : 'text-[#4A463F]'
+                      className={`w-full px-0.5 py-2 flex items-center justify-between gap-2 text-[11.5px] font-semibold cursor-pointer ${isDark ? 'text-[#C8D4CB]' : 'text-[#4A463F]'
                         }`}
                     >
                       <span>Teks Chat Pelanggan</span>
@@ -786,8 +783,8 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       )}
                     </button>
                     {showRawChatRef && (
-                      <div className={`px-3.5 pb-2.5 text-[11.5px] leading-[1.5] whitespace-pre-line max-h-28 overflow-y-auto border-t pt-2 ${isDark ? 'text-[#C8D4CB] border-white/10' : 'text-[#57534E] border-black/6'
-                        }`}>
+                      <div className={`px-0.5 pb-2.5 text-[11.5px] leading-[1.5] whitespace-pre-line max-h-28 overflow-y-auto border-t pt-2 ${isDark ? 'text-[#C8D4CB]' : 'text-[#57534E]'
+                        } ${aiDividerClass}`}>
                         {rawChatInput.trim()}
                       </div>
                     )}
@@ -843,7 +840,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                           AI belum menemukan daftar alat yang cocok. Pastikan chat memuat nama
                           penyewa, tanggal ambil, dan daftar alat, misalnya:
                         </p>
-                        <div className={`rounded-[10px] px-2.5 py-2 text-[10.5px] leading-relaxed font-mono whitespace-pre-line ${isDark ? 'bg-black/25 text-[#FECACA]' : 'bg-white/70 text-[#7F1D1D]'
+                        <div className={`text-[10.5px] leading-relaxed font-mono whitespace-pre-line ${isDark ? 'text-[#FECACA]/90' : 'text-[#7F1D1D]/90'
                           }`}>
                           {'Nama: Rudi\nTanggal ambil: 12 Des 2026\n1. Carrier 60L 2 buah'}
                         </div>
@@ -876,8 +873,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                   ref={extractedCardRef}
                   className={`rounded-[20px] p-4 space-y-3.5 overflow-hidden ${aiCardClass}`}
                 >
-                  <div className={`flex items-center justify-between pb-2.5 border-b ${isDark ? 'border-white/10' : 'border-black/8'
-                    }`}>
+                  <div className={`flex items-center justify-between pb-2.5 border-b ${aiDividerClass}`}>
                     <div className={`flex items-center gap-1.5 text-[13px] font-bold ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'
                       }`}>
                       {showFormatWarning ? (
@@ -893,16 +889,12 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                           : 'Hasil Ekstraksi Pesanan'}
                       </span>
                     </div>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${isDark ? 'bg-white/10 text-[#C8D4CB]' : 'bg-black/[0.04] text-[#57534E]'
-                      }`}>
-                      {rentalDays} Hari
-                    </span>
                   </div>
 
                   {!showFormatWarning && aiDraftMeta.warnings.length > 0 && (
-                    <div className={`rounded-[12px] border px-3 py-2 space-y-1 text-[11.5px] ${isDark
-                      ? 'border-[#F59E0B]/35 bg-[#F59E0B]/10 text-[#FCD34D]'
-                      : 'border-[#FCD34D] bg-[#FEF3C7]/70 text-[#92400E]'
+                    <div className={`border-l-2 pl-2.5 space-y-1 text-[11.5px] ${isDark
+                      ? 'border-[#F59E0B]/70 text-[#FCD34D]'
+                      : 'border-[#D97706]/70 text-[#92400E]'
                       }`}>
                       {aiDraftMeta.warnings.map((warn, idx) => (
                         <div key={idx} className="flex items-start gap-1.5 leading-snug">
@@ -1028,7 +1020,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsPickerOpen((prev) => !prev)}
-                        className={`px-3 py-1 rounded-full text-[11.5px] font-semibold flex items-center gap-1 cursor-pointer transition-colors ${aiSecondaryButtonClass}`}
+                        className={`min-h-[36px] px-1 text-[11.5px] font-semibold flex items-center gap-1 cursor-pointer transition-opacity hover:opacity-70 ${isDark ? 'text-[#34D399]' : 'text-[#1F7A72]'}`}
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>{isPickerOpen ? 'Tutup' : 'Tambah Alat'}</span>
@@ -1036,7 +1028,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                     </div>
 
                     {isPickerOpen && (
-                      <div className={`p-2.5 rounded-[14px] space-y-2 max-h-44 overflow-y-auto ${aiInnerCardClass}`}>
+                      <div className={`max-h-44 overflow-y-auto border-y divide-y ${aiDividerClass}`}>
                         {detailedStocks.map((stock) => {
                           const activeVar =
                             stock.variants && stock.variants.length > 0
@@ -1045,10 +1037,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                           return (
                             <div
                               key={stock.id}
-                              className={`p-2.5 rounded-[12px] space-y-1.5 ${isDark
-                                ? 'bg-white/[0.06] border border-white/10'
-                                : 'bg-white border border-black/8'
-                                }`}
+                              className="py-2.5 space-y-1.5"
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <div className="min-w-0">
@@ -1100,9 +1089,9 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                     )}
 
                     {aiDraft.items.length === 0 ? (
-                      <div className={`p-3.5 rounded-[14px] border border-dashed text-[12px] text-center space-y-2 ${isDark
-                        ? 'border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#FCD34D]'
-                        : 'border-[#F59E0B]/55 bg-[#FEF3C7]/45 text-[#78350F]'
+                      <div className={`border-l-2 pl-3 py-1 text-[12px] space-y-2 ${isDark
+                        ? 'border-[#F59E0B]/70 text-[#FCD34D]'
+                        : 'border-[#D97706]/70 text-[#78350F]'
                         }`}>
                         <div>AI belum bisa membaca barang, isi manual.</div>
                         <button
@@ -1115,9 +1104,9 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                         </button>
                       </div>
                     ) : (
-                      <div className={`divide-y rounded-[14px] ${aiInnerCardClass} ${isDark ? 'divide-white/10' : 'divide-black/8'}`}>
+                      <div className={`divide-y ${aiDividerClass}`}>
                         {aiDraft.items.map((it) => (
-                          <div key={it.id} className="px-3 py-2.5 space-y-2">
+                          <div key={it.id} className="py-2.5 space-y-2">
                             <div className="flex items-center justify-between gap-2">
                               <div className="min-w-0">
                                 <div className={`text-[12px] font-semibold truncate ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'
@@ -1251,7 +1240,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                   </div>
 
                   {/* Bottom Summary & Action Pills */}
-                  <div className={`rounded-[16px] p-3.5 space-y-3 ${aiInnerCardClass}`}>
+                  <div className={`pt-3 border-t space-y-3 ${aiDividerClass}`}>
                     <div className="flex items-center justify-between">
                       <span className={`text-[12.5px] font-semibold ${aiMutedClass}`}>
                         Total Sewa ({rentalDays} Hari)
@@ -1291,8 +1280,8 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
 
           {/* Bottom-pinned Mira action dock (menggantikan posisi bottom nav saat di Tambah Pesanan) */}
           {!hasExtracted && (
-            <div className="sticky bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.15rem))] z-20 pt-1">
-              <div className={`rounded-[24px] p-2.5 flex items-center justify-between gap-2 shadow-[0_12px_28px_rgba(20,20,20,0.18)] backdrop-blur-md ${aiCardClass}`}>
+            <div className="sticky bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.15rem))] z-20">
+              <div className={`border-t px-0.5 py-2 flex items-center justify-between gap-2 backdrop-blur-md ${aiDividerClass} ${isDark ? 'bg-[#0F1714]/85' : 'bg-[#F7F5EE]/85'}`}>
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
                   <button
                     type="button"
