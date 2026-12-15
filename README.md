@@ -2,6 +2,8 @@
 
 Aplikasi web Sabana Adventure: katalog untuk pelanggan dan panel admin untuk pegawai. Terdiri dari frontend (React + Vite + Tailwind CSS) dan backend API (Express + Joi).
 
+> **Tautan Langsung Panduan Penggunaan Produk (Dokumen Guideline):** [Buka Panduan Penggunaan Produk →](#panduan-penggunaan-produk)
+
 ## PWA (Progressive Web App — Mobile-First)
 
 Mayoritas operasional harian (cek stok, serah terima, pengembalian, dan rekap) dilakukan pegawai langsung lewat **HP**. Karena itu, frontend dirancang mendukung **PWA (Standalone Mode)** agar tampilan penuh bisa dipakai langsung dari Home Screen perangkat dengan efisien dan efektif tanpa harus bolak-balik membuka web browser:
@@ -17,14 +19,14 @@ Mayoritas operasional harian (cek stok, serah terima, pengembalian, dan rekap) d
 
 Antarmuka Sabana Adventure dirancang dengan pendekatan **Mobile-First Unified Layout** (bukan mengikuti template admin sidebar generik) berdasarkan observasi langsung operasional pegawai toko:
 
-1. **Tampilan Desktop Sengaja Menyerupai Mobile (`max-w-[560px]` rata tengah)**:
+1. **Tampilan Desktop Sengaja Menyerupai Mobile (`max-w-[430px]` rata tengah)**:
    - Di kasir dan lokasi penyewaan Sabana Adventure Jombor **tidak tersedia laptop maupun monitor**; seluruh operasional harian (cek stok di gudang, serah terima alat, pencatatan pesanan, dan balas chat WhatsApp) dilakukan sepenuhnya melalui ponsel pegawai.
-   - Oleh karena itu, seluruh aplikasi dirancang **100% mobile-first** tanpa memecah ke template dashboard sidebar desktop yang tidak relevan dengan kondisi toko. Saat dibuka di browser komputer (mis. untuk demonstrasi, evaluasi, atau pemantauan dari luar toko), konten tetap tampil identik dan terpusat rapi pada kolom `max-w-[560px]` di atas latar penuh (*full-bleed*).
+   - Oleh karena itu, seluruh aplikasi dirancang **100% mobile-first** tanpa memecah ke template dashboard sidebar desktop yang tidak relevan dengan kondisi toko. Saat dibuka di browser komputer (mis. untuk demonstrasi, evaluasi, atau pemantauan dari luar toko), konten tetap tampil identik dan terpusat rapi pada kolom `max-w-[430px]` di atas latar penuh (*full-bleed*).
 2. **Navigasi *Thumb-Zone* & *Bottom Sheet***:
    - Navigasi utama diletakkan di **Floating Bottom Nav** (4 tab: `Beranda`, `Pesanan`, `Stok`, `Pengaturan`) bersama tombol aksi cepat **Tambah Pesanan (AI / Walk-in)** agar mudah dijangkau satu ibu jari.
    - **Filter Pesanan** (`Rentang Waktu` & `Sumber Pesanan`) dan **Panduan Pegawai** menggunakan *Bottom Sheet* supaya daftar pesanan tidak terdorong ke bawah, dilengkapi pagination **Load More** (10 pesanan per tahap) untuk mengantisipasi lonjakan pesanan.
-3. **Tema Terang & Gelap Kontras Tinggi (`cardy-light` & `cardy-dark`)**:
-   - Menyediakan toggle **Tema Gelap** di menu Pengaturan dengan palet *obsidian frosted glass* agar tetap nyaman dan terbaca jelas saat operasional malam hari maupun siang hari, lengkap dengan dukungan `env(safe-area-inset-*)` untuk PWA iOS.
+3. **Tema Sabana Clean (`Terang | Gelap`) Kontras Tinggi**:
+   - Menyediakan sakelar langsung **Terang | Gelap** di menu **Pengaturan** (dengan tema gelap sebagai default) agar tetap nyaman dan terbaca jelas saat operasional malam hari maupun siang hari, lengkap dengan dukungan `env(safe-area-inset-*)` untuk PWA iOS.
 4. **Fokus Visualisasi DS Sesuai Ruang Lingkup**:
    - Halaman **Overview** menampilkan ringkasan stok real-time dan kartu accordion **`PREDIKSI 4 MINGGU`** (DS), sementara tab **Insight Bisnis** menyajikan data murni dari tim Data Science (grafik 4 minggu, rekap historis, rekomendasi) dengan label **`Data Sintetis · Prediksi`** serta daftar keterbatasan data.
    - Tab **Insight Bisnis** dibuka oleh **Dasbor Pemantauan** (`DsMonitoringDashboard`): jumlah pesanan, pendapatan, alat terlaris, persentase stok sedang disewa, tren pendapatan vs pengeluaran, dan rekap keuangan dengan filter tanggal dan kategori. Angka dihitung langsung dari basis data lewat `GET /api/v1/dashboard/summary` dan dimuat ulang tiap menit. Definisi angka: `sabana-data/docs/integrasi_dasbor.md`.
@@ -165,15 +167,102 @@ Frontend di-deploy ke Vercel dari folder `frontend/` (`https://sabana-adventure.
 
 Backend Express + TiDB Cloud (MySQL) berjalan terpisah di Render (`backend/`).
 
-## Panduan Penggunaan Singkat
+## Panduan Penggunaan Produk
 
-1. **Login Pegawai (`/`)**: Masuk menggunakan akun pegawai terdaftar. Jika sesi aktif tersimpan, aplikasi langsung membuka Admin Dashboard (Desktop & Mobile PWA).
-2. **Tambah Pesanan (Walk-in & Ekstraksi Chat AI)**:
-   - **Ekstraksi Chat AI**: Tempel teks pesan WhatsApp pelanggan, tinjau draf otomatis yang dihasilkan (item yang meragukan ditandai), lengkapi tanggal kembali/asal wilayah/metode bayar, lalu simpan sebagai pesanan berstatus `Diajukan` / `Booking`. Jika layanan AI tidak tersedia, form manual tetap dapat langsung diisi.
-   - **Kasir Walk-in**: Isi data pelanggan (Langkah 1), pilih peralatan sewa (Langkah 2), lalu tinjau estimasi biaya & konfirmasi pesanan (Langkah 3).
-3. **Manajemen Pesanan & Status**: Saring pesanan berdasarkan status (`Diajukan`, `Disiapkan`, `Diambil`, `Dikembalikan`, `Batal`), catat jenis jaminan fisik (`KTP`/`SIM`/`KTM`/`BPJS`/`NPWP`) saat pengambilan tanpa menyimpan foto identitas, dan catat kondisi barang saat pengembalian.
-4. **Manajemen Stok, Rekap Harian, & Overview**: Kelola daftar alat dan status kondisi (`Ready`, `Dicuci`, `Diperbaiki`, `Rusak`), pantau antrean **Rekap Harian** per tanggal, serta lihat ringkasan aset dan **Business Insight** di **Overview**.
-5. **Katalog Pelanggan (`/katalog`)**: Pelanggan dapat melihat daftar alat, mengatur jadwal sewa untuk estimasi biaya, mengajukan pesanan tanpa DP, dan melacak status lewat fitur **Cek Resi**.
+> Tautan langsung ke bagian ini: [`#panduan-penggunaan-produk`](#panduan-penggunaan-produk)
+
+Panduan ini membantu pegawai toko dan pelanggan menjalankan fitur utama **Sabana Adventure** mulai dari membuka aplikasi hingga memperoleh hasil, beserta arti status dan pesan sistem yang perlu dipahami.
+
+### 1. Membuka Aplikasi & Memasang PWA
+
+- **Panel Pegawai (Admin Dashboard)**: Buka [`https://sabana-adventure.vercel.app`](https://sabana-adventure.vercel.app) (atau `http://localhost:5173` saat dijalankan lokal).
+- **Katalog Pelanggan (Publik)**: Buka [`https://sabana-adventure.vercel.app/katalog`](https://sabana-adventure.vercel.app/katalog) (atau klik tombol **Lihat Katalog** pada halaman sambutan/login).
+- **Memasang sebagai PWA (Opsional untuk HP Pegawai)**:
+  - **Android (Chrome/Edge)**: Setelah masuk, buka tab **Pengaturan -> Aplikasi PWA** lalu tekan **Pasang Aplikasi**, atau pilih *Add to Home screen* dari menu browser.
+  - **iOS (Safari)**: Tekan ikon **Share** di Safari lalu pilih **Add to Home Screen**.
+  - **Hasil**: Aplikasi berjalan dalam mode *standalone* (layar penuh tanpa bilah alamat browser).
+
+### 2. Masuk Pegawai (Login)
+
+1. Buka aplikasi lalu lewati layar sambutan (*Welcome*) dengan menekan **Masuk ke Dashboard**.
+2. Masukkan **Username / Email** dan **Kata Sandi** pegawai terdaftar. Centang **Ingat Saya** jika ingin sesi tetap tersimpan di perangkat.
+3. Tekan tombol **Masuk**.
+4. **Hasil & Arti Pesan**:
+   - **Berhasil**: Aplikasi langsung membuka **Beranda Operasional**.
+   - **Pesan validasi / kredensial salah**: Periksa kembali username/email dan kata sandi (pastikan tidak ada spasi berlebih).
+   - **Banner *"Server sedang bangun"* / proses masuk agak lama**: Backend di Render sedang mengalami *cold-start*; tunggu beberapa detik hingga respons diterima lalu coba kembali jika perlu.
+
+### 3. Beranda Operasional, Insight Bisnis, & Ekspor Laporan
+
+1. Pada tab **Beranda**, pegawai dapat langsung melihat ringkasan operasional hari ini, pintasan **Master Stok**, **Insight Bisnis**, dan **Rekap Harian**.
+2. Buka **Insight Bisnis** untuk melihat jumlah pesanan, total pendapatan, alat terlaris, persentase stok sedang disewa, serta grafik tren pendapatan vs pengeluaran sesuai filter tanggal yang dipilih.
+3. Tekan tombol **PDF** atau **Excel** pada bagian laporan untuk mengunduh rekap keuangan sewa sesuai filter aktif.
+4. **Hasil**: File **Laporan Keuangan Sewa (.pdf / .xlsx)** terunduh ke perangkat dengan rincian transaksi, ringkasan pendapatan, dan pengeluaran pada periode terpilih.
+
+### 4. Tambah Pesanan (Ekstraksi Chat AI & Kasir Walk-in)
+
+Tekan tombol **+** (**Tambah Pesanan**) pada navigasi bawah untuk mencatat pesanan baru:
+
+- **Mode Ekstraksi Chat AI (dari WhatsApp)**:
+  1. Salin pesan chat pelanggan lalu tempel ke kolom teks, atau pilih salah satu contoh format.
+  2. Tekan **Ekstrak Pesan** untuk membaca nama pelanggan, tanggal ambil, dan daftar barang secara otomatis.
+  3. Periksa draf hasil ekstraksi (item yang meragukan akan ditandai agar pegawai memverifikasi kecocokan alat), lalu lengkapi **Tanggal Kembali**, **Asal Wilayah** (`Jogja` / `Luar Jogja`), dan **Metode Pembayaran** (`Tunai` / `Transfer` / `QRIS`).
+  4. Tekan **Simpan Pesanan**.
+- **Mode Walk-in Manual (Pelanggan Datang Langsung)**:
+  1. Isi data pelanggan (nama, nomor kontak/asal wilayah).
+  2. Pilih peralatan yang disewa beserta jumlah unitnya.
+  3. Periksa estimasi total biaya sewa lalu konfirmasi simpan.
+- **Hasil**: Pesanan baru tersimpan ke database dengan **kode resi unik**, muncul notifikasi sukses, dan berstatus awal **`Diajukan`**.
+
+### 5. Manajemen Pesanan, Serah Terima Jaminan, & Pengembalian
+
+Buka tab **Pesanan** untuk memantau seluruh transaksi sewa:
+
+1. **Menyaring Pesanan**: Gunakan filter status (`Diajukan`, `Disiapkan`, `Diambil`, `Dikembalikan`, `Batal`), rentang waktu, atau sumber pesanan (`Offline Walk-in`, `Chat AI`, `Katalog Online`).
+2. **Menyiapkan Pesanan (`Diajukan` → `Disiapkan`)**: Ubah status menjadi `Disiapkan` saat peralatan sedang dikemas untuk pelanggan.
+3. **Serah Terima Alat (`Disiapkan` → `Diambil`)**:
+   - Saat pelanggan mengambil barang, klik tombol serah terima.
+   - Pilih **jenis jaminan identitas fisik** yang ditinggalkan (`KTP`, `SIM`, `KTM`, atau `Kartu Pelajar`) lalu konfirmasi. *(Sistem hanya mencatat jenis kartu identitas tanpa meminta atau menyimpan nomor NIK/SIM maupun foto dokumen.)*
+   - **Arti Pesan Error**: Jika muncul *"Pilih jenis jaminan fisik yang diterima sebelum melanjutkan"*, pilih salah satu jenis jaminan terlebih dahulu sebelum menyimpan.
+4. **Pengembalian & Inspeksi Kondisi (`Diambil` → `Dikembalikan`)**:
+   - Klik tombol pengembalian pada pesanan berstatus `Diambil`.
+   - Masukkan rincian jumlah unit per kondisi untuk setiap alat: **Baik**, **Kotor**, dan **Rusak**.
+   - **Arti Pesan Validasi**: Jika muncul *"Total rincian kondisi (Baik + Kotor + Rusak) harus sama dengan jumlah unit yang disewa"*, sesuaikan angka rincian agar jumlah ketiganya tepat sama dengan total unit yang dipinjam.
+   - **Hasil**: Status berubah menjadi `Dikembalikan`, unit **Baik** kembali ke stok `Ready`, sedangkan unit **Kotor** dan **Rusak** otomatis masuk antrean perawatan stok.
+5. **Pembatalan (`Batal`)**: Hanya dapat dilakukan sebelum barang berstatus `Diambil`.
+
+### 6. Manajemen Stok & Kondisi Alat
+
+1. Buka tab **Stok** untuk melihat seluruh daftar peralatan sewa beserta jumlah unit per kondisi.
+2. Gunakan kolom pencarian atau filter kondisi (`Ready`, `Kotor`, `Dicuci`, `Rusak`, `Diperbaiki`) untuk mengecek ketersediaan alat.
+3. Gunakan aksi kondisi untuk memperbarui siklus perawatan (mis. `Kotor` → `Dicuci` → `Ready`, atau `Rusak` → `Diperbaiki` → `Ready`), atau tekan **Tambah Alat** untuk menambah inventaris baru.
+4. **Hasil**: Ketersediaan stok di panel pegawai dan katalog pelanggan langsung terbarui secara real-time.
+
+### 7. Sabana Asisten AI & Pengaturan
+
+- **Sabana Asisten AI**: Tekan ikon **Sabana AI** untuk menanyakan ringkasan operasional cepat (mis. *"Briefing pagi"*, *"Stok carrier 60L dan hammock hari ini berapa?"*, *"Rekap jadwal ambil & telat hari ini"*). Sistem menampilkan jawaban berbasis data operasional toko secara langsung.
+- **Pengaturan**: Buka tab **Pengaturan** untuk mengganti tampilan **Terang | Gelap**, memeriksa status pemasangan PWA, atau keluar dari akun (**Logout**).
+
+### 8. Katalog Pelanggan & Cek Resi (`/katalog`)
+
+1. Pelanggan membuka `/katalog` tanpa perlu login.
+2. Pelanggan memilih alat yang diinginkan, mengatur tanggal ambil & kembali untuk melihat simulasi estimasi biaya sewa, lalu mengisi data pemesan dan mengirim pengajuan sewa (tanpa DP).
+3. **Hasil**: Pelanggan menerima **kode resi pesanan** dengan status awal `Diajukan` yang dapat dipantau sewaktu-waktu melalui fitur **Cek Resi** di halaman katalog.
+
+### 9. Arti Status & Pesan Sistem yang Perlu Dipahami
+
+| Kategori | Status / Pesan | Arti & Tindakan yang Disarankan |
+| --- | --- | --- |
+| **Status Pesanan** | `Diajukan` | Pesanan baru masuk (dari Katalog Online, Chat AI, atau Walk-in) dan menunggu disiapkan pegawai. |
+| **Status Pesanan** | `Disiapkan` | Peralatan sedang disiapkan/dikemas di toko dan siap diambil pelanggan. |
+| **Status Pesanan** | `Diambil` | Peralatan telah diserahkan ke pelanggan bersama catatan jenis jaminan identitas fisik. |
+| **Status Pesanan** | `Dikembalikan` | Peralatan sudah dikembalikan dan selesai diinspeksi kondisinya (`Baik`, `Kotor`, `Rusak`). |
+| **Status Pesanan** | `Batal` | Pesanan dibatalkan sebelum barang `Diambil`; stok kembali tersedia. |
+| **Kondisi Stok** | `Ready` | Unit bersih, layak pakai, dan siap disewakan. |
+| **Kondisi Stok** | `Kotor` / `Dicuci` | Unit baru kembali dalam keadaan kotor atau sedang dalam proses pencucian sebelum kembali `Ready`. |
+| **Kondisi Stok** | `Rusak` / `Diperbaiki` | Unit mengalami kerusakan atau sedang dalam perbaikan dan belum dapat disewakan. |
+| **Notifikasi Sistem** | *Mode Offline / Tidak ada koneksi* | Perangkat terputus dari internet; data `/api/*` tidak dapat dimuat/disimpan sampai koneksi pulih. |
+| **Notifikasi Sistem** | *Pembaruan Aplikasi Tersedia* | Versi baru aplikasi siap dipakai; tekan tombol muat ulang agar tampilan dan fitur terbaru aktif. |
 
 ## Pengujian
 
