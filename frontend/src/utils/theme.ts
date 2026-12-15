@@ -1,68 +1,38 @@
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
-export type StylePreset =
-  | 'apple-ios'
-  | 'apple-ios-dark'
-  | 'mountain-glass'
-  | 'mountain-glass-dark';
-export type StyleFamily = 'apple-ios' | 'mountain-glass';
+export type StylePreset = 'sabana-light' | 'sabana-dark';
 
 export const THEME_STORAGE_KEY = 'sabana_theme';
 export const STYLE_STORAGE_KEY = 'sabana_style_preset';
 export const DARK_DEFAULT_MIGRATION_KEY = 'sabana_default_dark_v1';
 
-export function isAppleIosPreset(preset: StylePreset): boolean {
-  return preset === 'apple-ios' || preset === 'apple-ios-dark';
-}
-
-export function isMountainGlassPreset(preset: StylePreset): boolean {
-  return preset === 'mountain-glass' || preset === 'mountain-glass-dark';
-}
-
 export function isDarkStylePreset(preset: StylePreset): boolean {
-  return preset === 'apple-ios-dark' || preset === 'mountain-glass-dark';
+  return preset === 'sabana-dark';
 }
 
 export function toggleStyleDarkMode(preset: StylePreset): StylePreset {
-  if (preset === 'apple-ios') return 'apple-ios-dark';
-  if (preset === 'apple-ios-dark') return 'apple-ios';
-  if (preset === 'mountain-glass') return 'mountain-glass-dark';
-  return 'mountain-glass';
-}
-
-export function switchStyleFamily(
-  preset: StylePreset,
-  family: StyleFamily
-): StylePreset {
-  const dark = isDarkStylePreset(preset);
-  if (family === 'mountain-glass') {
-    return dark ? 'mountain-glass-dark' : 'mountain-glass';
-  }
-  return dark ? 'apple-ios-dark' : 'apple-ios';
+  return preset === 'sabana-light' ? 'sabana-dark' : 'sabana-light';
 }
 
 export function normalizeStylePreset(raw: string | null | undefined): StylePreset {
-  if (raw === 'apple-ios' || raw === 'apple-ios-dark') {
-    return raw;
+  if (raw === 'sabana-light' || raw === 'apple-ios' || raw === 'mountain-glass') {
+    return 'sabana-light';
   }
-  if (raw === 'mountain-glass') {
-    return 'apple-ios';
-  }
-  return 'apple-ios-dark';
+  return 'sabana-dark';
 }
 
 export function readStylePreset(): StylePreset {
-  if (typeof window === 'undefined') return 'apple-ios-dark';
+  if (typeof window === 'undefined') return 'sabana-dark';
   try {
     if (window.localStorage.getItem(DARK_DEFAULT_MIGRATION_KEY) !== '1') {
-      window.localStorage.setItem(STYLE_STORAGE_KEY, 'apple-ios-dark');
+      window.localStorage.setItem(STYLE_STORAGE_KEY, 'sabana-dark');
       window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
       window.localStorage.setItem(DARK_DEFAULT_MIGRATION_KEY, '1');
-      return 'apple-ios-dark';
+      return 'sabana-dark';
     }
     return normalizeStylePreset(window.localStorage.getItem(STYLE_STORAGE_KEY));
   } catch {
-    return 'apple-ios-dark';
+    return 'sabana-dark';
   }
 }
 

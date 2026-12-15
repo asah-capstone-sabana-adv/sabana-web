@@ -42,7 +42,6 @@ interface StaffAssistantPanelProps {
   stocks: DetailedStockItem[];
   orders: OrderRecord[];
   staffName?: string;
-  isMountainGlass?: boolean;
   isDark?: boolean;
   onNavigateTab?: (target: 'pesanan' | 'stok' | 'rekap') => void;
   onOpenQuickOrder?: (rawChat?: string) => void;
@@ -217,8 +216,8 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
   const displayName = staffName?.trim() || 'Pegawai';
 
   const cardSurface = isDark
-    ? 'mira-ambient-card border-white/10 text-[#F5F4F1] shadow-[0_10px_28px_rgba(0,0,0,0.34)]'
-    : 'mira-ambient-card border-black/[0.06] text-[#141414] shadow-[0_4px_16px_rgba(20,20,20,0.05)]';
+    ? 'sabana-ambient-card border-white/10 text-[#F5F4F1] shadow-[0_10px_28px_rgba(0,0,0,0.34)]'
+    : 'sabana-ambient-card border-black/[0.06] text-[#141414] shadow-[0_4px_16px_rgba(20,20,20,0.05)]';
 
   const mutedText = isDark ? 'text-[#8E9893]' : 'text-[#575550]';
 
@@ -418,7 +417,6 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
                   {status === 'answered' && resp?.data && (
                     <AssistantDataCard
                       card={resp.data}
-                      isMountainGlass
                       isDark={isDark}
                       onNavigateTarget={handleNavigateTarget}
                     />

@@ -25,37 +25,11 @@ export interface StockDistributionPieProps {
   totalAsset: number;
   availabilityRate: number;
   compact?: boolean;
-  variant?: 'default' | 'cardy' | 'mountain-glass' | 'mountain-glass-dark' | 'apple-ios' | 'apple-ios-dark';
+  variant?: 'sabana-light' | 'sabana-dark';
   onDetailClick?: () => void;
 }
 
-const defaultChartConfig = {
-  units: {
-    label: 'Unit',
-  },
-  ready: {
-    label: 'Ready',
-    color: 'var(--chart-1)',
-  },
-  inUse: {
-    label: 'Disewa',
-    color: 'var(--chart-2)',
-  },
-  dirty: {
-    label: 'Kotor',
-    color: 'var(--chart-3)',
-  },
-  washing: {
-    label: 'Dicuci',
-    color: 'var(--chart-4)',
-  },
-  damaged: {
-    label: 'Rusak',
-    color: 'var(--chart-5)',
-  },
-} satisfies ChartConfig;
-
-const cardyChartConfig = {
+const sabanaChartConfig = {
   units: {
     label: 'Unit',
   },
@@ -78,58 +52,6 @@ const cardyChartConfig = {
   damaged: {
     label: 'Rusak',
     color: '#D93829',
-  },
-} satisfies ChartConfig;
-
-const mountainGlassChartConfig = {
-  units: {
-    label: 'Unit',
-  },
-  ready: {
-    label: 'Ready',
-    color: '#0D2B2A',
-  },
-  inUse: {
-    label: 'Disewa',
-    color: '#2A7B76',
-  },
-  dirty: {
-    label: 'Kotor',
-    color: '#9BB4B2',
-  },
-  washing: {
-    label: 'Dicuci',
-    color: '#5B7E7C',
-  },
-  damaged: {
-    label: 'Rusak',
-    color: '#E63C3A',
-  },
-} satisfies ChartConfig;
-
-const mountainGlassDarkChartConfig = {
-  units: {
-    label: 'Unit',
-  },
-  ready: {
-    label: 'Ready',
-    color: '#2DD4BF',
-  },
-  inUse: {
-    label: 'Disewa',
-    color: '#F59E0B',
-  },
-  dirty: {
-    label: 'Kotor',
-    color: '#7CA3A0',
-  },
-  washing: {
-    label: 'Dicuci',
-    color: '#4B6E6C',
-  },
-  damaged: {
-    label: 'Rusak',
-    color: '#F87171',
   },
 } satisfies ChartConfig;
 
@@ -164,29 +86,13 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
   totalAsset,
   availabilityRate,
   compact = false,
-  variant = 'default',
+  variant = 'sabana-dark',
   onDetailClick,
 }) => {
-  const isAppleIos = variant === 'apple-ios' || variant === 'apple-ios-dark';
-  const isAppleIosDark = variant === 'apple-ios-dark';
-  const isCardy = variant === 'cardy';
-  const isMountainGlass =
-    variant === 'mountain-glass' || variant === 'mountain-glass-dark';
-  const isMgDark = variant === 'mountain-glass-dark';
-  const useModernDonut = isCardy || isMountainGlass || isAppleIos;
-
-  const activeConfig = isMountainGlass
-    ? isMgDark
-      ? mountainGlassDarkChartConfig
-      : mountainGlassChartConfig
-    : isCardy || isAppleIos
-      ? cardyChartConfig
-      : defaultChartConfig;
+  const isDark = variant === 'sabana-dark';
 
   const gradientId = `sabana-stock-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  const gradientStops = SABANA_STOCK_GRADIENTS[
-    isMgDark || isAppleIosDark ? 'dark' : 'light'
-  ];
+  const gradientStops = SABANA_STOCK_GRADIENTS[isDark ? 'dark' : 'light'];
 
   const chartData = useMemo(() => {
     const values: Record<StatusKey, number> = {
@@ -215,38 +121,19 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
 
   return (
     <Card
-      className={`flex flex-col shadow-xs ${isAppleIos
-        ? isAppleIosDark
-          ? 'rounded-[22px] mira-ambient-card border-white/10 text-[#F5F4F1]'
-          : 'rounded-[22px] mira-ambient-card border-black/[0.06] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.04)]'
-        : isMountainGlass
-          ? isMgDark
-            ? 'rounded-[24px] bg-[#112428]/66 backdrop-blur-xl border-[#CEE8E5]/18 text-[#EEF6F5] shadow-[0_12px_28px_rgba(0,0,0,0.38)]'
-            : 'rounded-[24px] bg-[#F0F8F7]/44 backdrop-blur-xl border-white/54 text-[#0D2423] shadow-[0_12px_28px_rgba(10,30,29,0.12)]'
-          : isCardy
-            ? 'border-black/8 bg-[#FFFFFF] text-[#000000] rounded-[24px]'
-            : 'border-border bg-card text-card-foreground'
+      className={`flex flex-col shadow-xs ${isDark
+        ? 'rounded-[22px] sabana-ambient-card border-white/10 text-[#F5F4F1]'
+        : 'rounded-[22px] sabana-ambient-card border-black/[0.06] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.04)]'
         }`}
     >
       <CardHeader className={compact ? 'items-center pb-0 pt-4 px-4' : 'items-center pb-0'}>
         <div className="w-full flex items-start justify-between gap-2">
           <div>
-            <CardTitle className={isAppleIos ? `font-editorial font-medium ${compact ? 'text-[17px]' : 'text-[18px]'}` : compact ? 'text-[15px]' : 'text-base'}>
+            <CardTitle className={`font-editorial font-medium ${compact ? 'text-[17px]' : 'text-[18px]'}`}>
               Distribusi Kondisi Stok
             </CardTitle>
             <CardDescription
-              className={`text-xs mt-0.5 ${isAppleIos
-                ? isAppleIosDark
-                  ? 'text-[#8E8E93]'
-                  : 'text-[#6E6A63]'
-                : isMountainGlass
-                  ? isMgDark
-                    ? 'text-[#9AB7B5]'
-                    : 'text-[#294644]'
-                  : isCardy
-                    ? 'text-[#6E6A63]'
-                    : ''
-                }`}
+              className={`text-xs mt-0.5 ${isDark ? 'text-[#8E8E93]' : 'text-[#6E6A63]'}`}
             >
               Master Data · {totalAsset} Total Unit Aset
             </CardDescription>
@@ -255,17 +142,9 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
             <button
               type="button"
               onClick={onDetailClick}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${isAppleIos
-                ? isAppleIosDark
-                  ? 'bg-[#2C2C2E] hover:bg-[#3A3A3C] text-[#FFFFFF]'
-                  : 'bg-[#EFEAE2] hover:bg-[#E4DED2] text-[#141414]'
-                : isMountainGlass
-                  ? isMgDark
-                    ? 'bg-white/10 hover:bg-white/16 text-[#EEF6F5] border border-[#CEE8E5]/18'
-                    : 'bg-white/36 hover:bg-white/52 text-[#0D2423] border border-white/54'
-                  : isCardy
-                    ? 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#000000]'
-                    : 'bg-muted hover:bg-accent text-foreground'
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0 ${isDark
+                ? 'bg-[#2C2C2E] hover:bg-[#3A3A3C] text-[#FFFFFF]'
+                : 'bg-[#EFEAE2] hover:bg-[#E4DED2] text-[#141414]'
                 }`}
             >
               Kelola &rsaquo;
@@ -276,15 +155,8 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
 
       <CardContent className="flex-1 pb-0">
         <ChartContainer
-          config={activeConfig}
-          className={`mx-auto aspect-square max-h-[240px] pb-0 [&_.recharts-pie-label-text]:text-[11px] [&_.recharts-pie-label-text]:font-semibold ${isMountainGlass
-            ? isMgDark
-              ? '[&_.recharts-pie-label-text]:fill-[#EEF6F5]'
-              : '[&_.recharts-pie-label-text]:fill-[#0D2423]'
-            : isCardy
-              ? '[&_.recharts-pie-label-text]:fill-[#000000] dark:[&_.recharts-pie-label-text]:fill-[#F4F2EE]'
-              : '[&_.recharts-pie-label-text]:fill-foreground'
-            }`}
+          config={sabanaChartConfig}
+          className="mx-auto aspect-square max-h-[240px] pb-0 [&_.recharts-pie-label-text]:text-[11px] [&_.recharts-pie-label-text]:font-semibold [&_.recharts-pie-label-text]:fill-foreground"
         >
           <PieChart>
             <defs>
@@ -312,10 +184,10 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
               data={chartData}
               dataKey="units"
               nameKey="status"
-              innerRadius={useModernDonut ? 48 : 0}
-              outerRadius={useModernDonut ? 82 : undefined}
-              paddingAngle={useModernDonut ? 2 : 0}
-              cornerRadius={useModernDonut ? 6 : 0}
+              innerRadius={48}
+              outerRadius={82}
+              paddingAngle={2}
+              cornerRadius={6}
               label
               strokeWidth={1.5}
             >
@@ -331,38 +203,11 @@ export const StockDistributionPieChart: React.FC<StockDistributionPieProps> = ({
       </CardContent>
 
       <CardFooter className="flex-col gap-2 text-xs pt-2">
-        <div
-          className={`flex items-center gap-2 leading-none font-semibold tabular-nums ${isMountainGlass
-            ? isMgDark
-              ? 'text-[#EEF6F5]'
-              : 'text-[#0D2423]'
-            : isCardy
-              ? 'text-[#000000]'
-              : 'text-foreground font-medium'
-            }`}
-        >
+        <div className="flex items-center gap-2 leading-none font-medium tabular-nums text-foreground">
           <span>{availabilityRate}% unit siap disewa hari ini</span>
-          <TrendingUp
-            className={`h-3.5 w-3.5 ${isMountainGlass
-              ? isMgDark
-                ? 'text-[#2DD4BF]'
-                : 'text-[#1F7A72]'
-              : isCardy
-                ? 'text-[#F95C4B]'
-                : 'text-[var(--sabana-growth)] dark:text-[#C7CBB8]'
-              }`}
-          />
+          <TrendingUp className="h-3.5 w-3.5 text-[var(--sabana-growth)] dark:text-[#C7CBB8]" />
         </div>
-        <div
-          className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1 leading-none tabular-nums ${isMountainGlass
-            ? isMgDark
-              ? 'text-[#9AB7B5]'
-              : 'text-[#294644]'
-            : isCardy
-              ? 'text-[#6E6A63]'
-              : 'text-muted-foreground'
-            }`}
-        >
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 leading-none tabular-nums text-muted-foreground">
           <span>Ready {ready}</span>
           <span>&bull;</span>
           <span>Disewa {inUse}</span>

@@ -502,7 +502,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
             style={{ backgroundImage: "url('/assets/beranda-savana-bg.jpg')" }}
           />
-          <div className="absolute inset-0 mira-page-canvas" />
+          <div className="absolute inset-0 sabana-page-canvas" />
         </div>
 
         <div className="relative z-10 max-w-md w-full mx-auto flex-1 flex flex-col justify-between px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
@@ -521,7 +521,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           {/* Editorial Headline + Bento Showcase Mira Style */}
           <div className="my-auto py-4 space-y-4">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center px-2.5 py-1 rounded-full mira-pill-gradient text-[11px] font-semibold text-[#39423D]">
+              <div className="inline-flex items-center px-2.5 py-1 rounded-full sabana-pill-gradient text-[11px] font-semibold text-[#39423D]">
                 Sabana Adventure &middot; Jombor
               </div>
               <h1 className="font-display text-[32px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#141414]">
@@ -556,7 +556,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
               {/* Kanan: 2 Stacked Mira Cards */}
               <div className="flex flex-col gap-3">
-                <div className="flex-1 rounded-[22px] mira-ambient-card border border-black/[0.06] p-3.5 flex flex-col justify-between shadow-[0_4px_16px_rgba(20,20,20,0.05)]">
+                <div className="flex-1 rounded-[22px] sabana-ambient-card border border-black/[0.06] p-3.5 flex flex-col justify-between shadow-[0_4px_16px_rgba(20,20,20,0.05)]">
                   <span className="w-8 h-8 rounded-[10px] bg-[#F5F4F1] border border-black/5 flex items-center justify-center">
                     <Tent className="w-4 h-4 text-[#141414]" />
                   </span>
@@ -607,13 +607,13 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Halaman Katalog Pelanggan Sabana Adventure"
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden text-[#141414] mira-page-canvas"
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden text-[#141414] sabana-page-canvas"
     >
       {/* Full-screen Fixed Atmospheric Canvas (Mira Warm Stone + Emerald/Terracotta ambient gradient) */}
-      <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none mira-page-canvas" />
+      <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none sabana-page-canvas" />
 
       {/* ========================================================================= */}
-      {/* 1. TRANSPARENT HEADER (Admin UI Kit — stand-by di atas area scroll)       */}
+      {/* 1. TRANSPARENT HEADER (Admin UI Kit â€” stand-by di atas area scroll)       */}
       {/* ========================================================================= */}
       <header className="bg-transparent border-b border-black/8 shrink-0 relative z-30 pt-[env(safe-area-inset-top)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-[60px] flex items-center justify-between gap-2">
@@ -788,18 +788,18 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 <div className="orbix-marquee-track flex items-center gap-6 text-[11px] font-semibold text-[#141414] whitespace-nowrap">
                   {[0, 1].map((dup) => (
                     <div key={dup} className="flex items-center gap-6 pr-6">
-                      <span>★ 4.9 Rating Pelanggan Jombor</span>
-                      <span className="text-[#E63C3A]">•</span>
+                      <span>â˜… 4.9 Rating Pelanggan Jombor</span>
+                      <span className="text-[#E63C3A]">â€¢</span>
                       <span>Booking Tanpa DP</span>
-                      <span className="text-[#E63C3A]">•</span>
-                      <span>QRIS • Transfer • Tunai</span>
-                      <span className="text-[#E63C3A]">•</span>
+                      <span className="text-[#E63C3A]">â€¢</span>
+                      <span>QRIS â€¢ Transfer â€¢ Tunai</span>
+                      <span className="text-[#E63C3A]">â€¢</span>
                       <span>Jaminan KTP / SIM / KTM / BPJS / NPWP</span>
-                      <span className="text-[#E63C3A]">•</span>
-                      <span>Buka Setiap Hari 08.00–21.00 WIB</span>
-                      <span className="text-[#E63C3A]">•</span>
+                      <span className="text-[#E63C3A]">â€¢</span>
+                      <span>Buka Setiap Hari 08.00â€“21.00 WIB</span>
+                      <span className="text-[#E63C3A]">â€¢</span>
                       <span>Alat Bersih &amp; Siap Pakai</span>
-                      <span className="text-[#E63C3A]">•</span>
+                      <span className="text-[#E63C3A]">â€¢</span>
                     </div>
                   ))}
                 </div>
@@ -898,7 +898,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                           <div className="px-0.5">
                             <div className="text-[10.5px] font-medium text-[#57534E] truncate">
                               {item.brand}
-                              {item.specifications?.capacity ? ` · ${item.specifications.capacity}` : ` · ${item.category}`}
+                              {item.specifications?.capacity ? ` Â· ${item.specifications.capacity}` : ` Â· ${item.category}`}
                             </div>
                             <h3 className="text-[13px] font-bold text-[#141414] leading-snug line-clamp-1 mt-0.5">
                               {item.name}
@@ -1001,7 +1001,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     { title: 'Estimasi Biaya Otomatis', desc: 'Hitung tarif sewa paket 2H1M & 3H2M otomatis', icon: Calendar },
                     { title: 'Jaminan Mudah', desc: 'Cukup catat KTP / SIM / KTM / BPJS / NPWP', icon: Shield },
                     { title: 'Booking Tanpa DP', desc: 'Ajukan lewat web, pegawai konfirmasi & bayar saat ambil', icon: CheckCircle2 },
-                    { title: 'Buka Setiap Hari', desc: '08.00–21.00 WIB • Alat bersih & terawat', icon: Clock },
+                    { title: 'Buka Setiap Hari', desc: '08.00â€“21.00 WIB â€¢ Alat bersih & terawat', icon: Clock },
                   ].map((item) => {
                     const Icon = item.icon;
                     return (
@@ -1220,7 +1220,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 <div className="pt-3 border-t border-black/8 space-y-1 text-[11px] text-[#57534E]">
                   <div className="font-semibold text-[#141414]">Sabana Adventure Jombor</div>
                   <div>Jl. Ringroad Utara No.163, Mlati, Sleman, Yogyakarta</div>
-                  <div>Buka tiap hari 08.00–21.00 WIB &bull; WA 087749121822</div>
+                  <div>Buka tiap hari 08.00â€“21.00 WIB &bull; WA 087749121822</div>
                   <div>IG &amp; TikTok: @sabanaadventurejombor</div>
                 </div>
               </section>
@@ -1461,7 +1461,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                         aria-label="Hapus pencarian katalog"
                         className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#57534E] hover:text-[#141414] text-xs cursor-pointer"
                       >
-                        ✕
+                        âœ•
                       </button>
                     )}
                   </div>
@@ -1800,7 +1800,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       </div>
 
       {/* ========================================================================= */}
-      {/* 3. FLOATING CART SIGNATURE PILL (✓ | Lihat Keranjang | ›››)               */}
+      {/* 3. FLOATING CART SIGNATURE PILL (âœ“ | Lihat Keranjang | â€ºâ€ºâ€º)               */}
       {/* ========================================================================= */}
       {totalCartQty > 0 && currentView !== 'product-detail' && (
         <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-40 pointer-events-auto">
@@ -2184,7 +2184,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       disabled={isSubmitting}
                       className="flex-1 py-2.5 px-5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-60 disabled:cursor-not-allowed text-[var(--sabana-on-primary)] font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
                     >
-                      <span>{isSubmitting ? 'Memproses...' : `Ajukan • ${formatRupiah(cartTotalAmount)}`}</span>
+                      <span>{isSubmitting ? 'Memproses...' : `Ajukan â€¢ ${formatRupiah(cartTotalAmount)}`}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>

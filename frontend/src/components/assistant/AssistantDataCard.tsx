@@ -4,7 +4,6 @@ import type { AssistantDataCard as AssistantDataCardData, AssistantFunction } fr
 
 interface AssistantDataCardProps {
   card: AssistantDataCardData;
-  isMountainGlass?: boolean;
   isDark?: boolean;
   onNavigateTarget?: (target: 'pesanan' | 'stok' | 'rekap') => void;
 }
@@ -92,27 +91,13 @@ function formatWibTime(isoString: string): string {
 
 export const AssistantDataCard: React.FC<AssistantDataCardProps> = ({
   card,
-  isMountainGlass = true,
   isDark = false,
   onNavigateTarget,
 }) => {
   const meta = FUNCTION_META[card.function] ?? FALLBACK_META;
 
-  const mutedClass = isMountainGlass
-    ? isDark
-      ? 'text-[#9EC5C1]'
-      : 'text-[#3F5D5B]'
-    : isDark
-      ? 'text-[#A0ACA2]'
-      : 'text-[#57534E]';
-
-  const dividerClass = isMountainGlass
-    ? isDark
-      ? 'border-white/10'
-      : 'border-[#0D2B2A]/10'
-    : isDark
-      ? 'border-white/10'
-      : 'border-black/8';
+  const mutedClass = isDark ? 'text-[#9EC5C1]' : 'text-[#3F5D5B]';
+  const dividerClass = isDark ? 'border-white/10' : 'border-[#0D2B2A]/10';
 
   return (
     <div className={`mt-3 border-t ${dividerClass}`}>
@@ -167,13 +152,7 @@ export const AssistantDataCard: React.FC<AssistantDataCardProps> = ({
           type="button"
           onClick={() => onNavigateTarget(meta.target)}
           className={`w-full mt-1 pt-2 border-t flex items-center justify-between text-[11.5px] font-semibold transition-opacity cursor-pointer hover:opacity-70 ${dividerClass} ${
-            isMountainGlass
-              ? isDark
-                ? 'text-[#9FE6D8]'
-                : 'text-[#0D2B2A]'
-              : isDark
-                ? 'text-[#F4F2EE]'
-                : 'text-[#141414]'
+            isDark ? 'text-[#9FE6D8]' : 'text-[#0D2B2A]'
           }`}
         >
           <span>

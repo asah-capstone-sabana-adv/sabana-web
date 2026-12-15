@@ -1,13 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  isAppleIosPreset,
   isDarkStylePreset,
-  isMountainGlassPreset,
   normalizeStylePreset,
   normalizeThemePreference,
   resolveTheme,
-  switchStyleFamily,
   toggleStyleDarkMode,
 } from './theme';
 
@@ -26,51 +23,26 @@ test('resolveTheme respects explicit light/dark and resolves system preference',
   assert.equal(resolveTheme('system', false), 'light');
 });
 
-test('normalizeStylePreset defaults unknown values to apple-ios-dark and migrates legacy presets', () => {
-  assert.equal(normalizeStylePreset(undefined), 'apple-ios-dark');
-  assert.equal(normalizeStylePreset(null), 'apple-ios-dark');
-  assert.equal(normalizeStylePreset('unknown'), 'apple-ios-dark');
-  assert.equal(normalizeStylePreset('apple-ios'), 'apple-ios');
-  assert.equal(normalizeStylePreset('apple-ios-dark'), 'apple-ios-dark');
-  assert.equal(normalizeStylePreset('hiking-dark'), 'apple-ios-dark');
-  assert.equal(normalizeStylePreset('cardy-light'), 'apple-ios-dark');
-  assert.equal(normalizeStylePreset('cardy-dark'), 'apple-ios-dark');
-  assert.equal(normalizeStylePreset('forest-light'), 'apple-ios-dark');
-  assert.equal(normalizeStylePreset('mountain-glass'), 'apple-ios');
-  assert.equal(normalizeStylePreset('mountain-glass-dark'), 'apple-ios-dark');
+test('normalizeStylePreset defaults unknown values to sabana-dark and migrates legacy presets', () => {
+  assert.equal(normalizeStylePreset(undefined), 'sabana-dark');
+  assert.equal(normalizeStylePreset(null), 'sabana-dark');
+  assert.equal(normalizeStylePreset('unknown'), 'sabana-dark');
+  assert.equal(normalizeStylePreset('sabana-light'), 'sabana-light');
+  assert.equal(normalizeStylePreset('sabana-dark'), 'sabana-dark');
+  assert.equal(normalizeStylePreset('apple-ios'), 'sabana-light');
+  assert.equal(normalizeStylePreset('apple-ios-dark'), 'sabana-dark');
+  assert.equal(normalizeStylePreset('mountain-glass'), 'sabana-light');
+  assert.equal(normalizeStylePreset('mountain-glass-dark'), 'sabana-dark');
+  assert.equal(normalizeStylePreset('hiking-dark'), 'sabana-dark');
+  assert.equal(normalizeStylePreset('cardy-light'), 'sabana-dark');
 });
 
-test('isAppleIosPreset detects light and dark apple-ios presets only', () => {
-  assert.equal(isAppleIosPreset('apple-ios'), true);
-  assert.equal(isAppleIosPreset('apple-ios-dark'), true);
-  assert.equal(isAppleIosPreset('mountain-glass'), false);
-  assert.equal(isAppleIosPreset('mountain-glass-dark'), false);
+test('isDarkStylePreset identifies sabana-dark only', () => {
+  assert.equal(isDarkStylePreset('sabana-dark'), true);
+  assert.equal(isDarkStylePreset('sabana-light'), false);
 });
 
-test('isMountainGlassPreset detects light and dark mountain-glass presets only', () => {
-  assert.equal(isMountainGlassPreset('mountain-glass'), true);
-  assert.equal(isMountainGlassPreset('mountain-glass-dark'), true);
-  assert.equal(isMountainGlassPreset('apple-ios'), false);
-  assert.equal(isMountainGlassPreset('apple-ios-dark'), false);
-});
-
-test('isDarkStylePreset identifies all dark presets', () => {
-  assert.equal(isDarkStylePreset('apple-ios-dark'), true);
-  assert.equal(isDarkStylePreset('mountain-glass-dark'), true);
-  assert.equal(isDarkStylePreset('apple-ios'), false);
-  assert.equal(isDarkStylePreset('mountain-glass'), false);
-});
-
-test('toggleStyleDarkMode flips dark mode within the active style family', () => {
-  assert.equal(toggleStyleDarkMode('apple-ios'), 'apple-ios-dark');
-  assert.equal(toggleStyleDarkMode('apple-ios-dark'), 'apple-ios');
-  assert.equal(toggleStyleDarkMode('mountain-glass'), 'mountain-glass-dark');
-  assert.equal(toggleStyleDarkMode('mountain-glass-dark'), 'mountain-glass');
-});
-
-test('switchStyleFamily preserves dark/light state across Apple iOS and Mountain Glass', () => {
-  assert.equal(switchStyleFamily('apple-ios', 'mountain-glass'), 'mountain-glass');
-  assert.equal(switchStyleFamily('apple-ios-dark', 'mountain-glass'), 'mountain-glass-dark');
-  assert.equal(switchStyleFamily('mountain-glass', 'apple-ios'), 'apple-ios');
-  assert.equal(switchStyleFamily('mountain-glass-dark', 'apple-ios'), 'apple-ios-dark');
+test('toggleStyleDarkMode flips between sabana-light and sabana-dark', () => {
+  assert.equal(toggleStyleDarkMode('sabana-light'), 'sabana-dark');
+  assert.equal(toggleStyleDarkMode('sabana-dark'), 'sabana-light');
 });

@@ -1,29 +1,22 @@
 (function () {
   try {
-    var validStyles = [
-      'apple-ios',
-      'apple-ios-dark',
-    ];
     var darkMigrated = localStorage.getItem('sabana_default_dark_v1') === '1';
     var rawStyle = localStorage.getItem('sabana_style_preset');
-    var stylePreset = 'apple-ios-dark';
+    var stylePreset = 'sabana-dark';
     if (!darkMigrated) {
-      localStorage.setItem('sabana_style_preset', 'apple-ios-dark');
+      localStorage.setItem('sabana_style_preset', 'sabana-dark');
       localStorage.setItem('sabana_theme', 'dark');
       localStorage.setItem('sabana_default_dark_v1', '1');
-    } else if (rawStyle && validStyles.indexOf(rawStyle) !== -1) {
-      stylePreset = rawStyle;
-    } else if (rawStyle === 'mountain-glass') {
-      stylePreset = 'apple-ios';
-    } else if (rawStyle === 'mountain-glass-dark') {
-      stylePreset = 'apple-ios-dark';
+    } else if (
+      rawStyle === 'sabana-light' ||
+      rawStyle === 'apple-ios' ||
+      rawStyle === 'mountain-glass'
+    ) {
+      stylePreset = 'sabana-light';
     }
     document.documentElement.dataset.style = stylePreset;
 
-    var isDark =
-      stylePreset === 'apple-ios-dark' ||
-      stylePreset === 'mountain-glass-dark';
-
+    var isDark = stylePreset === 'sabana-dark';
     var resolved = isDark ? 'dark' : 'light';
     document.documentElement.dataset.theme = resolved;
     if (isDark) document.documentElement.classList.add('dark');

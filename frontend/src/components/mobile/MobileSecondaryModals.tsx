@@ -34,7 +34,7 @@ const GUIDE_STEPS = [
   {
     step: '02',
     title: 'Update Status & Catat Jaminan',
-    desc: 'Di tab Pesanan, proses pesanan berurutan: Diajukan → Disiapkan → Diambil (catat jenis jaminan KTP/SIM/KTM tanpa foto) → Dikembalikan (catat kondisi Kotor/Rusak/Ready). Pembatalan hanya berlaku sebelum alat diambil.',
+    desc: 'Di tab Pesanan, proses pesanan berurutan: Diajukan â†’ Disiapkan â†’ Diambil (catat jenis jaminan KTP/SIM/KTM tanpa foto) â†’ Dikembalikan (catat kondisi Kotor/Rusak/Ready). Pembatalan hanya berlaku sebelum alat diambil.',
   },
   {
     step: '03',
@@ -74,7 +74,7 @@ export const MobileGuideSheet: React.FC<MobileGuideSheetProps> = ({
           transition={APPLE_SPRING_DEFAULT}
           style={{ y: drag.y }}
           onClick={(e) => e.stopPropagation()}
-          className={`w-full max-w-[430px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] mira-ambient-card ${
+          className={`w-full max-w-[430px] max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-[0_-16px_40px_rgba(0,0,0,0.22)] sabana-ambient-card ${
             isDark
               ? 'border-white/12 text-[#F5F7F6]'
               : 'border-black/[0.08] text-[#141414]'
@@ -127,7 +127,7 @@ export const MobileGuideSheet: React.FC<MobileGuideSheetProps> = ({
                 }`}
               >
                 <span
-                  className={`w-7 h-7 rounded-full text-[11px] font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5 mira-pill-gradient border ${
+                  className={`w-7 h-7 rounded-full text-[11px] font-bold tabular-nums flex items-center justify-center shrink-0 mt-0.5 sabana-pill-gradient border ${
                     isDark
                       ? 'text-[#F5F7F6] border-white/10'
                       : 'text-[#141414] border-black/[0.06]'

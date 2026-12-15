@@ -133,8 +133,8 @@ export default function App() {
   }, []);
 
   const resetToDefaultWinterTheme = () => {
-    saveStylePreset('apple-ios-dark');
-    applyStylePreset('apple-ios-dark');
+    saveStylePreset('sabana-dark');
+    applyStylePreset('sabana-dark');
     resetAdminBackground();
   };
 
@@ -157,7 +157,7 @@ export default function App() {
   // Login selalu tampil gelap agar panel visual & form konsisten saat boot tanpa sesi.
   useEffect(() => {
     if (currentView === 'login') {
-      applyStylePreset('apple-ios-dark');
+      applyStylePreset('sabana-dark');
     }
   }, [currentView]);
 
@@ -350,7 +350,7 @@ export default function App() {
 
       <div className="w-full max-w-[1080px] min-h-[100lvh] lg:min-h-[680px] bg-card border-0 lg:border lg:border-border lg:rounded-2xl lg:shadow-sm overflow-hidden flex flex-col lg:flex-row">
         {/* PANEL KIRI: Visual Ringkas (Desktop Only) */}
-        <div className="hidden lg:flex w-full lg:w-[52%] mira-page-canvas border-r border-border p-8 flex-col justify-between relative">
+        <div className="hidden lg:flex w-full lg:w-[52%] sabana-page-canvas border-r border-border p-8 flex-col justify-between relative">
           <div className="flex items-center justify-between">
             <SabanaLogo variant="default" showSubtitle={false} />
             <Badge variant="outline" className="gap-1.5 bg-card/80 px-2.5 py-1 text-xs font-medium">

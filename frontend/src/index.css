@@ -29,7 +29,7 @@
   font-optical-sizing: auto;
 }
 
-.mira-page-canvas {
+.sabana-page-canvas {
   background-color: #F7F6F1;
   background-image:
     radial-gradient(ellipse 75% 22% at 12% 0%, rgba(231, 225, 206, 0.72) 0%, transparent 76%),
@@ -37,8 +37,8 @@
     linear-gradient(180deg, #EFECE1 0%, #F7F6F1 240px, #F7F6F1 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .mira-page-canvas,
-.apple-ios-dark-scope.mira-page-canvas {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-page-canvas,
+.sabana-dark-scope.sabana-page-canvas {
   background-color: #0B100E;
   background-image:
     radial-gradient(ellipse 75% 22% at 12% 0%, rgba(90, 64, 45, 0.30) 0%, transparent 75%),
@@ -54,7 +54,7 @@
     radial-gradient(ellipse 75% 24% at 88% 0%, rgba(155, 160, 42, 0.28) 0%, rgba(167, 168, 141, 0.35) 45%, transparent 78%),
     linear-gradient(180deg, #ECECE0 0%, #F7F6F1 260px, #F7F6F1 100%);
 }
-.apple-ios-dark-scope.sabana-page-beranda {
+.sabana-dark-scope.sabana-page-beranda {
   background-color: #0B100D;
   background-image:
     radial-gradient(ellipse 80% 24% at 15% 0%, rgba(102, 101, 51, 0.30) 0%, transparent 75%),
@@ -69,7 +69,7 @@
     radial-gradient(ellipse 70% 22% at 12% 0%, rgba(167, 168, 141, 0.35) 0%, transparent 75%),
     linear-gradient(180deg, #E3EAE8 0%, #F5F7F6 260px, #F5F7F6 100%);
 }
-.apple-ios-dark-scope.sabana-page-pesanan {
+.sabana-dark-scope.sabana-page-pesanan {
   background-color: #09100F;
   background-image:
     radial-gradient(ellipse 85% 25% at 82% 0%, rgba(144, 162, 158, 0.24) 0%, transparent 75%),
@@ -84,7 +84,7 @@
     radial-gradient(ellipse 75% 24% at 88% 0%, rgba(231, 225, 206, 0.90) 0%, transparent 78%),
     linear-gradient(180deg, #EFE6D6 0%, #F8F5EE 260px, #F8F5EE 100%);
 }
-.apple-ios-dark-scope.sabana-page-stok {
+.sabana-dark-scope.sabana-page-stok {
   background-color: #100D0A;
   background-image:
     radial-gradient(ellipse 82% 24% at 14% 0%, rgba(90, 64, 45, 0.36) 0%, transparent 75%),
@@ -99,7 +99,7 @@
     radial-gradient(ellipse 75% 24% at 88% 0%, rgba(144, 162, 158, 0.36) 0%, rgba(90, 64, 45, 0.14) 50%, transparent 78%),
     linear-gradient(180deg, #ECE7DA 0%, #F6F4EE 260px, #F6F4EE 100%);
 }
-.apple-ios-dark-scope.sabana-page-profil {
+.sabana-dark-scope.sabana-page-profil {
   background-color: #0D0F0E;
   background-image:
     radial-gradient(ellipse 75% 24% at 14% 0%, rgba(90, 64, 45, 0.24) 0%, transparent 76%),
@@ -188,7 +188,7 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.10) 68%, transparent 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-liquid-nav {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-liquid-nav {
   background: linear-gradient(180deg, rgba(34, 42, 38, 0.66) 0%, rgba(16, 21, 19, 0.54) 54%, rgba(25, 32, 29, 0.64) 100%);
   -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.08);
   backdrop-filter: blur(28px) saturate(190%) brightness(1.08);
@@ -200,7 +200,7 @@
     0 3px 12px rgba(0, 0, 0, 0.32);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-liquid-nav::before {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-liquid-nav::before {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 68%, transparent 100%);
 }
 
@@ -213,7 +213,7 @@
     0 4px 12px rgba(46, 31, 20, 0.28);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-liquid-pill {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-liquid-pill {
   background: linear-gradient(180deg, rgba(242, 237, 222, 0.95) 0%, rgba(226, 219, 198, 0.88) 58%, rgba(235, 229, 212, 0.94) 100%);
   border: 1px solid rgba(255, 255, 255, 0.82);
   box-shadow:
@@ -231,7 +231,7 @@
   box-shadow: 0 8px 22px rgba(46, 31, 20, 0.12);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-inset-glass {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-hero-inset-glass {
   background: linear-gradient(180deg, rgba(18, 25, 22, 0.54) 0%, rgba(11, 16, 14, 0.44) 55%, rgba(16, 22, 19, 0.52) 100%);
   -webkit-backdrop-filter: blur(7px) saturate(145%) brightness(1.06);
   backdrop-filter: blur(7px) saturate(145%) brightness(1.06);
@@ -240,43 +240,43 @@
 }
 
 /* Skeleton Mira: shimmer lembut, hemat GPU (hanya background-position) */
-.mira-skeleton {
+.sabana-skeleton {
   background-image: linear-gradient(90deg, rgba(20, 20, 20, 0.055) 0%, rgba(20, 20, 20, 0.11) 45%, rgba(20, 20, 20, 0.055) 90%);
   background-size: 240% 100%;
-  animation: mira-skeleton-shimmer 1.5s ease-in-out infinite;
+  animation: sabana-skeleton-shimmer 1.5s ease-in-out infinite;
 }
 
-.mira-skeleton.mira-skeleton-dark {
+.sabana-skeleton.sabana-skeleton-dark {
   background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.055) 90%);
 }
 
-.mira-skeleton.mira-skeleton-on-color {
+.sabana-skeleton.sabana-skeleton-on-color {
   background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.32) 45%, rgba(255, 255, 255, 0.16) 90%);
 }
 
-@keyframes mira-skeleton-shimmer {
+@keyframes sabana-skeleton-shimmer {
   0% { background-position: 100% 0; }
   100% { background-position: -100% 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mira-skeleton { animation: none; }
+  .sabana-skeleton { animation: none; }
 }
 
 /* Kartu daftar & kontrol operasional memakai permukaan solid bersih agar Hero Card menjadi satu-satunya titik fokus bergradasi */
-.mira-ambient-card {
+.sabana-ambient-card {
   background-color: #FCFBF9;
   background-image: none;
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .mira-ambient-card {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-ambient-card {
   background-color: #131815;
   background-image: none;
 }
 
 /* Hero Pola Mira: pekat di kiri-atas -> pendar cahaya di kanan-tengah -> pastel lembut memeluk sekeliling kartu inset */
 .sabana-hero-beranda,
-.mira-hero-gradient {
+.sabana-hero-gradient {
   background-color: #C9CAB5;
   background-image:
     radial-gradient(ellipse 76% 62% at 88% 58%, rgba(231, 225, 206, 0.78) 0%, transparent 72%),
@@ -284,8 +284,8 @@
     linear-gradient(145deg, #39423D 0%, #666533 44%, #A7A88D 76%, #D7D6C0 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-beranda,
-:where([data-theme="dark"], .apple-ios-dark-scope) .mira-hero-gradient {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-hero-beranda,
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-hero-gradient {
   background-color: #252A1B;
   background-image:
     radial-gradient(ellipse 76% 62% at 88% 58%, rgba(167, 168, 141, 0.28) 0%, transparent 72%),
@@ -301,7 +301,7 @@
     linear-gradient(145deg, #2D3531 0%, #39423D 42%, #90A29E 78%, #C7D4D0 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-pesanan {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-hero-pesanan {
   background-color: #1E2825;
   background-image:
     radial-gradient(ellipse 76% 62% at 88% 58%, rgba(144, 162, 158, 0.28) 0%, transparent 72%),
@@ -310,7 +310,7 @@
 }
 
 .sabana-hero-stok,
-.mira-terracotta-gradient {
+.sabana-terracotta-gradient {
   background-color: #DFD5C3;
   background-image:
     radial-gradient(ellipse 76% 62% at 88% 58%, rgba(231, 225, 206, 0.85) 0%, transparent 72%),
@@ -318,8 +318,8 @@
     linear-gradient(145deg, #2E1F14 0%, #5A402D 44%, #A28B74 78%, #DFD5C3 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-stok,
-:where([data-theme="dark"], .apple-ios-dark-scope) .mira-terracotta-gradient {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-hero-stok,
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-terracotta-gradient {
   background-color: #2B2017;
   background-image:
     radial-gradient(ellipse 76% 62% at 88% 58%, rgba(231, 225, 206, 0.18) 0%, transparent 72%),
@@ -335,7 +335,7 @@
     linear-gradient(155deg, #2E1F14 0%, #39423D 52%, #666533 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-profil {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-hero-profil {
   background-image:
     radial-gradient(circle at 88% 14%, rgba(155, 160, 42, 0.20) 0%, transparent 55%),
     linear-gradient(155deg, #22170F 0%, #2D3530 54%, #4B4B26 100%);
@@ -349,7 +349,7 @@
     linear-gradient(128deg, #2B332F 0%, #39423D 46%, #5B6F6B 82%, #7D918D 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-earth-solid-gradient {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-earth-solid-gradient {
   background-color: #212A26;
   background-image:
     radial-gradient(ellipse 68% 95% at 92% 50%, rgba(144, 162, 158, 0.24) 0%, transparent 72%),
@@ -362,10 +362,10 @@
 /* dipadukan blend-mode & mask agar kontras teks putih hero tetap >= 4.5:1.  */
 /* ========================================================================= */
 .sabana-hero-beranda,
-.mira-hero-gradient,
+.sabana-hero-gradient,
 .sabana-hero-pesanan,
 .sabana-hero-stok,
-.mira-terracotta-gradient,
+.sabana-terracotta-gradient,
 .sabana-hero-profil {
   position: relative;
   isolation: isolate;
@@ -378,10 +378,10 @@
 }
 
 .sabana-hero-beranda::before,
-.mira-hero-gradient::before,
+.sabana-hero-gradient::before,
 .sabana-hero-pesanan::before,
 .sabana-hero-stok::before,
-.mira-terracotta-gradient::before,
+.sabana-terracotta-gradient::before,
 .sabana-hero-profil::before {
   content: "";
   position: absolute;
@@ -392,7 +392,7 @@
 
 /* 1. Beranda: Ukiran Tinta Puncak Gunung & Lautan Awan */
 .sabana-hero-beranda::before,
-.mira-hero-gradient::before {
+.sabana-hero-gradient::before {
   background-image: url('/assets/patterns/hero-profil-peaks.jpg');
   background-repeat: no-repeat;
   background-position: right 48%;
@@ -403,8 +403,8 @@
   mask-image: linear-gradient(122deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.94) 40%, rgba(0, 0, 0, 0.86) 80%, rgba(0, 0, 0, 0.68) 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-beranda::before,
-:where([data-theme="dark"], .apple-ios-dark-scope) .mira-hero-gradient::before {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-hero-beranda::before,
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-hero-gradient::before {
   opacity: 0.48;
 }
 
@@ -420,13 +420,13 @@
   mask-image: linear-gradient(122deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.92) 44%, rgba(0, 0, 0, 0.80) 82%, rgba(0, 0, 0, 0.58) 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-pesanan::before {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-hero-pesanan::before {
   opacity: 0.42;
 }
 
 /* 3. Stok: Pola Teknis Mono-Line Perlengkapan Camping Gunung Indonesia */
 .sabana-hero-stok::before,
-.mira-terracotta-gradient::before {
+.sabana-terracotta-gradient::before {
   background-image: url('/assets/patterns/hero-stok-gear.jpg');
   background-repeat: repeat;
   background-position: center top;
@@ -437,8 +437,8 @@
   mask-image: linear-gradient(150deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.94) 46%, rgba(0, 0, 0, 0.65) 88%, rgba(0, 0, 0, 0.44) 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-stok::before,
-:where([data-theme="dark"], .apple-ios-dark-scope) .mira-terracotta-gradient::before {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-hero-stok::before,
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-terracotta-gradient::before {
   opacity: 0.25;
 }
 
@@ -454,7 +454,7 @@
   mask-image: linear-gradient(112deg, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.84) 52%, rgba(0, 0, 0, 0.94) 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-profil::before {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-hero-profil::before {
   opacity: 0.36;
 }
 
@@ -470,30 +470,30 @@
   mask-image: linear-gradient(108deg, rgba(0, 0, 0, 0.20) 0%, rgba(0, 0, 0, 0.82) 48%, rgba(0, 0, 0, 0.95) 100%);
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .sabana-hero-profil.sabana-pattern-peaks::before {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-hero-profil.sabana-pattern-peaks::before {
   opacity: 0.38;
 }
 
-.mira-pill-gradient {
+.sabana-pill-gradient {
   background-color: #ECE7DA;
   background-image: none;
 }
 
-:where([data-theme="dark"], .apple-ios-dark-scope) .mira-pill-gradient {
+:where([data-theme="dark"], .sabana-dark-scope) .sabana-pill-gradient {
   background-color: rgba(102, 101, 51, 0.24);
   background-image: none;
 }
 
-.mira-bar-gradient {
+.sabana-bar-gradient {
   background-image: linear-gradient(90deg, #39423D 0%, #666533 65%, #9BA02A 100%);
 }
 
-.mira-bar-terracotta {
+.sabana-bar-terracotta {
   background-image: linear-gradient(90deg, #2E1F14 0%, #5A402D 65%, #A7A88D 100%);
 }
 
 :root {
-  /* Semantic Color Roles (Sabana Hiking Explorer — Fresh Trail Green & Clean Light) */
+  /* Semantic Color Roles (Sabana Hiking Explorer â€” Fresh Trail Green & Clean Light) */
   --sabana-primary: #111B14;
   --sabana-primary-hover: #3D6F52;
   --sabana-on-primary: #F4F6F3;
@@ -532,7 +532,7 @@
 }
 
 :root[data-theme="dark"] {
-  /* Sabana Hiking Explorer Dark — Deep Forest #111B14, Charcoal #1E2720, Fresh Green #3D6F52, Spotlight #F4F6F3 */
+  /* Sabana Hiking Explorer Dark â€” Deep Forest #111B14, Charcoal #1E2720, Fresh Green #3D6F52, Spotlight #F4F6F3 */
   --sabana-primary: #F4F6F3;
   --sabana-primary-hover: #E6EFE8;
   --sabana-on-primary: #111B14;
@@ -562,7 +562,7 @@
 /* ========================================================================= */
 /* APPLE iOS SYSTEM GROUPED PRESET (WARM STONE LIGHT & OLED DARK)            */
 /* ========================================================================= */
-:root[data-style="apple-ios"] {
+:root[data-style="sabana-light"] {
   --sabana-primary: #1F7A72;
   --sabana-primary-hover: #175E58;
   --sabana-on-primary: #FFFFFF;
@@ -589,7 +589,7 @@
   --sabana-gray: #6E6E73;
 }
 
-:root[data-style="apple-ios-dark"] {
+:root[data-style="sabana-dark"] {
   --sabana-primary: #34D399;
   --sabana-primary-hover: #6EE7B7;
   --sabana-on-primary: #061A13;
@@ -616,7 +616,7 @@
   --sabana-gray: #8E9893;
 }
 
-:root[data-style="apple-ios"] .apple-ios-scope {
+:root[data-style="sabana-light"] .sabana-light-scope {
   font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: #F5F4F1;
   background-image:
@@ -624,7 +624,7 @@
     radial-gradient(circle at 6% 88%, rgba(168, 107, 60, 0.12) 0%, transparent 48%);
 }
 
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope {
+:root[data-style="sabana-dark"] .sabana-dark-scope {
   color-scheme: dark;
   font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: #09110F;
@@ -633,87 +633,87 @@
     radial-gradient(circle at 10% 90%, rgba(168, 107, 60, 0.13) 0%, transparent 48%);
 }
 
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#FFFFFF\],
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#FFFFFF\]\/95,
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#FFFFFF\]\/90,
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#FFFFFF\]\/88,
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#FFFFFF\]\/85,
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#FFFFFF\]\/80,
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#F6F4F1\],
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#F6F4F1\]\/88,
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#F5F3EE\],
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#FAF8F5\] {
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#FFFFFF\],
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#FFFFFF\]\/95,
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#FFFFFF\]\/90,
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#FFFFFF\]\/88,
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#FFFFFF\]\/85,
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#FFFFFF\]\/80,
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#F6F4F1\],
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#F6F4F1\]\/88,
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#F5F3EE\],
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#FAF8F5\] {
   background-color: #FFFFFF !important;
   border-color: rgba(20, 20, 20, 0.09) !important;
 }
 
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#E4DED2\],
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#EAE4D8\],
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#ECE7DD\],
-:root[data-style="apple-ios"] .apple-ios-scope .bg-\[\#E6EFE8\] {
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#E4DED2\],
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#EAE4D8\],
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#ECE7DD\],
+:root[data-style="sabana-light"] .sabana-light-scope .bg-\[\#E6EFE8\] {
   background-color: #EFEAE2 !important;
   border-color: transparent !important;
 }
 
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#FFFFFF\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#FFFFFF\]\/95,
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#FFFFFF\]\/90,
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#FFFFFF\]\/88,
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#FFFFFF\]\/85,
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#FFFFFF\]\/80,
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#F6F4F1\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#F6F4F1\]\/88,
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#F5F3EE\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#FAF8F5\] {
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#FFFFFF\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#FFFFFF\]\/95,
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#FFFFFF\]\/90,
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#FFFFFF\]\/88,
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#FFFFFF\]\/85,
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#FFFFFF\]\/80,
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F6F4F1\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F6F4F1\]\/88,
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F5F3EE\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#FAF8F5\] {
   background-color: #141917 !important;
   border-color: rgba(255, 255, 255, 0.10) !important;
 }
 
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#E4DED2\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#EAE4D8\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#ECE7DD\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#E6EFE8\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#F4F1EB\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#EFECE6\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#FAF9F7\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .bg-\[\#F8F7F4\] {
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#E4DED2\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#EAE4D8\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#ECE7DD\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#E6EFE8\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F4F1EB\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#EFECE6\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#FAF9F7\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F8F7F4\] {
   background-color: #1C2320 !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#141414\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#000000\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#111B14\] {
+:root[data-style="sabana-dark"] .sabana-dark-scope .text-\[\#141414\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .text-\[\#000000\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .text-\[\#111B14\] {
   color: #FFFFFF !important;
 }
 
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#57534E\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#6E6A63\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#706F6C\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#78716C\],
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .text-\[\#5C5B58\] {
+:root[data-style="sabana-dark"] .sabana-dark-scope .text-\[\#57534E\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .text-\[\#6E6A63\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .text-\[\#706F6C\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .text-\[\#78716C\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .text-\[\#5C5B58\] {
   color: #9CA6A1 !important;
 }
 
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .border-black\/8,
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .border-black\/10,
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .border-black\/15,
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope .divide-black\/8 > :not([hidden]) ~ :not([hidden]) {
+:root[data-style="sabana-dark"] .sabana-dark-scope .border-black\/8,
+:root[data-style="sabana-dark"] .sabana-dark-scope .border-black\/10,
+:root[data-style="sabana-dark"] .sabana-dark-scope .border-black\/15,
+:root[data-style="sabana-dark"] .sabana-dark-scope .divide-black\/8 > :not([hidden]) ~ :not([hidden]) {
   border-color: rgba(255, 255, 255, 0.11) !important;
 }
 
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope input,
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope textarea,
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope select {
+:root[data-style="sabana-dark"] .sabana-dark-scope input,
+:root[data-style="sabana-dark"] .sabana-dark-scope textarea,
+:root[data-style="sabana-dark"] .sabana-dark-scope select {
   color-scheme: dark;
 }
 
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope select option {
+:root[data-style="sabana-dark"] .sabana-dark-scope select option {
   background-color: #141917;
   color: #F5F4F1;
 }
 
-:root[data-style="apple-ios-dark"] .apple-ios-dark-scope input[type="date"]::-webkit-calendar-picker-indicator {
+:root[data-style="sabana-dark"] .sabana-dark-scope input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(0.92);
 }
 
@@ -1341,7 +1341,7 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
 }
 
 /* ========================================================================= */
-/* APPLE DESIGN — INSTANT PRESS FEEDBACK, ACCESSIBILITY & SCROLL EDGE        */
+/* APPLE DESIGN â€” INSTANT PRESS FEEDBACK, ACCESSIBILITY & SCROLL EDGE        */
 /* ========================================================================= */
 button,
 [role="button"],

@@ -9,13 +9,19 @@ coverage/
 .env.*
 !.env.example
 
-# Logs & OS files
+# Logs, cache, editor & OS files
 *.log
+*.tsbuildinfo
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.vercel
 
-# Dokumen referensi lokal (tidak di-commit)
-docs/Project Plan.pdf
-docs/Workflow Guide.pdf
+# Dokumen referensi lokal & konfigurasi agent (tidak di-commit)
+docs/
+.agents/
+skills-lock.json
 
 # Arsip lokal tema glass (tidak di-commit/push)
 local-archive/

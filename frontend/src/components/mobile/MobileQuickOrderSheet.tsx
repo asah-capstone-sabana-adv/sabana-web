@@ -200,8 +200,8 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
 
   const aiCanvasClass = isDark ? 'sabana-ai-canvas-dark' : 'sabana-ai-canvas';
   const aiCardClass = isDark
-    ? 'mira-ambient-card border border-white/10 text-[#F5F4F1]'
-    : 'mira-ambient-card border border-black/[0.07] text-[#141414]';
+    ? 'sabana-ambient-card border border-white/10 text-[#F5F4F1]'
+    : 'sabana-ambient-card border border-black/[0.07] text-[#141414]';
   const aiDividerClass = isDark ? 'border-white/10' : 'border-black/[0.06]';
   const aiFieldClass = isDark
     ? 'bg-white/[0.04] border-white/12 text-[#F5F4F1] placeholder-[#8E9893] focus:bg-[#18211E] focus:border-[#34D399]'
@@ -275,7 +275,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
           warning: !matched
             ? `Belum cocok dengan stok: ${item.rawName}. Pilih kandidat atau alat di bawah.`
             : isQtyMissing
-              ? 'Jumlah sewa belum terbaca — isi jumlah terlebih dahulu.'
+              ? 'Jumlah sewa belum terbaca â€” isi jumlah terlebih dahulu.'
               : item.needsReview ||
                 parsed.confidence === 'low' ||
                 (item.confidence !== undefined && item.confidence < 0.5)
@@ -343,7 +343,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
           price3Day: matchedStock.price3Day,
           availableStock: matchedStock.stockReady,
           warning: it.qtyMissing
-            ? 'Jumlah sewa belum terbaca — isi jumlah terlebih dahulu.'
+            ? 'Jumlah sewa belum terbaca â€” isi jumlah terlebih dahulu.'
             : undefined,
         };
       }),
@@ -655,7 +655,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                               onShowToast?.('success', `Contoh "${sample.label}" dimuat.`);
                             }}
                             className={`min-w-[160px] max-w-[245px] rounded-[14px] px-3.5 py-2.5 text-left transition-colors cursor-pointer border shrink-0 ${isSampleActive
-                              ? `mira-pill-gradient border-[#1F7A72]/40 ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'
+                              ? `sabana-pill-gradient border-[#1F7A72]/40 ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'
                               }`
                               : isDark
                                 ? 'bg-transparent border-white/12 hover:border-white/25 text-[#F5F4F1]'
@@ -1072,7 +1072,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                                         }))
                                       }
                                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border cursor-pointer transition-colors ${activeVar === v
-                                        ? `mira-pill-gradient border-[#1F7A72]/40 ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'
+                                        ? `sabana-pill-gradient border-[#1F7A72]/40 ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'
                                         }`
                                         : aiSecondaryButtonClass
                                         }`}
@@ -1117,7 +1117,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                                   {it.equipmentId
                                     ? `${formatRupiah(it.pricePerDay)}/hari`
                                     : 'Belum cocok stok'}
-                                  {it.variant ? ` · ${it.variant}` : ''}
+                                  {it.variant ? ` Â· ${it.variant}` : ''}
                                 </div>
                               </div>
                               <div className="flex items-center gap-1 shrink-0">
@@ -1686,7 +1686,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                           </div>
                           <div className="text-[11px] text-[#57534E] tabular-nums">
                             {formatRupiah(it.pricePerDay)}/hari
-                            {it.variant ? ` · ${it.variant}` : ''}
+                            {it.variant ? ` Â· ${it.variant}` : ''}
                           </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">

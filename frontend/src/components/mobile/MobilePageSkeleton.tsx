@@ -15,16 +15,16 @@ type Tone = 'surface' | 'color';
  * - Pesanan, Stok, Pengaturan: Kartu Ringkasan Putih/Gelap Bersih di bawah Top Crown Aurora
  */
 export const MobilePageSkeleton: React.FC<MobilePageSkeletonProps> = ({ tab, isDark }) => {
-  const surfaceTone = isDark ? 'mira-skeleton mira-skeleton-dark' : 'mira-skeleton';
-  const colorTone = 'mira-skeleton mira-skeleton-on-color';
+  const surfaceTone = isDark ? 'sabana-skeleton sabana-skeleton-dark' : 'sabana-skeleton';
+  const colorTone = 'sabana-skeleton sabana-skeleton-on-color';
 
   const Bone = ({ className = '', tone = 'surface' }: { className?: string; tone?: Tone }) => (
     <span aria-hidden="true" className={`block ${tone === 'color' ? colorTone : surfaceTone} ${className}`} />
   );
 
   const card = isDark
-    ? 'mira-ambient-card border border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.34)]'
-    : 'mira-ambient-card border border-black/[0.06] shadow-[0_4px_18px_rgba(24,26,23,0.04)]';
+    ? 'sabana-ambient-card border border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.34)]'
+    : 'sabana-ambient-card border border-black/[0.06] shadow-[0_4px_18px_rgba(24,26,23,0.04)]';
   const tile = isDark
     ? 'bg-[#141917] border border-white/[0.08]'
     : 'bg-[#FFFFFF] border border-black/[0.06] shadow-[0_2px_8px_rgba(24,26,23,0.03)]';

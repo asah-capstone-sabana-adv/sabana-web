@@ -13,7 +13,7 @@ const isCatalogRoute =
   path.startsWith('/catalog/');
 const hasSession = Boolean(readSession()?.token);
 
-applyStylePreset(!hasSession && !isCatalogRoute ? 'apple-ios-dark' : readStylePreset());
+applyStylePreset(!hasSession && !isCatalogRoute ? 'sabana-dark' : readStylePreset());
 initInstallPromptListener();
 registerServiceWorker(import.meta.env.PROD);
 

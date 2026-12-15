@@ -172,7 +172,7 @@ export const PwaInstallPromptSheet: React.FC<PwaInstallPromptSheetProps> = ({
   const [activeStyle, setActiveStyle] = useState<StylePreset>(() =>
     typeof document !== 'undefined'
       ? normalizeStylePreset(document.documentElement.dataset.style)
-      : 'apple-ios-dark'
+      : 'sabana-dark'
   );
 
   const platform: PwaPlatform =
@@ -222,63 +222,33 @@ export const PwaInstallPromptSheet: React.FC<PwaInstallPromptSheetProps> = ({
 
   if (!isVisible) return null;
 
-  const isMgLight = activeStyle === 'mountain-glass';
-  const isMgDark = activeStyle === 'mountain-glass-dark';
-  const isCardyDark = activeStyle === 'apple-ios-dark';
+  const isDark = activeStyle === 'sabana-dark';
 
-  const sheetSurfaceClass = isMgDark
-    ? 'bg-[#0C1B1F]/95 border-[#CEE8E5]/20 text-[#EEF6F5]'
-    : isMgLight
-      ? 'bg-[#EEF6F5]/94 border-white/75 text-[#0D2423]'
-      : isCardyDark
-        ? 'bg-[#181B18]/95 border-white/12 text-[#F4F2EE]'
-        : 'bg-[#FFFFFF]/96 border-black/10 text-[#141414]';
+  const sheetSurfaceClass = isDark
+    ? 'bg-[#181B18]/95 border-white/12 text-[#F4F2EE]'
+    : 'bg-[#FFFFFF]/96 border-black/10 text-[#141414]';
 
-  const mutedTextClass = isMgDark
-    ? 'text-[#9AB7B5]'
-    : isMgLight
-      ? 'text-[#294644]'
-      : isCardyDark
-        ? 'text-[#A8A49B]'
-        : 'text-[#57534E]';
+  const mutedTextClass = isDark ? 'text-[#A8A49B]' : 'text-[#57534E]';
 
-  const stepCardClass = isMgDark
-    ? 'bg-white/8 border-[#CEE8E5]/14'
-    : isMgLight
-      ? 'bg-white/60 border-white/70'
-      : isCardyDark
-        ? 'bg-[#222622] border-white/10'
-        : 'bg-[#F6F4F1] border-black/6';
+  const stepCardClass = isDark
+    ? 'bg-[#222622] border-white/10'
+    : 'bg-[#F6F4F1] border-black/6';
 
-  const chipClass = isMgDark
-    ? 'bg-white/10 border-[#CEE8E5]/18 text-[#D8ECEA]'
-    : isMgLight
-      ? 'bg-white/55 border-white/70 text-[#0D2423]'
-      : isCardyDark
-        ? 'bg-white/10 border-white/10 text-[#E7E4DC]'
-        : 'bg-[#F4F1EB] border-black/6 text-[#141414]';
+  const chipClass = isDark
+    ? 'bg-white/10 border-white/10 text-[#E7E4DC]'
+    : 'bg-[#F4F1EB] border-black/6 text-[#141414]';
 
-  const primaryBtnClass = isMgDark
-    ? 'bg-[#EAF4F2] hover:bg-[#FFFFFF] text-[#0A2221]'
-    : isMgLight
-      ? 'bg-[#0D2B2A] hover:bg-[#163E3C] text-[#F4FAF9]'
-      : isCardyDark
-        ? 'bg-[#F4F2EE] hover:bg-[#FFFFFF] text-[#111111]'
-        : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]';
+  const primaryBtnClass = isDark
+    ? 'bg-[#F4F2EE] hover:bg-[#FFFFFF] text-[#111111]'
+    : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]';
 
-  const secondaryBtnClass = isMgDark
-    ? 'bg-white/10 hover:bg-white/16 text-[#EEF6F5]'
-    : isMgLight
-      ? 'bg-white/55 hover:bg-white/75 border border-white/70 text-[#0D2423]'
-      : isCardyDark
-        ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
-        : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]';
+  const secondaryBtnClass = isDark
+    ? 'bg-white/10 hover:bg-white/16 text-[#F4F2EE]'
+    : 'bg-[#E4DED2] hover:bg-[#DBD3C4] text-[#141414]';
 
-  const closeBtnClass = isMgDark || isCardyDark
+  const closeBtnClass = isDark
     ? 'bg-white/10 hover:bg-white/18 text-[#F4F2EE]'
-    : isMgLight
-      ? 'bg-white/60 hover:bg-white/80 text-[#0D2423]'
-      : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]';
+    : 'bg-[#F4F1EB] hover:bg-[#E4DED2] text-[#141414]';
 
   const handleCloseSession = () => {
     setIsVisible(false);
@@ -323,7 +293,7 @@ export const PwaInstallPromptSheet: React.FC<PwaInstallPromptSheetProps> = ({
       >
         <div className="flex justify-center">
           <span
-            className={`w-10 h-1 rounded-full ${isMgDark || isCardyDark ? 'bg-white/25' : 'bg-black/15'}`}
+            className={`w-10 h-1 rounded-full ${isDark ? 'bg-white/25' : 'bg-black/15'}`}
           />
         </div>
 

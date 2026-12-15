@@ -72,34 +72,34 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
       <div
         aria-busy="true"
         aria-label="Memuat katalog perlengkapan Sabana Adventure"
-        className="min-h-screen mira-page-canvas flex flex-col text-[#141414] font-sans"
+        className="min-h-screen sabana-page-canvas flex flex-col text-[#141414] font-sans"
       >
         <header className="border-b border-black/[0.06] h-[60px] px-4 sm:px-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="block w-9 h-9 rounded-[12px] mira-skeleton" />
+            <span className="block w-9 h-9 rounded-[12px] sabana-skeleton" />
             <div className="space-y-1.5">
-              <span className="block h-3.5 w-28 rounded-full mira-skeleton" />
-              <span className="block h-2.5 w-20 rounded-full mira-skeleton" />
+              <span className="block h-3.5 w-28 rounded-full sabana-skeleton" />
+              <span className="block h-2.5 w-20 rounded-full sabana-skeleton" />
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="block w-9 h-9 rounded-full mira-skeleton" />
-            <span className="block w-9 h-9 rounded-full mira-skeleton" />
+            <span className="block w-9 h-9 rounded-full sabana-skeleton" />
+            <span className="block w-9 h-9 rounded-full sabana-skeleton" />
           </div>
         </header>
 
         <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
           <div className="h-[185px] sm:h-[210px] w-full rounded-[28px] sabana-hero-profil sabana-pattern-peaks p-5 flex flex-col justify-end gap-2.5 shadow-[0_14px_32px_rgba(46,31,20,0.22)]">
-            <span className="block h-6 w-52 max-w-full rounded-full mira-skeleton mira-skeleton-on-color" />
-            <span className="block h-3 w-36 rounded-full mira-skeleton mira-skeleton-on-color" />
-            <span className="block h-9 w-28 mt-1 rounded-full mira-skeleton mira-skeleton-on-color" />
+            <span className="block h-6 w-52 max-w-full rounded-full sabana-skeleton sabana-skeleton-on-color" />
+            <span className="block h-3 w-36 rounded-full sabana-skeleton sabana-skeleton-on-color" />
+            <span className="block h-9 w-28 mt-1 rounded-full sabana-skeleton sabana-skeleton-on-color" />
           </div>
 
           <div className="flex items-center gap-4 overflow-hidden pb-1">
             {[1, 2, 3, 4, 5].map((n) => (
               <div key={n} className="flex flex-col items-center gap-2 shrink-0">
-                <span className={`block w-12 h-12 rounded-full ${n === 1 ? 'bg-[#141414]/85' : 'mira-skeleton'}`} />
-                <span className="block h-2.5 w-10 rounded-full mira-skeleton" />
+                <span className={`block w-12 h-12 rounded-full ${n === 1 ? 'bg-[#141414]/85' : 'sabana-skeleton'}`} />
+                <span className="block h-2.5 w-10 rounded-full sabana-skeleton" />
               </div>
             ))}
           </div>
@@ -108,12 +108,12 @@ export const CustomerCatalogPage: React.FC<CustomerCatalogPageProps> = ({
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="mira-ambient-card border border-black/[0.07] rounded-[22px] p-3 space-y-3 shadow-[0_4px_18px_rgba(20,20,20,0.04)]"
+                className="sabana-ambient-card border border-black/[0.07] rounded-[22px] p-3 space-y-3 shadow-[0_4px_18px_rgba(20,20,20,0.04)]"
               >
-                <span className="block aspect-[4/3] w-full rounded-[16px] mira-skeleton" />
+                <span className="block aspect-[4/3] w-full rounded-[16px] sabana-skeleton" />
                 <div className="space-y-1.5">
-                  <span className="block h-3.5 w-3/4 rounded-full mira-skeleton" />
-                  <span className="block h-3 w-1/2 rounded-full mira-skeleton" />
+                  <span className="block h-3.5 w-3/4 rounded-full sabana-skeleton" />
+                  <span className="block h-3 w-1/2 rounded-full sabana-skeleton" />
                 </div>
               </div>
             ))}
