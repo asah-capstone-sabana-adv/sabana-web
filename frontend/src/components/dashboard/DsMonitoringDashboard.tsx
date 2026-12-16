@@ -683,6 +683,58 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
             </div>
           </div>
 
+          {/* Rekap keuangan: pendapatan, pengeluaran, laba */}
+          <div className={`${c.shell} p-4 sm:p-5 space-y-3`}>
+            <div className={`font-editorial text-[17px] font-medium ${c.primary}`}>Rekap keuangan periode ini</div>
+            <div className="grid grid-cols-3 gap-3 tabular-nums">
+              <div className="space-y-0.5">
+                <div className={`text-[10.5px] ${c.muted}`}>Pendapatan</div>
+                <div className={`text-[14px] font-bold ${c.primary}`}>{formatRupiahRingkas(k.pendapatan)}</div>
+              </div>
+              <div className="space-y-0.5">
+                <div className={`text-[10.5px] ${c.muted}`}>Pengeluaran</div>
+                <div className={`text-[14px] font-bold ${c.primary}`}>{formatRupiahRingkas(k.pengeluaran)}</div>
+              </div>
+              <div className="space-y-0.5">
+                <div className={`text-[10.5px] ${c.muted}`}>Laba kotor</div>
+                <div className={`text-[14px] font-bold flex items-center gap-1 ${c.primary}`}>
+                  {k.laba_operasional_kotor < 0 && (
+                    <AlertCircle className="w-3.5 h-3.5 text-[#DC2626]" aria-label="Defisit" />
+                  )}
+                  {formatRupiahRingkas(k.laba_operasional_kotor)}
+                </div>
+              </div>
+            </div>
+            <div className={`text-[11px] ${c.muted}`}>
+              {k.rasio_biaya_persen === null
+                ? 'Rasio biaya belum bisa dihitung karena belum ada pendapatan'
+                : `Rasio biaya ${formatPersen(k.rasio_biaya_persen)} dari pendapatan`}{' '}
+              · {k.jumlah_transaksi_pengeluaran} transaksi pengeluaran
+            </div>
+            <ul className="space-y-2.5">
+              {k.pengeluaran_per_jenis
+                .filter((j) => j.total > 0)
+                .map((j) => (
+                  <li key={j.jenis} className="grid grid-cols-[minmax(0,1fr)_96px_74px] items-center gap-2.5 text-[11.5px] tabular-nums">
+                    <span className={`truncate ${c.primary}`}>{LABEL_JENIS[j.jenis] ?? j.jenis}</span>
+                    <span className={`h-1.5 rounded-full overflow-hidden ${c.track}`}>
+                      <span
+                        className="block h-full rounded-full"
+                        style={{ width: `${(j.total / maxJenis) * 100}%`, background: COLOR_PENGELUARAN }}
+                      />
+                    </span>
+                    <span className={`text-right ${c.muted}`}>{formatRupiahRingkas(j.total)}</span>
+                  </li>
+                ))}
+            </ul>
+            {k.pengeluaran === 0 && <p className={`text-[11.5px] ${c.muted}`}>Tidak ada pengeluaran tercatat.</p>}
+            <ul className={`list-disc pl-4 text-[10.5px] leading-relaxed space-y-1 ${c.muted}`}>
+              {k.catatan.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          </div>
+
           {/* Tren pendapatan vs pengeluaran (satu sumbu Rupiah) */}
           <div className={`${c.shell} p-4 sm:p-5 space-y-3`}>
             <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -765,7 +817,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                       />
                     </div>
                     <div className={`text-[10.5px] ${c.muted}`}>
-                      {a.kategori} Â· {a.jumlah_pesanan} pesanan Â· {formatRupiahRingkas(a.pendapatan)}
+                      {a.kategori} · {a.jumlah_pesanan} pesanan · {formatRupiahRingkas(a.pendapatan)}
                     </div>
                   </li>
                 ))}
@@ -790,7 +842,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                     />
                   </span>
                   <span className={`text-right ${c.muted}`}>
-                    {formatPersen(row.persen_sedang_disewa, 0)} Â· {row.sedang_disewa}/{row.total_stok}
+                    {formatPersen(row.persen_sedang_disewa, 0)} · {row.sedang_disewa}/{row.total_stok}
                   </span>
                 </li>
               ))}
@@ -802,57 +854,6 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
             )}
           </div>
 
-          {/* Rekap keuangan: pendapatan, pengeluaran, laba */}
-          <div className={`${c.shell} p-4 sm:p-5 space-y-3`}>
-            <div className={`font-editorial text-[17px] font-medium ${c.primary}`}>Rekap keuangan periode ini</div>
-            <div className="grid grid-cols-3 gap-3 tabular-nums">
-              <div className="space-y-0.5">
-                <div className={`text-[10.5px] ${c.muted}`}>Pendapatan</div>
-                <div className={`text-[14px] font-bold ${c.primary}`}>{formatRupiahRingkas(k.pendapatan)}</div>
-              </div>
-              <div className="space-y-0.5">
-                <div className={`text-[10.5px] ${c.muted}`}>Pengeluaran</div>
-                <div className={`text-[14px] font-bold ${c.primary}`}>{formatRupiahRingkas(k.pengeluaran)}</div>
-              </div>
-              <div className="space-y-0.5">
-                <div className={`text-[10.5px] ${c.muted}`}>Laba kotor</div>
-                <div className={`text-[14px] font-bold flex items-center gap-1 ${c.primary}`}>
-                  {k.laba_operasional_kotor < 0 && (
-                    <AlertCircle className="w-3.5 h-3.5 text-[#DC2626]" aria-label="Defisit" />
-                  )}
-                  {formatRupiahRingkas(k.laba_operasional_kotor)}
-                </div>
-              </div>
-            </div>
-            <div className={`text-[11px] ${c.muted}`}>
-              {k.rasio_biaya_persen === null
-                ? 'Rasio biaya belum bisa dihitung karena belum ada pendapatan'
-                : `Rasio biaya ${formatPersen(k.rasio_biaya_persen)} dari pendapatan`}{' '}
-              Â· {k.jumlah_transaksi_pengeluaran} transaksi pengeluaran
-            </div>
-            <ul className="space-y-2.5">
-              {k.pengeluaran_per_jenis
-                .filter((j) => j.total > 0)
-                .map((j) => (
-                  <li key={j.jenis} className="grid grid-cols-[minmax(0,1fr)_96px_74px] items-center gap-2.5 text-[11.5px] tabular-nums">
-                    <span className={`truncate ${c.primary}`}>{LABEL_JENIS[j.jenis] ?? j.jenis}</span>
-                    <span className={`h-1.5 rounded-full overflow-hidden ${c.track}`}>
-                      <span
-                        className="block h-full rounded-full"
-                        style={{ width: `${(j.total / maxJenis) * 100}%`, background: COLOR_PENGELUARAN }}
-                      />
-                    </span>
-                    <span className={`text-right ${c.muted}`}>{formatRupiahRingkas(j.total)}</span>
-                  </li>
-                ))}
-            </ul>
-            {k.pengeluaran === 0 && <p className={`text-[11.5px] ${c.muted}`}>Tidak ada pengeluaran tercatat.</p>}
-            <ul className={`list-disc pl-4 text-[10.5px] leading-relaxed space-y-1 ${c.muted}`}>
-              {k.catatan.map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          </div>
         </div>
       ) : null}
     </section>

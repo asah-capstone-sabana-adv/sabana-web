@@ -161,6 +161,8 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
       if (prev) {
         setSheetTab(prev);
         setIsPickerOpen(false);
+      } else {
+        onClose();
       }
     },
     enabled: isOpen,

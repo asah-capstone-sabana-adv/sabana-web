@@ -26,6 +26,7 @@ import type {
 import type { DetailedStockItem } from '../../types/inventory';
 import type { OrderRecord } from '../../types/order';
 import { APPLE_SPRING_DEFAULT, triggerHaptic } from '../../utils/appleMotion';
+import { useHorizontalSwipe } from '../../utils/swipeNavigation';
 import {
   clearAssistantHistory,
   loadAssistantHistory,
@@ -215,6 +216,17 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
   const isOverLimit = charCount > ASSISTANT_MAX_CHARS;
   const displayName = staffName?.trim() || 'Pegawai';
 
+  const assistantSwipeHandlers = useHorizontalSwipe({
+    onSwipePrev: () => {
+      if (showQuickDrawer) {
+        setShowQuickDrawer(false);
+      } else {
+        onClose();
+      }
+    },
+    enabled: isOpen,
+  });
+
   const cardSurface = isDark
     ? 'sabana-ambient-card border-white/10 text-[#F5F4F1] shadow-[0_10px_28px_rgba(0,0,0,0.34)]'
     : 'sabana-ambient-card border-black/[0.06] text-[#141414] shadow-[0_4px_16px_rgba(20,20,20,0.05)]';
@@ -227,6 +239,7 @@ export const StaffAssistantPanel: React.FC<StaffAssistantPanelProps> = ({
 
   const bodyContent = (
     <div
+      {...assistantSwipeHandlers}
       className={`flex flex-col h-full w-full ${isDark ? 'sabana-ai-canvas-dark text-[#F5F4F1]' : 'sabana-ai-canvas text-[#141414]'}`}
     >
       {/* Top Minimalist Floating Nav */}
