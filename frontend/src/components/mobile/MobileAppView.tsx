@@ -83,7 +83,7 @@ import {
 import { type OutdoorEquipment } from '../../utils/inventoryLogic';
 import { getDefaultRentalDates } from '../../utils/dashboardLogic';
 import { formatRupiah } from '../../utils/rentalAuth';
-import { type MobileSampleChatOption } from './MobileQuickOrderSheet';
+import { DEFAULT_MOBILE_SAMPLE_CHATS, type MobileSampleChatOption } from './MobileQuickOrderSheet';
 const MobileQuickOrderSheet = React.lazy(() =>
   import('./MobileQuickOrderSheet').then((m) => ({ default: m.MobileQuickOrderSheet }))
 );
@@ -160,33 +160,6 @@ interface MobileAppViewProps {
   onLogin?: (user: { username?: string; email?: string; name: string; role: string }) => void;
   onLogout?: () => void;
 }
-
-const DEFAULT_MOBILE_SAMPLE_CHATS: MobileSampleChatOption[] = [
-  {
-    label: 'Contoh 1 · Rudi Hartono',
-    text: `Nama: Rudi Hartono
-Tanggal ambil: besok
-1. Carrier 60L 2 buah
-2. Hammock x1
-3. 3x Matras`,
-  },
-  {
-    label: 'Contoh 2 · Sari',
-    text: `Nama: Sari
-Tgl ambil: sabtu
-- keril 60L 2x
-- sb polar dua
-- kompor portable`,
-  },
-  {
-    label: 'Contoh 3 · Budi Santoso',
-    text: `Atas nama: Budi Santoso
-Tanggal ambil: 12/12/2026
-1) flysheet (3x3) x1
-2) headlamp 4 pcs
-3) golok x1`,
-  },
-];
 
 export const MobileAppView: React.FC<MobileAppViewProps> = ({
   orders,

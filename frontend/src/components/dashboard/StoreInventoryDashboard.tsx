@@ -4,6 +4,7 @@ import { AddItemModal } from './AddItemModal';
 import { CustomerCatalogModal } from '../catalog/CustomerCatalogModal';
 import { ReturnConditionModal } from './ReturnConditionModal';
 import { MobileAppView } from '../mobile/MobileAppView';
+import { DEFAULT_MOBILE_SAMPLE_CHATS } from '../mobile/MobileQuickOrderSheet';
 import {
   CollateralHandoverModal,
   type CollateralHandoverPayload,
@@ -34,33 +35,6 @@ interface StoreInventoryDashboardProps {
   onLogin?: (user: { username?: string; email?: string; name: string; role: string }) => void;
   onLogout?: () => void;
 }
-
-const SAMPLE_CHATS = [
-  {
-    label: 'Contoh 1 · Rudi Hartono',
-    text: `Nama: Rudi Hartono
-Tanggal ambil: besok
-1. Carrier 60L 2 buah
-2. Hammock x1
-3. 3x Matras`,
-  },
-  {
-    label: 'Contoh 2 · Sari',
-    text: `Nama: Sari
-Tgl ambil: sabtu
-- keril 60L 2x
-- sb polar dua
-- kompor portable`,
-  },
-  {
-    label: 'Contoh 3 · Budi Santoso',
-    text: `Atas nama: Budi Santoso
-Tanggal ambil: 12/12/2026
-1) flysheet (3x3) x1
-2) headlamp 4 pcs
-3) golok x1`,
-  },
-];
 
 type PendingHandover =
   | {
@@ -556,7 +530,7 @@ export const StoreInventoryDashboard: React.FC<StoreInventoryDashboardProps> = (
           equipmentList={equipmentList}
           detailedStocks={activeDetailedStocks}
           isLoading={isLoadingData}
-          sampleChats={SAMPLE_CHATS}
+          sampleChats={DEFAULT_MOBILE_SAMPLE_CHATS}
           toast={toast}
           onShowToast={showToast}
           onUpdateOrderStatus={handleMobileUpdateOrderStatus}

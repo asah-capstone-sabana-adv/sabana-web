@@ -56,6 +56,41 @@ export interface MobileSampleChatOption {
   text: string;
 }
 
+export const DEFAULT_MOBILE_SAMPLE_CHATS: MobileSampleChatOption[] = [
+  {
+    label: 'Contoh 1 · Rudi Hartono',
+    text: `Nama: Rudi Hartono
+No. WA: 081234567890
+Asal: Sleman
+Tanggal ambil: besok
+Tanggal kembali: lusa
+1. Carrier 60L 2 buah
+2. Hammock x1
+3. 3x Matras`,
+  },
+  {
+    label: 'Contoh 2 · Sari',
+    text: `Kak mau booking atas nama Sari
+WA: 085712345678
+Asal: Bantul
+Tgl ambil: besok, kembali: 2 hari lagi
+- keril 60L 2x
+- sb polar dua
+- kompor portable 1`,
+  },
+  {
+    label: 'Contoh 3 · Budi Santoso',
+    text: `Atas nama: Budi Santoso
+No. WhatsApp: 082198765432
+Kota asal: Kota Yogyakarta
+Tanggal ambil: 20/12/2026
+Tanggal kembali: 22/12/2026
+1) flysheet (3x3) x1
+2) headlamp 4 pcs
+3) golok x1`,
+  },
+];
+
 interface MobileQuickOrderSheetProps {
   isOpen: boolean;
   initialTab?: 'ai-extract' | 'manual-walkin';
