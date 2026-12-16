@@ -312,7 +312,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
           warning: !matched
             ? `Belum cocok dengan stok: ${item.rawName}. Pilih kandidat atau alat di bawah.`
             : isQtyMissing
-              ? 'Jumlah sewa belum terbaca â€” isi jumlah terlebih dahulu.'
+              ? 'Jumlah sewa belum terbaca — isi jumlah terlebih dahulu.'
               : item.needsReview ||
                 parsed.confidence === 'low' ||
                 (item.confidence !== undefined && item.confidence < 0.5)
@@ -380,7 +380,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
           price3Day: matchedStock.price3Day,
           availableStock: matchedStock.stockReady,
           warning: it.qtyMissing
-            ? 'Jumlah sewa belum terbaca â€” isi jumlah terlebih dahulu.'
+            ? 'Jumlah sewa belum terbaca — isi jumlah terlebih dahulu.'
             : undefined,
         };
       }),
@@ -1154,7 +1154,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                                   {it.equipmentId
                                     ? `${formatRupiah(it.pricePerDay)}/hari`
                                     : 'Belum cocok stok'}
-                                  {it.variant ? ` Â· ${it.variant}` : ''}
+                                  {it.variant ? ` · ${it.variant}` : ''}
                                 </div>
                               </div>
                               <div className="flex items-center gap-1 shrink-0">
@@ -1723,7 +1723,7 @@ export const MobileQuickOrderSheet: React.FC<MobileQuickOrderSheetProps> = ({
                           </div>
                           <div className="text-[11px] text-[#57534E] tabular-nums">
                             {formatRupiah(it.pricePerDay)}/hari
-                            {it.variant ? ` Â· ${it.variant}` : ''}
+                            {it.variant ? ` · ${it.variant}` : ''}
                           </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">

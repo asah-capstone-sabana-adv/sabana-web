@@ -482,7 +482,7 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                   className="inline-flex items-center gap-1 px-2.5 h-8 rounded-full text-[11px] font-semibold bg-white/16 hover:bg-white/24 text-white cursor-pointer disabled:opacity-60 transition-colors"
                 >
                   <FileDown className={`w-3.5 h-3.5 ${downloading ? 'animate-pulse' : ''}`} />
-                  <span>{downloading ? 'Menyiapkanâ€¦' : 'PDF'}</span>
+                  <span>{downloading ? 'Menyiapkan…' : 'PDF'}</span>
                 </button>
                 <button
                   type="button"
@@ -508,11 +508,11 @@ export const DsMonitoringDashboard: React.FC<DsMonitoringDashboardProps> = ({
                 className="font-display text-[40px] sm:text-[42px] font-bold tracking-[-0.03em] leading-none tabular-nums text-white"
                 title={r ? formatRupiah(r.pendapatan) : undefined}
               >
-                {r ? formatRupiahRingkas(r.pendapatan) : 'â€”'}
+                {r ? formatRupiahRingkas(r.pendapatan) : '—'}
               </div>
               <div className="text-[11.5px] text-white/80 font-medium tabular-nums">
                 {activePresetLabel} &middot; {data?.filter.kategori_nama ?? 'Semua kategori'}
-                {data ? ` (${formatTanggalPendek(data.filter.start)} â€“ ${formatTanggalPendek(data.filter.end)})` : ''}
+                {data ? ` (${formatTanggalPendek(data.filter.start)} – ${formatTanggalPendek(data.filter.end)})` : ''}
               </div>
             </div>
 

@@ -789,17 +789,17 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   {[0, 1].map((dup) => (
                     <div key={dup} className="flex items-center gap-6 pr-6">
                       <span>â˜… 4.9 Rating Pelanggan Jombor</span>
-                      <span className="text-[#E63C3A]">â€¢</span>
+                      <span className="text-[#E63C3A]">•</span>
                       <span>Booking Tanpa DP</span>
-                      <span className="text-[#E63C3A]">â€¢</span>
-                      <span>QRIS â€¢ Transfer â€¢ Tunai</span>
-                      <span className="text-[#E63C3A]">â€¢</span>
+                      <span className="text-[#E63C3A]">•</span>
+                      <span>QRIS • Transfer • Tunai</span>
+                      <span className="text-[#E63C3A]">•</span>
                       <span>Jaminan KTP / SIM / KTM / BPJS / NPWP</span>
-                      <span className="text-[#E63C3A]">â€¢</span>
-                      <span>Buka Setiap Hari 08.00â€“21.00 WIB</span>
-                      <span className="text-[#E63C3A]">â€¢</span>
+                      <span className="text-[#E63C3A]">•</span>
+                      <span>Buka Setiap Hari 08.00–21.00 WIB</span>
+                      <span className="text-[#E63C3A]">•</span>
                       <span>Alat Bersih &amp; Siap Pakai</span>
-                      <span className="text-[#E63C3A]">â€¢</span>
+                      <span className="text-[#E63C3A]">•</span>
                     </div>
                   ))}
                 </div>
@@ -898,7 +898,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                           <div className="px-0.5">
                             <div className="text-[10.5px] font-medium text-[#57534E] truncate">
                               {item.brand}
-                              {item.specifications?.capacity ? ` Â· ${item.specifications.capacity}` : ` Â· ${item.category}`}
+                              {item.specifications?.capacity ? ` · ${item.specifications.capacity}` : ` · ${item.category}`}
                             </div>
                             <h3 className="text-[13px] font-bold text-[#141414] leading-snug line-clamp-1 mt-0.5">
                               {item.name}
@@ -1001,7 +1001,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                     { title: 'Estimasi Biaya Otomatis', desc: 'Hitung tarif sewa paket 2H1M & 3H2M otomatis', icon: Calendar },
                     { title: 'Jaminan Mudah', desc: 'Cukup catat KTP / SIM / KTM / BPJS / NPWP', icon: Shield },
                     { title: 'Booking Tanpa DP', desc: 'Ajukan lewat web, pegawai konfirmasi & bayar saat ambil', icon: CheckCircle2 },
-                    { title: 'Buka Setiap Hari', desc: '08.00â€“21.00 WIB â€¢ Alat bersih & terawat', icon: Clock },
+                    { title: 'Buka Setiap Hari', desc: '08.00–21.00 WIB • Alat bersih & terawat', icon: Clock },
                   ].map((item) => {
                     const Icon = item.icon;
                     return (
@@ -1220,7 +1220,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 <div className="pt-3 border-t border-black/8 space-y-1 text-[11px] text-[#57534E]">
                   <div className="font-semibold text-[#141414]">Sabana Adventure Jombor</div>
                   <div>Jl. Ringroad Utara No.163, Mlati, Sleman, Yogyakarta</div>
-                  <div>Buka tiap hari 08.00â€“21.00 WIB &bull; WA 087749121822</div>
+                  <div>Buka tiap hari 08.00–21.00 WIB &bull; WA 087749121822</div>
                   <div>IG &amp; TikTok: @sabanaadventurejombor</div>
                 </div>
               </section>
@@ -2184,7 +2184,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       disabled={isSubmitting}
                       className="flex-1 py-2.5 px-5 rounded-full bg-[var(--sabana-primary)] hover:bg-[var(--sabana-primary-hover)] disabled:opacity-60 disabled:cursor-not-allowed text-[var(--sabana-on-primary)] font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
                     >
-                      <span>{isSubmitting ? 'Memproses...' : `Ajukan â€¢ ${formatRupiah(cartTotalAmount)}`}</span>
+                      <span>{isSubmitting ? 'Memproses...' : `Ajukan • ${formatRupiah(cartTotalAmount)}`}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
