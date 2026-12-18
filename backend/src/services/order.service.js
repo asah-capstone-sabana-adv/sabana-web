@@ -161,8 +161,7 @@ const validateOrderItemsAndDates = async (connection, pickupDate, returnDate, it
 
   const itemIds = [...new Set(items.map((i) => i.item_id))];
   const [dbItems] = await connection.query(
-    `SELECT id_alat, nama_alat, harga_per_hari, harga_3hari, total_stok,
-            (SELECT COUNT(*) FROM information_schema.columns WHERE table_name = 'alat' AND column_name = 'is_active') as has_active_col
+    `SELECT id_alat, nama_alat, harga_per_hari, harga_3hari, total_stok, is_active
      FROM alat WHERE id_alat IN (?)`,
     [itemIds]
   );
@@ -1016,4 +1015,5 @@ module.exports = {
   recordItemConditions,
   calculateRentalDays,
   resolveChangedBy,
+  validateOrderItemsAndDates,
 };

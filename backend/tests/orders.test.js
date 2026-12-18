@@ -76,3 +76,43 @@ test('orderService.resolveChangedBy prefers username, falls back to email or id 
   assert.equal(orderService.resolveChangedBy(null), 'pegawai1');
   assert.equal(orderService.resolveChangedBy({ email: 'a'.repeat(70) }).length, 50);
 });
+
+test('orderService.validateOrderItemsAndDates selects is_active and rejects inactive items', async () => {
+  let capturedSql = '';
+  const fakeConnection = {
+    query: async (sql) => {
+      capturedSql = sql;
+      return [
+        [
+          {
+            id_alat: 'TND-01',
+            nama_alat: 'Tenda 4P',
+            harga_per_hari: 35000,
+            harga_3hari: 90000,
+            total_stok: 5,
+            is_active: 0,
+          },
+        ],
+      ];
+    },
+  };
+
+  await assert.rejects(
+    () =>
+      orderService.validateOrderItemsAndDates(
+        fakeConnection,
+        '2026-12-20',
+        '2026-12-22',
+        [{ item_id: 'TND-01', quantity: 1, size: 'ALL' }]
+      ),
+    (err) => {
+      assert.equal(err.statusCode, 422);
+      assert.equal(err.code, 'VALIDATION_ERROR');
+      assert.equal(err.details?.[0]?.code, 'ITEM_INACTIVE');
+      return true;
+    }
+  );
+
+  assert.match(capturedSql, /\bis_active\b/);
+  assert.doesNotMatch(capturedSql, /information_schema\.columns/i);
+});
