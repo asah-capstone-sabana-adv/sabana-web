@@ -66,9 +66,18 @@ const calculateItemSubtotal = (pricePerDay, price3Day, rentalDays, quantity) => 
   return unitPrice * quantity;
 };
 
-const isOrderOverdue = (order) => {
+const getJakartaTodayDate = (now = new Date()) => {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+};
+
+const isOrderOverdue = (order, now = new Date()) => {
   if (order.status_sewa !== 'DIAMBIL') return false;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getJakartaTodayDate(now);
   const returnDate = String(order.tanggal_kembali).slice(0, 10);
   return today > returnDate;
 };
@@ -251,10 +260,13 @@ const getOrders = async ({
 
   if (is_overdue !== undefined) {
     const overdueBool = String(is_overdue) === 'true';
+    const todayJakarta = getJakartaTodayDate();
     if (overdueBool) {
-      conditions.push('p.status_sewa = "DIAMBIL" AND p.tanggal_kembali < CURRENT_DATE()');
+      conditions.push('p.status_sewa = "DIAMBIL" AND p.tanggal_kembali < ?');
+      params.push(todayJakarta);
     } else {
-      conditions.push('NOT (p.status_sewa = "DIAMBIL" AND p.tanggal_kembali < CURRENT_DATE())');
+      conditions.push('NOT (p.status_sewa = "DIAMBIL" AND p.tanggal_kembali < ?)');
+      params.push(todayJakarta);
     }
   }
 
@@ -1014,6 +1026,7 @@ module.exports = {
   updateOrderStatus,
   recordItemConditions,
   calculateRentalDays,
+  isOrderOverdue,
   resolveChangedBy,
   validateOrderItemsAndDates,
 };

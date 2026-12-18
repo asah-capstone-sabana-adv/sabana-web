@@ -14,7 +14,7 @@ const getJakartaTodayDate = () => {
 const formatRecapOrder = (row) => {
   const isOverdue =
     row.status_sewa === 'DIAMBIL' &&
-    new Date().toISOString().slice(0, 10) > String(row.tanggal_kembali).slice(0, 10);
+    getJakartaTodayDate() > String(row.tanggal_kembali).slice(0, 10);
 
   return {
     id_pesanan: row.id_pesanan,

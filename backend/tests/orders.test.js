@@ -116,3 +116,29 @@ test('orderService.validateOrderItemsAndDates selects is_active and rejects inac
   assert.match(capturedSql, /\bis_active\b/);
   assert.doesNotMatch(capturedSql, /information_schema\.columns/i);
 });
+
+test('orderService.isOrderOverdue evaluates dates in Asia/Jakarta (WIB) timezone', () => {
+  // 2026-12-18 18:00 UTC = 2026-12-19 01:00 WIB
+  const earlyMorningWib = new Date('2026-12-18T18:00:00Z');
+  assert.equal(
+    orderService.isOrderOverdue(
+      { status_sewa: 'DIAMBIL', tanggal_kembali: '2026-12-18' },
+      earlyMorningWib
+    ),
+    true
+  );
+  assert.equal(
+    orderService.isOrderOverdue(
+      { status_sewa: 'DIAMBIL', tanggal_kembali: '2026-12-19' },
+      earlyMorningWib
+    ),
+    false
+  );
+  assert.equal(
+    orderService.isOrderOverdue(
+      { status_sewa: 'DIKEMBALIKAN', tanggal_kembali: '2026-12-18' },
+      earlyMorningWib
+    ),
+    false
+  );
+});
