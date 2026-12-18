@@ -1866,7 +1866,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] md:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] md:max-w-[490px] flex items-center gap-2.5">
             <nav
               aria-label="Navigasi Katalog Pelanggan"
-              className="flex-1 h-[58px] rounded-full bg-[#000000] p-1.5 flex items-center justify-between gap-1 shadow-[0_12px_32px_rgba(0,0,0,0.28)]"
+              className="flex-1 h-[58px] rounded-full p-1.5 flex items-center justify-between gap-1 sabana-liquid-nav"
             >
               {(
                 [
@@ -1876,26 +1876,37 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 ] as const
               ).map(({ id, label, icon: Icon }) => {
                 const isActive = currentView === id;
+                const activeTextColor = isDark ? 'text-[#2E1F14]' : 'text-[#FFFFFF]';
                 return (
                   <button
                     key={id}
                     type="button"
                     onClick={() => setCurrentView(id)}
-                    className={`relative flex items-center justify-center gap-1.5 h-[46px] rounded-full transition-colors cursor-pointer ${isActive
-                      ? 'bg-[#F6F4F1] text-[#141414] px-4 font-semibold shadow-xs'
-                      : 'text-[#8E8E93] hover:text-[#FFFFFF] px-3.5 font-medium flex-1'
+                    className={`relative z-10 flex items-center justify-center gap-1.5 h-[46px] rounded-full transition-colors cursor-pointer ${isActive
+                      ? `px-4 font-bold ${activeTextColor}`
+                      : isDark
+                        ? 'text-[#E7E1CE]/72 hover:text-[#FFFFFF] px-3.5 font-medium flex-1'
+                        : 'text-[#2E1F14]/72 hover:text-[#2E1F14] px-3.5 font-medium flex-1'
                       }`}
                   >
-                    <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
                     {isActive && (
-                      <span className="text-[12px] whitespace-nowrap">{label}</span>
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full sabana-liquid-pill"
+                      />
+                    )}
+                    <Icon className={`relative z-10 w-[18px] h-[18px] shrink-0 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
+                    {isActive && (
+                      <span className="relative z-10 text-[12px] whitespace-nowrap">{label}</span>
                     )}
                   </button>
                 );
               })}
               <span
                 aria-hidden="true"
-                className="hidden sm:inline-flex items-center justify-center h-8 px-2.5 mr-1 rounded-full bg-white/10 text-[10.5px] font-dotmatrix font-bold text-[#ECFBA9] tabular-nums shrink-0"
+                className={`hidden sm:inline-flex items-center justify-center h-8 px-2.5 mr-1 rounded-full text-[10.5px] font-dotmatrix font-bold tabular-nums shrink-0 ${
+                  isDark ? 'bg-white/10 text-[#ECFBA9]' : 'bg-[#2E1F14]/8 text-[#2E1F14]'
+                }`}
               >
                 {scrollProgress}%
               </span>
@@ -1905,11 +1916,15 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               type="button"
               onClick={() => setIsCheckoutOpen(true)}
               aria-label="Buka keranjang booking"
-              className="relative w-[58px] h-[58px] rounded-full bg-[#000000] hover:bg-[#1E1E1E] text-[#FFFFFF] flex items-center justify-center shrink-0 shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition-all active:scale-95 cursor-pointer"
+              className={`relative w-[58px] h-[58px] rounded-full sabana-liquid-nav flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer ${
+                isDark ? 'text-[#E7E1CE] hover:text-[#FFFFFF]' : 'text-[#2E1F14] hover:text-[#000000]'
+              }`}
             >
               <ShoppingBag className="w-5 h-5 stroke-[1.9]" />
               {totalCartQty > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[20px] h-5 px-1.5 rounded-full bg-[#E63C3A] text-[#FFFFFF] text-[10.5px] font-bold flex items-center justify-center tabular-nums leading-none border-2 border-[#F5F3EE]">
+                <span className={`cardy-dark-preserve-badge absolute -top-0.5 -right-0.5 min-w-[20px] h-5 px-1.5 rounded-full bg-[#E63C3A] text-[#FFFFFF] text-[10.5px] font-bold flex items-center justify-center tabular-nums leading-none border-2 ${
+                  isDark ? 'border-[#18201D]' : 'border-[#F5F3EE]'
+                }`}>
                   {totalCartQty}
                 </span>
               )}
