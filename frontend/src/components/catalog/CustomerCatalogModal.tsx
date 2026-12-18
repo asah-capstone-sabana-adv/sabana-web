@@ -74,6 +74,15 @@ interface CustomerCatalogModalProps {
 export type CatalogViewMode = 'home' | 'catalog-full' | 'product-detail' | 'check-resi';
 
 const CATALOG_WELCOME_KEY = 'sabana_catalog_welcome_seen_v1';
+const CATALOG_THEME_KEY = 'sabana_catalog_theme_v1';
+
+function readCatalogIsDark(): boolean {
+  try {
+    return localStorage.getItem(CATALOG_THEME_KEY) === 'dark';
+  } catch {
+    return false;
+  }
+}
 
 export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
   isOpen,
@@ -82,22 +91,42 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
   allOrders,
   onAddNewOrder,
 }) => {
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof document !== 'undefined') {
-      return document.documentElement.dataset.theme === 'dark';
-    }
-    return false;
-  });
+  const [isDark, setIsDark] = useState<boolean>(() => readCatalogIsDark());
+
+  const toggleCatalogTheme = () => {
+    setIsDark((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(CATALOG_THEME_KEY, next ? 'dark' : 'light');
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const target = document.documentElement;
-    const sync = () => setIsDark(target.dataset.theme === 'dark');
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(target, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => observer.disconnect();
-  }, []);
+    if (!isOpen || typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const prevTheme = root.dataset.theme;
+    const prevStyle = root.dataset.style;
+
+    root.dataset.theme = isDark ? 'dark' : 'light';
+    root.dataset.style = isDark ? 'sabana-dark' : 'sabana-light';
+
+    return () => {
+      if (prevTheme !== undefined) {
+        root.dataset.theme = prevTheme;
+      } else {
+        delete root.dataset.theme;
+      }
+      if (prevStyle !== undefined) {
+        root.dataset.style = prevStyle;
+      } else {
+        delete root.dataset.style;
+      }
+    };
+  }, [isOpen, isDark]);
 
   // Navigation View Mode: Trailora Clean Editorial ('home', 'catalog-full', 'product-detail', 'check-resi')
   const [showWelcome, setShowWelcome] = useState<boolean>(() => {
@@ -723,6 +752,15 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               <div className="flex items-center justify-end gap-1.5 shrink-0">
                 <button
                   type="button"
+                  onClick={toggleCatalogTheme}
+                  aria-label={isDark ? 'Aktifkan mode terang katalog' : 'Aktifkan mode gelap katalog'}
+                  title={isDark ? 'Mode Terang' : 'Mode Gelap'}
+                  className="w-9 h-9 rounded-full bg-[#F6F4F1]/80 hover:bg-[#FFFFFF] backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </button>
+                <button
+                  type="button"
                   onClick={() => setIsCheckoutOpen(true)}
                   aria-label="Buka keranjang booking"
                   className="relative h-9 px-3 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums shrink-0 shadow-xs"
@@ -753,6 +791,16 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
               </div>
 
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={toggleCatalogTheme}
+                  aria-label={isDark ? 'Aktifkan mode terang katalog' : 'Aktifkan mode gelap katalog'}
+                  title={isDark ? 'Mode Terang' : 'Mode Gelap'}
+                  className="w-9 h-9 rounded-full bg-[#F6F4F1]/80 hover:bg-[#FFFFFF] backdrop-blur-md border border-white/65 text-[#141414] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </button>
+
                 <button
                   type="button"
                   onClick={() => navigateToView('catalog-full')}
