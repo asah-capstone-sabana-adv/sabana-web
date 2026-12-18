@@ -82,6 +82,23 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
   allOrders,
   onAddNewOrder,
 }) => {
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof document !== 'undefined') {
+      return document.documentElement.dataset.theme === 'dark';
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const target = document.documentElement;
+    const sync = () => setIsDark(target.dataset.theme === 'dark');
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(target, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
+
   // Navigation View Mode: Trailora Clean Editorial ('home', 'catalog-full', 'product-detail', 'check-resi')
   const [showWelcome, setShowWelcome] = useState<boolean>(() => {
     try {
@@ -494,7 +511,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Selamat Datang di Katalog Sabana Adventure"
-        className="fixed inset-0 z-50 bg-[#EAEFF3] text-[#141414] flex flex-col overflow-y-auto"
+        className={`fixed inset-0 z-50 flex flex-col overflow-y-auto ${
+          isDark
+            ? 'sabana-light-scope sabana-dark-scope bg-[#09110F] text-[#F5F4F1]'
+            : 'sabana-light-scope bg-[#EAEFF3] text-[#141414]'
+        }`}
       >
         {/* Fixed Savannah Background (Admin UI Kit) */}
         <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
@@ -507,12 +528,16 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
         <div className="relative z-10 max-w-md w-full mx-auto flex-1 flex flex-col justify-between px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           {/* Top Brand + Skip */}
-          <div className="flex items-center justify-between gap-2 [&_span]:!text-[#141414]">
+          <div className={`flex items-center justify-between gap-2 ${isDark ? '[&_span]:!text-[#F5F4F1]' : '[&_span]:!text-[#141414]'}`}>
             <SabanaLogo variant="default" showSubtitle={false} />
             <button
               type="button"
               onClick={dismissWelcome}
-              className="px-3 py-1 rounded-full bg-[#FFFFFF] hover:bg-[#FAF9F7] border border-black/8 text-[12px] font-semibold text-[#141414] cursor-pointer transition-colors shadow-2xs"
+              className={`px-3 py-1 rounded-full border text-[12px] font-semibold cursor-pointer transition-colors shadow-2xs ${
+                isDark
+                  ? 'bg-[#141917] hover:bg-[#1C2320] border-white/15 text-[#F5F4F1]'
+                  : 'bg-[#FFFFFF] hover:bg-[#FAF9F7] border-black/8 text-[#141414]'
+              }`}
             >
               Lewati
             </button>
@@ -521,13 +546,13 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           {/* Editorial Headline + Bento Showcase Mira Style */}
           <div className="my-auto py-4 space-y-4">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center px-2.5 py-1 rounded-full sabana-pill-gradient text-[11px] font-semibold text-[#39423D]">
+              <div className={`inline-flex items-center px-2.5 py-1 rounded-full sabana-pill-gradient text-[11px] font-semibold ${isDark ? 'text-[#DCE5E0]' : 'text-[#39423D]'}`}>
                 Sabana Adventure &middot; Jombor
               </div>
-              <h1 className="font-display text-[32px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#141414]">
-                Alat untuk <span className="font-editorial italic font-normal text-[#1F7A72]">Petualang</span> Sejati
+              <h1 className={`font-display text-[32px] font-semibold leading-[1.06] tracking-[-0.03em] ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'}`}>
+                Alat untuk <span className={`font-editorial italic font-normal ${isDark ? 'text-[#4FD1C5]' : 'text-[#1F7A72]'}`}>Petualang</span> Sejati
               </h1>
-              <p className="text-[12.5px] text-[#4A4945] leading-relaxed">
+              <p className={`text-[12.5px] leading-relaxed ${isDark ? 'text-[#B8C4BE]' : 'text-[#4A4945]'}`}>
                 Perlengkapan outdoor terawat &amp; siap pakai untuk setiap pendakianmu.
               </p>
             </div>
@@ -556,12 +581,12 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
               {/* Kanan: 2 Stacked Mira Cards */}
               <div className="flex flex-col gap-3">
-                <div className="flex-1 rounded-[22px] sabana-ambient-card border border-black/[0.06] p-3.5 flex flex-col justify-between shadow-[0_4px_16px_rgba(20,20,20,0.05)]">
-                  <span className="w-8 h-8 rounded-[10px] bg-[#F5F4F1] border border-black/5 flex items-center justify-center">
-                    <Tent className="w-4 h-4 text-[#141414]" />
+                <div className={`flex-1 rounded-[22px] sabana-ambient-card border p-3.5 flex flex-col justify-between shadow-[0_4px_16px_rgba(20,20,20,0.05)] ${isDark ? 'border-white/10' : 'border-black/[0.06]'}`}>
+                  <span className={`w-8 h-8 rounded-[10px] border flex items-center justify-center ${isDark ? 'bg-white/10 border-white/15' : 'bg-[#F5F4F1] border-black/5'}`}>
+                    <Tent className={`w-4 h-4 ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'}`} />
                   </span>
                   <div className="mt-2">
-                    <div className="text-[12px] font-bold text-[#141414]">Tenda &amp; Carrier</div>
+                    <div className={`text-[12px] font-bold ${isDark ? 'text-[#F5F4F1]' : 'text-[#141414]'}`}>Tenda &amp; Carrier</div>
                     <div className="text-[11px] font-semibold text-[#A86B3C] tabular-nums">
                       {readyCount > 0 ? `${readyCount} Jenis Ready` : `${stockItems.length}+ Pilihan`}
                     </div>
@@ -583,15 +608,19 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
           {/* Bottom Dots + Get Started CTA */}
           <div className="flex items-center justify-between gap-4 pt-2">
             <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-black/20" />
-              <span className="w-1.5 h-1.5 rounded-full bg-black/20" />
-              <span className="w-5 h-1.5 rounded-full bg-[#141414]" />
+              <span className={`w-1.5 h-1.5 rounded-full ${isDark ? 'bg-white/25' : 'bg-black/20'}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${isDark ? 'bg-white/25' : 'bg-black/20'}`} />
+              <span className={`w-5 h-1.5 rounded-full ${isDark ? 'bg-[#F5F4F1]' : 'bg-[#141414]'}`} />
             </div>
 
             <button
               type="button"
               onClick={dismissWelcome}
-              className="flex-1 max-w-[230px] min-h-[50px] px-6 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] font-display text-[14px] font-semibold inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_rgba(20,20,20,0.22)] cursor-pointer transition-colors"
+              className={`flex-1 max-w-[230px] min-h-[50px] px-6 rounded-full font-display text-[14px] font-semibold inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_rgba(20,20,20,0.22)] cursor-pointer transition-colors ${
+                isDark
+                  ? 'bg-[#F5F4F1] hover:bg-white text-[#09110F]'
+                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+              }`}
             >
               <span>Mulai Jelajah</span>
               <ArrowRight className="w-4 h-4 text-[#FF6B68]" />
@@ -607,7 +636,11 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Halaman Katalog Pelanggan Sabana Adventure"
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden text-[#141414] sabana-page-canvas"
+      className={`fixed inset-0 z-50 flex flex-col overflow-hidden sabana-page-canvas ${
+        isDark
+          ? 'sabana-light-scope sabana-dark-scope text-[#F5F4F1]'
+          : 'sabana-light-scope text-[#141414]'
+      }`}
     >
       {/* Full-screen Fixed Atmospheric Canvas (Mira Warm Stone + Emerald/Terracotta ambient gradient) */}
       <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none sabana-page-canvas" />
