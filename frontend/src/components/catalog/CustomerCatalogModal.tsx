@@ -1533,10 +1533,6 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       );
                     })}
                   </div>
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#D6DEC9]/90 to-transparent"
-                  />
                 </div>
               </div>
 
@@ -1867,17 +1863,6 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       {/* ========================================================================= */}
       {currentView !== 'product-detail' && (
         <>
-          <div
-            aria-hidden="true"
-            style={{
-              WebkitMaskImage: 'linear-gradient(to top, black 62%, transparent 100%)',
-              maskImage: 'linear-gradient(to top, black 62%, transparent 100%)',
-            }}
-            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-gradient-to-t to-transparent backdrop-blur-md ${currentView === 'home'
-              ? 'from-[#CBB98E]/85 via-[#CBB98E]/45'
-              : 'from-[#A5B8A1]/85 via-[#A5B8A1]/45'
-              }`}
-          />
           <div className="fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.35rem))] md:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-[440px] md:max-w-[490px] flex items-center gap-2.5">
             <nav
               aria-label="Navigasi Katalog Pelanggan"
