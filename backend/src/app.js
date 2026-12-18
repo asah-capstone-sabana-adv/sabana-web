@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 
 const config = require('./config/env');
+const { isAllowedCorsOrigin } = require('./config/cors');
 const apiRoutes = require('./routes');
 const { AppError } = require('./utils/response');
 const { errorHandler, notFoundHandler } = require('./middlewares/error.middleware');
@@ -16,43 +17,15 @@ app.set('trust proxy', 1);
 app.use(helmet());
 
 // Konfigurasi Cross-Origin Resource Sharing (CORS)
-const configuredOrigins = [
-  'https://sabana-adventure.vercel.app',
-  ...(config.cors.allowedOrigins
-    ? config.cors.allowedOrigins.split(',').map((origin) => origin.trim()).filter(Boolean)
-    : []),
-];
-
-const localDevOrigins = [
-  'http://localhost:5173',
-  'http://localhost:4173',
-  'http://localhost:3000',
-  'http://127.0.0.1:5173',
-];
-
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Non-browser request (misal: health check internal, server-side call)
-      if (!origin) {
-        return callback(null, true);
-      }
-
-      // Normalisasi origin (menghilangkan trailing slash jika dikirim oleh klien tertentu)
-      const sanitizedOrigin = origin.replace(/\/+$/, '');
-
-      // Lingkungan pengujian dan pengembangan lokal
-      if (config.nodeEnv !== 'production' && localDevOrigins.includes(sanitizedOrigin)) {
-        return callback(null, true);
-      }
-
-      // Verifikasi domain frontend yang terdaftar secara eksplisit
-      if (configuredOrigins.some((allowed) => allowed.replace(/\/+$/, '') === sanitizedOrigin)) {
-        return callback(null, true);
-      }
-
-      // Izinkan subdomain vercel.app resmi project
-      if (/^https:\/\/([a-zA-Z0-9-]+\.)*vercel\.app$/.test(sanitizedOrigin)) {
+      if (
+        isAllowedCorsOrigin(origin, {
+          nodeEnv: config.nodeEnv,
+          allowedOriginsEnv: config.cors.allowedOrigins,
+        })
+      ) {
         return callback(null, true);
       }
 

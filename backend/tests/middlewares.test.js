@@ -8,6 +8,7 @@ const env = require('../src/config/env');
 const { authenticate } = require('../src/middlewares/auth.middleware');
 const { apiKeyOrJwtAuth } = require('../src/middlewares/apiKey.middleware');
 const { errorHandler } = require('../src/middlewares/error.middleware');
+const { isAllowedCorsOrigin } = require('../src/config/cors');
 const { AppError } = require('../src/utils/response');
 
 function createMockRes() {
@@ -188,5 +189,51 @@ test('errorHandler middleware', async (t) => {
     errorHandler(err, {}, res, () => {});
     assert.equal(res.statusCode, 503);
     assert.equal(res.body.code, 'DATABASE_UNAVAILABLE');
+  });
+});
+
+test('CORS origin whitelist policy', async (t) => {
+  await t.test('allows official Sabana Vercel domains and preview deployments', () => {
+    assert.equal(
+      isAllowedCorsOrigin('https://sabana-adventure.vercel.app', { nodeEnv: 'production' }),
+      true
+    );
+    assert.equal(
+      isAllowedCorsOrigin('https://sabana-adventure-git-main-team.vercel.app', { nodeEnv: 'production' }),
+      true
+    );
+    assert.equal(
+      isAllowedCorsOrigin('https://sabana-web-preview123.vercel.app', { nodeEnv: 'production' }),
+      true
+    );
+  });
+
+  await t.test('rejects unrelated third-party vercel.app domains and spoofed subdomains', () => {
+    assert.equal(
+      isAllowedCorsOrigin('https://attacker-site.vercel.app', { nodeEnv: 'production' }),
+      false
+    );
+    assert.equal(
+      isAllowedCorsOrigin('https://sabana-adventure.attacker.vercel.app', { nodeEnv: 'production' }),
+      false
+    );
+    assert.equal(
+      isAllowedCorsOrigin('http://localhost:5173', { nodeEnv: 'production' }),
+      false
+    );
+  });
+
+  await t.test('allows localhost in development and explicit CORS_ORIGINS in production', () => {
+    assert.equal(
+      isAllowedCorsOrigin('http://localhost:5173', { nodeEnv: 'development' }),
+      true
+    );
+    assert.equal(
+      isAllowedCorsOrigin('https://custom.sabana.id', {
+        nodeEnv: 'production',
+        allowedOriginsEnv: 'https://custom.sabana.id',
+      }),
+      true
+    );
   });
 });
