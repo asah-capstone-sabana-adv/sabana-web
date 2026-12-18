@@ -2,7 +2,7 @@
 
 Aplikasi web Sabana Adventure: katalog untuk pelanggan dan panel admin untuk pegawai. Terdiri dari frontend (React + Vite + Tailwind CSS) dan backend API (Express + Joi).
 
-> **Tautan Langsung Panduan Penggunaan Produk (Dokumen Guideline):** [Buka Panduan Penggunaan Produk →](#panduan-penggunaan-produk) · [User Guide Book Sabana Adventure (PDF) →](https://drive.google.com/file/d/1oTtavcrc1QwbdaGHOYDQjtt-kgvRNNWg/view?usp=drivesdk)
+> **Tautan Langsung Panduan Penggunaan Produk (Dokumen Guideline):** [Buka Panduan Penggunaan Produk →](#panduan-penggunaan-produk) · [User Guide Book Sabana Adventure (PDF) →](https://drive.google.com/file/d/1gxrxH4tGitPB_UZeSvG5gUFMpfyyxoKu/view?usp=sharing)
 
 ## PWA (Progressive Web App — Mobile-First)
 
@@ -169,7 +169,7 @@ Backend Express + TiDB Cloud (MySQL) berjalan terpisah di Render (`backend/`).
 
 ## Panduan Penggunaan Produk
 
-> Tautan langsung ke bagian ini: [`#panduan-penggunaan-produk`](#panduan-penggunaan-produk) · **Versi PDF (20 Halaman):** [User Guide Book Sabana Adventure.pdf](https://drive.google.com/file/d/1oTtavcrc1QwbdaGHOYDQjtt-kgvRNNWg/view?usp=drivesdk)
+> Tautan langsung ke bagian ini: [`#panduan-penggunaan-produk`](#panduan-penggunaan-produk) · **Versi PDF (20 Halaman):** [User Guide Book Sabana Adventure.pdf](https://drive.google.com/file/d/1gxrxH4tGitPB_UZeSvG5gUFMpfyyxoKu/view?usp=sharing)
 
 Panduan ini membantu pegawai toko dan pelanggan menjalankan fitur utama **Sabana Adventure** mulai dari membuka aplikasi hingga memperoleh hasil, beserta arti status dan pesan sistem yang perlu dipahami.
 
