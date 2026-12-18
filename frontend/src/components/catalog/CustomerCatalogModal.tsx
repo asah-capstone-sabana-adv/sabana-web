@@ -636,14 +636,17 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Halaman Katalog Pelanggan Sabana Adventure"
-      className={`fixed inset-0 z-50 flex flex-col overflow-hidden sabana-page-canvas ${
+      className={`fixed inset-0 z-50 flex flex-col overflow-hidden sabana-page-beranda ${
         isDark
           ? 'sabana-light-scope sabana-dark-scope text-[#F5F4F1]'
           : 'sabana-light-scope text-[#141414]'
       }`}
     >
-      {/* Full-screen Fixed Atmospheric Canvas (Mira Warm Stone + Emerald/Terracotta ambient gradient) */}
-      <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none sabana-page-canvas" />
+      {/* Full-screen Fixed Atmospheric Canvas (Sabana Beranda Warm Stone / Dark Forest) */}
+      <div
+        aria-hidden="true"
+        className={`fixed inset-0 z-0 pointer-events-none sabana-page-beranda ${isDark ? 'sabana-dark-scope' : ''}`}
+      />
 
       {/* ========================================================================= */}
       {/* 1. TRANSPARENT HEADER (Admin UI Kit â€” stand-by di atas area scroll)       */}
@@ -816,23 +819,23 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 onCheckResi={() => setCurrentView('check-resi')}
               />
 
-              {/* Orbix-Style Continuous Trust & Payment Marquee */}
-              <div className="-mx-4 sm:mx-0 overflow-hidden sm:rounded-full bg-[#F6F4F1]/75 backdrop-blur-md border-y sm:border border-white/70 py-2">
+              {/* Sabana Trust & Payment Marquee */}
+              <div className={`-mx-4 sm:mx-0 overflow-hidden sm:rounded-full sabana-ambient-card border-y sm:border py-2 ${isDark ? 'border-white/[0.08]' : 'border-black/[0.06]'}`}>
                 <div className="orbix-marquee-track flex items-center gap-6 text-[11px] font-semibold text-[#141414] whitespace-nowrap">
                   {[0, 1].map((dup) => (
                     <div key={dup} className="flex items-center gap-6 pr-6">
                       <span>★ 4.9 Rating Pelanggan Jombor</span>
-                      <span className="text-[#E63C3A]">•</span>
+                      <span className="text-[#A86B3C]">•</span>
                       <span>Booking Tanpa DP</span>
-                      <span className="text-[#E63C3A]">•</span>
+                      <span className="text-[#A86B3C]">•</span>
                       <span>QRIS • Transfer • Tunai</span>
-                      <span className="text-[#E63C3A]">•</span>
+                      <span className="text-[#A86B3C]">•</span>
                       <span>Jaminan KTP / SIM / KTM / BPJS / NPWP</span>
-                      <span className="text-[#E63C3A]">•</span>
+                      <span className="text-[#A86B3C]">•</span>
                       <span>Buka Setiap Hari 08.00–21.00 WIB</span>
-                      <span className="text-[#E63C3A]">•</span>
+                      <span className="text-[#A86B3C]">•</span>
                       <span>Alat Bersih &amp; Siap Pakai</span>
-                      <span className="text-[#E63C3A]">•</span>
+                      <span className="text-[#A86B3C]">•</span>
                     </div>
                   ))}
                 </div>
@@ -880,14 +883,14 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
 
               {/* Best Picks 2-Column Grid */}
               <section className="space-y-3.5">
-                <div className="flex items-center justify-between gap-2 px-4 py-2 rounded-full bg-[#F6F4F1]/82 backdrop-blur-xl border border-white/70 shadow-[0_4px_14px_rgba(20,20,20,0.06)]">
-                  <h2 className="font-display text-[16px] sm:text-[18px] font-bold text-[#141414]">
+                <div className={`flex items-center justify-between gap-2 px-4 py-2 rounded-full sabana-ambient-card border ${isDark ? 'border-white/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.35)]' : 'border-black/[0.06] shadow-[0_2px_10px_rgba(20,20,20,0.04)]'}`}>
+                  <h2 className="font-editorial text-[17px] sm:text-[19px] font-medium text-[#141414]">
                     Pilihan Terbaik
                   </h2>
                   <button
                     type="button"
                     onClick={() => setCurrentView('catalog-full')}
-                    className="text-xs font-semibold text-[#141414] hover:text-[#E63C3A] cursor-pointer flex items-center gap-0.5 transition-colors"
+                    className="text-xs font-semibold text-[#141414] hover:text-[#A86B3C] cursor-pointer flex items-center gap-0.5 transition-colors"
                   >
                     <span>Lihat Semua</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -901,7 +904,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                       <div
                         key={item.id}
                         onClick={() => openProductDetail(item)}
-                        className="bg-[#F6F4F1]/82 hover:bg-[#F6F4F1]/95 backdrop-blur-xl border border-white/70 rounded-[22px] p-2.5 flex flex-col justify-between gap-2.5 shadow-[0_8px_22px_rgba(20,20,20,0.06)] transition-all cursor-pointer group"
+                        className={`sabana-ambient-card border rounded-[22px] p-2.5 flex flex-col justify-between gap-2.5 transition-all cursor-pointer group ${isDark ? 'border-white/[0.08] shadow-[0_4px_16px_rgba(0,0,0,0.35)] hover:border-white/20' : 'border-black/[0.06] shadow-[0_2px_10px_rgba(20,20,20,0.04)] hover:shadow-[0_8px_22px_rgba(20,20,20,0.08)]'}`}
                       >
                         <div className="space-y-2">
                           <div className="aspect-square w-full rounded-[16px] bg-[#F4F1EB] overflow-hidden relative flex items-center justify-center">
@@ -2333,17 +2336,17 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
   const headlineAccent = headlineWords[headlineWords.length - 1] || '';
 
   return (
-    <section className="relative rounded-[28px] overflow-hidden p-5 sm:p-7 md:p-8 bg-[#010101]/80 backdrop-blur-xl border border-white/20 shadow-[0_18px_40px_rgba(0,0,0,0.24)]">
+    <section className="sabana-hero-beranda rounded-[28px] p-5 sm:p-7 md:p-8 text-[#FFFFFF]">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 items-center">
         {/* Left: Editorial Copy + Trust Pill */}
         <div className="md:col-span-7 space-y-3">
           <div className="flex items-center justify-between md:justify-start gap-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-[#ECFBA9]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B68]" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-medium text-white/90">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#9BA02A]" />
               {current.eyebrow}
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-white/85">
-              <MapPin className="w-3 h-3 text-white/70" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-medium text-white/85">
+              <MapPin className="w-3 h-3 text-white/75" />
               <span>Basecamp Jombor, Sleman</span>
             </span>
           </div>
@@ -2357,11 +2360,11 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
           >
             <h1 className="font-display text-[26px] sm:text-[34px] md:text-[42px] font-bold leading-[1.06] tracking-[-0.025em]">
               {headlineLead}{' '}
-              <span className="font-serif-accent text-[30px] sm:text-[38px] md:text-[48px] text-[#ECFBA9]">
+              <span className="font-editorial italic font-medium text-[30px] sm:text-[38px] md:text-[48px] text-[#E7E1CE]">
                 {headlineAccent}
               </span>
             </h1>
-            <p className="text-[12.5px] sm:text-[14px] text-[#E4E0D8] leading-relaxed max-w-lg">
+            <p className="text-[12.5px] sm:text-[14px] text-white/85 leading-relaxed max-w-lg">
               {current.subline}
             </p>
           </motion.div>
@@ -2376,7 +2379,7 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
                 aria-selected={idx === slideIndex}
                 onClick={() => setSlideIndex(idx)}
                 className={`h-1.5 rounded-full transition-[width,background-color] cursor-pointer ${idx === slideIndex
-                  ? 'w-5 bg-[#FF6B68]'
+                  ? 'w-5 bg-[#E7E1CE]'
                   : 'w-1.5 bg-white/35 hover:bg-white/65'
                   }`}
               />
@@ -2385,10 +2388,10 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
         </div>
 
         {/* Right: Interactive Date Picker + Primary Pill CTAs */}
-        <div className="md:col-span-5 rounded-[22px] bg-white/[0.08] border border-white/16 p-3.5 sm:p-4 space-y-3">
+        <div className="md:col-span-5 rounded-[22px] bg-black/22 backdrop-blur-md border border-white/18 p-3.5 sm:p-4 space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <label className="block space-y-1 min-w-0">
-              <span className="block text-[9.5px] font-bold tracking-wider uppercase text-[#E4E0D8]/85 px-1">
+              <span className="block text-[9.5px] font-bold tracking-wider uppercase text-white/80 px-1">
                 Tanggal Ambil
               </span>
               <input
@@ -2399,7 +2402,7 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
               />
             </label>
             <label className="block space-y-1 min-w-0">
-              <span className="block text-[9.5px] font-bold tracking-wider uppercase text-[#E4E0D8]/85 px-1">
+              <span className="block text-[9.5px] font-bold tracking-wider uppercase text-white/80 px-1">
                 Tanggal Kembali
               </span>
               <input
@@ -2416,15 +2419,15 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
             <button
               type="button"
               onClick={onExplore}
-              className="orbix-specular orbix-pill-shadow flex-1 h-10 px-4 rounded-full bg-[#F5F4F1] text-[#09110F] hover:bg-[#FFFFFF] font-display text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer"
+              className="apple-pressable flex-1 h-10 px-4 rounded-full bg-[#F5F4F1] text-[#09110F] hover:bg-[#FFFFFF] font-display text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-[0_6px_16px_rgba(0,0,0,0.22)]"
             >
               <span>Lihat Katalog</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#E63C3A]" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#A86B3C]" />
             </button>
             <button
               type="button"
               onClick={onCheckResi}
-              className="h-10 px-3.5 rounded-full bg-white/12 hover:bg-white/22 text-[#FFFFFF] border border-white/25 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+              className="apple-pressable h-10 px-3.5 rounded-full bg-white/16 hover:bg-white/24 text-[#FFFFFF] border border-white/22 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
             >
               <ReceiptText className="w-3.5 h-3.5" />
               <span>Cek Resi</span>
