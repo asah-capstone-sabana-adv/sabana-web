@@ -661,8 +661,15 @@
 :root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#FFFFFF\]\/88,
 :root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#FFFFFF\]\/85,
 :root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#FFFFFF\]\/80,
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-white\/92,
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-white\/90,
 :root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F6F4F1\],
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F6F4F1\]\/95,
 :root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F6F4F1\]\/88,
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F6F4F1\]\/85,
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F6F4F1\]\/82,
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F6F4F1\]\/80,
+:root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F6F4F1\]\/75,
 :root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#F5F3EE\],
 :root[data-style="sabana-dark"] .sabana-dark-scope .bg-\[\#FAF8F5\] {
   background-color: #141917 !important;

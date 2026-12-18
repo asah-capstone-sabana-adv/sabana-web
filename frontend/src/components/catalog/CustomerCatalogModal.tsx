@@ -733,7 +733,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
             </div>
           ) : (
             <>
-              <div className="flex items-center gap-2 min-w-0 overflow-hidden [&_span]:!text-[#141414]">
+              <div className={`flex items-center gap-2 min-w-0 overflow-hidden ${isDark ? '[&_span]:!text-[#F5F4F1]' : '[&_span]:!text-[#141414]'}`}>
                 <SabanaLogo
                   variant="default"
                   showSubtitle={true}
@@ -741,7 +741,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                   title={
                     <span className="inline-flex items-baseline gap-1 sm:gap-1.5 uppercase truncate">
                       <span className="font-sabana-brand font-normal">SABANA</span>
-                      <span className="font-sabana-subtitle font-bold !text-[#3D6F52]">
+                      <span className={`font-sabana-subtitle font-bold ${isDark ? '!text-[#6EC294]' : '!text-[#3D6F52]'}`}>
                         ADVENTURE
                       </span>
                     </span>
@@ -821,7 +821,7 @@ export const CustomerCatalogModal: React.FC<CustomerCatalogModalProps> = ({
                 <div className="orbix-marquee-track flex items-center gap-6 text-[11px] font-semibold text-[#141414] whitespace-nowrap">
                   {[0, 1].map((dup) => (
                     <div key={dup} className="flex items-center gap-6 pr-6">
-                      <span>â˜… 4.9 Rating Pelanggan Jombor</span>
+                      <span>★ 4.9 Rating Pelanggan Jombor</span>
                       <span className="text-[#E63C3A]">•</span>
                       <span>Booking Tanpa DP</span>
                       <span className="text-[#E63C3A]">•</span>
@@ -2416,7 +2416,7 @@ const CustomerHeroCarousel: React.FC<CustomerHeroCarouselProps> = ({
             <button
               type="button"
               onClick={onExplore}
-              className="orbix-specular orbix-pill-shadow flex-1 h-10 px-4 rounded-full bg-[#FFFFFF] text-[#010101] hover:bg-[#F4F1EB] font-display text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer"
+              className="orbix-specular orbix-pill-shadow flex-1 h-10 px-4 rounded-full bg-[#F5F4F1] text-[#09110F] hover:bg-[#FFFFFF] font-display text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer"
             >
               <span>Lihat Katalog</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#E63C3A]" />
