@@ -142,3 +142,86 @@ test('orderService.isOrderOverdue evaluates dates in Asia/Jakarta (WIB) timezone
     false
   );
 });
+
+test('orderService.recordItemConditions rejects accumulated condition quantity exceeding jumlah_sewa', async () => {
+  const originalGetConnection = pool.getConnection;
+  let rolledBack = false;
+
+  pool.getConnection = async () => ({
+    beginTransaction: async () => {},
+    commit: async () => {},
+    rollback: async () => {
+      rolledBack = true;
+    },
+    release: () => {},
+    query: async (sql) => {
+      if (sql.includes('FROM pesanan')) {
+        return [[{ status_sewa: 'DIKEMBALIKAN' }]];
+      }
+      if (sql.includes('FROM item_pesanan')) {
+        return [[{ id_item: 10, id_alat: 'TND-01', jumlah_sewa: 2, jumlah_kotor: 1, jumlah_rusak: 1 }]];
+      }
+      return [[]];
+    },
+  });
+
+  try {
+    await assert.rejects(
+      () =>
+        orderService.recordItemConditions('ORD-202612-0001', [
+          { order_item_id: 10, condition: 'KOTOR', quantity: 1 },
+        ]),
+      (err) => {
+        assert.equal(err.statusCode, 422);
+        assert.equal(err.code, 'QUANTITY_EXCEEDS_ORDER');
+        return true;
+      }
+    );
+    assert.equal(rolledBack, true);
+  } finally {
+    pool.getConnection = originalGetConnection;
+  }
+});
+
+test('orderService.recordItemConditions rejects quantity exceeding available stok_tersedia', async () => {
+  const originalGetConnection = pool.getConnection;
+  let rolledBack = false;
+
+  pool.getConnection = async () => ({
+    beginTransaction: async () => {},
+    commit: async () => {},
+    rollback: async () => {
+      rolledBack = true;
+    },
+    release: () => {},
+    query: async (sql) => {
+      if (sql.includes('FROM pesanan')) {
+        return [[{ status_sewa: 'DIKEMBALIKAN' }]];
+      }
+      if (sql.includes('FROM item_pesanan')) {
+        return [[{ id_item: 10, id_alat: 'TND-01', jumlah_sewa: 3, jumlah_kotor: 0, jumlah_rusak: 0 }]];
+      }
+      if (sql.includes('SELECT stok_tersedia FROM alat')) {
+        return [[{ stok_tersedia: 1 }]];
+      }
+      return [[]];
+    },
+  });
+
+  try {
+    await assert.rejects(
+      () =>
+        orderService.recordItemConditions('ORD-202612-0001', [
+          { order_item_id: 10, condition: 'RUSAK', quantity: 2 },
+        ]),
+      (err) => {
+        assert.equal(err.statusCode, 422);
+        assert.equal(err.code, 'INSUFFICIENT_STOCK');
+        return true;
+      }
+    );
+    assert.equal(rolledBack, true);
+  } finally {
+    pool.getConnection = originalGetConnection;
+  }
+});

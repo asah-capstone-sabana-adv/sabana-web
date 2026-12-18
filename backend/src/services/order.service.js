@@ -974,14 +974,31 @@ const recordItemConditions = async (orderId, records) => {
       }
 
       const item = itemRows[0];
-      if (record.quantity > item.jumlah_sewa) {
+      const alreadyRecorded = Number(item.jumlah_kotor || 0) + Number(item.jumlah_rusak || 0);
+      if (alreadyRecorded + record.quantity > Number(item.jumlah_sewa)) {
         throw new AppError(
           422,
-          'Jumlah unit kondisi tidak boleh melebihi jumlah sewa pada pesanan',
+          'Total unit kondisi yang dicatat tidak boleh melebihi jumlah sewa pada pesanan',
           'QUANTITY_EXCEEDS_ORDER'
         );
       }
 
+      const [alatRows] = await connection.query(
+        'SELECT stok_tersedia FROM alat WHERE id_alat = ? LIMIT 1',
+        [item.id_alat]
+      );
+      if (!alatRows || alatRows.length === 0) {
+        throw new AppError(404, `Alat dengan ID ${item.id_alat} tidak ditemukan`, 'NOT_FOUND');
+      }
+      if (record.quantity > Number(alatRows[0].stok_tersedia || 0)) {
+        throw new AppError(
+          422,
+          'Jumlah unit melebihi stok tersedia saat ini pada inventaris alat',
+          'INSUFFICIENT_STOCK'
+        );
+      }
+
+      // stok_tersedia adalah GENERATED VIRTUAL COLUMN, cukup tambah stok_kotor / stok_rusak
       if (record.condition === 'KOTOR') {
         await connection.query(
           'UPDATE item_pesanan SET jumlah_kotor = jumlah_kotor + ? WHERE id_item = ?',
