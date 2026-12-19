@@ -98,34 +98,52 @@ sabana-web/
 └─ README.md                          # Dokumentasi utama repositori
 ```
 
-## Cara menjalankan
+## Petunjuk Setup Environment & Cara Menjalankan
 
-### Tanpa Docker
+### Prasyarat
 
-Frontend:
+- **Node.js** versi `20+` (disarankan `v22`, sesuai workflow GitHub Actions) dan **npm**.
+- **MySQL 8+ / TiDB Cloud** (untuk backend).
+- *(Opsional)* **Docker & Docker Compose** jika ingin menjalankan container lokal.
+
+### 1. Inisialisasi Database (Lokal)
+
+Buat database baru (mis. `sabana_db`), lalu impor skema dan data awal dari folder `backend/database/`:
 
 ```bash
-cd frontend
-cp .env.example .env
-npm install
-npm run dev
+mysql -u root -p sabana_db < backend/database/schema.sql
+mysql -u root -p sabana_db < backend/database/seed.sql
 ```
 
-Frontend berjalan di `http://localhost:5173`. Request `/api` diteruskan ke backend
-`http://localhost:8000` melalui proxy Vite.
+*(Catatan: `seed.sql` hanya untuk inisialisasi pengembangan lokal; di lingkungan produksi gunakan kredensial unik dan kuat.)*
 
-Backend:
+### 2. Menjalankan Tanpa Docker
+
+**Backend:**
 
 ```bash
 cd backend
 cp .env.example .env
+# Isi nilai DATABASE_URL (atau DB_HOST..DB_NAME), JWT_SECRET, AI_SERVICE_URL, dan AI_API_KEY di backend/.env
 npm install
 npm run dev
 ```
 
-Backend berjalan di `http://localhost:8000`.
+Backend berjalan di `http://localhost:8000` (verifikasi koneksi di `GET http://localhost:8000/api/v1/health`).
 
-### Dengan Docker
+**Frontend:**
+
+```bash
+cd frontend
+cp .env.example .env
+# Set VITE_USE_MOCK=false agar terhubung ke backend lokal, atau true untuk mode mock mandiri
+npm install
+npm run dev
+```
+
+Frontend berjalan di `http://localhost:5173`. Request `/api` diteruskan ke backend `http://localhost:8000` melalui proxy Vite.
+
+### 3. Menjalankan Dengan Docker
 
 Menjalankan layanan `backend` dan `ai-service` lewat `docker-compose.yml` di root repositori (atau melalui repo integrasi `sabana-docs/integration`):
 
@@ -133,6 +151,16 @@ Menjalankan layanan `backend` dan `ai-service` lewat `docker-compose.yml` di roo
 cp .env.example .env
 docker compose up --build
 ```
+
+## Tautan Repositori & Model ML / AI Terkait
+
+Repositori `sabana-web` adalah aplikasi web Full-Stack yang terintegrasi dengan model Gen AI dan Data Science dari repositori tim berikut:
+
+| Komponen / Model | Repositori & Layanan | Cara Memuat / Integrasi di `sabana-web` |
+| --- | --- | --- |
+| **Model Gen AI (Ekstraksi Chat & Asisten Pegawai)** | [`asah-capstone-sabana-adv/sabana-ai`](https://github.com/asah-capstone-sabana-adv/sabana-ai) · Live: `https://sabana-ai.onrender.com` | Backend memanggil REST API `POST /v1/extract-order` dan `POST /v1/assistant/ask` melalui variabel `AI_SERVICE_URL` & `AI_API_KEY` ([`chat.service.js`](backend/src/services/chat.service.js), [`assistant.service.js`](backend/src/services/assistant.service.js), [`telegram.service.js`](backend/src/services/telegram.service.js)). |
+| **Model ML Peramalan (Huber Regression 4 Pekan) & Dataset** | [`asah-capstone-sabana-adv/sabana-data`](https://github.com/asah-capstone-sabana-adv/sabana-data) | Keluaran model (`forecast.json` / `model_forecast.json` & analisis bisnis) dimuat backend melalui folder `backend/ds-outputs/` (atau `DS_OUTPUTS_DIR`) serta tabel `forecast_mingguan` di TiDB Cloud melalui `GET /api/v1/insights/business-insight`. |
+| **Kontrak API (OpenAPI)** | [`asah-capstone-sabana-adv/sabana-docs`](https://github.com/asah-capstone-sabana-adv/sabana-docs) | Acuan kontrak `openapi.app.yaml` dan `openapi.ai-service.yaml` untuk seluruh integrasi lintas Learning Path. |
 
 ## Konfigurasi
 
