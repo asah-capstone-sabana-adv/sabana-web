@@ -76,3 +76,152 @@ test('orderService.resolveChangedBy prefers username, falls back to email or id 
   assert.equal(orderService.resolveChangedBy(null), 'pegawai1');
   assert.equal(orderService.resolveChangedBy({ email: 'a'.repeat(70) }).length, 50);
 });
+
+test('orderService.validateOrderItemsAndDates selects is_active and rejects inactive items', async () => {
+  let capturedSql = '';
+  const fakeConnection = {
+    query: async (sql) => {
+      capturedSql = sql;
+      return [
+        [
+          {
+            id_alat: 'TND-01',
+            nama_alat: 'Tenda 4P',
+            harga_per_hari: 35000,
+            harga_3hari: 90000,
+            total_stok: 5,
+            is_active: 0,
+          },
+        ],
+      ];
+    },
+  };
+
+  await assert.rejects(
+    () =>
+      orderService.validateOrderItemsAndDates(
+        fakeConnection,
+        '2026-12-20',
+        '2026-12-22',
+        [{ item_id: 'TND-01', quantity: 1, size: 'ALL' }]
+      ),
+    (err) => {
+      assert.equal(err.statusCode, 422);
+      assert.equal(err.code, 'VALIDATION_ERROR');
+      assert.equal(err.details?.[0]?.code, 'ITEM_INACTIVE');
+      return true;
+    }
+  );
+
+  assert.match(capturedSql, /\bis_active\b/);
+  assert.doesNotMatch(capturedSql, /information_schema\.columns/i);
+});
+
+test('orderService.isOrderOverdue evaluates dates in Asia/Jakarta (WIB) timezone', () => {
+  // 2026-12-18 18:00 UTC = 2026-12-19 01:00 WIB
+  const earlyMorningWib = new Date('2026-12-18T18:00:00Z');
+  assert.equal(
+    orderService.isOrderOverdue(
+      { status_sewa: 'DIAMBIL', tanggal_kembali: '2026-12-18' },
+      earlyMorningWib
+    ),
+    true
+  );
+  assert.equal(
+    orderService.isOrderOverdue(
+      { status_sewa: 'DIAMBIL', tanggal_kembali: '2026-12-19' },
+      earlyMorningWib
+    ),
+    false
+  );
+  assert.equal(
+    orderService.isOrderOverdue(
+      { status_sewa: 'DIKEMBALIKAN', tanggal_kembali: '2026-12-18' },
+      earlyMorningWib
+    ),
+    false
+  );
+});
+
+test('orderService.recordItemConditions rejects accumulated condition quantity exceeding jumlah_sewa', async () => {
+  const originalGetConnection = pool.getConnection;
+  let rolledBack = false;
+
+  pool.getConnection = async () => ({
+    beginTransaction: async () => {},
+    commit: async () => {},
+    rollback: async () => {
+      rolledBack = true;
+    },
+    release: () => {},
+    query: async (sql) => {
+      if (sql.includes('FROM pesanan')) {
+        return [[{ status_sewa: 'DIKEMBALIKAN' }]];
+      }
+      if (sql.includes('FROM item_pesanan')) {
+        return [[{ id_item: 10, id_alat: 'TND-01', jumlah_sewa: 2, jumlah_kotor: 1, jumlah_rusak: 1 }]];
+      }
+      return [[]];
+    },
+  });
+
+  try {
+    await assert.rejects(
+      () =>
+        orderService.recordItemConditions('ORD-202612-0001', [
+          { order_item_id: 10, condition: 'KOTOR', quantity: 1 },
+        ]),
+      (err) => {
+        assert.equal(err.statusCode, 422);
+        assert.equal(err.code, 'QUANTITY_EXCEEDS_ORDER');
+        return true;
+      }
+    );
+    assert.equal(rolledBack, true);
+  } finally {
+    pool.getConnection = originalGetConnection;
+  }
+});
+
+test('orderService.recordItemConditions rejects quantity exceeding available stok_tersedia', async () => {
+  const originalGetConnection = pool.getConnection;
+  let rolledBack = false;
+
+  pool.getConnection = async () => ({
+    beginTransaction: async () => {},
+    commit: async () => {},
+    rollback: async () => {
+      rolledBack = true;
+    },
+    release: () => {},
+    query: async (sql) => {
+      if (sql.includes('FROM pesanan')) {
+        return [[{ status_sewa: 'DIKEMBALIKAN' }]];
+      }
+      if (sql.includes('FROM item_pesanan')) {
+        return [[{ id_item: 10, id_alat: 'TND-01', jumlah_sewa: 3, jumlah_kotor: 0, jumlah_rusak: 0 }]];
+      }
+      if (sql.includes('SELECT stok_tersedia FROM alat')) {
+        return [[{ stok_tersedia: 1 }]];
+      }
+      return [[]];
+    },
+  });
+
+  try {
+    await assert.rejects(
+      () =>
+        orderService.recordItemConditions('ORD-202612-0001', [
+          { order_item_id: 10, condition: 'RUSAK', quantity: 2 },
+        ]),
+      (err) => {
+        assert.equal(err.statusCode, 422);
+        assert.equal(err.code, 'INSUFFICIENT_STOCK');
+        return true;
+      }
+    );
+    assert.equal(rolledBack, true);
+  } finally {
+    pool.getConnection = originalGetConnection;
+  }
+});

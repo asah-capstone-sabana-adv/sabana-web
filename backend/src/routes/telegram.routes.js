@@ -44,7 +44,29 @@ const telegramCronOrJwtAuth = (req, res, next) => {
   );
 };
 
+const verifyTelegramWebhookSecret = (req, res, next) => {
+  const expectedSecret = env.telegram?.webhookSecret ? env.telegram.webhookSecret.trim() : '';
+  if (!expectedSecret) {
+    return next();
+  }
+
+  const providedSecret = req.headers['x-telegram-bot-api-secret-token'];
+  if (providedSecret && isMatchingSecret(providedSecret, expectedSecret)) {
+    return next();
+  }
+
+  return next(
+    new AppError(
+      401,
+      'Akses ditolak: header X-Telegram-Bot-Api-Secret-Token tidak valid',
+      'UNAUTHORIZED'
+    )
+  );
+};
+
 router.get('/status', authenticate, telegramController.getStatus);
 router.post('/daily-briefing', telegramCronOrJwtAuth, telegramController.triggerDailyBriefing);
+router.post('/webhook', verifyTelegramWebhookSecret, telegramController.handleWebhook);
+router.post('/webhook/setup', telegramCronOrJwtAuth, telegramController.setupWebhook);
 
 module.exports = router;

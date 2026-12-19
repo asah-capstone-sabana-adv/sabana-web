@@ -66,9 +66,18 @@ const calculateItemSubtotal = (pricePerDay, price3Day, rentalDays, quantity) => 
   return unitPrice * quantity;
 };
 
-const isOrderOverdue = (order) => {
+const getJakartaTodayDate = (now = new Date()) => {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+};
+
+const isOrderOverdue = (order, now = new Date()) => {
   if (order.status_sewa !== 'DIAMBIL') return false;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getJakartaTodayDate(now);
   const returnDate = String(order.tanggal_kembali).slice(0, 10);
   return today > returnDate;
 };
@@ -161,8 +170,7 @@ const validateOrderItemsAndDates = async (connection, pickupDate, returnDate, it
 
   const itemIds = [...new Set(items.map((i) => i.item_id))];
   const [dbItems] = await connection.query(
-    `SELECT id_alat, nama_alat, harga_per_hari, harga_3hari, total_stok,
-            (SELECT COUNT(*) FROM information_schema.columns WHERE table_name = 'alat' AND column_name = 'is_active') as has_active_col
+    `SELECT id_alat, nama_alat, harga_per_hari, harga_3hari, total_stok, is_active
      FROM alat WHERE id_alat IN (?)`,
     [itemIds]
   );
@@ -252,10 +260,13 @@ const getOrders = async ({
 
   if (is_overdue !== undefined) {
     const overdueBool = String(is_overdue) === 'true';
+    const todayJakarta = getJakartaTodayDate();
     if (overdueBool) {
-      conditions.push('p.status_sewa = "DIAMBIL" AND p.tanggal_kembali < CURRENT_DATE()');
+      conditions.push('p.status_sewa = "DIAMBIL" AND p.tanggal_kembali < ?');
+      params.push(todayJakarta);
     } else {
-      conditions.push('NOT (p.status_sewa = "DIAMBIL" AND p.tanggal_kembali < CURRENT_DATE())');
+      conditions.push('NOT (p.status_sewa = "DIAMBIL" AND p.tanggal_kembali < ?)');
+      params.push(todayJakarta);
     }
   }
 
@@ -963,14 +974,31 @@ const recordItemConditions = async (orderId, records) => {
       }
 
       const item = itemRows[0];
-      if (record.quantity > item.jumlah_sewa) {
+      const alreadyRecorded = Number(item.jumlah_kotor || 0) + Number(item.jumlah_rusak || 0);
+      if (alreadyRecorded + record.quantity > Number(item.jumlah_sewa)) {
         throw new AppError(
           422,
-          'Jumlah unit kondisi tidak boleh melebihi jumlah sewa pada pesanan',
+          'Total unit kondisi yang dicatat tidak boleh melebihi jumlah sewa pada pesanan',
           'QUANTITY_EXCEEDS_ORDER'
         );
       }
 
+      const [alatRows] = await connection.query(
+        'SELECT stok_tersedia FROM alat WHERE id_alat = ? LIMIT 1',
+        [item.id_alat]
+      );
+      if (!alatRows || alatRows.length === 0) {
+        throw new AppError(404, `Alat dengan ID ${item.id_alat} tidak ditemukan`, 'NOT_FOUND');
+      }
+      if (record.quantity > Number(alatRows[0].stok_tersedia || 0)) {
+        throw new AppError(
+          422,
+          'Jumlah unit melebihi stok tersedia saat ini pada inventaris alat',
+          'INSUFFICIENT_STOCK'
+        );
+      }
+
+      // stok_tersedia adalah GENERATED VIRTUAL COLUMN, cukup tambah stok_kotor / stok_rusak
       if (record.condition === 'KOTOR') {
         await connection.query(
           'UPDATE item_pesanan SET jumlah_kotor = jumlah_kotor + ? WHERE id_item = ?',
@@ -1015,5 +1043,7 @@ module.exports = {
   updateOrderStatus,
   recordItemConditions,
   calculateRentalDays,
+  isOrderOverdue,
   resolveChangedBy,
+  validateOrderItemsAndDates,
 };
