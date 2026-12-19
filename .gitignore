@@ -17,11 +17,3 @@ Thumbs.db
 .vscode/
 .idea/
 .vercel
-
-# Dokumen referensi lokal & konfigurasi agent (tidak di-commit)
-docs/
-.agents/
-skills-lock.json
-
-# Arsip lokal tema glass (tidak di-commit/push)
-local-archive/
