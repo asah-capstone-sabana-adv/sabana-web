@@ -2,7 +2,7 @@
 
 Aplikasi web Sabana Adventure: katalog untuk pelanggan dan panel admin untuk pegawai. Terdiri dari frontend (React + Vite + Tailwind CSS) dan backend API (Express + Joi).
 
-> **Tautan Langsung Panduan Penggunaan Produk (Dokumen Guideline):** [Buka Panduan Penggunaan Produk →](#panduan-penggunaan-produk) · [User Guide Book Sabana Adventure (PDF) →](https://drive.google.com/file/d/1gxrxH4tGitPB_UZeSvG5gUFMpfyyxoKu/view?usp=sharing)
+> **Tautan Langsung Panduan Penggunaan Produk (Dokumen Guideline):** [User Guide Book Sabana Adventure (PDF) →](https://drive.google.com/file/d/1gxrxH4tGitPB_UZeSvG5gUFMpfyyxoKu/view?usp=sharing)
 
 ## PWA (Progressive Web App — Mobile-First)
 
