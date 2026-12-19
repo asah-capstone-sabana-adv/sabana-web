@@ -55,10 +55,12 @@ module.exports = {
     apiKey: aiApiKey
   },
 
-  // Integrasi Kanal Notifikasi UMKM (Telegram Bot)
+  // Integrasi Kanal UMKM & Notifikasi (Telegram Bot)
   telegram: {
     botToken: process.env.TELEGRAM_BOT_TOKEN || '',
     chatId: process.env.TELEGRAM_CHAT_ID || '',
-    cronSecret: process.env.TELEGRAM_CRON_SECRET || ''
+    cronSecret: process.env.TELEGRAM_CRON_SECRET || '',
+    webhookSecret: process.env.TELEGRAM_WEBHOOK_SECRET || '',
+    allowedChatIds: process.env.TELEGRAM_ALLOWED_CHAT_IDS || ''
   }
 };

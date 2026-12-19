@@ -6,7 +6,10 @@ process.env.NODE_ENV = 'test';
 
 const env = require('../src/config/env');
 const { pool } = require('../src/config/database');
+const { AppError } = require('../src/utils/response');
 const operationalService = require('../src/services/operational.service');
+const assistantService = require('../src/services/assistant.service');
+const chatService = require('../src/services/chat.service');
 const telegramService = require('../src/services/telegram.service');
 
 test('telegramService formats public order alert safely', () => {
@@ -122,5 +125,200 @@ test('telegramService.sendDailyBriefing queries recap and low-stock items then d
     axios.post = origPost;
     pool.query = origQuery;
     operationalService.getDailyRecap = origRecap;
+  }
+});
+
+test('telegramService.parseTelegramCommand parses commands and natural messages', () => {
+  assert.deepEqual(telegramService.parseTelegramCommand('/start'), { command: 'help', payload: '' });
+  assert.deepEqual(telegramService.parseTelegramCommand('/briefing 2026-12-10'), {
+    command: 'briefing',
+    payload: '2026-12-10',
+  });
+  assert.deepEqual(
+    telegramService.parseTelegramCommand('/ekstrak@SabanaBot Sewa tenda 4P 2 unit besok'),
+    { command: 'ekstrak', payload: 'Sewa tenda 4P 2 unit besok' }
+  );
+  assert.deepEqual(telegramService.parseTelegramCommand('/tanya Stok carrier berapa?'), {
+    command: 'tanya',
+    payload: 'Stok carrier berapa?',
+  });
+  assert.deepEqual(telegramService.parseTelegramCommand('Syarat sewa tenda apa kak?'), {
+    command: 'chat',
+    payload: 'Syarat sewa tenda apa kak?',
+  });
+});
+
+test('telegramService formats sabana-ai root answer + meta.function and extracted order draft safely', () => {
+  const reply = telegramService.formatAssistantReply({
+    answer: 'Stok Tenda <4P> tersedia 5 unit.',
+    data: { type: 'stock_card', items: [{ item_id: 'TND-04', available: 5 }] },
+    meta: { function: 'cari_stok' },
+  });
+  assert.match(reply, /Sabana AI/);
+  assert.match(reply, /cari_stok/);
+  assert.match(reply, /Tenda &lt;4P&gt; tersedia 5 unit/);
+
+  const rejectedReply = telegramService.formatAssistantReply({
+    answer: 'Maaf, saya hanya bisa membantu pertanyaan seputar Sabana Adventure.',
+    data: null,
+    meta: { function: null },
+  });
+  assert.match(rejectedReply, /Sabana AI/);
+  assert.doesNotMatch(rejectedReply, /\(null\)/);
+  assert.match(rejectedReply, /Maaf, saya hanya bisa membantu/);
+
+  const draftMsg = telegramService.buildExtractedOrderMessage({
+    draft: {
+      customer_name: 'Raka',
+      pickup_date: '2026-12-20',
+      return_date: '2026-12-22',
+      items: [{ name: 'Tenda Borneo 4P', quantity: 1, flags: ['NEEDS_CONFIRMATION'] }],
+      warnings: ['Tanggal kembali diestimasi otomatis'],
+    },
+  });
+  assert.match(draftMsg, /Raka/);
+  assert.match(draftMsg, /1x Tenda Borneo 4P/);
+  assert.match(draftMsg, /NEEDS_CONFIRMATION/);
+  assert.match(draftMsg, /Tanggal kembali diestimasi otomatis/);
+});
+
+test('telegramService.handleWebhookUpdate routes natural chat to sabana-ai assistant and replies', async () => {
+  const origToken = env.telegram.botToken;
+  const origAllowed = env.telegram.allowedChatIds;
+  const origPost = axios.post;
+  const origAsk = assistantService.askAssistant;
+
+  const sentMessages = [];
+  let askedQuestion = null;
+
+  try {
+    env.telegram.botToken = 'webhook-test-token';
+    env.telegram.allowedChatIds = '';
+
+    assistantService.askAssistant = async (question) => {
+      askedQuestion = question;
+      return {
+        answer: 'Carrier 60L tersisa 4 unit ready.',
+        data: { type: 'stock_card', items: [] },
+        meta: { function: 'cari_stok' },
+      };
+    };
+
+    axios.post = async (url, body) => {
+      if (url.endsWith('/sendMessage')) {
+        sentMessages.push(body);
+        return { data: { ok: true, result: { message_id: 101 } } };
+      }
+      return { data: { ok: true } };
+    };
+
+    const result = await telegramService.handleWebhookUpdate({
+      message: {
+        message_id: 55,
+        chat: { id: 987654 },
+        text: 'Stok carrier 60L hari ini berapa?',
+      },
+    });
+
+    assert.equal(result.handled, true);
+    assert.equal(result.command, 'assistant');
+    assert.equal(result.sent, true);
+    assert.equal(askedQuestion, 'Stok carrier 60L hari ini berapa?');
+    assert.equal(sentMessages.length, 1);
+    assert.equal(sentMessages[0].chat_id, '987654');
+    assert.equal(sentMessages[0].reply_to_message_id, 55);
+    assert.match(sentMessages[0].text, /cari_stok/);
+    assert.match(sentMessages[0].text, /Carrier 60L tersisa 4 unit ready/);
+  } finally {
+    env.telegram.botToken = origToken;
+    env.telegram.allowedChatIds = origAllowed;
+    axios.post = origPost;
+    assistantService.askAssistant = origAsk;
+  }
+});
+
+test('telegramService.handleWebhookUpdate routes /ekstrak, enforces min 10 chars, and handles AI errors gracefully', async () => {
+  const origToken = env.telegram.botToken;
+  const origAllowed = env.telegram.allowedChatIds;
+  const origPost = axios.post;
+  const origExtract = chatService.extractChatOrder;
+
+  const sentMessages = [];
+
+  try {
+    env.telegram.botToken = 'webhook-test-token';
+    env.telegram.allowedChatIds = '111,222';
+
+    chatService.extractChatOrder = async () => ({
+      draft: {
+        customer_name: 'Dina',
+        pickup_date: '2026-12-21',
+        return_date: '2026-12-23',
+        items: [{ name: 'Matras Spons', quantity: 2 }],
+        warnings: [],
+      },
+    });
+
+    axios.post = async (url, body) => {
+      if (url.endsWith('/sendMessage')) {
+        sentMessages.push(body);
+        return { data: { ok: true, result: { message_id: 202 } } };
+      }
+      return { data: { ok: true } };
+    };
+
+    // Short /ekstrak (<10 chars) should reply with usage hint without calling AI
+    const shortRes = await telegramService.handleWebhookUpdate({
+      message: {
+        message_id: 9,
+        chat: { id: 111 },
+        text: '/ekstrak tenda',
+      },
+    });
+    assert.equal(shortRes.reason, 'MISSING_PAYLOAD');
+    assert.match(sentMessages[0].text, /minimal 10 karakter/);
+
+    const okRes = await telegramService.handleWebhookUpdate({
+      message: {
+        message_id: 10,
+        chat: { id: 111 },
+        text: '/ekstrak Kak sewa matras 2 atas nama Dina',
+      },
+    });
+    assert.equal(okRes.handled, true);
+    assert.equal(okRes.command, 'ekstrak');
+    assert.match(sentMessages[1].text, /Dina/);
+    assert.match(sentMessages[1].text, /2x Matras Spons/);
+
+    // Chat not in whitelist should be rejected
+    const blockedRes = await telegramService.handleWebhookUpdate({
+      message: {
+        message_id: 11,
+        chat: { id: 999 },
+        text: 'Halo',
+      },
+    });
+    assert.equal(blockedRes.handled, false);
+    assert.equal(blockedRes.reason, 'CHAT_NOT_ALLOWED');
+
+    // AI timeout error should reply politely without throwing
+    chatService.extractChatOrder = async () => {
+      throw new AppError(504, 'Batas waktu pemrosesan ekstraksi chat pada layanan AI terlampaui', 'AI_TIMEOUT');
+    };
+    const errRes = await telegramService.handleWebhookUpdate({
+      message: {
+        message_id: 12,
+        chat: { id: 222 },
+        text: '/ekstrak Pesan panjang untuk uji timeout AI',
+      },
+    });
+    assert.equal(errRes.handled, false);
+    assert.equal(errRes.reason, 'AI_TIMEOUT');
+    assert.match(sentMessages[sentMessages.length - 1].text, /Batas waktu pemrosesan/);
+  } finally {
+    env.telegram.botToken = origToken;
+    env.telegram.allowedChatIds = origAllowed;
+    axios.post = origPost;
+    chatService.extractChatOrder = origExtract;
   }
 });
