@@ -1,8 +1,9 @@
 # sabana-web
 
-Aplikasi web Sabana Adventure: katalog untuk pelanggan dan panel admin untuk pegawai. Terdiri dari frontend (React + Vite + Tailwind CSS) dan backend API (Express + Joi).
+Aplikasi web **Sabana Adventure Jombor**: katalog publik untuk pelanggan, panel admin PWA (*mobile-first*) untuk pegawai toko, serta integrasi Bot Telegram dua arah dengan layanan Gen AI (`sabana-ai`). Terdiri dari frontend (React 19 + TypeScript + Vite + Tailwind CSS v4) dan backend REST API (Express + Joi + TiDB Cloud).
 
 > **Tautan Langsung Panduan Penggunaan Produk (Dokumen Guideline):** [User Guide Book Sabana Adventure (PDF) →](https://drive.google.com/file/d/1gxrxH4tGitPB_UZeSvG5gUFMpfyyxoKu/view?usp=sharing)
+> **Bot Telegram Interaktif:** [`@sabana_adventure_jombor_bot`](https://t.me/sabana_adventure_jombor_bot)
 
 ## PWA (Progressive Web App — Mobile-First)
 
@@ -37,19 +38,22 @@ Antarmuka Sabana Adventure dirancang dengan pendekatan **Mobile-First Unified La
 ```text
 sabana-web/
 ├─ .github/workflows/                 # GitHub Actions CI & auto-verify PR
-│  ├─ frontend-ci.yml                 # Lint (tsc), unit/contract tests, & vite build
-│  └─ backend-ci.yml                  # Verifikasi modul Express backend
+│  ├─ frontend-ci.yml                 # Lint (tsc), 150 unit/contract tests, & vite build
+│  └─ backend-ci.yml                  # Syntax check, 71 unit tests, & verifikasi load Express app
 ├─ backend/                           # Express API + Joi validation + TiDB Cloud (MySQL)
+│  ├─ database/                       # Skema database (schema.sql) & data awal lokal (seed.sql)
+│  ├─ ds-outputs/                     # Salinan keluaran analitik & ramalan dari tim Data Science
 │  ├─ src/
-│  │  ├─ config/                      # Koneksi pool database (TiDB SSL) & env loader
-│  │  ├─ controllers/                 # Handler HTTP (auth, items, orders, chat, insight, public, dll.)
-│  │  ├─ middlewares/                 # JWT auth, API key, Joi validator, & global error handler
-│  │  ├─ routes/                      # 11 modul route REST API (/api/v1/*)
-│  │  ├─ services/                    # Business logic, transaksi stok/pesanan, & proxy AI
-│  │  ├─ utils/                       # Helper response envelope & AppError
+│  │  ├─ config/                      # Koneksi pool database (TiDB SSL), CORS whitelist, & env loader
+│  │  ├─ controllers/                 # Handler HTTP (auth, items, orders, chat, assistant, dashboard, telegram, dll.)
+│  │  ├─ middlewares/                 # JWT auth, API key, rate limiter bertingkat, Joi validator, & error handler
+│  │  ├─ routes/                      # 15 modul route REST API (/api/v1/* termasuk integrasi Telegram)
+│  │  ├─ services/                    # Business logic, transaksi stok/pesanan, proxy AI, & layanan Bot Telegram
+│  │  ├─ utils/                       # Helper response envelope, TTL cache, generator PDF, & AppError
 │  │  ├─ validations/                 # Skema validasi Joi per endpoint
-│  │  ├─ app.js                       # Konfigurasi Express app, CORS, & routing
+│  │  ├─ app.js                       # Konfigurasi Express app, Helmet, CORS, rate limit, & routing
 │  │  └─ server.js                    # Entrypoint HTTP server
+│  ├─ tests/                          # 10 modul unit test backend (71 kasus uji via node:test)
 │  ├─ Dockerfile                      # Container image backend Express
 │  ├─ package.json                    # Dependensi & script backend
 │  └─ .env.example                    # Template variabel lingkungan backend
@@ -65,13 +69,17 @@ sabana-web/
 │  ├─ src/
 │  │  ├─ api/                         # HTTP client Axios, DTO contracts, mappers, & contract smoke tests
 │  │  ├─ components/
+│  │  │  ├─ assistant/                # Panel Sabana Asisten AI & kartu data operasional
 │  │  │  ├─ catalog/                  # Katalog publik pelanggan (CustomerCatalogPage & Modal)
 │  │  │  ├─ common/                   # Komponen bersama (Button, Input, Toast, CollateralHandoverModal)
-│  │  │  ├─ dashboard/                # Modul admin desktop (InventoryGrid, DetailDrawer, OrderManagement, Charts)
+│  │  │  ├─ dashboard/                # Modul admin (InventoryGrid, DetailDrawer, OrderManagement, Charts, DS)
 │  │  │  ├─ mobile/                   # Tampilan PWA Mobile-First (MobileAppView & MobileQuickOrderSheet)
 │  │  │  ├─ ui/                       # Primitif shadcn/ui (Button, Card, Chart, Dialog, Sheet, Table, dll.)
+│  │  │  ├─ ForgotPasswordModal.tsx   # Modal panduan lupa kata sandi
 │  │  │  ├─ LoginForm.tsx             # Halaman masuk pegawai + akses katalog publik
+│  │  │  ├─ PwaInstallPromptSheet.tsx # Panduan & prompt instalasi PWA di perangkat ponsel
 │  │  │  ├─ SplashIntro.tsx           # Animasi pembuka aplikasi
+│  │  │  ├─ SupportModal.tsx          # Modal bantuan & kontak operasional
 │  │  │  └─ SabanaLogo.tsx            # Komponen logo brand
 │  │  ├─ data/                        # Metadata presentasi katalog (deskripsi, spesifikasi, foto)
 │  │  ├─ lib/                         # Utility helper shadcn/ui (cn)
@@ -85,7 +93,8 @@ sabana-web/
 │  ├─ vite.config.ts                  # Konfigurasi Vite, manual chunks, & proxy /api
 │  ├─ package.json                    # Dependensi & script lint/test/build frontend
 │  └─ .env.example                    # Template VITE_API_URL & VITE_USE_MOCK
-├─ PROGRESS.md                        # Laporan progres lintas Learning Path (FS, DS, AI)
+├─ .env.example                       # Template variabel lingkungan root (Docker Compose)
+├─ docker-compose.yml                 # Orkestrasi container backend & layanan AI
 └─ README.md                          # Dokumentasi utama repositori
 ```
 
@@ -105,7 +114,7 @@ npm run dev
 Frontend berjalan di `http://localhost:5173`. Request `/api` diteruskan ke backend
 `http://localhost:8000` melalui proxy Vite.
 
-Backend (diisi tim back-end):
+Backend:
 
 ```bash
 cd backend
@@ -118,48 +127,56 @@ Backend berjalan di `http://localhost:8000`.
 
 ### Dengan Docker
 
-Seluruh sistem dijalankan dari repo `sabana-docs/integration`:
+Menjalankan layanan `backend` dan `ai-service` lewat `docker-compose.yml` di root repositori (atau melalui repo integrasi `sabana-docs/integration`):
 
 ```bash
-cd sabana-docs/integration
 cp .env.example .env
-docker compose up
+docker compose up --build
 ```
-
-Dockerfile per layanan tersedia di `frontend/` dan `backend/` (menyusul PR `fs-02-ci-docker`).
 
 ## Konfigurasi
 
-### Root / backend `.env`
+### Backend `backend/.env`
 
 | Variabel | Fungsi |
 | --- | --- |
-| DATABASE_URL | Alamat koneksi database (TiDB Cloud) |
-| DB_SSL | `true` untuk koneksi TLS ke TiDB Cloud |
-| AI_SERVICE_URL | Alamat layanan AI |
-| AI_API_KEY | Kunci rahasia backend ke layanan AI |
+| `PORT` / `NODE_ENV` | Port server (default `8000`) dan mode lingkungan (`development` / `production`) |
+| `DATABASE_URL` | Alamat koneksi database (TiDB Cloud / MySQL); opsional jika memakai `DB_HOST`–`DB_NAME` terpisah |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL` | Konfigurasi koneksi database terpisah (`DB_SSL=true` untuk TLS TiDB Cloud) |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | Kunci rahasia JWT (**wajib minimal 32 karakter** di `production`) & masa berlaku token |
+| `CORS_ORIGINS` | Daftar domain frontend yang diizinkan (dipisah koma) |
+| `AI_SERVICE_URL`, `AI_API_KEY` | Alamat layanan Gen AI (`sabana-ai`) dan kunci rahasia backend → AI |
+| `EXPORT_API_KEY` | Kunci API internal untuk ekspor data & integrasi lintas layanan |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Token Bot Telegram & ID grup/chat tujuan notifikasi operasional |
+| `TELEGRAM_CRON_SECRET`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_ALLOWED_CHAT_IDS` | Secret cron briefing harian, verifikasi header webhook Telegram, dan whitelist chat ID (opsional) |
 
-Catatan: `LLM_API_KEY` hanya disimpan di layanan AI, bukan di backend atau frontend.
+Catatan: `LLM_API_KEY` hanya disimpan di layanan AI (`sabana-ai`), tidak pernah disimpan di backend maupun frontend.
 
 ### Frontend `frontend/.env`
 
 | Variabel | Fungsi |
 | --- | --- |
-| VITE_API_URL | Base URL API (default `/api/v1`) |
-| VITE_USE_MOCK | `true` memakai mock lokal; `false` memanggil backend |
+| `VITE_API_URL` | Base URL API (default `/api/v1`) |
+| `VITE_USE_MOCK` | `true` memakai mock lokal; `false` memanggil backend |
 
 Jangan pernah commit file `.env`.
 
 ## Port
 
-- Frontend: 5173
-- Backend: 8000
-- Layanan AI: 8001 (hanya dipanggil backend)
+- Frontend: `5173`
+- Backend: `8000`
+- Layanan AI (`sabana-ai`): `8001` (hanya dipanggil melalui backend)
 
 ## Endpoint
 
-Kontrak lengkap ada di `sabana-docs/contracts/openapi.app.yaml`.
-Pemeriksaan kesehatan backend: `GET /health`.
+- Kontrak lengkap: `sabana-docs/contracts/openapi.app.yaml` dan `openapi.ai-service.yaml`.
+- Pemeriksaan kesehatan server (ringan / keep-alive): `GET /health`.
+- Pemeriksaan kesehatan API + koneksi database TiDB: `GET /api/v1/health`.
+- Integrasi Bot Telegram:
+  - `GET /api/v1/integrations/telegram/status` (status konfigurasi bot & webhook secret)
+  - `POST /api/v1/integrations/telegram/daily-briefing` (kirim ringkasan operasional harian)
+  - `POST /api/v1/integrations/telegram/webhook` (penerima pesan interaktif Telegram → `sabana-ai`)
+  - `POST /api/v1/integrations/telegram/webhook/setup` (pendaftaran URL webhook HTTPS ke Telegram)
 
 ## Deploy (Vercel — Frontend)
 
@@ -234,14 +251,17 @@ Buka tab **Pesanan** untuk memantau seluruh transaksi sewa:
 ### 6. Manajemen Stok & Kondisi Alat
 
 1. Buka tab **Stok** untuk melihat seluruh daftar peralatan sewa beserta jumlah unit per kondisi.
-2. Gunakan kolom pencarian atau filter kondisi (`Ready`, `Kotor`, `Dicuci`, `Rusak`, `Diperbaiki`) untuk mengecek ketersediaan alat.
-3. Gunakan aksi kondisi untuk memperbarui siklus perawatan (mis. `Kotor` → `Dicuci` → `Ready`, atau `Rusak` → `Diperbaiki` → `Ready`), atau tekan **Tambah Alat** untuk menambah inventaris baru.
+2. Gunakan kolom pencarian atau filter kondisi (`Ready`, `Kotor`, `Dicuci`, `Rusak`, `Diperbaiki`, `Afkir`) untuk mengecek ketersediaan alat.
+3. Gunakan aksi kondisi untuk memperbarui siklus perawatan (mis. `Kotor` → `Dicuci` → `Ready`, `Rusak` → `Diperbaiki` → `Ready`, atau menandai unit tidak layak pakai sebagai `Afkir`), atau tekan **Tambah Alat** untuk menambah inventaris baru.
 4. **Hasil**: Ketersediaan stok di panel pegawai dan katalog pelanggan langsung terbarui secara real-time.
 
-### 7. Sabana Asisten AI & Pengaturan
+### 7. Sabana Asisten AI, Bot Telegram Interaktif, & Pengaturan
 
-- **Sabana Asisten AI**: Tekan ikon **Sabana AI** untuk menanyakan ringkasan operasional cepat (mis. *"Briefing pagi"*, *"Stok carrier 60L dan hammock hari ini berapa?"*, *"Rekap jadwal ambil & telat hari ini"*). Sistem menampilkan jawaban berbasis data operasional toko secara langsung.
-- **Pengaturan**: Buka tab **Pengaturan** untuk mengganti tampilan **Terang | Gelap**, memeriksa status pemasangan PWA, atau keluar dari akun (**Logout**).
+- **Sabana Asisten AI (Web)**: Tekan ikon **Sabana AI** untuk menanyakan ringkasan operasional cepat (mis. *"Briefing pagi"*, *"Stok carrier 60L dan hammock hari ini berapa?"*, *"Rekap jadwal ambil & telat hari ini"*). Sistem menampilkan jawaban berbasis data operasional toko secara langsung (*read-only*).
+- **Bot Telegram Interaktif ([`@sabana_adventure_jombor_bot`](https://t.me/sabana_adventure_jombor_bot))**:
+  - **Notifikasi & Briefing Otomatis**: Mengirim notifikasi instan ke grup pegawai saat ada pesanan baru dari `/katalog`, serta ringkasan operasional harian (perlu disiapkan, diambil, terlambat, dan stok menipis).
+  - **Tanya Asisten AI & Ekstraksi Chat Langsung**: Kirim `/start` untuk panduan, ketik pertanyaan bebas atau `/tanya <pertanyaan>` untuk bertanya langsung ke Sabana AI, ketik `/ekstrak <teks chat pesanan>` (min. 10 karakter) untuk mengekstrak draf pesanan via AI, atau `/briefing` untuk melihat rekap hari ini.
+- **Pengaturan**: Buka tab **Pengaturan** untuk mengganti tampilan **Terang | Gelap**, memperbarui nama profil, memeriksa status pemasangan PWA, atau keluar dari akun (**Logout**).
 
 ### 8. Katalog Pelanggan & Cek Resi (`/katalog`)
 
@@ -261,12 +281,13 @@ Buka tab **Pesanan** untuk memantau seluruh transaksi sewa:
 | **Kondisi Stok** | `Ready` | Unit bersih, layak pakai, dan siap disewakan. |
 | **Kondisi Stok** | `Kotor` / `Dicuci` | Unit baru kembali dalam keadaan kotor atau sedang dalam proses pencucian sebelum kembali `Ready`. |
 | **Kondisi Stok** | `Rusak` / `Diperbaiki` | Unit mengalami kerusakan atau sedang dalam perbaikan dan belum dapat disewakan. |
+| **Kondisi Stok** | `Afkir` | Unit dinyatakan rusak permanen/tidak layak pakai dan dikeluarkan dari total stok aktif. |
 | **Notifikasi Sistem** | *Mode Offline / Tidak ada koneksi* | Perangkat terputus dari internet; data `/api/*` tidak dapat dimuat/disimpan sampai koneksi pulih. |
 | **Notifikasi Sistem** | *Pembaruan Aplikasi Tersedia* | Versi baru aplikasi siap dipakai; tekan tombol muat ulang agar tampilan dan fitur terbaru aktif. |
 
 ## Pengujian
 
-Frontend:
+Frontend (**150 unit & contract test**, TypeScript 0 error):
 
 ```bash
 cd frontend
@@ -275,7 +296,7 @@ npm test
 npm run build
 ```
 
-Backend:
+Backend (**71 unit test** melalui `node:test`):
 
 ```bash
 cd backend
